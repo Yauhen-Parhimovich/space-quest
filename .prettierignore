@@ -1,0 +1,8 @@
+docs/
+package-lock.json
+**/dist/
+**/.output/
+**/.nuxt/
+**/coverage/
+**/playwright-report/
+**/test-results/

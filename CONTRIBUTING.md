@@ -1,0 +1,89 @@
+# Contributing
+
+## Requirements
+
+- Node.js `22.23.2` (see `.nvmrc`), npm `>=10.9`
+- `npm ci` installs dependencies and git hooks (Husky)
+
+## Branching model
+
+| Branch                           | Purpose                                       | Created from | Merged into          |
+| -------------------------------- | --------------------------------------------- | ------------ | -------------------- |
+| `master`                         | Production releases only, every commit tagged | —            | —                    |
+| `develop`                        | Integration branch                            | `master`     | `master` via release |
+| `feature/<desc>`                 | New functionality                             | `develop`    | `develop`            |
+| `fix/<desc>`                     | Bug fix                                       | `develop`    | `develop`            |
+| `refactor/<desc>`                | Behaviour-preserving changes                  | `develop`    | `develop`            |
+| `core/<desc>`                    | Project core: tooling, scaffolding, config    | `develop`    | `develop`            |
+| `perf/`, `test/`, `docs/`, `ci/` | As named                                      | `develop`    | `develop`            |
+| `release/<x.y.z>`                | Release stabilisation                         | `develop`    | `master` + `develop` |
+| `hotfix/<desc>`                  | Urgent production fix                         | `master`     | `master` + `develop` |
+
+- Description is kebab-case, optionally prefixed with a ticket: `feature/DQ-12-case-study-page`.
+- Direct commits to `master` and `develop` are rejected by the pre-commit hook.
+- One branch — one logical change. Merge via merge request; work branches are deleted after merge.
+
+## Commits
+
+[Conventional Commits](https://www.conventionalcommits.org), validated by commitlint:
+
+```
+<type>(<scope>): <lower-case subject>
+```
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `core`, `revert`.
+`core` is used instead of the conventional `chore` (tooling, configuration, scaffolding, dependencies).
+Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`, `ui`, `deps`, `ci`, `tooling`, `release`.
+
+## Code standards
+
+### TypeScript
+
+- Strictest compiler settings (`tsconfig.base.json`): `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+  `erasableSyntaxOnly` (no `enum`/`namespace` — use `as const` objects and union types), etc.
+- **No `any`** — explicit, implicit or via `as any`. Use `unknown` and narrow with type guards or schema validation.
+- No unsafe type assertions, no non-null assertions (`!`). `as const` and `satisfies` are preferred.
+- `// @ts-expect-error` only with a description; `@ts-ignore` / `@ts-nocheck` are forbidden.
+- Type-only imports use `import type`.
+- Exported functions declare explicit return types.
+- Named exports only; default exports are allowed solely where a framework requires them
+  (Vue SFCs, Nuxt pages/layouts/plugins, config files).
+
+### Vue
+
+- `<script setup lang="ts">` only; block order `script → template → style`.
+- Type-based `defineProps` / `defineEmits`, typed refs, explicit slots.
+- `v-html` is forbidden (content safety). No inline static styles.
+
+### Styles
+
+- Design tokens via CSS custom properties; named colors, `!important` and ID selectors are forbidden.
+- Class names follow kebab-case BEM: `block__element--modifier`. Properties are ordered (recess order).
+
+## Tooling
+
+| Command             | What it does                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `npm run lint`      | oxlint (type-aware) → ESLint (Vue templates only) → Stylelint |
+| `npm run lint:fix`  | Autofix for all linters                                       |
+| `npm run format`    | Prettier                                                      |
+| `npm run typecheck` | `tsc` for root + every workspace                              |
+| `npm run knip`      | Unused files, exports and dependencies                        |
+| `npm run check`     | Everything above — must pass before a merge request           |
+
+Linting is split deliberately: **oxlint** owns script/TS rules (including type-aware ones via tsgolint),
+**ESLint** runs only `eslint-plugin-vue` for templates with overlapping rules disabled,
+**Prettier** owns formatting.
+
+### Git hooks
+
+- `pre-commit` — branch guard + lint-staged (oxlint, ESLint, Stylelint, Prettier on staged files)
+- `commit-msg` — commitlint
+- `pre-push` — branch name validation, typecheck, full lint
+
+## Merge request checklist
+
+- [ ] Branch is up to date with `develop`
+- [ ] `npm run check` passes; tests added or updated
+- [ ] No unapproved private or commercial data in public content
+- [ ] Screenshots attached for UI changes
