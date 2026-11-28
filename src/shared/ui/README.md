@@ -14,7 +14,31 @@ import '@shared/ui/styles/global.css'; // Inter (self-hosted), tokens, reset, ba
   `.dq-subtitle`, `.dq-lead`, `.dq-body`, `.dq-body-sm`, `.dq-caption`, `.dq-eyebrow`, `.dq-meta`,
   `.dq-mono`, plus `.dq-visually-hidden`.
 
+## Components
+
+`import { AppButton, AppTabs, useHashModel } from '@shared/ui'` — every component lives in
+`components/<Name>/` with its story and unit test; enums and types in `model/`.
+
+| Component                        | Notes                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `AppButton`                      | `primary` / `secondary` / `quiet`, `md` / `sm`; `href` renders a link; `loading`, `iconOnly` |
+| `AppLink`                        | text link; absolute URLs open in a new tab with a screen-reader note                         |
+| `AppTag`, `AppStatusBadge`       | `Tone` palette; the badge text carries the meaning, the dot repeats it                       |
+| `AppCard`                        | `featured` / `compact`; `interactive` + `.app-card-link` stretches the link over the card    |
+| `AppTabs`                        | WAI-ARIA tabs, arrows/Home/End; `v-model` + `useHashModel` for deep links (`#engineering`)   |
+| `AppSectionHeader`               | eyebrow, title (`level` 2–4), lead, `action` slot                                            |
+| `AppNavRail`                     | primary nav, `aria-current`, `compact` mode; `link` slot for router links                    |
+| `AppFooter`                      | start/end slots                                                                              |
+| `AppCopyButton`                  | clipboard copy, result announced via `role="status"`                                         |
+| `AppEmptyState`, `AppErrorState` | empty result with an action; failure as `role="alert"` with `retry`                          |
+| `AppSkeleton`                    | `text` / `block` / `circle`, hidden from assistive tech, static under reduced motion         |
+| `AppDialog`                      | native `<dialog>`: focus trap, Esc, backdrop click; `v-model:open`                           |
+| `AppTooltip`                     | hover/focus hint, Esc dismisses; bind `describedBy` to the trigger                           |
+
+Default UI strings are Russian (primary locale) and every one is overridable via a prop.
+
 ## Storybook
 
 `npm run storybook`. Foundations (colors, typography, focus) live in `foundations/`; component
-stories sit next to their components. Every story is covered by visual tests (`e2e/storybook`).
+stories sit next to their components. Every story is covered by visual tests and an axe
+(WCAG 2.2 AA) check in `e2e/storybook`.

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 
 import { readFileSync } from 'node:fs';
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import * as v from 'valibot';
 import type { Page } from '@playwright/test';
@@ -25,10 +26,21 @@ async function openStory(page: Page, id: string): Promise<void> {
   });
 }
 
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
 for (const id of getStoryIds()) {
   test(`story ${id}`, async ({ page }) => {
     await openStory(page, id);
     await expect(page).toHaveScreenshot(`${id}.png`, { fullPage: true });
+  });
+
+  test(`a11y ${id}`, async ({ page }) => {
+    await openStory(page, id);
+    const { violations } = await new AxeBuilder({ page })
+      .include('#storybook-root')
+      .withTags(wcagTags)
+      .analyze();
+    expect(violations.map(({ id: rule, nodes }) => `${rule}: ${nodes.length}`)).toEqual([]);
   });
 }
 

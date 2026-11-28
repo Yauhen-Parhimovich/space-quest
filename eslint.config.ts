@@ -59,6 +59,8 @@ export default defineConfig(
       'vue/no-useless-v-bind': 'error',
       'vue/no-v-html': 'error',
       'vue/no-required-prop-with-default': 'error',
+      // Type-based optional props: `undefined` already means "not set"; a fake '' default hides it.
+      'vue/require-default-prop': 'off',
       'vue/prefer-true-attribute-shorthand': 'error',
       'vue/prefer-use-template-ref': 'error',
       'vue/require-typed-ref': 'error',
