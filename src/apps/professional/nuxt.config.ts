@@ -1,4 +1,5 @@
-import { tokens } from '@dev-quest/design-tokens'
+import { alias } from '../../../aliases.ts'
+import { tokens } from '../../shared/tokens/index.ts'
 
 const strictCompilerOptions = {
   noUncheckedIndexedAccess: true,
@@ -10,13 +11,16 @@ const strictCompilerOptions = {
   noUnusedLocals: true,
   noUnusedParameters: true,
   verbatimModuleSyntax: true,
+  allowImportingTsExtensions: true,
 }
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
+  srcDir: '.',
+  alias,
   devtools: { enabled: true },
   ssr: true,
-  css: ['@dev-quest/design-tokens/tokens.css'],
+  css: [`${alias['@shared']}/tokens/tokens.css`],
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },

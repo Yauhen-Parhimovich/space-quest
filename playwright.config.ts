@@ -17,11 +17,11 @@ export default defineConfig({
   },
   projects: apps.map(({ name, port }) => ({
     name,
-    testDir: `apps/${name}/e2e`,
+    testDir: `e2e/${name}`,
     use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}` },
   })),
   webServer: apps.map(({ name, port }) => ({
-    command: `npm run preview -w @dev-quest/${name}`,
+    command: `npm run preview:${name}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !isCI,
   })),

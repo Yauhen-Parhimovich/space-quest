@@ -21,7 +21,12 @@
     "es2024": true
   },
   "rules": {
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
     "eqeqeq": ["error", "always"],
     "curly": ["error", "all"],
     "no-console": [
@@ -165,7 +170,39 @@
       }
     },
     {
-      "files": ["apps/professional/**"],
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*", "**/modules/**", "**/apps/**"],
+                "message": "Shared code must not depend on modules or apps."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*/**", "**/apps/**"],
+                "message": "Import a module only through its public entry: @modules/<name>. Modules never import apps."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/apps/professional/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -176,10 +213,11 @@
                   "three",
                   "three/*",
                   "@tresjs/*",
-                  "@dev-quest/renderer-*",
-                  "!@dev-quest/renderer-api"
+                  "@modules/renderer-three",
+                  "@modules/*/**",
+                  "**/apps/universe/**"
                 ],
-                "message": "Professional must not load graphics modules or Three.js."
+                "message": "Professional must not load Three.js or the universe app; import modules only via @modules/<name>."
               }
             ]
           }
@@ -187,61 +225,15 @@
       }
     },
     {
-      "files": ["modules/**"],
+      "files": ["src/apps/universe/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "@dev-quest/*",
-                  "!@dev-quest/*-api",
-                  "!@dev-quest/content-contract",
-                  "!@dev-quest/design-tokens",
-                  "vue-router",
-                  "pinia"
-                ],
-                "message": "A module may import only its contract (*-api), design tokens and external libraries."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["contracts/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["@dev-quest/*", "vue", "vue-router", "pinia"],
-                "message": "Contracts must stay dependency-free."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/core/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": [
-                  "@dev-quest/*",
-                  "!@dev-quest/*-api",
-                  "!@dev-quest/content-contract",
-                  "vue",
-                  "vue-router",
-                  "pinia"
-                ],
-                "message": "Core is framework-agnostic and depends only on contracts."
+                "group": ["@modules/*/**", "**/apps/professional/**"],
+                "message": "Universe must not import the professional app; import modules only via @modules/<name>."
               }
             ]
           }

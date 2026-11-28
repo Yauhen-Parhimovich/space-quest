@@ -20,7 +20,7 @@ export default {
       true,
       { ignorePseudoClasses: ['deep', 'global', 'slotted'] },
     ],
-    // Colors come only from @dev-quest/design-tokens custom properties.
+    // Colors come only from design tokens (src/shared/tokens).
     'color-no-hex': true,
     'function-disallowed-list': [
       ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color'],
@@ -29,7 +29,7 @@ export default {
   },
   overrides: [
     {
-      files: ['packages/design-tokens/**'],
+      files: ['src/shared/tokens/**'],
       rules: { 'color-no-hex': null, 'function-disallowed-list': null },
     },
   ],

@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-
 import { describe, expect, it } from 'vitest'
 
 import { flattenTokens, renderTokensCss, tokenName, tokenVar } from './css.ts'
@@ -28,11 +26,6 @@ const contrast = (foreground: string, background: string): number => {
 const names = (tree: TokenTree): string[] => flattenTokens(tree).map(({ name }) => name)
 
 describe('tokens.css', () => {
-  it('is in sync with the token source (run `npm run generate` after editing tokens.ts)', () => {
-    const file = readFileSync(new URL('tokens.css', import.meta.url), 'utf8')
-    expect(file).toBe(renderTokensCss())
-  })
-
   it('declares reduced-motion and high-contrast modes', () => {
     const css = renderTokensCss()
     expect(css).toContain('@media (prefers-reduced-motion: reduce)')

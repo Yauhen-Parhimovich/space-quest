@@ -11,6 +11,11 @@
     "isolatedModules": true,
     "erasableSyntaxOnly": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@modules/*": ["./src/modules/*"]
+    },
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
 

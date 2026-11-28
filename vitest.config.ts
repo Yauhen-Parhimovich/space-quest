@@ -1,13 +1,27 @@
 import { defineConfig } from 'vitest/config'
 
+import { alias } from './aliases.ts'
+
 export default defineConfig({
+  resolve: { alias },
   test: {
-    projects: ['apps/universe', 'contracts/*', 'packages/*', 'modules/*/*'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/{shared,modules}/**/*.test.ts'],
+        },
+      },
+      'src/apps/universe/vite.config.ts',
+    ],
     passWithNoTests: false,
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
-      exclude: ['**/*.config.ts', '**/e2e/**', '**/harness/**'],
+      include: ['src/**/*.{ts,vue}'],
+      exclude: ['**/*.config.ts', '**/*.d.ts'],
     },
   },
 })

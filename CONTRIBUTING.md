@@ -67,10 +67,12 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 | `npm run lint`      | oxlint (type-aware) → ESLint (Vue templates only) → Stylelint |
 | `npm run lint:fix`  | Autofix for all linters                                       |
 | `npm run format`    | Prettier                                                      |
-| `npm run typecheck` | `tsc` for root + every workspace                              |
+| `npm run typecheck` | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck` |
 | `npm run test`      | Vitest unit and component tests                               |
 | `npm run test:e2e`  | Playwright end-to-end tests (run `npm run build` first)       |
-| `npm run build`     | Build every workspace                                         |
+| `npm run build`     | Build both apps (`build:professional`, `build:universe`)      |
+| `npm run dev:*`     | Dev server for `professional` or `universe`                   |
+| `npm run tokens:*`  | Regenerate (`generate`) or verify (`check`) `tokens.css`      |
 | `npm run knip`      | Unused files, exports and dependencies                        |
 | `npm run check`     | Everything above — must pass before a merge request           |
 

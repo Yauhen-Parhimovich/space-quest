@@ -71,6 +71,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Generated tokens are up to date
+        run: npm run tokens:check
+
       - name: Typecheck
         run: npm run typecheck
 

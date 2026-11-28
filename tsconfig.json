@@ -5,8 +5,7 @@
     "lib": ["ES2023"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.ts", "*.config.ts"]
+  "include": ["*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "src/apps/universe/vite.config.ts"]
 }

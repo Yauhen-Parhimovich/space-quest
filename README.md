@@ -7,15 +7,24 @@ Personal engineering portfolio delivered as two independent applications sharing
 
 ## Repository structure
 
-| Path         | Purpose                                                                     |
-| ------------ | --------------------------------------------------------------------------- |
-| `apps/`      | Host applications: `professional` (Nuxt, SSG) and `universe` (Vite SPA)     |
-| `contracts/` | Extension points: types and conformance tests only, no runtime dependencies |
-| `packages/`  | Shared platform: core, content, design tokens, UI kit                       |
-| `modules/`   | Replaceable modules grouped by contract: renderers, labs, terminal, audio   |
-| `tools/`     | Module generator and development harness                                    |
+One npm package, one `src/`, layered by responsibility:
 
-Import boundaries between these layers are enforced by the linter.
+```
+src/
+  apps/
+    professional/   Nuxt 4 (SSG): pages, layouts, app-level composition
+    universe/       Vite SPA: entry, router, app-level composition
+  modules/          features (content, lab, renderer, terminal, …), each with a public index.ts
+  shared/           framework-level building blocks: design tokens, UI kit, utilities
+e2e/                Playwright tests per app
+scripts/            repository scripts (token generation, branch checks)
+```
+
+Imports use the `@shared/*` and `@modules/*` aliases. The linter enforces the boundaries:
+
+- `shared` never imports `modules` or `apps`; `modules` never import `apps`.
+- Modules are imported only through their public entry (`@modules/<name>`), never by deep path.
+- The apps never import each other; Professional never loads Three.js or `@modules/renderer-three`.
 
 ## Getting started
 
@@ -23,6 +32,9 @@ Import boundaries between these layers are enforced by the linter.
 nvm use
 npm ci
 npm run check
+
+npm run dev:professional   # http://localhost:3000
+npm run dev:universe       # http://localhost:5173
 ```
 
 Development workflow, branching model and code standards: [CONTRIBUTING.md](CONTRIBUTING.md).
