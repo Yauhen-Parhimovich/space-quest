@@ -45,8 +45,8 @@ export const tokens = {
   },
   font: {
     family: {
-      sans: "'Inter', 'Segoe UI', 'Arial', sans-serif",
-      mono: "'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace",
+      sans: "'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif",
+      mono: "ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace",
     },
     size: {
       '3xs': '9px',

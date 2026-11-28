@@ -5,5 +5,11 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "src/apps/universe/vite.config.ts"]
+  "include": [
+    "*.ts",
+    ".storybook/**/*.ts",
+    "scripts/**/*.ts",
+    "e2e/**/*.ts",
+    "src/apps/universe/vite.config.ts"
+  ]
 }

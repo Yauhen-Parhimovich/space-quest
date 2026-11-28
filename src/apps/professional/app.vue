@@ -1,6 +1,6 @@
 <template>
   <main class="app">
-    <h1 class="app__title">{{ title }}</h1>
+    <h1 class="app__title dq-heading-lg">{{ title }}</h1>
   </main>
 </template>
 

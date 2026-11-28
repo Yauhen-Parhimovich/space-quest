@@ -1,0 +1,56 @@
+/* Document-level defaults shared by every app: colors, font, focus, selection, scrollbars. */
+
+:root {
+  --dq-focus-ring-width: 2px;
+  --dq-focus-ring-offset: 3px;
+
+  color-scheme: dark;
+  scrollbar-color: var(--dq-color-line-base) transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  font-family: var(--dq-font-family-sans);
+  font-size: var(--dq-font-size-base);
+  font-weight: var(--dq-font-weight-regular);
+  color: var(--dq-color-text-base);
+  background: var(--dq-color-bg-base);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-tight);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--dq-font-family-mono);
+}
+
+/* Keyboard focus is always visible; pointer focus stays quiet. */
+:focus-visible {
+  outline: var(--dq-focus-ring-width) solid var(--dq-color-focus-ring);
+  outline-offset: var(--dq-focus-ring-offset);
+}
+
+::selection {
+  color: var(--dq-color-text-on-accent);
+  background: var(--dq-color-accent-strong);
+}

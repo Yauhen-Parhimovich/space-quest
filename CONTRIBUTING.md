@@ -51,7 +51,7 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 
 ### Vue
 
-- `<script setup lang="ts">` only; block order `script → template → style`.
+- `<script setup lang="ts">` only; block order `template → script → style`.
 - Type-based `defineProps` / `defineEmits`, typed refs, explicit slots.
 - `v-html` is forbidden (content safety). No inline static styles.
 
@@ -59,22 +59,37 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 
 - Design tokens via CSS custom properties; named colors, `!important` and ID selectors are forbidden.
 - Class names follow kebab-case BEM: `block__element--modifier`. Properties are ordered (recess order).
+- Global styles (reset, base, typography scale `.dq-*`, focus ring) live in `src/shared/ui/styles`;
+  apps and Storybook load them once via `@shared/ui/styles/global.css`.
+
+### Visual tests
+
+Every Storybook story is screenshot on desktop and mobile viewports (`e2e/storybook`). Baselines are
+committed for Linux only, rendered in the official Playwright image:
+
+- `npm run build:storybook && npm run test:visual:docker` — compare against committed baselines;
+- add `-- --update-snapshots` to the Playwright command (or download the `visual-report` artifact
+  of a failed CI run) to refresh them, then review the diff before committing.
+
+Local macOS/Windows baselines (`npm run test:visual:update`) are git-ignored and only for quick checks.
 
 ## Tooling
 
-| Command             | What it does                                                     |
-| ------------------- | ---------------------------------------------------------------- |
-| `npm run lint`      | oxlint (type-aware) → ESLint (Vue templates, naming) → Stylelint |
-| `npm run lint:fix`  | Autofix for all linters                                          |
-| `npm run format`    | Prettier                                                         |
-| `npm run typecheck` | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
-| `npm run test`      | Vitest unit and component tests                                  |
-| `npm run test:e2e`  | Playwright end-to-end tests (run `npm run build` first)          |
-| `npm run build`     | Build both apps (`build:professional`, `build:universe`)         |
-| `npm run dev:*`     | Dev server for `professional` or `universe`                      |
-| `npm run tokens:*`  | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
-| `npm run knip`      | Unused files, exports and dependencies                           |
-| `npm run check`     | Everything above — must pass before a merge request              |
+| Command               | What it does                                                     |
+| --------------------- | ---------------------------------------------------------------- |
+| `npm run lint`        | oxlint (type-aware) → ESLint (Vue templates, naming) → Stylelint |
+| `npm run lint:fix`    | Autofix for all linters                                          |
+| `npm run format`      | Prettier                                                         |
+| `npm run typecheck`   | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
+| `npm run test`        | Vitest unit and component tests                                  |
+| `npm run test:e2e`    | Playwright end-to-end tests (run `npm run build` first)          |
+| `npm run build`       | Build both apps (`build:professional`, `build:universe`)         |
+| `npm run storybook`   | Storybook dev server (http://localhost:6006)                     |
+| `npm run test:visual` | Storybook visual tests (run `npm run build:storybook` first)     |
+| `npm run dev:*`       | Dev server for `professional` or `universe`                      |
+| `npm run tokens:*`    | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
+| `npm run knip`        | Unused files, exports and dependencies                           |
+| `npm run check`       | Everything above — must pass before a merge request              |
 
 Linting is split deliberately: **oxlint** owns script/TS rules (including type-aware ones via tsgolint),
 **ESLint** runs `eslint-plugin-vue` for templates and `naming-convention` for TS, overlapping rules disabled,

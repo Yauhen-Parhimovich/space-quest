@@ -7,6 +7,8 @@ export default {
   ],
   ignoreFiles: ['**/dist/**', '**/.output/**', '**/.nuxt/**', '**/coverage/**', 'docs/**'],
   rules: {
+    // Bundlers (Vite) resolve string imports, including aliases and packages.
+    'import-notation': 'string',
     'declaration-no-important': true,
     'selector-max-id': 0,
     'selector-max-compound-selectors': 4,

@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   alias,
   devtools: { enabled: true },
   ssr: true,
-  css: [`${alias['@shared']}/tokens/tokens.css`],
+  css: [`${alias['@shared']}/ui/styles/global.css`],
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },

@@ -19,8 +19,8 @@
   --dq-color-status-success: #a9cfb5;
   --dq-color-status-danger: #e4a5a2;
   --dq-color-focus-ring: #f8e2ba;
-  --dq-font-family-sans: 'Inter', 'Segoe UI', 'Arial', sans-serif;
-  --dq-font-family-mono: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
+  --dq-font-family-sans: 'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif;
+  --dq-font-family-mono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
   --dq-font-size-3xs: 9px;
   --dq-font-size-2xs: 10px;
   --dq-font-size-xs: 11px;

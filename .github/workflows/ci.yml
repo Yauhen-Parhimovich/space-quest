@@ -132,3 +132,38 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  visual:
+    name: Storybook visual tests
+    runs-on: ubuntu-latest
+    # Baselines are rendered in the official Playwright image (same as `npm run test:visual:docker`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build Storybook
+        run: npm run build:storybook
+
+      - name: Playwright visual
+        run: npm run test:visual
+
+      # Missing baselines are written next to the spec: download them from here and commit.
+      - name: Upload report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/
+            e2e/storybook/__screenshots__/
+          retention-days: 7

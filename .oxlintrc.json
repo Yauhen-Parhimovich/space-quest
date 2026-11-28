@@ -178,7 +178,9 @@
         "**/layouts/**",
         "**/plugins/**",
         "**/middleware/**",
-        "**/server/**"
+        "**/server/**",
+        "**/*.stories.ts",
+        ".storybook/**"
       ],
       "rules": {
         "import/no-default-export": "off"
@@ -363,6 +365,7 @@
     "**/dist/**",
     "**/playwright-report/**",
     "**/test-results/**",
-    "docs/**"
+    "docs/**",
+    "**/storybook-static/**"
   ]
 }
