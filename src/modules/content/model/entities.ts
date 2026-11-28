@@ -1,7 +1,9 @@
 import * as v from 'valibot'
 
+import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './enums.ts'
 import {
   CaseStudyIdSchema,
+  CompetencyAreaIdSchema,
   CompetencyIdSchema,
   ExperienceIdSchema,
   LabExperimentIdSchema,
@@ -69,8 +71,18 @@ export const ExperienceSchema = v.strictObject({
 })
 export type Experience = v.InferOutput<typeof ExperienceSchema>
 
+export const CompetencyAreaSchema = v.strictObject({
+  id: CompetencyAreaIdSchema,
+  label: TextSchema,
+})
+export type CompetencyArea = v.InferOutput<typeof CompetencyAreaSchema>
+
+export const CompetencyDepthSchema = v.enum(CompetencyDepth)
+
 export const CompetencySchema = v.strictObject({
   id: CompetencyIdSchema,
+  area: CompetencyAreaIdSchema,
+  depth: CompetencyDepthSchema,
   label: TextSchema,
   summary: TextSchema,
   publication: PublicationSchema,
@@ -86,14 +98,12 @@ export const SolutionSchema = v.strictObject({
 })
 export type Solution = v.InferOutput<typeof SolutionSchema>
 
-export const LAB_TRACKS = ['engineering', 'creative'] as const
-
 export const LabExperimentSchema = v.strictObject({
   id: LabExperimentIdSchema,
   slug: SlugSchema,
   title: TextSchema,
   summary: TextSchema,
-  track: v.picklist(LAB_TRACKS),
+  track: v.enum(LabTrack),
   competencyIds: uniqueArray(CompetencyIdSchema),
   publication: PublicationSchema,
 })
@@ -108,14 +118,16 @@ export const ProjectSchema = v.strictObject({
 })
 export type Project = v.InferOutput<typeof ProjectSchema>
 
-export const CASE_KINDS = ['engineering', 'independent'] as const
-const CASE_ID_PREFIX = { engineering: 'G-', independent: 'H-' } as const
+const CASE_ID_PREFIX = {
+  [CaseKind.Engineering]: 'G-',
+  [CaseKind.Independent]: 'H-',
+} as const satisfies Record<CaseKind, string>
 
 export const CaseStudySchema = v.pipe(
   v.strictObject({
     id: CaseStudyIdSchema,
     slug: SlugSchema,
-    kind: v.picklist(CASE_KINDS),
+    kind: v.enum(CaseKind),
     label: TextSchema,
     title: TextSchema,
     summary: TextSchema,
@@ -146,19 +158,7 @@ export const CaseStudySchema = v.pipe(
 )
 export type CaseStudy = v.InferOutput<typeof CaseStudySchema>
 
-/** Professional sections a universe sector maps to. */
-export const PROFESSIONAL_SECTIONS = [
-  'home',
-  'projects',
-  'expertise',
-  'experience',
-  'lab',
-  'about',
-  'resume',
-  'contact',
-] as const
-export const ProfessionalSectionSchema = v.picklist(PROFESSIONAL_SECTIONS)
-export type ProfessionalSection = v.InferOutput<typeof ProfessionalSectionSchema>
+export const ProfessionalSectionSchema = v.enum(ProfessionalSection)
 
 export const SectorSchema = v.strictObject({
   id: SectorIdSchema,

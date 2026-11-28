@@ -1,0 +1,48 @@
+# KB section B. Self-study before Nov 2021 is not commercial experience and is not listed.
+- id: mindtech-development
+  organization: Mindtech Development
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2022-12 }
+  responsibilities:
+    ru:
+      - Самостоятельно веду frontend нескольких внутренних продуктов — back-office для настройки сложных кампаний и соревнований.
+      - Проектирую модели данных, многошаговые конфигураторы и интеграционные слои на Vue 3 и TypeScript.
+      - Модернизировал действующие продукты — Vue 2 → Vue 3 и TypeScript, переход на Pinia и Vite.
+      - Создавал переиспользуемые модули и компоненты, которыми пользуются приложения нескольких команд.
+      - Регулярно ревьюю код смежных команд, помогаю коллегам с архитектурой и стандартами.
+    en:
+      - I own the frontend of several internal products — back-office tools for configuring complex campaigns and competitions.
+      - I design data models, multi-step configurators and integration layers with Vue 3 and TypeScript.
+      - Modernized live products — Vue 2 → Vue 3 and TypeScript, moving to Pinia and Vite.
+      - Built reusable modules and components used by applications of several teams.
+      - Regularly review code of neighbouring teams and help colleagues with architecture and standards.
+  caseIds: [G-01, G-02, G-03, G-04, G-05, G-06]
+  publication: { status: approved-public, demo: none }
+- id: webcost
+  organization: Webcost
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2022-05, end: 2022-12 }
+  responsibilities:
+    ru:
+      - Доработка формы отчётности в мобильном приложении на Ionic.
+      - Две страницы legacy-приложения на jQuery.
+    en:
+      - Extended a reporting form in an Ionic mobile app.
+      - Built two pages of a legacy jQuery application.
+  caseIds: []
+  publication: { status: approved-public, demo: none }
+- id: success-craft
+  organization: Success Craft
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2021-11, end: 2022-05 }
+  responsibilities:
+    ru:
+      - Первая работа с Ionic и Angular — экран входа с проверкой, базовая навигация, начало личного кабинета.
+      - Временно поддерживал существующий Vue-сервис — новая страница, обновление header и footer.
+      - Небольшой интерфейс с таблицей данных из API и модальным окном деталей.
+    en:
+      - First work with Ionic and Angular — a validated sign-in screen, basic navigation, the start of a user account area.
+      - Temporarily maintained an existing Vue service — a new page and an updated header and footer.
+      - A small interface with an API-backed data table and a details modal.
+  caseIds: []
+  publication: { status: approved-public, demo: none }

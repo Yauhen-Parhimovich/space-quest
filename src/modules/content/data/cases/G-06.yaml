@@ -1,0 +1,40 @@
+id: G-06
+slug: product-generations
+kind: engineering
+label: { ru: Product Generations, en: Product Generations }
+title: { ru: Развитие системы соревнований, en: Evolving a competition system }
+summary:
+  ru: Несколько поколений сложного продукта — архитектура, доменный слой, перенос проверенных модулей.
+  en: Several generations of a complex product — architecture, domain layer, carrying over proven modules.
+stack: [Vue 3, TypeScript, Pinia]
+brief:
+  problem:
+    ru: Второму поколению системы соревнований понадобился новый backend, но часть модулей уже решала нужные бизнес-задачи.
+    en: The second generation of a competition system needed a new backend, yet some modules already solved the right business problems.
+  decision:
+    ru: Не переписывать всё автоматически — сохранить и адаптировать проверенные модули, переработать доменную модель и новые интеграции.
+    en: Not rewrite everything by default — keep and adapt proven modules, rework the domain model and new integrations.
+  outcome:
+    ru: Функциональный код нового поколения реализован мной и прошёл несколько релизов; стартовый инфраструктурный шаблон предоставил коллега.
+    en: I implemented the functional code of the new generation and it went through several releases; a colleague provided the infrastructure starter.
+engineering:
+  context:
+    ru: Квалификация условий в доменном слое, иерархический селектор событий, правила начисления баллов, диапазоны наград и зависимые конфигурации на локальных form composables.
+    en: Condition qualification in the domain layer, a hierarchical event selector, scoring rules, reward ranges and dependent configuration built on local form composables.
+  tradeoffs:
+    ru:
+      - Переиспользование модулей между поколениями — факт, но не измеренная экономия времени.
+      - Общие модули постепенно расходятся; альтернатива — общий доменный пакет с тестами.
+    en:
+      - Reusing modules between generations is a fact, not a measured time saving.
+      - Shared modules gradually drift apart; the alternative is a shared, tested domain package.
+  claims:
+    - statement:
+        ru: Функциональный код нового поколения продукта реализован мной.
+        en: I implemented the functional code of the new product generation.
+      status: approved-public
+explore: { labIds: [L03, L10], sectorId: forge }
+competencyIds: [ownership, hierarchies-identity, pinia-vuex, modularity, typescript]
+solutionIds: [S01, S08, S09, S10, S12, S17]
+related: []
+publication: { status: approved-public, demo: none }

@@ -1,5 +1,5 @@
 import { alias } from '../../../aliases.ts'
-import { tokens } from '../../shared/tokens/index.ts'
+import { tokens } from '../../shared/tokens'
 
 const strictCompilerOptions = {
   noUncheckedIndexedAccess: true,

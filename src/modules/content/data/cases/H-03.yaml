@@ -1,0 +1,31 @@
+id: H-03
+slug: family-screen-time
+kind: independent
+label: { ru: Family Screen Time, en: Family Screen Time }
+title: { ru: Экранное время детей, en: Children's screen time }
+summary:
+  ru: Продуктовое исследование и прототип приложения для управления экранным временем детей.
+  en: Product discovery and a prototype app for managing children's screen time.
+stack: [TODO(content)]
+brief:
+  problem:
+    ru: Родителям нужен понятный способ ограничивать экранное время детей.
+    en: Parents need a clear way to limit their children's screen time.
+  decision:
+    ru: Исследовать потребность аудитории и собрать прототип с помощью ИИ.
+    en: Research the audience's need and build a prototype with AI assistance.
+  outcome:
+    ru: TODO(content) — что реализовано и на какой платформе (KB J.1 №2).
+    en: TODO(content) — what is implemented and on which platform (KB J.1 #2).
+engineering:
+  context:
+    ru: Формулирование потребности, идея продукта и исследование аудитории. Прототип интерфейса не означает системный контроль на уровне ОС.
+    en: Framing the need, the product idea and audience research. An interface prototype does not mean OS-level control.
+  tradeoffs: []
+  claims: []
+explore: { labIds: [], sectorId: forge }
+competencyIds: []
+solutionIds: []
+projectId: family-screen-time
+related: []
+publication: { status: implemented-unverified, demo: none }

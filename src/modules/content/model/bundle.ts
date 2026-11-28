@@ -2,6 +2,7 @@ import * as v from 'valibot'
 
 import {
   CaseStudySchema,
+  CompetencyAreaSchema,
   CompetencySchema,
   ExperienceSchema,
   LabExperimentSchema,
@@ -22,6 +23,7 @@ export const ContentBundleSchema = v.strictObject({
   experiences: v.array(ExperienceSchema),
   caseStudies: v.array(CaseStudySchema),
   solutions: v.array(SolutionSchema),
+  competencyAreas: v.array(CompetencyAreaSchema),
   competencies: v.array(CompetencySchema),
   labs: v.array(LabExperimentSchema),
   projects: v.array(ProjectSchema),

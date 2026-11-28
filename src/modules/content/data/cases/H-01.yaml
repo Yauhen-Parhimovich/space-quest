@@ -1,0 +1,31 @@
+id: H-01
+slug: barry
+kind: independent
+label: { ru: BARRY, en: BARRY }
+title: { ru: Персональный инструмент обучения, en: A personal learning tool }
+summary:
+  ru: Продукт, выросший из собственной потребности, — от требований до итеративного улучшения UX.
+  en: A product grown out of a personal need — from requirements to iterative UX improvements.
+stack: [TODO(content)]
+brief:
+  problem:
+    ru: Нужен был удобный инструмент для собственного обучения и развития.
+    en: I needed a convenient tool for my own learning and growth.
+  decision:
+    ru: Сформулировать требования из личной потребности и развивать продукт итерациями с помощью ИИ.
+    en: Derive requirements from a personal need and grow the product iteratively with AI assistance.
+  outcome:
+    ru: TODO(content) — актуальная версия и работающие сценарии (KB J.1 №2).
+    en: TODO(content) — current version and working scenarios (KB J.1 #2).
+engineering:
+  context:
+    ru: Разработка с помощью ИИ — постановка требований, выбор пользовательских сценариев и приёмка итераций. TODO(content) — архитектура и личный вклад в код.
+    en: AI-assisted development — writing requirements, choosing user scenarios and accepting iterations. TODO(content) — architecture and personal code contribution.
+  tradeoffs: []
+  claims: []
+explore: { labIds: [], sectorId: forge }
+competencyIds: []
+solutionIds: []
+projectId: barry
+related: []
+publication: { status: implemented-unverified, demo: none }

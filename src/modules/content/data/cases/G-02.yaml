@@ -1,0 +1,48 @@
+id: G-02
+slug: complex-configuration
+kind: engineering
+label: { ru: Complex Configuration, en: Complex Configuration }
+title:
+  ru: Многошаговые формы и доменные правила
+  en: Multi-step forms and domain rules
+summary:
+  ru: Как организовать сложную форму с десятками взаимозависимых параметров и безопасными сценариями редактирования.
+  en: Structuring a complex form with dozens of interdependent parameters and safe editing scenarios.
+stack: [Vue 3, TypeScript, Pinia, Element Plus]
+brief:
+  problem:
+    ru: В конфигураторе изменение одного параметра влияет на допустимые значения других полей и даже на доступность шагов.
+    en: In a configurator, changing one parameter affects the valid values of other fields and even which steps are available.
+  decision:
+    ru: Разделить модели формы, правила, состояние и представление; валидировать каждый шаг и контролировать переходы.
+    en: Separate form models, rules, state and presentation; validate each step and guard transitions.
+  outcome:
+    ru: Многошаговая форма с сотней взаимозависимых полей поддерживает создание, редактирование, копирование и предпросмотр.
+    en: A multi-step form with about a hundred interdependent fields supports create, edit, copy and preview.
+engineering:
+  context:
+    ru: Условные шаги, правила по динамическим путям, межстрочные инварианты, права и статусы, сброс несовместимых веток, подтверждение ухода, переопределения для сегментов и предпросмотр итоговой конфигурации.
+    en: Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.
+  tradeoffs:
+    ru:
+      - Шаги остаются смонтированными, а часть правил живёт в actions и computed — это упрощает переходы, но расходует ресурсы.
+      - Глобальный стор формы требует ручного сброса; в новых формах используется локальная композиция State / Getters / Actions.
+      - Альтернативы — state machine, schema-формы, отдельный маршрут на шаг.
+    en:
+      - Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.
+      - A global form store needs manual resets; newer forms use local State / Getters / Actions composition.
+      - Alternatives — a state machine, schema-driven forms, one route per step.
+  claims:
+    - statement:
+        ru: Пошаговая валидация, условные шаги и сценарии create / edit / copy / defaults.
+        en: Step validation, conditional steps and create / edit / copy / defaults scenarios.
+      status: approved-public
+    - statement:
+        ru: Отсутствие ошибок и полная автоматическая проверка бизнес-правил не заявляются.
+        en: No claim of zero defects or full automated verification of business rules.
+      status: approved-public
+explore: { labIds: [L09, L10], sectorId: forge }
+competencyIds: [complex-rules, vue, pinia-vuex, typescript]
+solutionIds: [S05, S06, S07, S08, S09, S12]
+related: []
+publication: { status: approved-public, demo: none }

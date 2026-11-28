@@ -1,0 +1,109 @@
+# KB G.7. Every experiment is `planned` until implemented (then record date, stack, tests, limits, AI share).
+- id: L01
+  slug: contract-drift
+  title: { ru: Contract Drift / Zod, en: Contract Drift / Zod }
+  summary:
+    ru: Валидный и повреждённый payload, режим диагностики против блокировки, типы из схем.
+    en: Valid and broken payloads, diagnostic vs blocking mode, types inferred from schemas.
+  track: engineering
+  competencyIds: [api-contracts, typescript]
+  publication: { status: planned, demo: synthetic }
+- id: L02
+  slug: async-race
+  title: { ru: Async Race Lab, en: Async Race Lab }
+  summary:
+    ru: Искусственные задержки и устаревшие ответы; сравнение базового варианта с latest-wins и AbortController.
+    en: Artificial delays and stale responses; a baseline compared with latest-wins and AbortController.
+  track: engineering
+  competencyIds: [async-concurrency]
+  publication: { status: planned, demo: synthetic }
+- id: L03
+  slug: mapper-round-trip
+  title: { ru: Mapper Round-trip Testing, en: Mapper Round-trip Testing }
+  summary:
+    ru: Чистые мапперы без глобального стора, fixtures и тесты нормализации на Vitest.
+    en: Pure mappers without a global store, fixtures and normalization tests with Vitest.
+  track: engineering
+  competencyIds: [data-modeling, testing]
+  publication: { status: planned, demo: synthetic }
+- id: L04
+  slug: url-state
+  title: { ru: URL State Explorer, en: URL State Explorer }
+  summary:
+    ru: Deep link, типизированный разбор и сериализация, сброс страницы при сортировке, навигация назад и вперёд.
+    en: Deep links, typed parse and serialize, page reset on sort, back and forward navigation.
+  track: engineering
+  competencyIds: [system-design, typescript]
+  publication: { status: planned, demo: synthetic }
+- id: L05
+  slug: temporal-identity
+  title: { ru: Temporal Identity, en: Temporal Identity }
+  summary:
+    ru: Смена периода календаря сохраняет пересекающиеся записи и их идентификаторы; переход на летнее время и граничные даты.
+    en: Changing a calendar period keeps overlapping records and their IDs; daylight saving and boundary dates.
+  track: engineering
+  competencyIds: [hierarchies-identity, testing]
+  publication: { status: planned, demo: synthetic }
+- id: L06
+  slug: framework-agnostic-ui
+  title: { ru: Framework-agnostic UI, en: Framework-agnostic UI }
+  summary:
+    ru: Один Custom Element в двух host-приложениях — Shadow DOM, типизированные события, очистка при размонтировании.
+    en: One Custom Element in two host applications — Shadow DOM, typed events, cleanup on unmount.
+  track: engineering
+  competencyIds: [web-components-file-api, ui-components]
+  publication: { status: planned, demo: synthetic }
+- id: L07
+  slug: module-graph
+  title: { ru: Module Dependency Graph, en: Module Dependency Graph }
+  summary:
+    ru: Синтетический граф с циклическими зависимостями и его рефакторинг к однонаправленным связям.
+    en: A synthetic graph with circular dependencies refactored into one-way dependencies.
+  track: engineering
+  competencyIds: [modularity]
+  publication: { status: planned, demo: synthetic }
+- id: L08
+  slug: mini-mfe-shell
+  title: { ru: Mini Microfrontend Shell, en: Mini Microfrontend Shell }
+  summary:
+    ru: Учебная оболочка с mock-манифестом, mount / unmount и независимыми приложениями — не копия рабочей платформы.
+    en: A teaching shell with a mock manifest, mount / unmount and independent apps — not a copy of any real platform.
+  track: engineering
+  competencyIds: [system-design]
+  publication: { status: planned, demo: synthetic }
+- id: L09
+  slug: matrix-invariants
+  title: { ru: Matrix Invariant Editor, en: Matrix Invariant Editor }
+  summary:
+    ru: Уникальные пороги, сумма весов, min / max и ошибки строк с тестами на граничные случаи.
+    en: Unique thresholds, weight totals, min / max and row errors, with boundary-case tests.
+  track: engineering
+  competencyIds: [complex-rules, testing]
+  publication: { status: planned, demo: synthetic }
+- id: L10
+  slug: form-state-scope
+  title: { ru: Local vs Global Form State, en: Local vs Global Form State }
+  summary:
+    ru: Два экземпляра формы — ручной сброс глобального стора против локального composable, изолированные тесты.
+    en: Two form instances — manual reset of a global store vs a local composable, isolated tests.
+  track: engineering
+  competencyIds: [pinia-vuex, vue]
+  publication: { status: planned, demo: synthetic }
+- id: L11
+  slug: secure-text-rendering
+  title: { ru: Secure Text Rendering, en: Secure Text Rendering }
+  summary:
+    ru: Учебный синтетический пример безопасного отображения пользовательского текста.
+    en: A synthetic teaching example of rendering user-supplied text safely.
+  track: engineering
+  competencyIds: [observability-performance-security]
+  publication: { status: planned, demo: synthetic }
+- id: L12
+  slug: migration-compatibility
+  title: { ru: Migration Compatibility, en: Migration Compatibility }
+  summary:
+    ru: Переключатель версий mock API, совместимость, fallback и удаление старого адаптера.
+    en: A mock API version toggle, compatibility, fallback and removal of the old adapter.
+  track: engineering
+  competencyIds: [api-contracts, legacy-modernization]
+  publication: { status: planned, demo: synthetic }

@@ -80,6 +80,15 @@ Linting is split deliberately: **oxlint** owns script/TS rules (including type-a
 **ESLint** runs only `eslint-plugin-vue` for templates with overlapping rules disabled,
 **Prettier** owns formatting.
 
+Formatting is mandatory: the `pre-commit` hook rewrites staged files and CI runs `format:check`.
+Imports are sorted and grouped by `@ianvs/prettier-plugin-sort-imports`, one blank line between
+groups: Node built-ins → packages → `@shared/*`, `@modules/*` → parent `../` → sibling `./`.
+oxlint additionally requires a blank line after the import block (`import/newline-after-import`).
+
+Import a folder, never its index: `from '../model'`, not `'../model/index.ts'` (enforced by
+`no-restricted-imports`). Inside a module files are grouped into folders, each exposing its API via
+`index.ts`. Scripts that load `src/` code run through `tsx`, which resolves folder imports.
+
 ### Git hooks
 
 - `pre-commit` — branch guard + lint-staged (oxlint, ESLint, Stylelint, Prettier on staged files)

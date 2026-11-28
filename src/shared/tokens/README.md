@@ -8,7 +8,8 @@ review; components must reference tokens by name only.
 
 ```ts
 import '@shared/tokens/tokens.css' // CSS custom properties: --dq-*
-import { tokens, tokenVar, breakpoints } from '@shared/tokens'
+
+import { breakpoints, tokens, tokenVar } from '@shared/tokens'
 
 tokenVar('color.accent.base') // 'var(--dq-color-accent-base)'
 tokens.color.bg.base // raw value, e.g. for canvas / WebGL renderers

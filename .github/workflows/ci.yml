@@ -74,6 +74,13 @@ jobs:
       - name: Generated tokens are up to date
         run: npm run tokens:check
 
+      - name: Generated content is up to date
+        run: npm run content:check
+
+      - name: Content is ready for release
+        if: github.base_ref == 'master' || github.ref == 'refs/heads/master'
+        run: npm run content:release
+
       - name: Typecheck
         run: npm run typecheck
 

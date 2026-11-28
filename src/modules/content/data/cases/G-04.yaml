@@ -1,0 +1,46 @@
+id: G-04
+slug: legacy-evolution
+kind: engineering
+label: { ru: Legacy Evolution, en: Legacy Evolution }
+title:
+  ru: Постепенная модернизация работающего продукта
+  en: Gradual modernization of a live product
+summary:
+  ru: От Vue 2 и JavaScript к Vue 3 и TypeScript без одномоментной замены всей системы.
+  en: From Vue 2 and JavaScript to Vue 3 and TypeScript without replacing the whole system at once.
+stack: [Vue 2, Vue 3, TypeScript, Vuex, Pinia, Webpack, Vite]
+brief:
+  problem:
+    ru: Крупный продукт на Vue 2 и JavaScript нужно было модернизировать, не останавливая развитие функциональности.
+    en: A large Vue 2 and JavaScript product had to be modernized without stopping feature work.
+  decision:
+    ru: Мигрировать постранично — Vue 3, TypeScript, Pinia, затем Vite — с переходными адаптерами и временным сосуществованием старого и нового.
+    en: Migrate page by page — Vue 3, TypeScript, Pinia, then Vite — with transitional adapters and old and new code coexisting for a while.
+  outcome:
+    ru: Продукт переведён на Vue 3 и TypeScript, Vuex удалён; ещё в двух приложениях сборка перешла на Vite.
+    en: The product moved to Vue 3 and TypeScript and Vuex was removed; two more applications moved their build to Vite.
+engineering:
+  context:
+    ru: Миграция шла параллельно с развитием модулей и проверялась type-check, линтингом и ручным QA. Отдельный пример — runtime-переключатель форматов контракта для ранней проверки новой версии.
+    en: The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.
+  tradeoffs:
+    ru:
+      - Рефакторинги получались крупными; сегодня я дробил бы их на небольшие merge requests и добавлял автотесты.
+      - Ускорение, снижение дефектов или нулевой простой не заявляются — таких измерений нет.
+    en:
+      - The refactorings were large; today I would split them into small merge requests and add automated tests.
+      - No claims of speed-up, fewer defects or zero downtime — these were not measured.
+  claims:
+    - statement:
+        ru: Лично выполненная миграция Vue 2 → Vue 3 с переходом на TypeScript и Pinia.
+        en: A Vue 2 → Vue 3 migration with TypeScript and Pinia, done personally.
+      status: approved-public
+    - statement:
+        ru: Две миграции сборки с vue-cli / Webpack на Vite.
+        en: Two build migrations from vue-cli / Webpack to Vite.
+      status: approved-public
+explore: { labIds: [L07, L12], sectorId: chronos }
+competencyIds: [legacy-modernization, vue, typescript, pinia-vuex, vite-webpack]
+solutionIds: [S16, S17, S18]
+related: []
+publication: { status: approved-public, demo: none }

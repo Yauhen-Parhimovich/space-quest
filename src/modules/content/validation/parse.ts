@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 
-import { type ContentIssue, ContentValidationError } from './errors.ts'
+import { ContentValidationError, type ContentIssue } from './errors.ts'
 
 const toIssue = (issue: v.BaseIssue<unknown>): ContentIssue => ({
   path: v.getDotPath(issue) ?? '',

@@ -1,0 +1,46 @@
+import { ContentBundleSchema, type BuildMode, type ContentBundle, type Locale } from '../model'
+import { ContentValidationError, parseContent, type ContentIssue } from '../validation'
+
+import { checkPublication } from './gating.ts'
+import { checkIntegrity } from './integrity.ts'
+import { localize } from './localize.ts'
+
+/** `caseStudies.6.stack.0` → `caseStudies[H-01].stack.0`, so issues point at the authored file. */
+function withEntityId(bundle: ContentBundle, issue: ContentIssue): ContentIssue {
+  const [collection, index, ...rest] = issue.path.split('.')
+  if (collection === undefined || index === undefined || !/^\d+$/u.test(index)) {
+    return issue
+  }
+  const entities: unknown = Object.entries(bundle).find(([key]) => key === collection)?.[1]
+  const entity: unknown = Array.isArray(entities) ? entities[Number(index)] : undefined
+  if (typeof entity !== 'object' || entity === null || !('id' in entity)) {
+    return issue
+  }
+  return { ...issue, path: [`${collection}[${String(entity.id)}]`, ...rest].join('.') }
+}
+
+/**
+ * Authored source → public bundle for one locale: resolve localized values, validate the
+ * structure, check referential integrity, apply the publication gate.
+ * @throws {ContentValidationError} with every issue found by the failing stage.
+ */
+export function buildContentBundle(
+  source: Readonly<Record<string, unknown>>,
+  locale: Locale,
+  mode: BuildMode,
+): ContentBundle {
+  const origin = `content (${locale}, ${mode})`
+  const localized = localize({ ...source, locale }, locale)
+  if (localized.issues.length > 0) {
+    throw new ContentValidationError(origin, localized.issues)
+  }
+  const bundle = parseContent(ContentBundleSchema, localized.value, origin)
+  const issues = [...checkIntegrity(bundle), ...checkPublication(bundle, mode)]
+  if (issues.length > 0) {
+    throw new ContentValidationError(
+      origin,
+      issues.map((issue) => withEntityId(bundle, issue)),
+    )
+  }
+  return bundle
+}

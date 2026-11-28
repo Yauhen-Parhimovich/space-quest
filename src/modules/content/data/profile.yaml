@@ -1,0 +1,24 @@
+# KB A.1 and A.4. Contacts are pending (plan step 3.7) and stay empty until provided.
+name: { ru: Евгений Пархимович, en: Yauhen Parhimovich }
+role: Senior Frontend Engineer
+headline:
+  ru: Превращаю сложные бизнес-правила в понятные и развиваемые интерфейсы.
+  en: Turning complex business rules into maintainable frontend systems.
+summary:
+  ru: Frontend-инженер с пятью годами коммерческого опыта, специализирующийся на Vue 3, TypeScript и сложных продуктовых системах. Самостоятельно ведёт frontend-часть нескольких бизнес-критичных приложений, проектирует модели данных, многоэтапные конфигураторы и интеграционные слои, модернизирует legacy и развивает переиспользуемые инженерные решения.
+  en: Frontend engineer with five years of commercial experience, focused on Vue, TypeScript, and domain-heavy applications. Owns the frontend lifecycle of multiple business-critical products, designing typed data models, configuration workflows and API boundaries while modernizing legacy systems and sharing reusable engineering practices.
+principles:
+  ru:
+    - Данные и бизнес-правила — прежде представления; транспортный контракт меняется независимо от модели интерфейса.
+    - Явные преобразования между моделями и типизированные контракты.
+    - Модульная декомпозиция по сущностям; переиспользование там, где действительно повторяется поведение.
+    - Инкрементальная модернизация работающего продукта вместо одномоментной замены.
+    - Честное отношение к техническому долгу — строгая типизация и ручной QA не заменяют автотесты и мониторинг.
+  en:
+    - Data and business rules come before presentation; the transport contract evolves independently of the UI model.
+    - Explicit transformations between models and typed contracts.
+    - Modular decomposition by entity; reuse only where behaviour truly repeats.
+    - Incremental modernization of a live product instead of a big-bang rewrite.
+    - Honesty about tech debt — strict typing and manual QA do not replace automated tests and monitoring.
+contacts: []
+publication: { status: approved-public, demo: none }

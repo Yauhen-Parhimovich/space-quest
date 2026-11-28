@@ -1,6 +1,3 @@
-import * as v from 'valibot'
-import { describe, expect, it } from 'vitest'
-
 import {
   CaseStudySchema,
   ContentBundleSchema,
@@ -9,7 +6,10 @@ import {
   PublicationClaimSchema,
   RelatedLinkSchema,
   SectorSchema,
-} from './index.ts'
+} from '.'
+import * as v from 'valibot'
+import { describe, expect, it } from 'vitest'
+
 import {
   createCaseStudy,
   createCompetency,
@@ -20,7 +20,7 @@ import {
   createProject,
   createSector,
   createSolution,
-} from './testing/index.ts'
+} from '../testing'
 
 const issuePaths = (schema: v.GenericSchema, input: unknown) => {
   const result = v.safeParse(schema, input)

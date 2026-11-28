@@ -2,8 +2,8 @@ import {
   highContrastOverrides,
   reducedMotionOverrides,
   tokens,
-  type TokenTree,
   type Tokens,
+  type TokenTree,
 } from './tokens.ts'
 
 export const CSS_VAR_PREFIX = 'dq'

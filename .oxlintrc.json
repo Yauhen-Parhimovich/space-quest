@@ -135,7 +135,26 @@
     "unicorn/throw-new-error": "error",
     "unicorn/no-useless-undefined": "error",
     "promise/no-return-wrap": "error",
-    "promise/prefer-await-to-then": "error"
+    "promise/prefer-await-to-then": "error",
+    "import/newline-after-import": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "**/index",
+              "**/index.ts",
+              "./index",
+              "./index.ts",
+              "../index",
+              "../index.ts"
+            ],
+            "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
@@ -179,6 +198,17 @@
               {
                 "group": ["@modules/*", "**/modules/**", "**/apps/**"],
                 "message": "Shared code must not depend on modules or apps."
+              },
+              {
+                "group": [
+                  "**/index",
+                  "**/index.ts",
+                  "./index",
+                  "./index.ts",
+                  "../index",
+                  "../index.ts"
+                ],
+                "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
               }
             ]
           }
@@ -195,6 +225,17 @@
               {
                 "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/**"],
                 "message": "Import a module only through its public entry: @modules/<name> (or @modules/<name>/testing in tests). Modules never import apps."
+              },
+              {
+                "group": [
+                  "**/index",
+                  "**/index.ts",
+                  "./index",
+                  "./index.ts",
+                  "../index",
+                  "../index.ts"
+                ],
+                "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
               }
             ]
           }
@@ -219,6 +260,17 @@
                   "**/apps/universe/**"
                 ],
                 "message": "Professional must not load Three.js or the universe app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
+              },
+              {
+                "group": [
+                  "**/index",
+                  "**/index.ts",
+                  "./index",
+                  "./index.ts",
+                  "../index",
+                  "../index.ts"
+                ],
+                "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
               }
             ]
           }
@@ -235,6 +287,17 @@
               {
                 "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/professional/**"],
                 "message": "Universe must not import the professional app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
+              },
+              {
+                "group": [
+                  "**/index",
+                  "**/index.ts",
+                  "./index",
+                  "./index.ts",
+                  "../index",
+                  "../index.ts"
+                ],
+                "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
               }
             ]
           }

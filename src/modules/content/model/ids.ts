@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 
+import { CompetencyAreaId, SectorId } from './enums.ts'
 import { SlugSchema } from './primitives.ts'
 
 /**
@@ -40,15 +41,6 @@ export type ExperienceId = v.InferOutput<typeof ExperienceIdSchema>
 export const ProjectIdSchema = v.pipe(SlugSchema, v.brand('ProjectId'))
 export type ProjectId = v.InferOutput<typeof ProjectIdSchema>
 
-/** Universe sectors (planets and the station). */
-export const SECTOR_IDS = [
-  'forge',
-  'helix',
-  'chronos',
-  'asterion',
-  'nexus',
-  'relay',
-  'echo',
-] as const
-export const SectorIdSchema = v.picklist(SECTOR_IDS)
-export type SectorId = v.InferOutput<typeof SectorIdSchema>
+export const SectorIdSchema = v.enum(SectorId)
+
+export const CompetencyAreaIdSchema = v.enum(CompetencyAreaId)

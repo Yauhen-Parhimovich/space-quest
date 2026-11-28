@@ -1,7 +1,7 @@
+import { ContentValidationError, parseContent, ProfileSchema } from '..'
 import { describe, expect, it } from 'vitest'
 
-import { ContentValidationError, parseContent, ProfileSchema } from './index.ts'
-import { createProfile } from './testing/index.ts'
+import { createProfile } from '../testing'
 
 describe('parseContent', () => {
   it('returns the parsed output', () => {

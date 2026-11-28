@@ -1,0 +1,46 @@
+id: G-01
+slug: api-independence
+kind: engineering
+label: { ru: API Independence, en: API Independence }
+title: { ru: 'Один интерфейс, разные API', en: 'One interface, different APIs' }
+summary:
+  ru: Как явные модели и маппинг помогают локализовать изменения контрактов.
+  en: How explicit models and mapping keep contract changes local.
+stack: [Vue 3, TypeScript, Pinia, Zod]
+brief:
+  problem:
+    ru: Backend-контракт далеко не всегда совпадает с тем, как пользователю удобно редактировать данные, а API меняется вместе с продуктом.
+    en: The backend contract rarely matches how users need to edit data, and the API keeps changing with the product.
+  decision:
+    ru: Разделить транспортные, внутренние и презентационные модели и связать их именованными мапперами.
+    en: Separate transport, internal and presentation models and connect them with named mappers.
+  outcome:
+    ru: Когда формат ответа изменился, правки ограничились DTO и маппером — модель строк таблицы осталась прежней.
+    en: When a response format changed, the edits stayed in the DTO and the mapper — the table row model did not change.
+engineering:
+  context:
+    ru: Сложные back-office-продукты с вложенными DTO, перечислениями и справочниками. Мапперы преобразуют входящие данные в доменную модель, форму и view/preview, отдельный исходящий маппер собирает запрос.
+    en: Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.
+  tradeoffs:
+    ru:
+      - В отдельных местах DTO используются напрямую, а мапперы зависят от справочников — это компромисс, а не полная изоляция.
+      - Подход уменьшает связанность, но не защищает от смысловых изменений требований.
+      - Альтернативы — кодогенерация из OpenAPI, трансформации Zod, чистые мапперы с явными аргументами.
+    en:
+      - In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.
+      - The approach reduces coupling but does not protect against changes in the meaning of requirements.
+      - Alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments.
+  claims:
+    - statement:
+        ru: Изменение формата ответа потребовало правок только в DTO и маппере.
+        en: A response format change only required edits to the DTO and the mapper.
+      status: approved-public
+    - statement:
+        ru: Разработка интерфейса до готовности API. TODO(content) — конкретный пример (KB J.1 №3).
+        en: Building the interface before the API is ready. TODO(content) — a concrete example (KB J.1 #3).
+      status: approved-public
+explore: { labIds: [L01, L03, L12], sectorId: forge }
+competencyIds: [data-modeling, api-contracts, typescript]
+solutionIds: [S01, S02, S03, S04, S19]
+related: []
+publication: { status: approved-public, demo: none }

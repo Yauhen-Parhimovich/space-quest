@@ -1,13 +1,12 @@
-import * as v from 'valibot'
-import { describe, expect, it } from 'vitest'
-
 import {
   CaseStudyIdSchema,
   CompetencyIdSchema,
   LabExperimentIdSchema,
   SectorIdSchema,
   SolutionIdSchema,
-} from './index.ts'
+} from '.'
+import * as v from 'valibot'
+import { describe, expect, it } from 'vitest'
 
 const accepts = (schema: v.GenericSchema, value: unknown) => v.is(schema, value)
 

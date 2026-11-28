@@ -1,0 +1,1530 @@
+{
+  "locale": "ru",
+  "profile": {
+    "name": "Евгений Пархимович",
+    "role": "Senior Frontend Engineer",
+    "headline": "Превращаю сложные бизнес-правила в понятные и развиваемые интерфейсы.",
+    "summary": "Frontend-инженер с пятью годами коммерческого опыта, специализирующийся на Vue 3, TypeScript и сложных продуктовых системах. Самостоятельно ведёт frontend-часть нескольких бизнес-критичных приложений, проектирует модели данных, многоэтапные конфигураторы и интеграционные слои, модернизирует legacy и развивает переиспользуемые инженерные решения.",
+    "principles": [
+      "Данные и бизнес-правила — прежде представления; транспортный контракт меняется независимо от модели интерфейса.",
+      "Явные преобразования между моделями и типизированные контракты.",
+      "Модульная декомпозиция по сущностям; переиспользование там, где действительно повторяется поведение.",
+      "Инкрементальная модернизация работающего продукта вместо одномоментной замены.",
+      "Честное отношение к техническому долгу — строгая типизация и ручной QA не заменяют автотесты и мониторинг."
+    ],
+    "contacts": [],
+    "publication": {
+      "status": "approved-public",
+      "demo": "none"
+    }
+  },
+  "experiences": [
+    {
+      "id": "mindtech-development",
+      "organization": "Mindtech Development",
+      "role": "Frontend-разработчик",
+      "period": {
+        "start": "2022-12"
+      },
+      "responsibilities": [
+        "Самостоятельно веду frontend нескольких внутренних продуктов — back-office для настройки сложных кампаний и соревнований.",
+        "Проектирую модели данных, многошаговые конфигураторы и интеграционные слои на Vue 3 и TypeScript.",
+        "Модернизировал действующие продукты — Vue 2 → Vue 3 и TypeScript, переход на Pinia и Vite.",
+        "Создавал переиспользуемые модули и компоненты, которыми пользуются приложения нескольких команд.",
+        "Регулярно ревьюю код смежных команд, помогаю коллегам с архитектурой и стандартами."
+      ],
+      "caseIds": [
+        "G-01",
+        "G-02",
+        "G-03",
+        "G-04",
+        "G-05",
+        "G-06"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "webcost",
+      "organization": "Webcost",
+      "role": "Frontend-разработчик",
+      "period": {
+        "start": "2022-05",
+        "end": "2022-12"
+      },
+      "responsibilities": [
+        "Доработка формы отчётности в мобильном приложении на Ionic.",
+        "Две страницы legacy-приложения на jQuery."
+      ],
+      "caseIds": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "success-craft",
+      "organization": "Success Craft",
+      "role": "Frontend-разработчик",
+      "period": {
+        "start": "2021-11",
+        "end": "2022-05"
+      },
+      "responsibilities": [
+        "Первая работа с Ionic и Angular — экран входа с проверкой, базовая навигация, начало личного кабинета.",
+        "Временно поддерживал существующий Vue-сервис — новая страница, обновление header и footer.",
+        "Небольшой интерфейс с таблицей данных из API и модальным окном деталей."
+      ],
+      "caseIds": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    }
+  ],
+  "caseStudies": [
+    {
+      "id": "G-01",
+      "slug": "api-independence",
+      "kind": "engineering",
+      "label": "API Independence",
+      "title": "Один интерфейс, разные API",
+      "summary": "Как явные модели и маппинг помогают локализовать изменения контрактов.",
+      "stack": [
+        "Vue 3",
+        "TypeScript",
+        "Pinia",
+        "Zod"
+      ],
+      "brief": {
+        "problem": "Backend-контракт далеко не всегда совпадает с тем, как пользователю удобно редактировать данные, а API меняется вместе с продуктом.",
+        "decision": "Разделить транспортные, внутренние и презентационные модели и связать их именованными мапперами.",
+        "outcome": "Когда формат ответа изменился, правки ограничились DTO и маппером — модель строк таблицы осталась прежней."
+      },
+      "engineering": {
+        "context": "Сложные back-office-продукты с вложенными DTO, перечислениями и справочниками. Мапперы преобразуют входящие данные в доменную модель, форму и view/preview, отдельный исходящий маппер собирает запрос.",
+        "tradeoffs": [
+          "В отдельных местах DTO используются напрямую, а мапперы зависят от справочников — это компромисс, а не полная изоляция.",
+          "Подход уменьшает связанность, но не защищает от смысловых изменений требований.",
+          "Альтернативы — кодогенерация из OpenAPI, трансформации Zod, чистые мапперы с явными аргументами."
+        ],
+        "claims": [
+          {
+            "statement": "Изменение формата ответа потребовало правок только в DTO и маппере.",
+            "status": "approved-public"
+          },
+          {
+            "statement": "Разработка интерфейса до готовности API. TODO(content) — конкретный пример (KB J.1 №3).",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L01",
+          "L03",
+          "L12"
+        ],
+        "sectorId": "forge"
+      },
+      "competencyIds": [
+        "data-modeling",
+        "api-contracts",
+        "typescript"
+      ],
+      "solutionIds": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S19"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "G-02",
+      "slug": "complex-configuration",
+      "kind": "engineering",
+      "label": "Complex Configuration",
+      "title": "Многошаговые формы и доменные правила",
+      "summary": "Как организовать сложную форму с десятками взаимозависимых параметров и безопасными сценариями редактирования.",
+      "stack": [
+        "Vue 3",
+        "TypeScript",
+        "Pinia",
+        "Element Plus"
+      ],
+      "brief": {
+        "problem": "В конфигураторе изменение одного параметра влияет на допустимые значения других полей и даже на доступность шагов.",
+        "decision": "Разделить модели формы, правила, состояние и представление; валидировать каждый шаг и контролировать переходы.",
+        "outcome": "Многошаговая форма с сотней взаимозависимых полей поддерживает создание, редактирование, копирование и предпросмотр."
+      },
+      "engineering": {
+        "context": "Условные шаги, правила по динамическим путям, межстрочные инварианты, права и статусы, сброс несовместимых веток, подтверждение ухода, переопределения для сегментов и предпросмотр итоговой конфигурации.",
+        "tradeoffs": [
+          "Шаги остаются смонтированными, а часть правил живёт в actions и computed — это упрощает переходы, но расходует ресурсы.",
+          "Глобальный стор формы требует ручного сброса; в новых формах используется локальная композиция State / Getters / Actions.",
+          "Альтернативы — state machine, schema-формы, отдельный маршрут на шаг."
+        ],
+        "claims": [
+          {
+            "statement": "Пошаговая валидация, условные шаги и сценарии create / edit / copy / defaults.",
+            "status": "approved-public"
+          },
+          {
+            "statement": "Отсутствие ошибок и полная автоматическая проверка бизнес-правил не заявляются.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L09",
+          "L10"
+        ],
+        "sectorId": "forge"
+      },
+      "competencyIds": [
+        "complex-rules",
+        "vue",
+        "pinia-vuex",
+        "typescript"
+      ],
+      "solutionIds": [
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S12"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "G-03",
+      "slug": "metadata-driven-ui",
+      "kind": "engineering",
+      "label": "Metadata-driven UI",
+      "title": "Расширяемая конфигурация полей",
+      "summary": "Интерфейс, который интерпретирует серверные метаданные вместо жёстко заданных форм.",
+      "stack": [
+        "Vue 3",
+        "TypeScript"
+      ],
+      "brief": {
+        "problem": "У разных интеграций разные параметры, типы и ограничения — отдельный компонент под каждую не масштабируется.",
+        "decision": "Backend описывает поля, варианты, валидаторы и зависимые значения, frontend отображает поддерживаемые типы и применяет правила.",
+        "outcome": "Новые конфигурации подключаются без изменения UI, если укладываются в поддерживаемый набор типов."
+      },
+      "engineering": {
+        "context": "Сырые перечисления API превращаются в доменные, типизированные аксессоры работают поверх defineModel, правила применяются по динамическим путям, варианты зависят от выбранных значений.",
+        "tradeoffs": [
+          "Новый тип поля всё равно требует расширить сам механизм.",
+          "Exhaustive-проверка на этапе компиляции не равна runtime-проверке неизвестных значений.",
+          "Есть риск гонок запросов и зависимость мапперов от глобального состояния.",
+          "Альтернативы — JSON Schema, FormKit, registry-driven renderer."
+        ],
+        "claims": [
+          {
+            "statement": "Конфигурационный механизм без индивидуального hardcode для поддерживаемых типов полей.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L01",
+          "L02"
+        ],
+        "sectorId": "forge"
+      },
+      "competencyIds": [
+        "ui-components",
+        "typescript",
+        "complex-rules"
+      ],
+      "solutionIds": [
+        "S04",
+        "S06",
+        "S07"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "G-04",
+      "slug": "legacy-evolution",
+      "kind": "engineering",
+      "label": "Legacy Evolution",
+      "title": "Постепенная модернизация работающего продукта",
+      "summary": "От Vue 2 и JavaScript к Vue 3 и TypeScript без одномоментной замены всей системы.",
+      "stack": [
+        "Vue 2",
+        "Vue 3",
+        "TypeScript",
+        "Vuex",
+        "Pinia",
+        "Webpack",
+        "Vite"
+      ],
+      "brief": {
+        "problem": "Крупный продукт на Vue 2 и JavaScript нужно было модернизировать, не останавливая развитие функциональности.",
+        "decision": "Мигрировать постранично — Vue 3, TypeScript, Pinia, затем Vite — с переходными адаптерами и временным сосуществованием старого и нового.",
+        "outcome": "Продукт переведён на Vue 3 и TypeScript, Vuex удалён; ещё в двух приложениях сборка перешла на Vite."
+      },
+      "engineering": {
+        "context": "Миграция шла параллельно с развитием модулей и проверялась type-check, линтингом и ручным QA. Отдельный пример — runtime-переключатель форматов контракта для ранней проверки новой версии.",
+        "tradeoffs": [
+          "Рефакторинги получались крупными; сегодня я дробил бы их на небольшие merge requests и добавлял автотесты.",
+          "Ускорение, снижение дефектов или нулевой простой не заявляются — таких измерений нет."
+        ],
+        "claims": [
+          {
+            "statement": "Лично выполненная миграция Vue 2 → Vue 3 с переходом на TypeScript и Pinia.",
+            "status": "approved-public"
+          },
+          {
+            "statement": "Две миграции сборки с vue-cli / Webpack на Vite.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L07",
+          "L12"
+        ],
+        "sectorId": "chronos"
+      },
+      "competencyIds": [
+        "legacy-modernization",
+        "vue",
+        "typescript",
+        "pinia-vuex",
+        "vite-webpack"
+      ],
+      "solutionIds": [
+        "S16",
+        "S17",
+        "S18"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "G-05",
+      "slug": "shared-engineering",
+      "kind": "engineering",
+      "label": "Shared Engineering",
+      "title": "Влияние через переиспользование и ревью",
+      "summary": "Инженерные решения, которые используются за пределами одного приложения.",
+      "stack": [
+        "Vue 3",
+        "TypeScript",
+        "Web Components",
+        "single-spa"
+      ],
+      "brief": {
+        "problem": "Одни и те же задачи — даты, общие элементы интерфейса, интеграция в платформу — решались в разных приложениях по-разному.",
+        "decision": "Выносить повторяющееся поведение в переиспользуемые компоненты, composables и модули, распространять конвенции через ревью и стартовый шаблон.",
+        "outcome": "Модули используются приложениями нескольких команд, часть решений вошла в общий стартовый шаблон; регулярное кросс-командное ревью."
+      },
+      "engineering": {
+        "context": "Первоначальная версия модуля дат, framework-agnostic Web Component на Custom Elements и Shadow DOM, переиспользуемые UI-обёртки и typed URL-фильтры. Это совместная работа — платформу и финальный API части пакетов развивали коллеги.",
+        "tradeoffs": [
+          "Часть решений распространялась копированием, а не общим пакетом, — это приводит к расхождению версий.",
+          "Стратегия выделения общей библиотеки — предложение для песочницы, а не реализованный факт."
+        ],
+        "claims": [
+          {
+            "statement": "Модули используются приложениями нескольких команд.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L04",
+          "L05",
+          "L06",
+          "L08"
+        ],
+        "sectorId": "helix"
+      },
+      "competencyIds": [
+        "engineering-standards",
+        "web-components-file-api",
+        "code-review-mentoring",
+        "ui-components"
+      ],
+      "solutionIds": [
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S22",
+        "S23"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "G-06",
+      "slug": "product-generations",
+      "kind": "engineering",
+      "label": "Product Generations",
+      "title": "Развитие системы соревнований",
+      "summary": "Несколько поколений сложного продукта — архитектура, доменный слой, перенос проверенных модулей.",
+      "stack": [
+        "Vue 3",
+        "TypeScript",
+        "Pinia"
+      ],
+      "brief": {
+        "problem": "Второму поколению системы соревнований понадобился новый backend, но часть модулей уже решала нужные бизнес-задачи.",
+        "decision": "Не переписывать всё автоматически — сохранить и адаптировать проверенные модули, переработать доменную модель и новые интеграции.",
+        "outcome": "Функциональный код нового поколения реализован мной и прошёл несколько релизов; стартовый инфраструктурный шаблон предоставил коллега."
+      },
+      "engineering": {
+        "context": "Квалификация условий в доменном слое, иерархический селектор событий, правила начисления баллов, диапазоны наград и зависимые конфигурации на локальных form composables.",
+        "tradeoffs": [
+          "Переиспользование модулей между поколениями — факт, но не измеренная экономия времени.",
+          "Общие модули постепенно расходятся; альтернатива — общий доменный пакет с тестами."
+        ],
+        "claims": [
+          {
+            "statement": "Функциональный код нового поколения продукта реализован мной.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [
+          "L03",
+          "L10"
+        ],
+        "sectorId": "forge"
+      },
+      "competencyIds": [
+        "ownership",
+        "hierarchies-identity",
+        "pinia-vuex",
+        "modularity",
+        "typescript"
+      ],
+      "solutionIds": [
+        "S01",
+        "S08",
+        "S09",
+        "S10",
+        "S12",
+        "S17"
+      ],
+      "related": [],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "H-01",
+      "slug": "barry",
+      "kind": "independent",
+      "label": "BARRY",
+      "title": "Персональный инструмент обучения",
+      "summary": "Продукт, выросший из собственной потребности, — от требований до итеративного улучшения UX.",
+      "stack": [
+        "TODO(content)"
+      ],
+      "brief": {
+        "problem": "Нужен был удобный инструмент для собственного обучения и развития.",
+        "decision": "Сформулировать требования из личной потребности и развивать продукт итерациями с помощью ИИ.",
+        "outcome": "TODO(content) — актуальная версия и работающие сценарии (KB J.1 №2)."
+      },
+      "engineering": {
+        "context": "Разработка с помощью ИИ — постановка требований, выбор пользовательских сценариев и приёмка итераций. TODO(content) — архитектура и личный вклад в код.",
+        "tradeoffs": [],
+        "claims": []
+      },
+      "explore": {
+        "labIds": [],
+        "sectorId": "forge"
+      },
+      "competencyIds": [],
+      "solutionIds": [],
+      "projectId": "barry",
+      "related": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "H-02",
+      "slug": "client-booking",
+      "kind": "independent",
+      "label": "Client Booking",
+      "title": "Сайт и онлайн-запись для мастера",
+      "summary": "Цифровой сервис для реального частного специалиста — услуги, портфолио и запись клиентов.",
+      "stack": [
+        "TODO(content)"
+      ],
+      "brief": {
+        "problem": "Частному специалисту нужен был сайт с демонстрацией услуг и онлайн-записью.",
+        "decision": "Спроектировать пользовательский путь от выбора услуги до записи и реализовать его с помощью ИИ.",
+        "outcome": "TODO(content) — статус запуска и работающие функции (KB J.1 №2)."
+      },
+      "engineering": {
+        "context": "Постановка задачи, разработка с ИИ, итерации дизайна и продукта. TODO(content) — стек и устройство записи.",
+        "tradeoffs": [],
+        "claims": []
+      },
+      "explore": {
+        "labIds": [],
+        "sectorId": "forge"
+      },
+      "competencyIds": [],
+      "solutionIds": [],
+      "projectId": "client-booking",
+      "related": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "H-03",
+      "slug": "family-screen-time",
+      "kind": "independent",
+      "label": "Family Screen Time",
+      "title": "Экранное время детей",
+      "summary": "Продуктовое исследование и прототип приложения для управления экранным временем детей.",
+      "stack": [
+        "TODO(content)"
+      ],
+      "brief": {
+        "problem": "Родителям нужен понятный способ ограничивать экранное время детей.",
+        "decision": "Исследовать потребность аудитории и собрать прототип с помощью ИИ.",
+        "outcome": "TODO(content) — что реализовано и на какой платформе (KB J.1 №2)."
+      },
+      "engineering": {
+        "context": "Формулирование потребности, идея продукта и исследование аудитории. Прототип интерфейса не означает системный контроль на уровне ОС.",
+        "tradeoffs": [],
+        "claims": []
+      },
+      "explore": {
+        "labIds": [],
+        "sectorId": "forge"
+      },
+      "competencyIds": [],
+      "solutionIds": [],
+      "projectId": "family-screen-time",
+      "related": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "H-04",
+      "slug": "dev-quest",
+      "kind": "independent",
+      "label": "Dev Quest 2.0",
+      "title": "Портфолио и вселенная на общих данных",
+      "summary": "Два независимых приложения — профессиональное портфолио и интерактивная sci-fi вселенная — на одном типизированном источнике данных.",
+      "stack": [
+        "Vue 3",
+        "TypeScript",
+        "Nuxt",
+        "Vite",
+        "Valibot"
+      ],
+      "brief": {
+        "problem": "Портфолио должно быть быстрым и понятным рекрутеру, а интерактивная вселенная — не мешать ему и не тянуть 3D в основной сайт.",
+        "decision": "Разделить приложения, связать их общими типизированными контрактами данных и вынести 3D-слой в отдельный заменяемый модуль.",
+        "outcome": "Проект в разработке — сайт, который вы читаете, создаётся по этому плану."
+      },
+      "engineering": {
+        "context": "Контент проходит валидацию схем, проверку ссылочной целостности и публикационный фильтр на этапе сборки; в бандл попадают только разрешённые к публикации сведения.",
+        "tradeoffs": [
+          "3D-слой — отдельный модуль с контрактом; экспертиза в WebGL и Three.js не заявляется."
+        ],
+        "claims": [
+          {
+            "statement": "Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.",
+            "status": "approved-public"
+          }
+        ]
+      },
+      "explore": {
+        "labIds": [],
+        "sectorId": "nexus"
+      },
+      "competencyIds": [
+        "modularity",
+        "typescript",
+        "vue",
+        "testing"
+      ],
+      "solutionIds": [],
+      "projectId": "dev-quest",
+      "related": [],
+      "publication": {
+        "status": "planned",
+        "demo": "none"
+      }
+    }
+  ],
+  "solutions": [
+    {
+      "id": "S01",
+      "title": "Модели данных и адаптация API",
+      "summary": "Request/Response DTO отделены от доменных, form- и view-моделей; именованные мапперы преобразуют вложенные структуры, перечисления, даты и флаги. Контракт может меняться, пока модель потребителя остаётся стабильной.",
+      "competencyIds": [
+        "data-modeling",
+        "api-contracts",
+        "typescript"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S02",
+      "title": "Параллельная разработка до готовности API",
+      "summary": "Модель интерфейса строится по бизнес-требованиям, транспорт подключается позже через адаптер. Не защищает от смысловых изменений требований.",
+      "competencyIds": [
+        "data-modeling",
+        "api-contracts"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S03",
+      "title": "Единый результат HTTP-запроса",
+      "summary": "Клиент не бросает исключений и возвращает { success, data, error }; ошибки и истёкшая авторизация обрабатываются централизованно. Смена HTTP-библиотеки не затронула точки вызова.",
+      "competencyIds": [
+        "api-contracts",
+        "typescript",
+        "system-design"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S04",
+      "title": "Строгий TypeScript",
+      "summary": "Strict-режим, generics, mapped и indexed types, type guards, exhaustive-проверки через never, минимум приведений типов. Компилятор — инструмент безопасных изменений, но не замена runtime-проверкам.",
+      "competencyIds": [
+        "typescript"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S05",
+      "title": "Многошаговая форма",
+      "summary": "Шаги со своими валидаторами, контроль переходов, условные шаги и подтверждение ухода; сценарии создания, редактирования, копирования и значений по умолчанию.",
+      "competencyIds": [
+        "complex-rules",
+        "vue",
+        "pinia-vuex"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S06",
+      "title": "Интерфейс на серверных метаданных",
+      "summary": "Backend описывает типы полей, правила, варианты и зависимые значения; типизированный рендерер отображает поддерживаемые типы. Новый тип поля по-прежнему требует расширить механизм.",
+      "competencyIds": [
+        "ui-components",
+        "typescript",
+        "complex-rules"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S07",
+      "title": "Динамическая валидация и инварианты",
+      "summary": "Правила вычисляются из состояния формы; межполевые и межстрочные проверки — уникальность порогов, min ≤ max, сумма весов. Серверная валидация остаётся обязательной.",
+      "competencyIds": [
+        "complex-rules",
+        "typescript"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S08",
+      "title": "Наложение настроек и семантика копирования",
+      "summary": "Базовая конфигурация плюс разрешённые переопределения для сегментов, явная очистка полей при копировании и предпросмотр итогового результата.",
+      "competencyIds": [
+        "complex-rules",
+        "data-modeling"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S09",
+      "title": "Локальное состояние формы",
+      "summary": "Composables со State / Getters / Actions на экземпляр формы вместо глобального стора и фабрики начального состояния — меньше зависимости от ручного сброса.",
+      "competencyIds": [
+        "pinia-vuex",
+        "vue"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S10",
+      "title": "Иерархический селектор",
+      "summary": "Ленивая загрузка многоуровневого дерева, сброс потомков, блокировка конфликтующих выборов и фильтрация. Переиспользуется в нескольких продуктах; защита от гонок запросов — следующий шаг.",
+      "competencyIds": [
+        "hierarchies-identity",
+        "ui-components",
+        "async-concurrency"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S11",
+      "title": "URL как источник состояния списков",
+      "summary": "Типизированный разбор и сериализация параметров запроса; фильтры и пагинация сохраняются в ссылке, смена сортировки сбрасывает страницу.",
+      "competencyIds": [
+        "system-design",
+        "typescript"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S12",
+      "title": "Модульность и стандартизация",
+      "summary": "Модули по сущностям со слоями api / store / components / views, единые правила именования и декомпозиции, применяемые в нескольких приложениях.",
+      "competencyIds": [
+        "modularity",
+        "engineering-standards"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S13",
+      "title": "Переиспользуемые UI-блоки",
+      "summary": "Обёртки над UI-библиотекой, поиск с debounce, пагинация, денежные поля, модальные и навигационные composables. Часть перенесена между продуктами копированием — честный компромисс вместо общего пакета.",
+      "competencyIds": [
+        "ui-components",
+        "vue"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S14",
+      "title": "Общая инфраструктура",
+      "summary": "Первоначальная версия модуля работы с датами и framework-agnostic Web Component; оба используются приложениями нескольких команд. Дальнейший API модуля дат развивал коллега.",
+      "competencyIds": [
+        "web-components-file-api",
+        "engineering-standards"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S15",
+      "title": "Микрофронтенды",
+      "summary": "Интеграция своих приложений в микрофронтенд-платформу на single-spa — автономный и встроенный режимы, жизненный цикл, небольшой вклад в навигацию оболочки. Сама платформа — не моя разработка.",
+      "competencyIds": [
+        "system-design",
+        "react"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S16",
+      "title": "Инкрементальная миграция Vue 2 → Vue 3 и TypeScript",
+      "summary": "Постраничная миграция крупного продукта, временное сосуществование Vuex и Pinia, затем удаление Vuex; новые возможности развивались параллельно.",
+      "competencyIds": [
+        "legacy-modernization",
+        "vue",
+        "typescript",
+        "pinia-vuex"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S17",
+      "title": "Переход сборки на Vite",
+      "summary": "Миграция двух приложений с vue-cli / Webpack на Vite с адаптацией к существующей микрофронтенд-платформе и последующими обновлениями тулчейна.",
+      "competencyIds": [
+        "vite-webpack",
+        "legacy-modernization"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S18",
+      "title": "Поэтапная миграция контракта",
+      "summary": "Runtime-переключатель между двумя форматами payload позволил проверять новую версию контракта до окончательного перехода. Цена — условные ветки в мапперах до удаления старого формата.",
+      "competencyIds": [
+        "api-contracts",
+        "legacy-modernization"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S19",
+      "title": "Runtime-валидация схем",
+      "summary": "Schema-first подход на Zod в одном из приложений — типы выводятся из схем, подробная диагностика в разработке и структурированный лог в продакшене. Неблокирующая проверка не гарантирует корректность данных.",
+      "competencyIds": [
+        "api-contracts",
+        "typescript",
+        "observability-performance-security"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S20",
+      "title": "Идентичность записей",
+      "summary": "Записи по датам переиспользуются при изменении периода, массовое копирование сохраняет идентификаторы — настройки и семантика обновления не теряются.",
+      "competencyIds": [
+        "hierarchies-identity",
+        "data-modeling"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S21",
+      "title": "Инструменты поддержки и импорта",
+      "summary": "Диагностические экраны для поддержки и импорт файлов XLSX с валидацией перед массовыми операциями.",
+      "competencyIds": [
+        "web-components-file-api",
+        "javascript"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S22",
+      "title": "Техническое лидерство и качество",
+      "summary": "Обязательное ревью, линтинг без предупреждений, проверка типов, pre-commit, проектные правила и регулярное кросс-командное ревью. Автотестов и формальных ADR пока не хватает.",
+      "competencyIds": [
+        "code-review-mentoring",
+        "engineering-standards",
+        "ownership"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "S23",
+      "title": "Разработка с ИИ",
+      "summary": "Проектные правила для ИИ-ассистентов, локальное AI-ревью и Claude Code в работе; результат всегда проверяет человек. Скорость не измерялась.",
+      "competencyIds": [
+        "engineering-standards"
+      ],
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    }
+  ],
+  "competencyAreas": [
+    {
+      "id": "architecture",
+      "label": "Архитектура"
+    },
+    {
+      "id": "domain",
+      "label": "Доменная логика"
+    },
+    {
+      "id": "api",
+      "label": "API и интеграция"
+    },
+    {
+      "id": "languages",
+      "label": "Языки"
+    },
+    {
+      "id": "frameworks",
+      "label": "Фреймворки"
+    },
+    {
+      "id": "state",
+      "label": "Управление состоянием"
+    },
+    {
+      "id": "ui",
+      "label": "Интерфейсы"
+    },
+    {
+      "id": "browser",
+      "label": "Браузерные API"
+    },
+    {
+      "id": "tooling",
+      "label": "Сборка и инструменты"
+    },
+    {
+      "id": "modernization",
+      "label": "Модернизация"
+    },
+    {
+      "id": "dx",
+      "label": "Инженерные стандарты"
+    },
+    {
+      "id": "leadership",
+      "label": "Лидерство"
+    },
+    {
+      "id": "delivery",
+      "label": "Поставка"
+    },
+    {
+      "id": "quality",
+      "label": "Качество"
+    },
+    {
+      "id": "backend",
+      "label": "Backend и инфраструктура"
+    },
+    {
+      "id": "graphics",
+      "label": "3D и графика"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "data-modeling",
+      "area": "architecture",
+      "depth": "core",
+      "label": "Модели данных",
+      "summary": "Разделение транспортных DTO, доменных, form- и view-моделей с явным маппингом между ними.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "modularity",
+      "area": "architecture",
+      "depth": "core",
+      "label": "Модульность",
+      "summary": "Декомпозиция по сущностям и слоям, направления зависимостей, эволюция структуры действующих приложений.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "system-design",
+      "area": "architecture",
+      "depth": "working",
+      "label": "Проектирование SPA",
+      "summary": "Интеграция и жизненный цикл SPA внутри существующей платформы; проектирование самой платформы — не мой опыт.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "complex-rules",
+      "area": "domain",
+      "depth": "core",
+      "label": "Сложные бизнес-правила",
+      "summary": "Динамические конфигураторы, условные шаги и действия, межполевые и межстрочные инварианты.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "hierarchies-identity",
+      "area": "domain",
+      "depth": "working",
+      "label": "Иерархии и идентичность записей",
+      "summary": "Деревья выбора с ленивой загрузкой, календарные записи, дедупликация, семантика create и update.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "api-contracts",
+      "area": "api",
+      "depth": "core",
+      "label": "API-контракты",
+      "summary": "Типизированный транспорт, DTO и мапперы, единый результат запроса, поэтапная миграция версий контракта.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "async-concurrency",
+      "area": "api",
+      "depth": "growth",
+      "label": "Асинхронная конкурентность",
+      "summary": "Базовая асинхронная практика есть; гонки запросов, request-id и отмена — зона развития.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "typescript",
+      "area": "languages",
+      "depth": "core",
+      "label": "TypeScript",
+      "summary": "Generics, type guards, mapped и indexed types, exhaustive-проверки через never, строгий режим без any.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "javascript",
+      "area": "languages",
+      "depth": "core",
+      "label": "JavaScript",
+      "summary": "Преобразование данных, асинхронность, коллекции, DOM API в прикладных задачах.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "vue",
+      "area": "frameworks",
+      "depth": "core",
+      "label": "Vue 3 / Vue 2",
+      "summary": "Composition API, defineModel, provide/inject, router guards, реактивность и миграция с Vue 2.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "react",
+      "area": "frameworks",
+      "depth": "additional",
+      "label": "React",
+      "summary": "Небольшой вклад в React-оболочку микрофронтенд-платформы и учебная практика.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "angular-ionic-jquery",
+      "area": "frameworks",
+      "depth": "additional",
+      "label": "Angular, Ionic, jQuery",
+      "summary": "Задачи в ранних коммерческих проектах.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "pinia-vuex",
+      "area": "state",
+      "depth": "core",
+      "label": "Pinia / Vuex",
+      "summary": "Декомпозиция сторов, фабрики начального состояния, выбор между глобальным и локальным состоянием формы.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "ui-components",
+      "area": "ui",
+      "depth": "working",
+      "label": "UI-компоненты",
+      "summary": "Обёртки над UI-библиотекой, динамические поля, селекторы, таблицы и формы.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "html-css",
+      "area": "ui",
+      "depth": "working",
+      "label": "HTML / CSS / SCSS",
+      "summary": "Адаптивная вёрстка, компонентные стили, работа с UI-библиотеками.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "web-components-file-api",
+      "area": "browser",
+      "depth": "working",
+      "label": "Web Components и File API",
+      "summary": "Custom Elements, Shadow DOM, события; чтение и разбор файлов через FileReader и ArrayBuffer.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "vite-webpack",
+      "area": "tooling",
+      "depth": "working",
+      "label": "Vite / Webpack",
+      "summary": "Миграции с vue-cli и Webpack на Vite, обновления тулчейна; оптимизация бандла — не моя специализация.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "legacy-modernization",
+      "area": "modernization",
+      "depth": "core",
+      "label": "Модернизация legacy",
+      "summary": "Инкрементальная миграция, переписывание доменного слоя, поэтапные переключатели вместо одномоментной замены.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "engineering-standards",
+      "area": "dx",
+      "depth": "working",
+      "label": "Стандарты и общие решения",
+      "summary": "Линтинг, строгий TypeScript, конвенции, вклад в стартовый шаблон, переиспользуемые компоненты.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "ownership",
+      "area": "leadership",
+      "depth": "core",
+      "label": "Техническое владение",
+      "summary": "Самостоятельно веду frontend нескольких продуктов — архитектура, планы, релизы, работа с долгом.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "code-review-mentoring",
+      "area": "leadership",
+      "depth": "working",
+      "label": "Ревью и наставничество",
+      "summary": "Регулярное кросс-командное ревью, консультации и помощь в адаптации; без найма и прямого управления людьми.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "git-release-qa",
+      "area": "delivery",
+      "depth": "working",
+      "label": "Git, релизы, QA",
+      "summary": "Ветки и merge requests с обязательным approve, окружения DEV / RC / PROD, работа с ручным QA.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "testing",
+      "area": "quality",
+      "depth": "growth",
+      "label": "Автотесты",
+      "summary": "Коммерческого опыта автотестов почти нет; развиваю на Vitest и Playwright в собственных проектах.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "observability-performance-security",
+      "area": "quality",
+      "depth": "growth",
+      "label": "Наблюдаемость, производительность, безопасность",
+      "summary": "Отдельные практики — debounce, ленивая загрузка, права маршрутов, runtime-диагностика контрактов; зрелого мониторинга нет.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "backend-devops",
+      "area": "backend",
+      "depth": "growth",
+      "label": "Backend, БД, CI/CD",
+      "summary": "Минимальный опыт; не позиционирую себя как full-stack или DevOps-инженера.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "webgl-three",
+      "area": "graphics",
+      "depth": "growth",
+      "label": "WebGL / Three.js",
+      "summary": "Подтверждённой экспертизы нет; в Dev Quest 3D-слой — отдельный заменяемый модуль с типизированным контрактом.",
+      "publication": {
+        "status": "approved-public",
+        "demo": "none"
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "L01",
+      "slug": "contract-drift",
+      "title": "Contract Drift / Zod",
+      "summary": "Валидный и повреждённый payload, режим диагностики против блокировки, типы из схем.",
+      "track": "engineering",
+      "competencyIds": [
+        "api-contracts",
+        "typescript"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L02",
+      "slug": "async-race",
+      "title": "Async Race Lab",
+      "summary": "Искусственные задержки и устаревшие ответы; сравнение базового варианта с latest-wins и AbortController.",
+      "track": "engineering",
+      "competencyIds": [
+        "async-concurrency"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L03",
+      "slug": "mapper-round-trip",
+      "title": "Mapper Round-trip Testing",
+      "summary": "Чистые мапперы без глобального стора, fixtures и тесты нормализации на Vitest.",
+      "track": "engineering",
+      "competencyIds": [
+        "data-modeling",
+        "testing"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L04",
+      "slug": "url-state",
+      "title": "URL State Explorer",
+      "summary": "Deep link, типизированный разбор и сериализация, сброс страницы при сортировке, навигация назад и вперёд.",
+      "track": "engineering",
+      "competencyIds": [
+        "system-design",
+        "typescript"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L05",
+      "slug": "temporal-identity",
+      "title": "Temporal Identity",
+      "summary": "Смена периода календаря сохраняет пересекающиеся записи и их идентификаторы; переход на летнее время и граничные даты.",
+      "track": "engineering",
+      "competencyIds": [
+        "hierarchies-identity",
+        "testing"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L06",
+      "slug": "framework-agnostic-ui",
+      "title": "Framework-agnostic UI",
+      "summary": "Один Custom Element в двух host-приложениях — Shadow DOM, типизированные события, очистка при размонтировании.",
+      "track": "engineering",
+      "competencyIds": [
+        "web-components-file-api",
+        "ui-components"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L07",
+      "slug": "module-graph",
+      "title": "Module Dependency Graph",
+      "summary": "Синтетический граф с циклическими зависимостями и его рефакторинг к однонаправленным связям.",
+      "track": "engineering",
+      "competencyIds": [
+        "modularity"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L08",
+      "slug": "mini-mfe-shell",
+      "title": "Mini Microfrontend Shell",
+      "summary": "Учебная оболочка с mock-манифестом, mount / unmount и независимыми приложениями — не копия рабочей платформы.",
+      "track": "engineering",
+      "competencyIds": [
+        "system-design"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L09",
+      "slug": "matrix-invariants",
+      "title": "Matrix Invariant Editor",
+      "summary": "Уникальные пороги, сумма весов, min / max и ошибки строк с тестами на граничные случаи.",
+      "track": "engineering",
+      "competencyIds": [
+        "complex-rules",
+        "testing"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L10",
+      "slug": "form-state-scope",
+      "title": "Local vs Global Form State",
+      "summary": "Два экземпляра формы — ручной сброс глобального стора против локального composable, изолированные тесты.",
+      "track": "engineering",
+      "competencyIds": [
+        "pinia-vuex",
+        "vue"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L11",
+      "slug": "secure-text-rendering",
+      "title": "Secure Text Rendering",
+      "summary": "Учебный синтетический пример безопасного отображения пользовательского текста.",
+      "track": "engineering",
+      "competencyIds": [
+        "observability-performance-security"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    },
+    {
+      "id": "L12",
+      "slug": "migration-compatibility",
+      "title": "Migration Compatibility",
+      "summary": "Переключатель версий mock API, совместимость, fallback и удаление старого адаптера.",
+      "track": "engineering",
+      "competencyIds": [
+        "api-contracts",
+        "legacy-modernization"
+      ],
+      "publication": {
+        "status": "planned",
+        "demo": "synthetic"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "barry",
+      "title": "BARRY",
+      "summary": "Персональный инструмент обучения и развития, созданный с помощью ИИ. TODO(content) — актуальная версия, работающие сценарии и стек (KB J.1 №2).",
+      "links": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "client-booking",
+      "title": "Client Booking",
+      "summary": "Сайт и онлайн-запись для частного мастера, созданные с помощью ИИ. TODO(content) — статус запуска, ссылка и стек (KB J.1 №2).",
+      "links": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "family-screen-time",
+      "title": "Family Screen Time",
+      "summary": "Прототип приложения для управления экранным временем детей. TODO(content) — что реализовано и на какой платформе (KB J.1 №2).",
+      "links": [],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "none"
+      }
+    },
+    {
+      "id": "dev-quest",
+      "title": "Dev Quest 2.0",
+      "summary": "Профессиональное портфолио и отдельная интерактивная sci-fi вселенная на общих типизированных данных.",
+      "links": [],
+      "publication": {
+        "status": "planned",
+        "demo": "none"
+      }
+    }
+  ],
+  "sectors": [
+    {
+      "id": "forge",
+      "name": "FORGE",
+      "topic": "Engineering Missions",
+      "summary": "Каталог инженерных кейсов, архитектурных задач и связанных миссий.",
+      "professionalSection": "projects"
+    },
+    {
+      "id": "helix",
+      "name": "HELIX",
+      "topic": "Knowledge Network",
+      "summary": "Компетенции, доказательства и инженерные взаимосвязи.",
+      "professionalSection": "expertise"
+    },
+    {
+      "id": "chronos",
+      "name": "CHRONOS",
+      "topic": "Career Archive",
+      "summary": "Путь через сложные продукты, модернизацию и техническую ответственность.",
+      "professionalSection": "experience"
+    },
+    {
+      "id": "asterion",
+      "name": "ASTERION",
+      "topic": "Research Station",
+      "summary": "Engineering Lab и Creative Playground в едином исследовательском комплексе.",
+      "professionalSection": "lab"
+    },
+    {
+      "id": "nexus",
+      "name": "NEXUS",
+      "topic": "Identity Core",
+      "summary": "Профессиональный профиль, принципы и архитектура вселенной.",
+      "professionalSection": "about"
+    },
+    {
+      "id": "relay",
+      "name": "RELAY",
+      "topic": "Communication Array",
+      "summary": "Резюме и средства связи.",
+      "professionalSection": "contact"
+    },
+    {
+      "id": "echo",
+      "name": "ECHO",
+      "topic": "Signal",
+      "summary": "Слабый сигнал на краю карты. Игровой сектор без профессионального раздела."
+    }
+  ]
+}

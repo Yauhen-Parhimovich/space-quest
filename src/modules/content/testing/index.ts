@@ -4,30 +4,27 @@
  */
 import type * as v from 'valibot'
 
-import type {
-  CaseStudy,
-  Competency,
-  ContentBundle,
-  Experience,
-  LabExperiment,
-  Profile,
-  Project,
-  Sector,
-  Solution,
-} from '../index.ts'
-
-import { ContentBundleSchema } from '../bundle.ts'
 import {
   CaseStudySchema,
   CompetencySchema,
+  ContentBundleSchema,
   ExperienceSchema,
   LabExperimentSchema,
   ProfileSchema,
   ProjectSchema,
   SectorSchema,
   SolutionSchema,
-} from '../entities.ts'
-import { parseContent } from '../parse.ts'
+  type CaseStudy,
+  type Competency,
+  type ContentBundle,
+  type Experience,
+  type LabExperiment,
+  type Profile,
+  type Project,
+  type Sector,
+  type Solution,
+} from '../model'
+import { parseContent } from '../validation'
 
 const publication = { status: 'illustrative', demo: 'synthetic' } as const
 
@@ -64,6 +61,8 @@ export const createCompetency = (
 ): Competency =>
   parseContent(CompetencySchema, {
     id: 'fixture-competency',
+    area: 'architecture',
+    depth: 'core',
     label: 'Fixture competency',
     summary: 'Fixture summary',
     publication,
@@ -152,6 +151,7 @@ export const createContentBundle = (
     experiences: [createExperience()],
     caseStudies: [createCaseStudy()],
     solutions: [createSolution()],
+    competencyAreas: [{ id: 'architecture', label: 'Fixture area' }],
     competencies: [createCompetency()],
     labs: [createLabExperiment()],
     projects: [createProject()],
