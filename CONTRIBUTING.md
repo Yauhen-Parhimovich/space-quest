@@ -68,6 +68,9 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 | `npm run lint:fix`  | Autofix for all linters                                       |
 | `npm run format`    | Prettier                                                      |
 | `npm run typecheck` | `tsc` for root + every workspace                              |
+| `npm run test`      | Vitest unit and component tests                               |
+| `npm run test:e2e`  | Playwright end-to-end tests (run `npm run build` first)       |
+| `npm run build`     | Build every workspace                                         |
 | `npm run knip`      | Unused files, exports and dependencies                        |
 | `npm run check`     | Everything above — must pass before a merge request           |
 

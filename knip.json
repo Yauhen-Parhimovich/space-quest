@@ -4,6 +4,9 @@
     ".": {
       "entry": ["scripts/*.ts"],
       "project": ["scripts/**/*.ts"]
+    },
+    "apps/professional": {
+      "ignoreDependencies": ["vue", "vue-tsc"]
     }
   }
 }

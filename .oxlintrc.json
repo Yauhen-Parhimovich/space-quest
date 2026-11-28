@@ -23,13 +23,23 @@
   "rules": {
     "eqeqeq": ["error", "always"],
     "curly": ["error", "all"],
-    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "no-console": [
+      "error",
+      {
+        "allow": ["warn", "error"]
+      }
+    ],
     "no-debugger": "error",
     "no-alert": "error",
     "no-eval": "error",
     "no-implied-eval": "error",
     "no-new-func": "error",
-    "no-param-reassign": ["error", { "props": true }],
+    "no-param-reassign": [
+      "error",
+      {
+        "props": true
+      }
+    ],
     "no-nested-ternary": "error",
     "no-var": "error",
     "prefer-const": "error",
@@ -37,12 +47,19 @@
     "no-else-return": "error",
     "default-case-last": "error",
     "no-throw-literal": "error",
-
-    "typescript/no-explicit-any": ["error", { "fixToUnknown": false }],
+    "typescript/no-explicit-any": [
+      "error",
+      {
+        "fixToUnknown": false
+      }
+    ],
     "typescript/no-non-null-assertion": "error",
     "typescript/consistent-type-assertions": [
       "error",
-      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }
+      {
+        "assertionStyle": "as",
+        "objectLiteralTypeAssertions": "never"
+      }
     ],
     "typescript/no-unsafe-type-assertion": "error",
     "typescript/no-unsafe-argument": "error",
@@ -62,31 +79,48 @@
     "typescript/prefer-optional-chain": "error",
     "typescript/strict-boolean-expressions": [
       "error",
-      { "allowString": false, "allowNumber": false, "allowNullableObject": true }
+      {
+        "allowString": false,
+        "allowNumber": false,
+        "allowNullableObject": true
+      }
     ],
     "typescript/explicit-module-boundary-types": "error",
     "typescript/consistent-type-imports": [
       "error",
-      { "prefer": "type-imports", "fixStyle": "separate-type-imports" }
+      {
+        "prefer": "type-imports",
+        "fixStyle": "separate-type-imports"
+      }
     ],
     "typescript/no-import-type-side-effects": "error",
     "typescript/consistent-type-definitions": ["error", "interface"],
-    "typescript/array-type": ["error", { "default": "array-simple" }],
+    "typescript/array-type": [
+      "error",
+      {
+        "default": "array-simple"
+      }
+    ],
     "typescript/ban-ts-comment": [
       "error",
-      { "ts-expect-error": "allow-with-description", "ts-ignore": true, "ts-nocheck": true }
+      {
+        "ts-expect-error": "allow-with-description",
+        "ts-ignore": true,
+        "ts-nocheck": true
+      }
     ],
     "typescript/no-unused-vars": [
       "error",
-      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
     ],
-
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
     "import/no-self-import": "error",
     "import/first": "error",
     "import/no-default-export": "error",
-
     "unicorn/prefer-node-protocol": "error",
     "unicorn/no-null": "off",
     "unicorn/no-array-for-each": "error",
@@ -94,7 +128,6 @@
     "unicorn/prefer-includes": "error",
     "unicorn/throw-new-error": "error",
     "unicorn/no-useless-undefined": "error",
-
     "promise/no-return-wrap": "error",
     "promise/prefer-await-to-then": "error"
   },
@@ -116,7 +149,10 @@
     },
     {
       "files": ["scripts/**"],
-      "env": { "node": true, "browser": false },
+      "env": {
+        "node": true,
+        "browser": false
+      },
       "rules": {
         "no-console": "off"
       }
@@ -126,7 +162,99 @@
       "rules": {
         "typescript/no-non-null-assertion": "off"
       }
+    },
+    {
+      "files": ["apps/professional/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "three",
+                  "three/*",
+                  "@tresjs/*",
+                  "@dev-quest/renderer-*",
+                  "!@dev-quest/renderer-api"
+                ],
+                "message": "Professional must not load graphics modules or Three.js."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@dev-quest/*",
+                  "!@dev-quest/*-api",
+                  "!@dev-quest/content-contract",
+                  "!@dev-quest/design-tokens",
+                  "vue-router",
+                  "pinia"
+                ],
+                "message": "A module may import only its contract (*-api), design tokens and external libraries."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["contracts/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@dev-quest/*", "vue", "vue-router", "pinia"],
+                "message": "Contracts must stay dependency-free."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@dev-quest/*",
+                  "!@dev-quest/*-api",
+                  "!@dev-quest/content-contract",
+                  "vue",
+                  "vue-router",
+                  "pinia"
+                ],
+                "message": "Core is framework-agnostic and depends only on contracts."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/.output/**", "**/.nuxt/**", "**/coverage/**", "docs/**"]
+  "ignorePatterns": [
+    "**/.nuxt/**",
+    "**/.output/**",
+    "**/coverage/**",
+    "**/dist/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "docs/**"
+  ]
 }
