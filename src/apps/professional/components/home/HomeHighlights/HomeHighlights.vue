@@ -1,16 +1,16 @@
 <template>
-  <section class="home-highlights" :aria-label="t('home.highlights.label')">
+  <section class="home-highlights" :aria-label="labels.label">
     <dl class="home-highlights__list">
       <div class="home-highlights__item">
-        <dt class="home-highlights__caption">{{ t('home.highlights.yearsCaption') }}</dt>
+        <dt class="home-highlights__caption">{{ labels.yearsCaption }}</dt>
         <dd class="home-highlights__value dq-heading-sm">{{ years }}</dd>
       </div>
       <div class="home-highlights__item">
-        <dt class="home-highlights__caption">{{ t('home.highlights.stackCaption') }}</dt>
-        <dd class="home-highlights__value dq-heading-sm">{{ t('home.highlights.stackValue') }}</dd>
+        <dt class="home-highlights__caption">{{ labels.stackCaption }}</dt>
+        <dd class="home-highlights__value dq-heading-sm">{{ labels.stackValue }}</dd>
       </div>
       <div class="home-highlights__item">
-        <dt class="home-highlights__caption">{{ t('home.highlights.casesCaption') }}</dt>
+        <dt class="home-highlights__caption">{{ labels.casesCaption }}</dt>
         <dd class="home-highlights__value dq-heading-sm">{{ caseCount }}</dd>
       </div>
     </dl>
@@ -18,10 +18,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 /** Quick strip under the hero: numbers a recruiter scans first. Values come from content. */
 const { years, caseCount } = defineProps<{ years: number; caseCount: number }>();
 
 const { t } = useI18n();
+
+const labels = computed(() => ({
+  label: t('home.highlights.label'),
+  yearsCaption: t('home.highlights.yearsCaption'),
+  stackCaption: t('home.highlights.stackCaption'),
+  stackValue: t('home.highlights.stackValue'),
+  casesCaption: t('home.highlights.casesCaption'),
+}));
 </script>
 
 <style scoped>

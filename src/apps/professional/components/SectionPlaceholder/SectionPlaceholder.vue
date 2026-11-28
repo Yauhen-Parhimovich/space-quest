@@ -1,11 +1,11 @@
 <template>
   <section class="section-placeholder" aria-labelledby="section-placeholder-title">
-    <p class="dq-eyebrow">{{ t('site.mode') }} / {{ title }}</p>
+    <p class="dq-eyebrow">{{ labels.mode }} / {{ title }}</p>
     <h1 id="section-placeholder-title" class="dq-heading-lg">{{ title }}</h1>
-    <AppEmptyState :title="t('placeholder.title')" :description="t('placeholder.description')">
+    <AppEmptyState :title="labels.title" :description="labels.description">
       <template #action>
-        <ButtonLink :to="localePath('/')" :variant="ButtonVariant.SECONDARY">
-          {{ t('actions.toHome') }}
+        <ButtonLink :to="homePath" :variant="ButtonVariant.SECONDARY">
+          {{ labels.toHome }}
         </ButtonLink>
       </template>
     </AppEmptyState>
@@ -27,6 +27,14 @@ const { section } = defineProps<{ section: Section }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
 
+const labels = computed(() => ({
+  mode: t('site.mode'),
+  title: t('placeholder.title'),
+  description: t('placeholder.description'),
+  toHome: t('actions.toHome'),
+}));
+
+const homePath = computed(() => localePath('/'));
 const title = computed(() => t(`nav.${section}`));
 
 usePageSeo(title, () => t('placeholder.description'));

@@ -2,8 +2,7 @@
   <ol class="home-career" role="list">
     <li v-for="experience in experiences" :key="experience.id" class="home-career__item">
       <p class="home-career__period dq-mono">
-        {{ toYear(experience.period.start) }} —
-        {{ experience.period.end ? toYear(experience.period.end) : t('home.career.present') }}
+        {{ getPeriod(experience) }}
       </p>
       <h3 class="dq-title">{{ experience.organization }}</h3>
       <p class="home-career__role">{{ experience.role }}</p>
@@ -20,6 +19,12 @@ import type { Experience } from '@modules/content';
 const { experiences } = defineProps<{ experiences: Experience[] }>();
 
 const { t } = useI18n();
+
+/** `2019 — 2023`, or `2023 — now` for the current role. */
+function getPeriod({ period }: Experience): string {
+  const end = period.end === undefined ? t('home.career.present') : toYear(period.end);
+  return `${toYear(period.start)} — ${end}`;
+}
 </script>
 
 <style scoped>

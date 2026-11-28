@@ -24,7 +24,9 @@ test.describe('professional shell', () => {
     await nav.getByRole('link', { name: 'Проекты' }).click();
 
     await expect(page).toHaveURL(/\/projects$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Проекты' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Решения. Не лозунги.' }),
+    ).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Проекты' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -41,7 +43,9 @@ test.describe('professional shell', () => {
 
     await expect(page).toHaveURL(/\/en\/projects$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
-    await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Solutions. Not slogans.' }),
+    ).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/projects$/);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute(
       'href',

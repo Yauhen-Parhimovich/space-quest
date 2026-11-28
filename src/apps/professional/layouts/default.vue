@@ -1,14 +1,14 @@
 <template>
   <div class="shell">
-    <a class="shell__skip" href="#main">{{ t('site.skipLink') }}</a>
+    <a class="shell__skip" href="#main">{{ labels.skipLink }}</a>
     <div class="shell__rail">
-      <AppNavRail :items="railItems" :current-id="currentSection ?? ''" :label="t('nav.label')">
+      <AppNavRail :items="railItems" :current-id="railCurrentId" :label="labels.label">
         <template #brand>
-          <NuxtLink class="shell__brand" :to="getLocalizedPath(Section.HOME)">
+          <NuxtLink class="shell__brand" :to="homePath">
             <span class="shell__sigil" aria-hidden="true">⬡</span>
             <span class="shell__brand-text shell__collapsible">
               <span class="shell__brand-name">{{ profileName }}</span>
-              <span class="shell__brand-sub">{{ t('site.brandSub') }}</span>
+              <span class="shell__brand-sub">{{ labels.brandSub }}</span>
             </span>
           </NuxtLink>
         </template>
@@ -16,7 +16,7 @@
           <NuxtLink
             :class="linkClass"
             :to="item.href"
-            :aria-current="current ? 'page' : undefined"
+            :aria-current="getAriaCurrent(current)"
             :title="item.label"
           >
             <span class="shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
@@ -25,7 +25,7 @@
         </template>
         <template #footer>
           <AppButton class="shell__universe" :href="universeUrl" :variant="ButtonVariant.SECONDARY">
-            <span aria-hidden="true">✦</span> {{ t('actions.universe') }}
+            <span aria-hidden="true">✦</span> {{ labels.universe }}
           </AppButton>
         </template>
       </AppNavRail>
@@ -37,9 +37,9 @@
       </main>
       <div class="shell__footer">
         <AppFooter>
-          {{ t('footer.copyright', { year, name: profileName }) }}
+          {{ copyright }}
           <template #end>
-            <nav class="shell__footer-links" :aria-label="t('footer.links')">
+            <nav class="shell__footer-links" :aria-label="labels.links">
               <TextLink v-for="link in footerLinks" :key="link.section" :to="link.href">
                 {{ link.label }}
               </TextLink>
@@ -68,7 +68,18 @@ const { data: content } = await useContentBundle();
 
 const year = new Date().getFullYear();
 
+const labels = computed(() => ({
+  skipLink: t('site.skipLink'),
+  label: t('nav.label'),
+  brandSub: t('site.brandSub'),
+  universe: t('actions.universe'),
+  links: t('footer.links'),
+}));
+
 const profileName = computed(() => content.value?.profile.name ?? '');
+const copyright = computed(() => t('footer.copyright', { year, name: profileName.value }));
+const homePath = computed(() => getLocalizedPath(Section.HOME));
+const railCurrentId = computed(() => currentSection.value ?? '');
 
 const footerLinks = computed(() =>
   [Section.ABOUT, Section.RESUME, Section.CONTACT].map((section) => ({
@@ -77,6 +88,10 @@ const footerLinks = computed(() =>
     href: getLocalizedPath(section),
   })),
 );
+
+function getAriaCurrent(current: boolean): 'page' | undefined {
+  return current ? 'page' : undefined;
+}
 </script>
 
 <style scoped>

@@ -1,6 +1,6 @@
 <template>
   <NuxtLink v-slot="{ href, navigate }" custom :to="to">
-    <AppLink :href="href ?? to" @click="navigate"><slot /></AppLink>
+    <AppLink :href="getHref(href)" @click="navigate"><slot /></AppLink>
   </NuxtLink>
 </template>
 
@@ -14,4 +14,9 @@ const { to } = defineProps<{
 }>();
 
 defineSlots<{ default(): unknown }>();
+
+/** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
+function getHref(href: string | null | undefined): string {
+  return href ?? to;
+}
 </script>

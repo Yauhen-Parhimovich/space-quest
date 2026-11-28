@@ -3,7 +3,7 @@
     ref="dialog"
     class="app-dialog"
     :aria-labelledby="titleId"
-    :aria-describedby="description ? descriptionId : undefined"
+    :aria-describedby="describedBy"
     @close="handleClose"
     @click="handleBackdropClick"
   >
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, useId, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, useId, useTemplateRef, watch } from 'vue';
 
 import { ButtonSize, ButtonVariant } from '@shared/ui/model';
 
@@ -58,6 +58,8 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const baseId = useId();
 const titleId = `${baseId}-title`;
 const descriptionId = `${baseId}-description`;
+
+const describedBy = computed(() => (description ? descriptionId : undefined));
 
 function syncDialog(isOpen: boolean): void {
   const element = dialog.value;

@@ -9,7 +9,7 @@
       v-if="retryable"
       :variant="ButtonVariant.SECONDARY"
       :size="ButtonSize.SM"
-      @click="emit('retry')"
+      @click="handleRetry"
     >
       {{ retryLabel }}
     </AppButton>
@@ -36,6 +36,10 @@ const {
 }>();
 
 const emit = defineEmits<{ retry: [] }>();
+
+function handleRetry(): void {
+  emit('retry');
+}
 </script>
 
 <style scoped>

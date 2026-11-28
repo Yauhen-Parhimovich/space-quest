@@ -1,8 +1,5 @@
 <template>
-  <component
-    :is="tag"
-    :class="['app-card', `app-card--${variant}`, { 'app-card--interactive': interactive }]"
-  >
+  <component :is="tag" :class="classes">
     <header v-if="slots.header" class="app-card__header"><slot name="header" /></header>
     <div class="app-card__body"><slot /></div>
     <footer v-if="slots.footer" class="app-card__footer"><slot name="footer" /></footer>
@@ -10,6 +7,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import { CardVariant } from '@shared/ui/model';
 
 /**
@@ -27,6 +26,12 @@ const {
 }>();
 
 const slots = defineSlots<{ default(): unknown; header?(): unknown; footer?(): unknown }>();
+
+const classes = computed(() => [
+  'app-card',
+  `app-card--${variant}`,
+  { 'app-card--interactive': interactive },
+]);
 </script>
 
 <style scoped>

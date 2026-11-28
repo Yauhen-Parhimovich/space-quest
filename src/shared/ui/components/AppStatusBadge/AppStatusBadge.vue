@@ -1,11 +1,13 @@
 <template>
-  <span :class="['app-status-badge', `app-status-badge--${tone}`]">
+  <span :class="classes">
     <span class="app-status-badge__dot" aria-hidden="true" />
     <slot />
   </span>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import { Tone } from '@shared/ui/model';
 
 /**
@@ -15,6 +17,8 @@ import { Tone } from '@shared/ui/model';
 const { tone = Tone.NEUTRAL } = defineProps<{ tone?: Tone }>();
 
 defineSlots<{ default(): unknown }>();
+
+const classes = computed(() => ['app-status-badge', `app-status-badge--${tone}`]);
 </script>
 
 <style scoped>

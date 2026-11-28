@@ -2,7 +2,7 @@
   <NuxtLink v-slot="{ href, navigate }" custom :to="to">
     <AppButton
       v-bind="$attrs"
-      :href="href ?? to"
+      :href="getHref(href)"
       :variant="variant"
       :size="size"
       :icon-only="iconOnly"
@@ -33,4 +33,9 @@ const {
 }>();
 
 defineSlots<{ default(): unknown }>();
+
+/** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
+function getHref(href: string | null | undefined): string {
+  return href ?? to;
+}
 </script>

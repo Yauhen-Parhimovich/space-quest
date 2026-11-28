@@ -1,7 +1,7 @@
 <template>
   <span class="app-copy-button">
     <AppButton :variant="ButtonVariant.QUIET" :size="ButtonSize.SM" @click="handleCopy">
-      <span aria-hidden="true">{{ status === CopyStatus.COPIED ? '✓' : '⧉' }}</span>
+      <span aria-hidden="true">{{ glyph }}</span>
       {{ buttonLabel }}
     </AppButton>
     <span class="dq-visually-hidden" role="status">{{ announcement }}</span>
@@ -35,6 +35,8 @@ const emit = defineEmits<{ copied: []; failed: [error: unknown] }>();
 
 const status = shallowRef<CopyStatus>(CopyStatus.IDLE);
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+const glyph = computed(() => (status.value === CopyStatus.COPIED ? '✓' : '⧉'));
 
 const buttonLabel = computed(() => (status.value === CopyStatus.COPIED ? copiedLabel : label));
 

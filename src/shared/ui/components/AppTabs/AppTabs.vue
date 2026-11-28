@@ -11,13 +11,13 @@
         v-for="tab in tabs"
         :id="getTabId(tab.id)"
         :key="tab.id"
-        :class="['app-tabs__tab', { 'app-tabs__tab--active': tab.id === active }]"
+        :class="getTabClasses(tab.id)"
         type="button"
         role="tab"
-        :aria-selected="tab.id === active"
-        :aria-controls="tab.id === active ? panelId : undefined"
-        :tabindex="tab.id === active ? 0 : -1"
-        @click="selectTab(tab.id)"
+        :aria-selected="checkActive(tab.id)"
+        :aria-controls="getControls(tab.id)"
+        :tabindex="getTabIndex(tab.id)"
+        @click="handleTabClick(tab.id)"
       >
         {{ tab.label }}
       </button>
@@ -55,8 +55,30 @@ function getTabId(id: string): string {
   return `${baseId}-tab-${id}`;
 }
 
+function checkActive(id: string): boolean {
+  return id === active.value;
+}
+
+function getTabClasses(id: string): Array<string | Record<string, boolean>> {
+  return ['app-tabs__tab', { 'app-tabs__tab--active': checkActive(id) }];
+}
+
+/** Only the selected tab points at the shared panel. */
+function getControls(id: string): string | undefined {
+  return checkActive(id) ? panelId : undefined;
+}
+
+/** Roving tabindex: the selected tab is the single tab stop of the list. */
+function getTabIndex(id: string): number {
+  return checkActive(id) ? 0 : -1;
+}
+
 function selectTab(id: string): void {
   active.value = id;
+}
+
+function handleTabClick(id: string): void {
+  selectTab(id);
 }
 
 function getTargetIndex(key: string, current: number): number | undefined {

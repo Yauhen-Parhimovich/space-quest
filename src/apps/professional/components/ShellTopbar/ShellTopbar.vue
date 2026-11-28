@@ -2,10 +2,10 @@
   <header class="shell-topbar">
     <p class="shell-topbar__trail">
       <span class="shell-topbar__code">DQ / 02</span>
-      <span>{{ t('site.mode') }}</span>
-      <template v-if="currentSection">
+      <span>{{ labels.mode }}</span>
+      <template v-if="sectionLabel">
         <span aria-hidden="true">/</span>
-        <span>{{ t(`nav.${currentSection}`) }}</span>
+        <span>{{ sectionLabel }}</span>
       </template>
     </p>
     <div class="shell-topbar__actions">
@@ -23,7 +23,7 @@
         <span class="shell-topbar__glyph" aria-hidden="true">{{ action.glyph }}</span>
       </ButtonLink>
       <AppButton :href="universeUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
-        <span aria-hidden="true">◉</span> {{ t('actions.universeShort') }}
+        <span aria-hidden="true">◉</span> {{ labels.universeShort }}
       </AppButton>
     </div>
   </header>
@@ -43,6 +43,14 @@ import { LocaleSwitch } from '../LocaleSwitch';
 const { t } = useI18n();
 const { currentSection, getLocalizedPath } = useShellNav();
 const { universeUrl } = useRuntimeConfig().public;
+
+const labels = computed(() => ({
+  mode: t('site.mode'),
+  universeShort: t('actions.universeShort'),
+}));
+const sectionLabel = computed(() =>
+  currentSection.value === undefined ? '' : t(`nav.${currentSection.value}`),
+);
 
 const iconActions = computed(() => [
   {

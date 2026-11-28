@@ -5,7 +5,7 @@
       <h1 id="error-title" class="dq-heading-lg">{{ copy.title }}</h1>
       <p class="error-page__description dq-lead">{{ copy.description }}</p>
       <AppButton :href="homePath" @click.prevent="handleGoHome">
-        {{ t('actions.toHome') }}
+        {{ labels.toHome }}
       </AppButton>
     </section>
   </NuxtLayout>
@@ -22,6 +22,10 @@ const { error } = defineProps<{ error: NuxtError }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+
+const labels = computed(() => ({
+  toHome: t('actions.toHome'),
+}));
 
 const homePath = computed(() => localePath('/'));
 

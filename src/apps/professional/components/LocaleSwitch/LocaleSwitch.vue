@@ -1,15 +1,15 @@
 <template>
-  <nav class="locale-switch" :aria-label="t('locale.label')">
-    <template v-for="(item, index) in items" :key="item.code">
-      <span v-if="index > 0" class="locale-switch__divider" aria-hidden="true">/</span>
+  <nav class="locale-switch" :aria-label="labels.label">
+    <template v-for="item in items" :key="item.code">
+      <span v-if="item.hasDivider" class="locale-switch__divider" aria-hidden="true">/</span>
       <NuxtLink
         class="locale-switch__link"
         :to="item.path"
         :lang="item.code"
         :hreflang="item.code"
-        :aria-current="item.current ? 'true' : undefined"
+        :aria-current="item.ariaCurrent"
       >
-        {{ item.code.toUpperCase() }}
+        {{ item.shortName }}
         <span class="dq-visually-hidden">({{ item.name }})</span>
       </NuxtLink>
     </template>
@@ -23,12 +23,18 @@ import { computed } from 'vue';
 const { t, locale, locales } = useI18n();
 const switchLocalePath = useSwitchLocalePath();
 
+const labels = computed(() => ({
+  label: t('locale.label'),
+}));
+
 const items = computed(() =>
-  locales.value.map(({ code, name }) => ({
+  locales.value.map(({ code, name }, index) => ({
     code,
     name: name ?? code,
+    shortName: code.toUpperCase(),
     path: switchLocalePath(code),
-    current: code === locale.value,
+    ariaCurrent: code === locale.value ? ('true' as const) : undefined,
+    hasDivider: index > 0,
   })),
 );
 </script>

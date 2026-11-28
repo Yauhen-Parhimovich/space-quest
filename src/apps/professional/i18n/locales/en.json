@@ -81,5 +81,76 @@
       "text": "Planets, missions, labs and secrets. An optional mode for those who want to dig deeper.",
       "cta": "Enter Dev Quest Universe"
     }
+  },
+  "projects": {
+    "eyebrow": "Work / Proof / Delivery",
+    "title": "Solutions.",
+    "titleAccent": "Not slogans.",
+    "lead": "Engineering approaches proven in commercial work, and personal projects with an honest status.",
+    "featured": {
+      "eyebrow": "01 / Featured",
+      "title": "Three stories to start with"
+    },
+    "catalogue": {
+      "eyebrow": "02 / All projects",
+      "title": "Case library",
+      "count": "No entries | {count} entry | {count} entries",
+      "note": "Commercial names, internal configuration and source code are not reproduced. Personal projects are built with AI assistance and their status is marked separately."
+    },
+    "filters": {
+      "label": "Project type",
+      "all": "All",
+      "engineering": "Engineering cases",
+      "independent": "Personal projects"
+    },
+    "search": {
+      "label": "Search projects",
+      "placeholder": "Search: API, forms, Vue…"
+    },
+    "empty": {
+      "title": "Nothing found",
+      "description": "Change the query or pick another project type.",
+      "reset": "Reset filters"
+    },
+    "legend": {
+      "eyebrow": "03 / Legend",
+      "title": "What the statuses mean"
+    },
+    "kind": {
+      "engineering": "Engineering case",
+      "independent": "Personal project"
+    },
+    "status": {
+      "approved-public": {
+        "label": "Confirmed",
+        "description": "Proven in commercial work and cleared for publication in a generalized form."
+      },
+      "implemented-unverified": {
+        "label": "Status pending",
+        "description": "Implementation is claimed, real-world use is not verified yet."
+      },
+      "planned": {
+        "label": "In progress",
+        "description": "Planned or under way — not a finished product."
+      },
+      "illustrative": {
+        "label": "Illustration",
+        "description": "A neutral synthetic demonstration of an approach, not a real system."
+      },
+      "verified-private": {
+        "label": "Private",
+        "description": "Confirmed, but not cleared for publication."
+      }
+    },
+    "demo": {
+      "demo": {
+        "label": "DEMO",
+        "description": "An interactive demonstration of the approach."
+      },
+      "synthetic": {
+        "label": "SYNTHETIC",
+        "description": "Synthetic data, not the original production system."
+      }
+    }
   }
 }

@@ -1,17 +1,7 @@
-import { CaseKind, CompetencyDepth } from '@modules/content';
-import type { CaseStudy, Competency, Experience } from '@modules/content';
+import { CompetencyDepth } from '@modules/content';
+import type { Competency, Experience } from '@modules/content';
 
 const monthsPerYear = 12;
-
-/** Cases with the given IDs, in the order of `ids`; unknown IDs are skipped. */
-export function getFeaturedCases(cases: readonly CaseStudy[], ids: readonly string[]): CaseStudy[] {
-  return ids.flatMap((id) => cases.filter((item) => item.id === id));
-}
-
-/** Number of commercial engineering cases (independent creations are not counted). */
-export function countEngineeringCases(cases: readonly CaseStudy[]): number {
-  return cases.filter(({ kind }) => kind === CaseKind.ENGINEERING).length;
-}
 
 /** Competencies backed by years of confirmed practice. */
 export function getCoreCompetencies(competencies: readonly Competency[]): Competency[] {

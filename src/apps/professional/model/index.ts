@@ -1,12 +1,20 @@
-export { HOME_FEATURED_CASE_IDS } from './home.constants.ts';
+export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
+  CASE_FILTERS,
+  FEATURED_CASE_IDS,
+  LEGEND_DEMO_KINDS,
+  LEGEND_STATUSES,
+  PUBLICATION_STATUS_TONE,
+} from './projects.constants.ts';
+export { CaseFilter } from './projects.enums.ts';
+export {
+  buildCatalogueQuery,
   countEngineeringCases,
-  getCoreCompetencies,
-  getExperienceYears,
+  filterCases,
   getFeaturedCases,
-  toOrdinal,
-  toYear,
-} from './home.utils.ts';
+  toCatalogueState,
+} from './projects.utils.ts';
+export type { CatalogueState } from './projects.types.ts';
 export { RAIL_SECTIONS } from './shell.constants.ts';
 export { Section } from './shell.enums.ts';
 export { getSectionFromRouteName, getSectionPath } from './shell.utils.ts';

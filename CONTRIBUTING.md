@@ -54,6 +54,11 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 - `<script setup lang="ts">` only; block order `template → script → style`.
 - Type-based `defineProps` / `defineEmits`, typed refs, explicit slots.
 - `v-html` is forbidden (content safety). No inline static styles.
+- No logic in templates: bind props, state and computed values, static `t('key')` and script functions
+  called with loop variables. Comparisons, ternaries, logical operators, template literals, assignments
+  and `emit()` move to a computed, a getter (`getX`, `checkX`) or a `handleX` handler.
+- No `t()` in templates: strings go to a `labels` computed (`{{ labels.title }}`), repeated page blocks
+  to prop objects bound whole (`<HomeSection v-bind="sections.featured">`).
 
 ### Styles
 

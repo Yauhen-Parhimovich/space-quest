@@ -1,10 +1,5 @@
 <template>
-  <a
-    :class="['app-link', { 'app-link--accent': accent }]"
-    :href="href"
-    :target="isExternal ? '_blank' : undefined"
-    :rel="isExternal ? 'noopener noreferrer' : undefined"
-  >
+  <a :class="classes" :href="href" :target="target" :rel="rel">
     <slot />
     <template v-if="isExternal">
       <span class="app-link__mark" aria-hidden="true">↗</span>
@@ -36,6 +31,9 @@ const {
 defineSlots<{ default(): unknown }>();
 
 const isExternal = computed(() => external || /^https?:\/\//.test(href));
+const classes = computed(() => ['app-link', { 'app-link--accent': accent }]);
+const target = computed(() => (isExternal.value ? '_blank' : undefined));
+const rel = computed(() => (isExternal.value ? 'noopener noreferrer' : undefined));
 </script>
 
 <style scoped>

@@ -3,46 +3,21 @@
     <div class="home__intro">
       <HomeHero
         :profile="content.profile"
-        :projects-to="getLocalizedPath(Section.PROJECTS)"
-        :resume-to="getLocalizedPath(Section.RESUME)"
+        :projects-to="paths.projects"
+        :resume-to="paths.resume"
       />
       <HomeHighlights :years="experienceYears" :case-count="engineeringCaseCount" />
     </div>
-    <HomeSection
-      heading-id="home-featured-title"
-      :eyebrow="t('home.featured.eyebrow')"
-      :title="t('home.featured.title')"
-      :more-to="getLocalizedPath(Section.PROJECTS)"
-      :more-label="t('home.featured.more')"
-    >
-      <HomeFeaturedCases :cases="featuredCases" :case-to="getLocalizedPath(Section.PROJECTS)" />
+    <HomeSection v-bind="sections.featured">
+      <FeaturedCases :cases="featuredCases" :case-to="paths.projects" />
     </HomeSection>
-    <HomeSection
-      heading-id="home-principles-title"
-      :eyebrow="t('home.principles.eyebrow')"
-      :title="t('home.principles.title')"
-      :more-to="getLocalizedPath(Section.EXPERTISE)"
-      :more-label="t('home.principles.more')"
-    >
+    <HomeSection v-bind="sections.principles">
       <HomePrinciples :principles="content.profile.principles" />
     </HomeSection>
-    <HomeSection
-      heading-id="home-expertise-title"
-      :eyebrow="t('home.expertise.eyebrow')"
-      :title="t('home.expertise.title')"
-      :lead="t('home.expertise.lead')"
-      :more-to="getLocalizedPath(Section.EXPERTISE)"
-      :more-label="t('home.expertise.more')"
-    >
+    <HomeSection v-bind="sections.expertise">
       <HomeExpertiseTeaser :competencies="coreCompetencies" />
     </HomeSection>
-    <HomeSection
-      heading-id="home-career-title"
-      :eyebrow="t('home.career.eyebrow')"
-      :title="t('home.career.title')"
-      :more-to="getLocalizedPath(Section.EXPERIENCE)"
-      :more-label="t('home.career.more')"
-    >
+    <HomeSection v-bind="sections.career">
       <HomeCareerTeaser :experiences="content.experiences" />
     </HomeSection>
     <HomePortalBanner :universe-url="universeUrl" />
@@ -51,9 +26,9 @@
 
 <script setup lang="ts">
 import {
+  FeaturedCases,
   HomeCareerTeaser,
   HomeExpertiseTeaser,
-  HomeFeaturedCases,
   HomeHero,
   HomeHighlights,
   HomePortalBanner,
@@ -63,10 +38,10 @@ import {
 import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
 import {
   countEngineeringCases,
+  FEATURED_CASE_IDS,
   getCoreCompetencies,
   getExperienceYears,
   getFeaturedCases,
-  HOME_FEATURED_CASE_IDS,
   Section,
 } from '~/model';
 import { computed } from 'vue';
@@ -76,8 +51,46 @@ const { getLocalizedPath } = useShellNav();
 const { universeUrl } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
+const paths = computed(() => ({
+  projects: getLocalizedPath(Section.PROJECTS),
+  resume: getLocalizedPath(Section.RESUME),
+  expertise: getLocalizedPath(Section.EXPERTISE),
+  experience: getLocalizedPath(Section.EXPERIENCE),
+}));
+
+const sections = computed(() => ({
+  featured: {
+    headingId: 'home-featured-title',
+    eyebrow: t('home.featured.eyebrow'),
+    title: t('home.featured.title'),
+    moreTo: paths.value.projects,
+    moreLabel: t('home.featured.more'),
+  },
+  principles: {
+    headingId: 'home-principles-title',
+    eyebrow: t('home.principles.eyebrow'),
+    title: t('home.principles.title'),
+    moreTo: paths.value.expertise,
+    moreLabel: t('home.principles.more'),
+  },
+  expertise: {
+    headingId: 'home-expertise-title',
+    eyebrow: t('home.expertise.eyebrow'),
+    title: t('home.expertise.title'),
+    lead: t('home.expertise.lead'),
+    moreTo: paths.value.expertise,
+    moreLabel: t('home.expertise.more'),
+  },
+  career: {
+    headingId: 'home-career-title',
+    eyebrow: t('home.career.eyebrow'),
+    title: t('home.career.title'),
+    moreTo: paths.value.experience,
+    moreLabel: t('home.career.more'),
+  },
+}));
 const featuredCases = computed(() =>
-  getFeaturedCases(content.value?.caseStudies ?? [], HOME_FEATURED_CASE_IDS),
+  getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),
 );
 const engineeringCaseCount = computed(() =>
   countEngineeringCases(content.value?.caseStudies ?? []),

@@ -1,5 +1,5 @@
 <template>
-  <span :class="['app-skeleton', `app-skeleton--${shape}`]" aria-hidden="true">
+  <span :class="classes" aria-hidden="true">
     <span
       v-for="line in lineCount"
       :key="line"
@@ -32,6 +32,7 @@ const {
   height?: string;
 }>();
 
+const classes = computed(() => ['app-skeleton', `app-skeleton--${shape}`]);
 const lineCount = computed(() => (shape === SkeletonShape.TEXT ? Math.max(1, lines) : 1));
 
 function getItemStyle(line: number): Record<string, string> {

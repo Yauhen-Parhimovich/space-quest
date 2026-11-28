@@ -8,19 +8,14 @@
     @keydown.esc="hide"
   >
     <slot :described-by="tooltipId" />
-    <span
-      :id="tooltipId"
-      :class="['app-tooltip__bubble', `app-tooltip__bubble--${placement}`]"
-      :data-visible="visible"
-      role="tooltip"
-    >
+    <span :id="tooltipId" :class="bubbleClasses" :data-visible="visible" role="tooltip">
       {{ text }}
     </span>
   </span>
 </template>
 
 <script setup lang="ts">
-import { shallowRef, useId } from 'vue';
+import { computed, shallowRef, useId } from 'vue';
 
 import { TooltipPlacement } from '@shared/ui/model';
 
@@ -37,6 +32,8 @@ defineSlots<{ default(props: { describedBy: string }): unknown }>();
 
 const tooltipId = useId();
 const visible = shallowRef(false);
+
+const bubbleClasses = computed(() => ['app-tooltip__bubble', `app-tooltip__bubble--${placement}`]);
 
 function show(): void {
   visible.value = true;

@@ -9,7 +9,7 @@
   "project": ["*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "src/**/*.{ts,vue}"],
   "nuxt": {
     "config": ["src/apps/professional/nuxt.config.ts"],
-    "entry": ["src/apps/professional/app.vue"]
+    "entry": ["src/apps/professional/app.vue", "src/apps/professional/i18n/i18n.config.ts"]
   },
   "vite": {
     "config": ["src/apps/universe/vite.config.ts"]

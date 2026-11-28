@@ -6,13 +6,13 @@
       <p class="home-hero__summary dq-lead">{{ profile.summary }}</p>
       <div class="home-hero__actions">
         <ButtonLink :to="projectsTo">
-          {{ t('home.actions.projects') }} <span aria-hidden="true">↗</span>
+          {{ labels.projects }} <span aria-hidden="true">↗</span>
         </ButtonLink>
         <ButtonLink :to="resumeTo" :variant="ButtonVariant.SECONDARY">
-          {{ t('home.actions.resume') }} <span aria-hidden="true">↗</span>
+          {{ labels.resume }} <span aria-hidden="true">↗</span>
         </ButtonLink>
       </div>
-      <p class="home-hero__stack dq-mono">{{ t('home.stack') }}</p>
+      <p class="home-hero__stack dq-mono">{{ labels.stack }}</p>
     </div>
     <svg class="home-hero__orbit" viewBox="0 0 500 500" aria-hidden="true" focusable="false">
       <defs>
@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import { ButtonLink } from '~/components/ButtonLink';
+import { computed } from 'vue';
 
 import { ButtonVariant } from '@shared/ui';
 import type { Profile } from '@modules/content';
@@ -55,6 +56,12 @@ const { profile, projectsTo, resumeTo } = defineProps<{
 }>();
 
 const { t } = useI18n();
+
+const labels = computed(() => ({
+  projects: t('home.actions.projects'),
+  resume: t('home.actions.resume'),
+  stack: t('home.stack'),
+}));
 </script>
 
 <style scoped>

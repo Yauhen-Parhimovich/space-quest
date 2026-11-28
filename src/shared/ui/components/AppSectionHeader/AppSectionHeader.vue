@@ -2,7 +2,7 @@
   <header class="app-section-header">
     <div class="app-section-header__text">
       <p v-if="eyebrow" class="dq-eyebrow">{{ eyebrow }}</p>
-      <component :is="`h${level}`" :id="headingId" class="app-section-header__title dq-heading-sm">
+      <component :is="headingTag" :id="headingId" class="app-section-header__title dq-heading-sm">
         {{ title }}
       </component>
       <p v-if="lead" class="app-section-header__lead dq-lead">{{ lead }}</p>
@@ -12,6 +12,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import type { HeadingLevel } from '@shared/ui/model';
 
 /** Section heading: the semantic `level` follows the page outline, the look stays the same. */
@@ -31,6 +33,8 @@ const {
 }>();
 
 const slots = defineSlots<{ action?(): unknown }>();
+
+const headingTag = computed(() => `h${level}`);
 </script>
 
 <style scoped>

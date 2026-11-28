@@ -2,20 +2,14 @@
   <a
     v-if="href"
     :class="classes"
-    :href="isInactive ? undefined : href"
-    :aria-disabled="isInactive || undefined"
-    :aria-busy="loading || undefined"
+    :href="linkHref"
+    :aria-disabled="ariaDisabled"
+    :aria-busy="ariaBusy"
   >
     <span v-if="loading" class="app-button__spinner" aria-hidden="true" />
     <slot />
   </a>
-  <button
-    v-else
-    :class="classes"
-    :type="type"
-    :disabled="isInactive"
-    :aria-busy="loading || undefined"
-  >
+  <button v-else :class="classes" :type="type" :disabled="isInactive" :aria-busy="ariaBusy">
     <span v-if="loading" class="app-button__spinner" aria-hidden="true" />
     <slot />
   </button>
@@ -49,6 +43,10 @@ const {
 defineSlots<{ default(): unknown }>();
 
 const isInactive = computed(() => disabled || loading);
+// `undefined` drops the attribute instead of rendering `aria-*="false"`.
+const linkHref = computed(() => (isInactive.value ? undefined : href));
+const ariaDisabled = computed(() => isInactive.value || undefined);
+const ariaBusy = computed(() => loading || undefined);
 
 const classes = computed(() => [
   'app-button',
