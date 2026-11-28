@@ -1,0 +1,171 @@
+import * as v from 'valibot'
+
+import {
+  CaseStudyIdSchema,
+  CompetencyIdSchema,
+  ExperienceIdSchema,
+  LabExperimentIdSchema,
+  ProjectIdSchema,
+  SectorIdSchema,
+  SolutionIdSchema,
+} from './ids.ts'
+import { RelatedLinkSchema } from './links.ts'
+import {
+  HttpsUrlSchema,
+  nonEmptyUniqueArray,
+  SlugSchema,
+  TextSchema,
+  uniqueArray,
+  YearMonthSchema,
+} from './primitives.ts'
+import { PublicationClaimSchema, PublicationSchema } from './publication.ts'
+
+/**
+ * Public content model. Every entity is locale-resolved (one bundle per locale) and uses strict
+ * objects: unknown fields — e.g. a leaked private `sourceRef` — fail validation.
+ * Relations are stored once, on the owning side (case → competencies/solutions/labs/sector);
+ * reverse lookups are derived by the content pipeline.
+ */
+
+export const ContactSchema = v.variant('kind', [
+  v.strictObject({ kind: v.literal('email'), value: v.pipe(v.string(), v.email()) }),
+  v.strictObject({
+    kind: v.literal('telegram'),
+    value: v.pipe(v.string(), v.regex(/^@\w{5,32}$/u, 'Expected a Telegram handle like @name')),
+  }),
+  v.strictObject({ kind: v.literal('link'), label: TextSchema, value: HttpsUrlSchema }),
+])
+export type Contact = v.InferOutput<typeof ContactSchema>
+
+export const ProfileSchema = v.strictObject({
+  name: TextSchema,
+  role: TextSchema,
+  headline: TextSchema,
+  summary: TextSchema,
+  principles: nonEmptyUniqueArray(TextSchema),
+  contacts: uniqueArray(ContactSchema),
+  publication: PublicationSchema,
+})
+export type Profile = v.InferOutput<typeof ProfileSchema>
+
+export const PeriodSchema = v.pipe(
+  v.strictObject({ start: YearMonthSchema, end: v.optional(YearMonthSchema) }),
+  v.check(
+    ({ start, end }) => end === undefined || end >= start,
+    'Period end must not precede its start',
+  ),
+)
+export type Period = v.InferOutput<typeof PeriodSchema>
+
+export const ExperienceSchema = v.strictObject({
+  id: ExperienceIdSchema,
+  /** May be a neutral description until the employer name is cleared for publication. */
+  organization: TextSchema,
+  role: TextSchema,
+  period: PeriodSchema,
+  responsibilities: nonEmptyUniqueArray(TextSchema),
+  caseIds: uniqueArray(CaseStudyIdSchema),
+  publication: PublicationSchema,
+})
+export type Experience = v.InferOutput<typeof ExperienceSchema>
+
+export const CompetencySchema = v.strictObject({
+  id: CompetencyIdSchema,
+  label: TextSchema,
+  summary: TextSchema,
+  publication: PublicationSchema,
+})
+export type Competency = v.InferOutput<typeof CompetencySchema>
+
+export const SolutionSchema = v.strictObject({
+  id: SolutionIdSchema,
+  title: TextSchema,
+  summary: TextSchema,
+  competencyIds: uniqueArray(CompetencyIdSchema),
+  publication: PublicationSchema,
+})
+export type Solution = v.InferOutput<typeof SolutionSchema>
+
+export const LAB_TRACKS = ['engineering', 'creative'] as const
+
+export const LabExperimentSchema = v.strictObject({
+  id: LabExperimentIdSchema,
+  slug: SlugSchema,
+  title: TextSchema,
+  summary: TextSchema,
+  track: v.picklist(LAB_TRACKS),
+  competencyIds: uniqueArray(CompetencyIdSchema),
+  publication: PublicationSchema,
+})
+export type LabExperiment = v.InferOutput<typeof LabExperimentSchema>
+
+export const ProjectSchema = v.strictObject({
+  id: ProjectIdSchema,
+  title: TextSchema,
+  summary: TextSchema,
+  links: uniqueArray(RelatedLinkSchema),
+  publication: PublicationSchema,
+})
+export type Project = v.InferOutput<typeof ProjectSchema>
+
+export const CASE_KINDS = ['engineering', 'independent'] as const
+const CASE_ID_PREFIX = { engineering: 'G-', independent: 'H-' } as const
+
+export const CaseStudySchema = v.pipe(
+  v.strictObject({
+    id: CaseStudyIdSchema,
+    slug: SlugSchema,
+    kind: v.picklist(CASE_KINDS),
+    label: TextSchema,
+    title: TextSchema,
+    summary: TextSchema,
+    stack: nonEmptyUniqueArray(TextSchema),
+    /** Layer 1: the 30-second read. */
+    brief: v.strictObject({ problem: TextSchema, decision: TextSchema, outcome: TextSchema }),
+    /** Layer 2: technical depth with evidence notes. */
+    engineering: v.strictObject({
+      context: TextSchema,
+      tradeoffs: uniqueArray(TextSchema),
+      claims: uniqueArray(PublicationClaimSchema),
+    }),
+    /** Layer 3: hands-on exploration in the lab and the universe. */
+    explore: v.strictObject({
+      labIds: uniqueArray(LabExperimentIdSchema),
+      sectorId: SectorIdSchema,
+    }),
+    competencyIds: uniqueArray(CompetencyIdSchema),
+    solutionIds: uniqueArray(SolutionIdSchema),
+    projectId: v.optional(ProjectIdSchema),
+    related: uniqueArray(RelatedLinkSchema),
+    publication: PublicationSchema,
+  }),
+  v.check(
+    ({ id, kind }) => id.startsWith(CASE_ID_PREFIX[kind]),
+    'Engineering cases use G-xx IDs, independent cases use H-xx IDs',
+  ),
+)
+export type CaseStudy = v.InferOutput<typeof CaseStudySchema>
+
+/** Professional sections a universe sector maps to. */
+export const PROFESSIONAL_SECTIONS = [
+  'home',
+  'projects',
+  'expertise',
+  'experience',
+  'lab',
+  'about',
+  'resume',
+  'contact',
+] as const
+export const ProfessionalSectionSchema = v.picklist(PROFESSIONAL_SECTIONS)
+export type ProfessionalSection = v.InferOutput<typeof ProfessionalSectionSchema>
+
+export const SectorSchema = v.strictObject({
+  id: SectorIdSchema,
+  name: TextSchema,
+  topic: TextSchema,
+  summary: TextSchema,
+  /** Absent for game-only sectors such as ECHO. */
+  professionalSection: v.optional(ProfessionalSectionSchema),
+})
+export type Sector = v.InferOutput<typeof SectorSchema>

@@ -193,8 +193,8 @@
           {
             "patterns": [
               {
-                "group": ["@modules/*/**", "**/apps/**"],
-                "message": "Import a module only through its public entry: @modules/<name>. Modules never import apps."
+                "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/**"],
+                "message": "Import a module only through its public entry: @modules/<name> (or @modules/<name>/testing in tests). Modules never import apps."
               }
             ]
           }
@@ -215,9 +215,10 @@
                   "@tresjs/*",
                   "@modules/renderer-three",
                   "@modules/*/**",
+                  "!@modules/*/testing",
                   "**/apps/universe/**"
                 ],
-                "message": "Professional must not load Three.js or the universe app; import modules only via @modules/<name>."
+                "message": "Professional must not load Three.js or the universe app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               }
             ]
           }
@@ -232,8 +233,8 @@
           {
             "patterns": [
               {
-                "group": ["@modules/*/**", "**/apps/professional/**"],
-                "message": "Universe must not import the professional app; import modules only via @modules/<name>."
+                "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/professional/**"],
+                "message": "Universe must not import the professional app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               }
             ]
           }

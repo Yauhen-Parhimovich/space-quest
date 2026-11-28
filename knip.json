@@ -1,6 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.ts", "src/shared/*/index.ts", "src/modules/*/index.ts"],
+  "entry": [
+    "scripts/*.ts",
+    "src/shared/*/index.ts",
+    "src/modules/*/index.ts",
+    "src/modules/*/testing/index.ts"
+  ],
   "project": ["*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "src/**/*.{ts,vue}"],
   "nuxt": {
     "config": ["src/apps/professional/nuxt.config.ts"],
