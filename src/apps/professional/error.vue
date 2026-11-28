@@ -52,16 +52,4 @@ async function handleGoHome() {
 }
 </script>
 
-<style scoped>
-.error-page {
-  display: grid;
-  gap: var(--dq-space-5);
-  justify-items: start;
-  max-width: 720px;
-  padding-block: var(--dq-space-10);
-}
-
-.error-page__description {
-  color: var(--dq-color-text-muted);
-}
-</style>
+<style scoped src="./error.css"></style>

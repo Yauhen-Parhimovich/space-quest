@@ -44,43 +44,4 @@ function hide(): void {
 }
 </script>
 
-<style scoped>
-.app-tooltip {
-  position: relative;
-  display: inline-flex;
-}
-
-.app-tooltip__bubble {
-  position: absolute;
-  left: 50%;
-  z-index: var(--dq-z-overlay);
-  visibility: hidden;
-  width: max-content;
-  max-width: 260px;
-  padding: var(--dq-space-2) var(--dq-space-3);
-  font-size: var(--dq-font-size-xs);
-  line-height: var(--dq-font-leading-normal);
-  color: var(--dq-color-text-base);
-  pointer-events: none;
-  background: var(--dq-color-surface-raised);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-xs);
-  box-shadow: var(--dq-shadow-sm);
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
-}
-
-.app-tooltip__bubble--top {
-  bottom: calc(100% + var(--dq-space-2));
-}
-
-.app-tooltip__bubble--bottom {
-  top: calc(100% + var(--dq-space-2));
-}
-
-.app-tooltip__bubble[data-visible='true'] {
-  visibility: visible;
-  opacity: 1;
-}
-</style>
+<style scoped src="./AppTooltip.css"></style>

@@ -40,17 +40,4 @@ const hasDemoBadge = computed(() => item.publication.demo !== DemoKind.NONE);
 const demoLabel = computed(() => t(`projects.demo.${item.publication.demo}.label`));
 </script>
 
-<style scoped>
-.projects-case-tile__link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.projects-case-tile__title {
-  font-weight: var(--dq-font-weight-semibold);
-}
-
-.projects-case-tile__summary {
-  color: var(--dq-color-text-muted);
-}
-</style>
+<style scoped src="./ProjectsCaseTile.css"></style>

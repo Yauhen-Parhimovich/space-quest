@@ -69,8 +69,4 @@ async function handleCopy(): Promise<void> {
 onBeforeUnmount(() => clearTimeout(resetTimer));
 </script>
 
-<style scoped>
-.app-copy-button {
-  display: inline-flex;
-}
-</style>
+<style scoped src="./AppCopyButton.css"></style>

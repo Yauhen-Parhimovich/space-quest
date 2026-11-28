@@ -24,18 +24,4 @@ const blocks = computed(() => [
 ]);
 </script>
 
-<style scoped>
-.case-brief {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
-.case-brief__block {
-  display: grid;
-  gap: var(--dq-space-2);
-}
-
-.case-brief__text {
-  max-width: 68ch;
-}
-</style>
+<style scoped src="./CaseBrief.css"></style>

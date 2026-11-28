@@ -36,24 +36,4 @@ const target = computed(() => (isExternal.value ? '_blank' : undefined));
 const rel = computed(() => (isExternal.value ? 'noopener noreferrer' : undefined));
 </script>
 
-<style scoped>
-.app-link {
-  text-decoration: underline;
-  text-decoration-color: var(--dq-color-line-base);
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
-}
-
-.app-link:hover {
-  text-decoration-color: currentcolor;
-}
-
-.app-link--accent {
-  color: var(--dq-color-accent-base);
-}
-
-.app-link__mark {
-  margin-left: 0.2em;
-  font-size: 0.85em;
-}
-</style>
+<style scoped src="./AppLink.css"></style>

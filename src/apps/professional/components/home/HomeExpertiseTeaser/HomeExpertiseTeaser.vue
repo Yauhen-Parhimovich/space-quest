@@ -14,13 +14,4 @@ import type { Competency } from '@modules/content';
 const { competencies } = defineProps<{ competencies: Competency[] }>();
 </script>
 
-<style scoped>
-.home-expertise {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-3);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-</style>
+<style scoped src="./HomeExpertiseTeaser.css"></style>

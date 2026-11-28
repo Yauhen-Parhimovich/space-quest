@@ -34,41 +34,4 @@ const labels = computed(() => ({
 }));
 </script>
 
-<style scoped>
-.home-highlights__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: hidden;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-xl);
-}
-
-.home-highlights__item {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--dq-space-2);
-  justify-content: flex-end;
-  padding: var(--dq-space-5) var(--dq-space-6);
-}
-
-.home-highlights__item + .home-highlights__item {
-  border-left: 1px solid var(--dq-color-line-base);
-}
-
-.home-highlights__caption {
-  font-size: var(--dq-font-size-md);
-  color: var(--dq-color-text-muted);
-}
-
-@media (width <= 780px) {
-  .home-highlights__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-highlights__item + .home-highlights__item {
-    border-top: 1px solid var(--dq-color-line-base);
-    border-left: 0;
-  }
-}
-</style>
+<style scoped src="./HomeHighlights.css"></style>

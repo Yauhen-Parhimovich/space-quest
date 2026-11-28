@@ -109,14 +109,4 @@ usePageSeo(
 );
 </script>
 
-<style scoped>
-.home {
-  display: grid;
-  gap: clamp(var(--dq-space-10), 6vw, var(--dq-space-16));
-}
-
-.home__intro {
-  display: grid;
-  gap: var(--dq-space-4);
-}
-</style>
+<style scoped src="./index.css"></style>

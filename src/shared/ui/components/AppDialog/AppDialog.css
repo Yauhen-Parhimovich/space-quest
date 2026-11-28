@@ -1,0 +1,41 @@
+.app-dialog {
+  width: min(560px, calc(100vw - 2 * var(--dq-space-4)));
+  max-height: calc(100dvh - 2 * var(--dq-space-8));
+  padding: 0;
+  margin: auto;
+  overscroll-behavior: contain;
+  color: var(--dq-color-text-base);
+  background: var(--dq-color-surface-elevated);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-xl);
+  box-shadow: var(--dq-shadow-lg);
+}
+
+.app-dialog::backdrop {
+  background: color-mix(in srgb, var(--dq-color-bg-deep) 80%, transparent);
+}
+
+.app-dialog__surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-4);
+  padding: var(--dq-space-6);
+}
+
+.app-dialog__header {
+  display: flex;
+  gap: var(--dq-space-4);
+  align-items: start;
+  justify-content: space-between;
+}
+
+.app-dialog__description {
+  color: var(--dq-color-text-muted);
+}
+
+.app-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  justify-content: flex-end;
+}

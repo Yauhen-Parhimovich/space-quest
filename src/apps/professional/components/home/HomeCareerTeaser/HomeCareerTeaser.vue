@@ -27,32 +27,4 @@ function getPeriod({ period }: Experience): string {
 }
 </script>
 
-<style scoped>
-.home-career {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--dq-space-4);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.home-career__item {
-  display: grid;
-  gap: var(--dq-space-2);
-  padding-top: var(--dq-space-4);
-  border-top: 2px solid var(--dq-color-line-base);
-}
-
-.home-career__item:first-child {
-  border-top-color: var(--dq-color-accent-base);
-}
-
-.home-career__period {
-  color: var(--dq-color-accent-base);
-}
-
-.home-career__role {
-  color: var(--dq-color-text-muted);
-}
-</style>
+<style scoped src="./HomeCareerTeaser.css"></style>

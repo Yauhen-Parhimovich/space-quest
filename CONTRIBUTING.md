@@ -65,6 +65,9 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 ### Styles
 
 - Design tokens via CSS custom properties; named colors, `!important` and ID selectors are forbidden.
+- Component styles live next to the component in a same-named file (`AppButton.vue` → `AppButton.css`)
+  and are attached as `<style scoped src="./AppButton.css"></style>`; no inline CSS in SFCs, no
+  unscoped component styles.
 - Class names follow kebab-case BEM: `block__element--modifier`. Properties are ordered (recess order).
 - Global styles (reset, base, typography scale `.dq-*`, focus ring) live in `src/shared/ui/styles`;
   apps and Storybook load them once via `@shared/ui/styles/global.css`.

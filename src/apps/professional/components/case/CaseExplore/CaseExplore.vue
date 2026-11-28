@@ -95,40 +95,4 @@ const labCards = computed(() =>
 );
 </script>
 
-<style scoped>
-.case-explore {
-  display: grid;
-  gap: var(--dq-space-8);
-}
-
-.case-explore__block {
-  display: grid;
-  gap: var(--dq-space-4);
-}
-
-.case-explore__muted {
-  color: var(--dq-color-text-muted);
-}
-
-.case-explore__labs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: var(--dq-space-3);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.case-explore__sector {
-  display: grid;
-  gap: var(--dq-space-2);
-  padding: var(--dq-space-5);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-lg);
-}
-
-.case-explore__topic {
-  font-weight: var(--dq-font-weight-semibold);
-  color: var(--dq-color-accent-soft);
-}
-</style>
+<style scoped src="./CaseExplore.css"></style>

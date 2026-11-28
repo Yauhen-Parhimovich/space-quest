@@ -1,0 +1,40 @@
+.projects-page {
+  display: grid;
+  gap: clamp(var(--dq-space-10), 6vw, var(--dq-space-16));
+}
+
+.projects-page__head {
+  display: grid;
+  gap: var(--dq-space-4);
+}
+
+.projects-page__accent {
+  color: var(--dq-color-accent-strong);
+}
+
+.projects-page__lead {
+  max-width: 60ch;
+  color: var(--dq-color-text-muted);
+}
+
+.projects-page__section {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.projects-page__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.projects-page__note {
+  max-width: 72ch;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  color: var(--dq-color-text-muted);
+  border: 1px dashed var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+}

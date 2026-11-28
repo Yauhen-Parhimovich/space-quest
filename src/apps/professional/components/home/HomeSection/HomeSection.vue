@@ -35,9 +35,4 @@ const {
 defineSlots<{ default(): unknown }>();
 </script>
 
-<style scoped>
-.home-section {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-</style>
+<style scoped src="./HomeSection.css"></style>

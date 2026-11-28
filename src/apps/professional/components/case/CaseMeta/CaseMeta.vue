@@ -59,42 +59,4 @@ const rows = computed(() => [
 ]);
 </script>
 
-<style scoped>
-.case-meta {
-  display: grid;
-  gap: var(--dq-space-4);
-  align-content: start;
-}
-
-.case-meta__list {
-  display: grid;
-  margin: 0;
-}
-
-.case-meta__row {
-  display: flex;
-  gap: var(--dq-space-4);
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--dq-space-3) 0;
-  border-bottom: 1px solid var(--dq-color-line-soft);
-}
-
-.case-meta__row dt {
-  font-size: var(--dq-font-size-md);
-  color: var(--dq-color-text-muted);
-}
-
-.case-meta__row dd {
-  margin: 0;
-  font-weight: var(--dq-font-weight-semibold);
-  text-align: right;
-}
-
-.case-meta__notice {
-  padding: var(--dq-space-4) var(--dq-space-5);
-  color: var(--dq-color-accent-soft);
-  border: 1px solid color-mix(in srgb, var(--dq-color-accent-strong) 50%, transparent);
-  border-radius: var(--dq-radius-lg);
-}
-</style>
+<style scoped src="./CaseMeta.css"></style>

@@ -110,38 +110,4 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 </script>
 
-<style scoped>
-.app-tabs__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-2);
-}
-
-.app-tabs__tab {
-  padding: var(--dq-space-3) var(--dq-space-4);
-  font: inherit;
-  font-size: var(--dq-font-size-sm);
-  color: var(--dq-color-text-muted);
-  cursor: pointer;
-  background: var(--dq-color-surface-base);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-xs);
-  transition:
-    color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard),
-    border-color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
-}
-
-.app-tabs__tab:hover {
-  color: var(--dq-color-text-base);
-}
-
-.app-tabs__tab--active {
-  color: var(--dq-color-accent-soft);
-  background: color-mix(in srgb, var(--dq-color-accent-strong) 22%, var(--dq-color-bg-base));
-  border-color: var(--dq-color-accent-strong);
-}
-
-.app-tabs__panel {
-  margin-top: var(--dq-space-5);
-}
-</style>
+<style scoped src="./AppTabs.css"></style>

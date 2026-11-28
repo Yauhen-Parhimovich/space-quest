@@ -8,10 +8,4 @@
 const title = 'Dev Quest Universe';
 </script>
 
-<style scoped>
-.app {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-}
-</style>
+<style scoped src="./App.css"></style>

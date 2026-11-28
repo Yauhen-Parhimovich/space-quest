@@ -40,9 +40,4 @@ const title = computed(() => t(`nav.${section}`));
 usePageSeo(title, () => t('placeholder.description'));
 </script>
 
-<style scoped>
-.section-placeholder {
-  display: grid;
-  gap: var(--dq-space-5);
-}
-</style>
+<style scoped src="./SectionPlaceholder.css"></style>

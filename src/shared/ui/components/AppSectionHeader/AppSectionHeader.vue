@@ -37,28 +37,4 @@ const slots = defineSlots<{ action?(): unknown }>();
 const headingTag = computed(() => `h${level}`);
 </script>
 
-<style scoped>
-.app-section-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-4);
-  align-items: end;
-  justify-content: space-between;
-}
-
-.app-section-header__text {
-  max-width: 690px;
-}
-
-.app-section-header__title {
-  margin-top: var(--dq-space-2);
-}
-
-.app-section-header__lead {
-  margin-top: var(--dq-space-3);
-}
-
-.app-section-header__action {
-  flex-shrink: 0;
-}
-</style>
+<style scoped src="./AppSectionHeader.css"></style>

@@ -47,22 +47,4 @@ function getDemoDescription(demo: DemoKind): string {
 }
 </script>
 
-<style scoped>
-.projects-status-legend {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: var(--dq-space-4) var(--dq-space-6);
-  margin: 0;
-}
-
-.projects-status-legend__item {
-  display: grid;
-  gap: var(--dq-space-2);
-  align-content: start;
-}
-
-.projects-status-legend__item dd {
-  margin: 0;
-  color: var(--dq-color-text-muted);
-}
-</style>
+<style scoped src="./ProjectsStatusLegend.css"></style>

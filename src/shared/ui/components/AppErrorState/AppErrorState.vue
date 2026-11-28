@@ -42,36 +42,4 @@ function handleRetry(): void {
 }
 </script>
 
-<style scoped>
-.app-error-state {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-4);
-  align-items: center;
-  padding: var(--dq-space-5);
-  background: color-mix(in srgb, var(--dq-color-status-danger) 8%, var(--dq-color-bg-base));
-  border: 1px solid color-mix(in srgb, var(--dq-color-status-danger) 45%, transparent);
-  border-radius: var(--dq-radius-md);
-}
-
-.app-error-state__icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  font-weight: var(--dq-font-weight-heavy);
-  color: var(--dq-color-status-danger);
-  border: 1px solid currentcolor;
-  border-radius: var(--dq-radius-circle);
-}
-
-.app-error-state__text {
-  flex: 1;
-  min-width: 200px;
-}
-
-.app-error-state__description {
-  color: var(--dq-color-text-muted);
-}
-</style>
+<style scoped src="./AppErrorState.css"></style>

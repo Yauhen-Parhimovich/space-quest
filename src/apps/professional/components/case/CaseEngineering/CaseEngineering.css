@@ -1,0 +1,79 @@
+.case-engineering {
+  display: grid;
+  gap: var(--dq-space-8);
+}
+
+.case-engineering__block {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.case-engineering__text {
+  max-width: 68ch;
+}
+
+.case-engineering__muted {
+  color: var(--dq-color-text-muted);
+}
+
+.case-engineering__solutions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--dq-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.case-engineering__solution {
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: start;
+  padding: var(--dq-space-4);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+}
+
+.case-engineering__bullets {
+  display: grid;
+  gap: var(--dq-space-2);
+  max-width: 68ch;
+  padding-left: var(--dq-space-5);
+  margin: 0;
+}
+
+.case-engineering__claims {
+  display: grid;
+  gap: var(--dq-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.case-engineering__claim {
+  display: grid;
+  gap: var(--dq-space-2);
+  justify-items: start;
+  max-width: 72ch;
+  padding: var(--dq-space-4);
+  background: var(--dq-color-surface-base);
+  border-left: 2px solid var(--dq-color-accent-strong);
+  border-radius: var(--dq-radius-xs);
+}
+
+.case-engineering__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.case-engineering__disclaimer {
+  max-width: 72ch;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  color: var(--dq-color-text-muted);
+  border: 1px dashed var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+}

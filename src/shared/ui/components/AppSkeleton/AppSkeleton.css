@@ -1,0 +1,50 @@
+.app-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-2);
+}
+
+.app-skeleton__item {
+  display: block;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--dq-color-surface-elevated) 25%,
+    var(--dq-color-surface-raised) 50%,
+    var(--dq-color-surface-elevated) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--dq-radius-xs);
+  animation: app-skeleton-shimmer 1.4s var(--dq-motion-easing-linear) infinite;
+}
+
+.app-skeleton--text .app-skeleton__item {
+  height: 0.9em;
+}
+
+.app-skeleton--block .app-skeleton__item {
+  height: 120px;
+  border-radius: var(--dq-radius-lg);
+}
+
+.app-skeleton--circle .app-skeleton__item {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--dq-radius-circle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-skeleton__item {
+    animation: none;
+  }
+}
+
+@keyframes app-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

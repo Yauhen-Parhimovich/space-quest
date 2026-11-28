@@ -39,26 +39,4 @@ const items = computed(() =>
 );
 </script>
 
-<style scoped>
-.locale-switch {
-  display: flex;
-  gap: var(--dq-space-1);
-  align-items: center;
-  font-size: var(--dq-font-size-xs);
-}
-
-.locale-switch__divider {
-  color: var(--dq-color-text-faint);
-}
-
-.locale-switch__link {
-  padding: var(--dq-space-1);
-  color: var(--dq-color-text-muted);
-  border-radius: var(--dq-radius-sm);
-}
-
-.locale-switch__link:hover,
-.locale-switch__link[aria-current='true'] {
-  color: var(--dq-color-text-base);
-}
-</style>
+<style scoped src="./LocaleSwitch.css"></style>

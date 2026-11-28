@@ -39,6 +39,7 @@ export default defineConfig(
     rules: {
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
       'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
+      'vue/enforce-style-attribute': ['error', { allow: ['scoped'] }],
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/component-name-in-template-casing': [
         'error',
