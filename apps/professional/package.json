@@ -11,6 +11,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@dev-quest/design-tokens": "0.0.0",
     "nuxt": "4.7.0",
     "vue": "3.5.46"
   },

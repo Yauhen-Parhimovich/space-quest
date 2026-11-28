@@ -13,5 +13,8 @@ const title = 'Dev Quest Universe'
   display: grid;
   place-items: center;
   min-height: 100vh;
+  font-family: var(--dq-font-family-sans);
+  color: var(--dq-color-text-base);
+  background: var(--dq-color-bg-base);
 }
 </style>

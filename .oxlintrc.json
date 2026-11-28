@@ -21,6 +21,7 @@
     "es2024": true
   },
   "rules": {
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "eqeqeq": ["error", "always"],
     "curly": ["error", "all"],
     "no-console": [

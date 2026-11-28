@@ -20,5 +20,17 @@ export default {
       true,
       { ignorePseudoClasses: ['deep', 'global', 'slotted'] },
     ],
+    // Colors come only from @dev-quest/design-tokens custom properties.
+    'color-no-hex': true,
+    'function-disallowed-list': [
+      ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color'],
+      { message: 'Use a design token: var(--dq-color-*)' },
+    ],
   },
+  overrides: [
+    {
+      files: ['packages/design-tokens/**'],
+      rules: { 'color-no-hex': null, 'function-disallowed-list': null },
+    },
+  ],
 }

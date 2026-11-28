@@ -9,6 +9,9 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "@dev-quest/design-tokens": "0.0.0"
+  },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@vitejs/plugin-vue": "6.0.11",
