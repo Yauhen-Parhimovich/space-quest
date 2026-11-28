@@ -6,13 +6,7 @@
  * final palette and scale can be swapped here without touching components.
  */
 
-export interface TokenTree {
-  readonly [key: string]: string | TokenTree
-}
-
-export type TokenOverrides<T> = {
-  readonly [K in keyof T]?: T[K] extends string ? string : TokenOverrides<T[K]>
-}
+import type { TokenOverrides, TokenTree } from './tokens.types.ts';
 
 export const tokens = {
   color: {
@@ -149,9 +143,9 @@ export const tokens = {
     dialog: '40',
     toast: '50',
   },
-} as const satisfies TokenTree
+} as const satisfies TokenTree;
 
-export type Tokens = typeof tokens
+export type Tokens = typeof tokens;
 
 /** Applied under `@media (prefers-reduced-motion: reduce)`. */
 export const reducedMotionOverrides = {
@@ -162,7 +156,7 @@ export const reducedMotionOverrides = {
       slow: '0ms',
     },
   },
-} as const satisfies TokenOverrides<Tokens>
+} as const satisfies TokenOverrides<Tokens>;
 
 /** Applied under `@media (prefers-contrast: more)`. */
 export const highContrastOverrides = {
@@ -176,11 +170,11 @@ export const highContrastOverrides = {
       faint: '#b0b2b8',
     },
   },
-} as const satisfies TokenOverrides<Tokens>
+} as const satisfies TokenOverrides<Tokens>;
 
 /** Viewport breakpoints in px for `matchMedia` and renderers (CSS vars cannot be used in media queries). */
 export const breakpoints = {
   sm: 430,
   md: 780,
   lg: 1180,
-} as const satisfies Record<keyof Tokens['breakpoint'], number>
+} as const satisfies Record<keyof Tokens['breakpoint'], number>;

@@ -26,7 +26,7 @@ inferred from them. No dependencies besides Valibot.
   `none | demo | synthetic`.
 - Objects are **strict**: unknown fields (e.g. a private `sourceRef`) fail validation.
 - Closed value sets (`Locale`, `SectorId`, `PublicationStatus`, `CompetencyDepth`, …) are
-  const-object enums in `model/enums.ts`: `CompetencyDepth.Core` is a value, `CompetencyDepth` a type.
+  const-object enums in `model/content.enums.ts`: `CompetencyDepth.CORE` is a value, `CompetencyDepth` a type.
 
 ## Structure
 
@@ -72,24 +72,25 @@ Facts come only from the knowledge base and its publication policy (KB I.1).
 ## Usage
 
 ```ts
-import { CaseStudySchema, parseContent, type CaseStudy } from '@modules/content'
+import { CaseStudySchema, parseContent } from '@modules/content';
+import type { CaseStudy } from '@modules/content';
 
-const study: CaseStudy = parseContent(CaseStudySchema, raw, 'cases/G-02.yaml')
+const study: CaseStudy = parseContent(CaseStudySchema, raw, 'cases/G-02.yaml');
 // throws ContentValidationError with every issue: `brief.problem: Text must not be empty`
 ```
 
 Apps read the generated bundle:
 
 ```ts
-import { loadContentBundle, Locale } from '@modules/content'
+import { loadContentBundle, Locale } from '@modules/content';
 
-const content = await loadContentBundle(Locale.Ru)
+const content = await loadContentBundle(Locale.RU);
 ```
 
 Tests can use synthetic fixtures:
 
 ```ts
-import { createCaseStudy } from '@modules/content/testing'
+import { createCaseStudy } from '@modules/content/testing';
 
-const study = createCaseStudy({ id: 'H-01', kind: 'independent' })
+const study = createCaseStudy({ id: 'H-01', kind: 'independent' });
 ```

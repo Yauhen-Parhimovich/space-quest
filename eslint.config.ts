@@ -1,13 +1,28 @@
 /**
- * ESLint is scoped to what oxlint cannot cover: Vue SFC templates.
+ * ESLint is scoped to what oxlint cannot cover: Vue SFC templates and naming conventions.
  * Script logic is linted by oxlint (see .oxlintrc.json); overlapping rules are disabled
  * via eslint-plugin-oxlint, formatting is owned by Prettier.
  */
-import prettier from 'eslint-config-prettier'
-import oxlint from 'eslint-plugin-oxlint'
-import vue from 'eslint-plugin-vue'
-import { defineConfig } from 'eslint/config'
-import tseslint from 'typescript-eslint'
+import prettier from 'eslint-config-prettier';
+import oxlint from 'eslint-plugin-oxlint';
+import vue from 'eslint-plugin-vue';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+import vueParser from 'vue-eslint-parser';
+
+/**
+ * Types PascalCase without an `I` prefix; type parameters `T`, `S` or `TName`.
+ * Module-level constants: camelCase / PascalCase, UPPER_CASE only in `*.constants.ts`.
+ */
+const namingSelectors = [
+  { selector: 'typeLike', format: ['PascalCase'] },
+  { selector: 'interface', format: ['PascalCase'], custom: { regex: '^I[A-Z]', match: false } },
+  {
+    selector: 'typeParameter',
+    format: null,
+    custom: { regex: '^([A-Z]|T[A-Z][a-zA-Z]*)$', match: true },
+  },
+] as const;
 
 export default defineConfig(
   { ignores: ['**/dist/**', '**/.output/**', '**/.nuxt/**', '**/coverage/**', 'docs/**'] },
@@ -23,7 +38,7 @@ export default defineConfig(
     },
     rules: {
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
-      'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
+      'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/component-name-in-template-casing': [
         'error',
@@ -34,7 +49,7 @@ export default defineConfig(
       'vue/define-emits-declaration': ['error', 'type-literal'],
       'vue/define-macros-order': [
         'error',
-        { order: ['defineOptions', 'defineProps', 'defineEmits', 'defineModel', 'defineSlots'] },
+        { order: ['defineOptions', 'defineProps', 'defineEmits', 'defineSlots', 'defineModel'] },
       ],
       'vue/define-props-declaration': ['error', 'type-based'],
       'vue/html-button-has-type': 'error',
@@ -49,9 +64,55 @@ export default defineConfig(
       'vue/require-typed-ref': 'error',
       'vue/require-explicit-slots': 'error',
       'vue/no-static-inline-styles': 'error',
-      'vue/padding-line-between-blocks': 'error',
+      'vue/padding-line-between-blocks': ['error', 'always'],
+      'vue/multi-word-component-names': 'error',
+      'vue/attributes-order': [
+        'error',
+        {
+          order: [
+            'DEFINITION',
+            'LIST_RENDERING',
+            'CONDITIONALS',
+            'RENDER_MODIFIERS',
+            'GLOBAL',
+            'UNIQUE',
+            'TWO_WAY_BINDING',
+            'OTHER_DIRECTIVES',
+            'OTHER_ATTR',
+            'EVENTS',
+            'CONTENT',
+          ],
+          alphabetical: false,
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.{ts,vue}'],
+    languageOptions: { parser: vueParser, parserOptions: { parser: tseslint.parser } },
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      '@typescript-eslint/naming-convention': [
+        'error',
+        ...namingSelectors,
+        {
+          selector: 'variable',
+          modifiers: ['const', 'global'],
+          format: ['camelCase', 'PascalCase'],
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.constants.ts', '**/constants/**/*.ts'],
+    rules: {
+      '@typescript-eslint/naming-convention': [
+        'error',
+        ...namingSelectors,
+        { selector: 'variable', modifiers: ['const', 'global'], format: ['UPPER_CASE'] },
+      ],
     },
   },
   ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
   prettier,
-)
+);

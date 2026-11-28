@@ -1,12 +1,12 @@
-<script setup lang="ts">
-const title = 'Dev Quest Universe'
-</script>
-
 <template>
   <main class="app">
     <h1 class="app__title">{{ title }}</h1>
   </main>
 </template>
+
+<script setup lang="ts">
+const title = 'Dev Quest Universe';
+</script>
 
 <style scoped>
 .app {

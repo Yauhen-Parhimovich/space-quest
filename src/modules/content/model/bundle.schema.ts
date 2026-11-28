@@ -1,4 +1,4 @@
-import * as v from 'valibot'
+import * as v from 'valibot';
 
 import {
   CaseStudySchema,
@@ -10,8 +10,8 @@ import {
   ProjectSchema,
   SectorSchema,
   SolutionSchema,
-} from './entities.ts'
-import { LocaleSchema } from './locale.ts'
+} from './entities.schema.ts';
+import { LocaleSchema } from './locale.schema.ts';
 
 /**
  * All public content for one locale. Structural validation only; referential integrity and
@@ -28,5 +28,5 @@ export const ContentBundleSchema = v.strictObject({
   labs: v.array(LabExperimentSchema),
   projects: v.array(ProjectSchema),
   sectors: v.array(SectorSchema),
-})
-export type ContentBundle = v.InferOutput<typeof ContentBundleSchema>
+});
+export type ContentBundle = v.InferOutput<typeof ContentBundleSchema>;

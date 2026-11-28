@@ -33,4 +33,4 @@ export default {
       rules: { 'color-no-hex': null, 'function-disallowed-list': null },
     },
   ],
-}
+};

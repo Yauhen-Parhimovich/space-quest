@@ -1,5 +1,5 @@
-import { alias } from '../../../aliases.ts'
-import { tokens } from '../../shared/tokens'
+import { alias } from '../../../aliases.ts';
+import { tokens } from '../../shared/tokens';
 
 const strictCompilerOptions = {
   noUncheckedIndexedAccess: true,
@@ -12,7 +12,7 @@ const strictCompilerOptions = {
   noUnusedParameters: true,
   verbatimModuleSyntax: true,
   allowImportingTsExtensions: true,
-}
+};
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
@@ -34,4 +34,4 @@ export default defineNuxtConfig({
     tsConfig: { compilerOptions: strictCompilerOptions },
     nodeTsConfig: { compilerOptions: strictCompilerOptions },
   },
-})
+});

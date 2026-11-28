@@ -1,2 +1,3 @@
-export { ContentValidationError, type ContentIssue } from './errors.ts'
-export { parseContent } from './parse.ts'
+export { ContentValidationError } from './contentValidationError.ts';
+export { parseContent } from './parse.utils.ts';
+export type { ContentIssue } from './validation.types.ts';

@@ -100,7 +100,7 @@
       }
     ],
     "typescript/no-import-type-side-effects": "error",
-    "typescript/consistent-type-definitions": ["error", "interface"],
+    "typescript/consistent-type-definitions": ["error", "type"],
     "typescript/array-type": [
       "error",
       {
@@ -151,8 +151,20 @@
               "../index.ts"
             ],
             "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+          },
+          {
+            "group": ["../../*", "../../**"],
+            "message": "Use an alias (@shared/*, @modules/*) instead of going above the parent directory."
           }
         ]
+      }
+    ],
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    "func-style": [
+      "error",
+      "declaration",
+      {
+        "allowArrowFunctions": false
       }
     ]
   },
@@ -209,6 +221,10 @@
                   "../index.ts"
                 ],
                 "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+              },
+              {
+                "group": ["../../*", "../../**"],
+                "message": "Use an alias (@shared/*, @modules/*) instead of going above the parent directory."
               }
             ]
           }
@@ -236,6 +252,10 @@
                   "../index.ts"
                 ],
                 "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+              },
+              {
+                "group": ["../../*", "../../**"],
+                "message": "Use an alias (@shared/*, @modules/*) instead of going above the parent directory."
               }
             ]
           }
@@ -271,6 +291,10 @@
                   "../index.ts"
                 ],
                 "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+              },
+              {
+                "group": ["../../*", "../../**"],
+                "message": "Use an alias (@shared/*, @modules/*) instead of going above the parent directory."
               }
             ]
           }
@@ -288,6 +312,33 @@
                 "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/professional/**"],
                 "message": "Universe must not import the professional app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               },
+              {
+                "group": [
+                  "**/index",
+                  "**/index.ts",
+                  "./index",
+                  "./index.ts",
+                  "../index",
+                  "../index.ts"
+                ],
+                "message": "Import a folder, not its index: '../model', not '../model/index.ts'."
+              },
+              {
+                "group": ["../../*", "../../**"],
+                "message": "Use an alias (@shared/*, @modules/*) instead of going above the parent directory."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.config.ts", "aliases.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
               {
                 "group": [
                   "**/index",

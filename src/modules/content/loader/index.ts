@@ -1,1 +1,1 @@
-export { loadContentBundle } from './loader.ts'
+export { loadContentBundle } from './contentLoader.ts';

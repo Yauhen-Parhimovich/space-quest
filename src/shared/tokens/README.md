@@ -7,13 +7,13 @@ review; components must reference tokens by name only.
 ## Usage
 
 ```ts
-import '@shared/tokens/tokens.css' // CSS custom properties: --dq-*
+import '@shared/tokens/tokens.css'; // CSS custom properties: --dq-*
 
-import { breakpoints, tokens, tokenVar } from '@shared/tokens'
+import { breakpoints, getTokenVar, tokens } from '@shared/tokens';
 
-tokenVar('color.accent.base') // 'var(--dq-color-accent-base)'
-tokens.color.bg.base // raw value, e.g. for canvas / WebGL renderers
-window.matchMedia(`(min-width: ${breakpoints.md}px)`)
+getTokenVar('color.accent.base'); // 'var(--dq-color-accent-base)'
+tokens.color.bg.base; // raw value, e.g. for canvas / WebGL renderers
+window.matchMedia(`(min-width: ${breakpoints.md}px)`);
 ```
 
 ```css

@@ -1,6 +1,7 @@
-import * as v from 'valibot'
+import * as v from 'valibot';
 
-import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './enums.ts'
+import { CASE_ID_PREFIX } from './content.constants.ts';
+import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './content.enums.ts';
 import {
   CaseStudyIdSchema,
   CompetencyAreaIdSchema,
@@ -10,8 +11,8 @@ import {
   ProjectIdSchema,
   SectorIdSchema,
   SolutionIdSchema,
-} from './ids.ts'
-import { RelatedLinkSchema } from './links.ts'
+} from './ids.schema.ts';
+import { RelatedLinkSchema } from './links.schema.ts';
 import {
   HttpsUrlSchema,
   nonEmptyUniqueArray,
@@ -19,8 +20,8 @@ import {
   TextSchema,
   uniqueArray,
   YearMonthSchema,
-} from './primitives.ts'
-import { PublicationClaimSchema, PublicationSchema } from './publication.ts'
+} from './primitives.schema.ts';
+import { PublicationClaimSchema, PublicationSchema } from './publication.schema.ts';
 
 /**
  * Public content model. Every entity is locale-resolved (one bundle per locale) and uses strict
@@ -36,8 +37,8 @@ export const ContactSchema = v.variant('kind', [
     value: v.pipe(v.string(), v.regex(/^@\w{5,32}$/u, 'Expected a Telegram handle like @name')),
   }),
   v.strictObject({ kind: v.literal('link'), label: TextSchema, value: HttpsUrlSchema }),
-])
-export type Contact = v.InferOutput<typeof ContactSchema>
+]);
+export type Contact = v.InferOutput<typeof ContactSchema>;
 
 export const ProfileSchema = v.strictObject({
   name: TextSchema,
@@ -47,8 +48,8 @@ export const ProfileSchema = v.strictObject({
   principles: nonEmptyUniqueArray(TextSchema),
   contacts: uniqueArray(ContactSchema),
   publication: PublicationSchema,
-})
-export type Profile = v.InferOutput<typeof ProfileSchema>
+});
+export type Profile = v.InferOutput<typeof ProfileSchema>;
 
 export const PeriodSchema = v.pipe(
   v.strictObject({ start: YearMonthSchema, end: v.optional(YearMonthSchema) }),
@@ -56,8 +57,8 @@ export const PeriodSchema = v.pipe(
     ({ start, end }) => end === undefined || end >= start,
     'Period end must not precede its start',
   ),
-)
-export type Period = v.InferOutput<typeof PeriodSchema>
+);
+export type Period = v.InferOutput<typeof PeriodSchema>;
 
 export const ExperienceSchema = v.strictObject({
   id: ExperienceIdSchema,
@@ -68,16 +69,16 @@ export const ExperienceSchema = v.strictObject({
   responsibilities: nonEmptyUniqueArray(TextSchema),
   caseIds: uniqueArray(CaseStudyIdSchema),
   publication: PublicationSchema,
-})
-export type Experience = v.InferOutput<typeof ExperienceSchema>
+});
+export type Experience = v.InferOutput<typeof ExperienceSchema>;
 
 export const CompetencyAreaSchema = v.strictObject({
   id: CompetencyAreaIdSchema,
   label: TextSchema,
-})
-export type CompetencyArea = v.InferOutput<typeof CompetencyAreaSchema>
+});
+export type CompetencyArea = v.InferOutput<typeof CompetencyAreaSchema>;
 
-export const CompetencyDepthSchema = v.enum(CompetencyDepth)
+export const CompetencyDepthSchema = v.enum(CompetencyDepth);
 
 export const CompetencySchema = v.strictObject({
   id: CompetencyIdSchema,
@@ -86,8 +87,8 @@ export const CompetencySchema = v.strictObject({
   label: TextSchema,
   summary: TextSchema,
   publication: PublicationSchema,
-})
-export type Competency = v.InferOutput<typeof CompetencySchema>
+});
+export type Competency = v.InferOutput<typeof CompetencySchema>;
 
 export const SolutionSchema = v.strictObject({
   id: SolutionIdSchema,
@@ -95,8 +96,8 @@ export const SolutionSchema = v.strictObject({
   summary: TextSchema,
   competencyIds: uniqueArray(CompetencyIdSchema),
   publication: PublicationSchema,
-})
-export type Solution = v.InferOutput<typeof SolutionSchema>
+});
+export type Solution = v.InferOutput<typeof SolutionSchema>;
 
 export const LabExperimentSchema = v.strictObject({
   id: LabExperimentIdSchema,
@@ -106,8 +107,8 @@ export const LabExperimentSchema = v.strictObject({
   track: v.enum(LabTrack),
   competencyIds: uniqueArray(CompetencyIdSchema),
   publication: PublicationSchema,
-})
-export type LabExperiment = v.InferOutput<typeof LabExperimentSchema>
+});
+export type LabExperiment = v.InferOutput<typeof LabExperimentSchema>;
 
 export const ProjectSchema = v.strictObject({
   id: ProjectIdSchema,
@@ -115,13 +116,8 @@ export const ProjectSchema = v.strictObject({
   summary: TextSchema,
   links: uniqueArray(RelatedLinkSchema),
   publication: PublicationSchema,
-})
-export type Project = v.InferOutput<typeof ProjectSchema>
-
-const CASE_ID_PREFIX = {
-  [CaseKind.Engineering]: 'G-',
-  [CaseKind.Independent]: 'H-',
-} as const satisfies Record<CaseKind, string>
+});
+export type Project = v.InferOutput<typeof ProjectSchema>;
 
 export const CaseStudySchema = v.pipe(
   v.strictObject({
@@ -155,10 +151,10 @@ export const CaseStudySchema = v.pipe(
     ({ id, kind }) => id.startsWith(CASE_ID_PREFIX[kind]),
     'Engineering cases use G-xx IDs, independent cases use H-xx IDs',
   ),
-)
-export type CaseStudy = v.InferOutput<typeof CaseStudySchema>
+);
+export type CaseStudy = v.InferOutput<typeof CaseStudySchema>;
 
-export const ProfessionalSectionSchema = v.enum(ProfessionalSection)
+export const ProfessionalSectionSchema = v.enum(ProfessionalSection);
 
 export const SectorSchema = v.strictObject({
   id: SectorIdSchema,
@@ -167,5 +163,5 @@ export const SectorSchema = v.strictObject({
   summary: TextSchema,
   /** Absent for game-only sectors such as ECHO. */
   professionalSection: v.optional(ProfessionalSectionSchema),
-})
-export type Sector = v.InferOutput<typeof SectorSchema>
+});
+export type Sector = v.InferOutput<typeof SectorSchema>;

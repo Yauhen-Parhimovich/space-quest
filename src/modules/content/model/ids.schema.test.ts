@@ -1,23 +1,26 @@
+import * as v from 'valibot';
+import { describe, expect, it } from 'vitest';
+
 import {
   CaseStudyIdSchema,
   CompetencyIdSchema,
   LabExperimentIdSchema,
   SectorIdSchema,
   SolutionIdSchema,
-} from '.'
-import * as v from 'valibot'
-import { describe, expect, it } from 'vitest'
+} from '.';
 
-const accepts = (schema: v.GenericSchema, value: unknown) => v.is(schema, value)
+function accepts(schema: v.GenericSchema, value: unknown): boolean {
+  return v.is(schema, value);
+}
 
 describe('stable IDs', () => {
   it.each(['G-01', 'G-06', 'H-01'])('accepts case ID %s', (id) => {
-    expect(accepts(CaseStudyIdSchema, id)).toBe(true)
-  })
+    expect(accepts(CaseStudyIdSchema, id)).toBe(true);
+  });
 
   it.each(['G-1', 'g-01', 'X-01', 'G01', 'G-001', ''])('rejects case ID %j', (id) => {
-    expect(accepts(CaseStudyIdSchema, id)).toBe(false)
-  })
+    expect(accepts(CaseStudyIdSchema, id)).toBe(false);
+  });
 
   it.each([
     [SolutionIdSchema, 'S01', 'S1'],
@@ -27,12 +30,12 @@ describe('stable IDs', () => {
     [CompetencyIdSchema, 'ui', 'ui-'],
     [SectorIdSchema, 'forge', 'pluto'],
   ])('%#: accepts %j, rejects %j', (schema, valid, invalid) => {
-    expect(accepts(schema, valid)).toBe(true)
-    expect(accepts(schema, invalid)).toBe(false)
-  })
+    expect(accepts(schema, valid)).toBe(true);
+    expect(accepts(schema, invalid)).toBe(false);
+  });
 
   it('rejects non-string values', () => {
-    expect(accepts(CaseStudyIdSchema, 1)).toBe(false)
-    expect(accepts(SectorIdSchema, null)).toBe(false)
-  })
-})
+    expect(accepts(CaseStudyIdSchema, 1)).toBe(false);
+    expect(accepts(SectorIdSchema, null)).toBe(false);
+  });
+});

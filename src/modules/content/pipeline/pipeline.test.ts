@@ -1,21 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest';
 
-import { BuildMode, Locale, PublicationStatus, SectorId } from '../model'
-import { createCaseStudy, createContentBundle, createExperience, createSector } from '../testing'
-import { ContentValidationError } from '../validation'
+import { BuildMode, Locale, PublicationStatus, SectorId } from '../model';
+import { createCaseStudy, createContentBundle, createExperience, createSector } from '../testing';
+import { ContentValidationError } from '../validation';
+import { buildContentBundle } from './build.utils.ts';
+import { checkPublication, hasContentTodo } from './gating.utils.ts';
+import { checkIntegrity } from './integrity.utils.ts';
+import { CONTENT_TODO_MARKER } from './pipeline.constants.ts';
 
-import { buildContentBundle } from './build.ts'
-import { checkPublication, CONTENT_TODO_MARKER, hasContentTodo } from './gating.ts'
-import { checkIntegrity } from './integrity.ts'
-
-const allSectors = Object.values(SectorId).map((id) => createSector({ id }))
-const messages = (issues: ReadonlyArray<{ message: string }>) =>
-  issues.map(({ message }) => message)
+const allSectors = Object.values(SectorId).map((id) => createSector({ id }));
+function getMessages(issues: ReadonlyArray<{ message: string }>): string[] {
+  return issues.map(({ message }) => message);
+}
 
 describe('checkIntegrity', () => {
   it('accepts a consistent bundle', () => {
-    expect(checkIntegrity(createContentBundle({ sectors: allSectors }))).toEqual([])
-  })
+    expect(checkIntegrity(createContentBundle({ sectors: allSectors }))).toEqual([]);
+  });
 
   it('reports dangling references and missing sectors', () => {
     const bundle = createContentBundle({
@@ -26,41 +27,41 @@ describe('checkIntegrity', () => {
           related: [{ kind: 'internal', label: 'x', target: { type: 'solution', id: 'S22' } }],
         }),
       ],
-    })
-    expect(messages(checkIntegrity(bundle))).toEqual([
+    });
+    expect(getMessages(checkIntegrity(bundle))).toEqual([
       'Unknown case "G-09" referenced by fixture-experience',
       'Unknown competency "missing-skill" referenced by G-01',
       'Unknown solution "S22" referenced by G-01',
       ...Object.values(SectorId)
-        .filter((id) => id !== SectorId.Forge)
+        .filter((id) => id !== SectorId.FORGE)
         .map((id) => `Sector "${id}" is not described`),
-    ])
-  })
+    ]);
+  });
 
   it('reports duplicate IDs and slugs', () => {
     const bundle = createContentBundle({
       caseStudies: [createCaseStudy(), createCaseStudy()],
       sectors: allSectors,
-    })
+    });
     expect(checkIntegrity(bundle)).toEqual([
       { path: 'caseStudies.1.id', message: 'Duplicate id "G-01"' },
       { path: 'caseStudies.1.slug', message: 'Duplicate slug "fixture-case"' },
-    ])
-  })
-})
+    ]);
+  });
+});
 
 describe('checkPublication', () => {
   const pending = createContentBundle({
     caseStudies: [createCaseStudy({ summary: `Pending ${CONTENT_TODO_MARKER}` })],
-  })
+  });
 
   it('lets TODO(content) through in dev and blocks it in release', () => {
-    expect(hasContentTodo(pending.caseStudies[0]?.summary ?? '')).toBe(true)
-    expect(checkPublication(pending, BuildMode.Dev)).toEqual([])
-    expect(checkPublication(pending, BuildMode.Release)).toEqual([
+    expect(hasContentTodo(pending.caseStudies[0]?.summary ?? '')).toBe(true);
+    expect(checkPublication(pending, BuildMode.DEV)).toEqual([]);
+    expect(checkPublication(pending, BuildMode.RELEASE)).toEqual([
       { path: 'caseStudies.0.summary', message: 'Unresolved TODO(content) in a release build' },
-    ])
-  })
+    ]);
+  });
 
   it('rejects verified-private material in every mode', () => {
     const bundle = createContentBundle({
@@ -69,27 +70,27 @@ describe('checkPublication', () => {
           engineering: {
             context: 'Context',
             tradeoffs: [],
-            claims: [{ statement: 'Claim', status: PublicationStatus.VerifiedPrivate }],
+            claims: [{ statement: 'Claim', status: PublicationStatus.VERIFIED_PRIVATE }],
           },
         }),
       ],
-    })
-    expect(checkPublication(bundle, BuildMode.Dev).map(({ path }) => path)).toEqual([
+    });
+    expect(checkPublication(bundle, BuildMode.DEV).map(({ path }) => path)).toEqual([
       'caseStudies.0.engineering.claims.0.status',
-    ])
-  })
-})
+    ]);
+  });
+});
 
 describe('buildContentBundle', () => {
-  const { locale: _locale, ...source } = createContentBundle({ sectors: allSectors })
+  const { locale: _locale, ...source } = createContentBundle({ sectors: allSectors });
 
   it('builds a bundle for the requested locale', () => {
-    expect(buildContentBundle(source, Locale.En, BuildMode.Release).locale).toBe(Locale.En)
-  })
+    expect(buildContentBundle(source, Locale.EN, BuildMode.RELEASE).locale).toBe(Locale.EN);
+  });
 
   it('names the entity in integrity issues', () => {
-    const broken = { ...source, caseStudies: [createCaseStudy({ solutionIds: ['S09'] })] }
-    expect(() => buildContentBundle(broken, Locale.Ru, BuildMode.Dev)).toThrow(
+    const broken = { ...source, caseStudies: [createCaseStudy({ solutionIds: ['S09'] })] };
+    expect(() => buildContentBundle(broken, Locale.RU, BuildMode.DEV)).toThrow(
       expect.objectContaining({
         issues: [
           {
@@ -98,12 +99,12 @@ describe('buildContentBundle', () => {
           },
         ],
       }),
-    )
-  })
+    );
+  });
 
   it('fails on structural errors before integrity checks', () => {
     expect(() =>
-      buildContentBundle({ ...source, sectors: 'none' }, Locale.Ru, BuildMode.Dev),
-    ).toThrow(ContentValidationError)
-  })
-})
+      buildContentBundle({ ...source, sectors: 'none' }, Locale.RU, BuildMode.DEV),
+    ).toThrow(ContentValidationError);
+  });
+});

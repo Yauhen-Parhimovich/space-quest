@@ -62,32 +62,44 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 
 ## Tooling
 
-| Command             | What it does                                                  |
-| ------------------- | ------------------------------------------------------------- |
-| `npm run lint`      | oxlint (type-aware) → ESLint (Vue templates only) → Stylelint |
-| `npm run lint:fix`  | Autofix for all linters                                       |
-| `npm run format`    | Prettier                                                      |
-| `npm run typecheck` | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck` |
-| `npm run test`      | Vitest unit and component tests                               |
-| `npm run test:e2e`  | Playwright end-to-end tests (run `npm run build` first)       |
-| `npm run build`     | Build both apps (`build:professional`, `build:universe`)      |
-| `npm run dev:*`     | Dev server for `professional` or `universe`                   |
-| `npm run tokens:*`  | Regenerate (`generate`) or verify (`check`) `tokens.css`      |
-| `npm run knip`      | Unused files, exports and dependencies                        |
-| `npm run check`     | Everything above — must pass before a merge request           |
+| Command             | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `npm run lint`      | oxlint (type-aware) → ESLint (Vue templates, naming) → Stylelint |
+| `npm run lint:fix`  | Autofix for all linters                                          |
+| `npm run format`    | Prettier                                                         |
+| `npm run typecheck` | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
+| `npm run test`      | Vitest unit and component tests                                  |
+| `npm run test:e2e`  | Playwright end-to-end tests (run `npm run build` first)          |
+| `npm run build`     | Build both apps (`build:professional`, `build:universe`)         |
+| `npm run dev:*`     | Dev server for `professional` or `universe`                      |
+| `npm run tokens:*`  | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
+| `npm run knip`      | Unused files, exports and dependencies                           |
+| `npm run check`     | Everything above — must pass before a merge request              |
 
 Linting is split deliberately: **oxlint** owns script/TS rules (including type-aware ones via tsgolint),
-**ESLint** runs only `eslint-plugin-vue` for templates with overlapping rules disabled,
+**ESLint** runs `eslint-plugin-vue` for templates and `naming-convention` for TS, overlapping rules disabled,
 **Prettier** owns formatting.
 
 Formatting is mandatory: the `pre-commit` hook rewrites staged files and CI runs `format:check`.
-Imports are sorted and grouped by `@ianvs/prettier-plugin-sort-imports`, one blank line between
-groups: Node built-ins → packages → `@shared/*`, `@modules/*` → parent `../` → sibling `./`.
-oxlint additionally requires a blank line after the import block (`import/newline-after-import`).
 
-Import a folder, never its index: `from '../model'`, not `'../model/index.ts'` (enforced by
-`no-restricted-imports`). Inside a module files are grouped into folders, each exposing its API via
-`index.ts`. Scripts that load `src/` code run through `tsx`, which resolves folder imports.
+**Code style**
+
+- Prettier: semicolons, single quotes, trailing commas, print width 100.
+- Imports in three groups separated by a blank line — packages (incl. Node built-ins), aliases
+  (`@shared/*`, `@modules/*`), relative — with value imports first and `import type` lines below
+  inside each group. Sorted by `@ianvs/prettier-plugin-sort-imports`; oxlint requires top-level
+  `import type` and a blank line after imports.
+- No relative paths above the parent directory — use an alias. Import a folder, never its index
+  (`from '../model'`). Scripts that load `src/` code run through `tsx`.
+- A module is split into folders by responsibility, each exposing its API via `index.ts`. File
+  names are camelCase with a purpose suffix: `*.schema.ts`, `*.utils.ts`, `*.enums.ts`,
+  `*.constants.ts`, `*.types.ts`.
+- `type` instead of `interface`; types PascalCase without an `I` prefix; generics `T`, `S, T`.
+- Enums are const objects with UPPER_SNAKE keys (`CompetencyDepth.CORE`); UPPER_SNAKE module
+  constants only in `*.constants.ts` (ESLint `naming-convention`).
+- Function declarations by default, arrow functions for callbacks (oxlint `func-style`); function
+  names are verbs (`getX`, `loadX`, `handleX`).
+- Vue SFC block order: `<template>`, `<script setup>`, `<style>`; multi-word component names.
 
 ### Git hooks
 

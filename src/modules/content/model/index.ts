@@ -1,4 +1,17 @@
-export { ContentBundleSchema, type ContentBundle } from './bundle.ts'
+export { ContentBundleSchema } from './bundle.schema.ts';
+export { CASE_ID_PREFIX, DEFAULT_LOCALE } from './content.constants.ts';
+export {
+  BuildMode,
+  CaseKind,
+  CompetencyAreaId,
+  CompetencyDepth,
+  DemoKind,
+  LabTrack,
+  Locale,
+  ProfessionalSection,
+  PublicationStatus,
+  SectorId,
+} from './content.enums.ts';
 export {
   CaseStudySchema,
   CompetencyAreaSchema,
@@ -13,30 +26,7 @@ export {
   ProjectSchema,
   SectorSchema,
   SolutionSchema,
-  type CaseStudy,
-  type Competency,
-  type CompetencyArea,
-  type Contact,
-  type Experience,
-  type LabExperiment,
-  type Period,
-  type Profile,
-  type Project,
-  type Sector,
-  type Solution,
-} from './entities.ts'
-export {
-  BuildMode,
-  CaseKind,
-  CompetencyAreaId,
-  CompetencyDepth,
-  DemoKind,
-  LabTrack,
-  Locale,
-  ProfessionalSection,
-  PublicationStatus,
-  SectorId,
-} from './enums.ts'
+} from './entities.schema.ts';
 export {
   CaseStudyIdSchema,
   CompetencyAreaIdSchema,
@@ -46,26 +36,36 @@ export {
   ProjectIdSchema,
   SectorIdSchema,
   SolutionIdSchema,
-  type CaseStudyId,
-  type CompetencyId,
-  type ExperienceId,
-  type LabExperimentId,
-  type ProjectId,
-  type SolutionId,
-} from './ids.ts'
-export {
-  EntityRefSchema,
-  RelatedLinkSchema,
-  type EntityRef,
-  type EntityType,
-  type RelatedLink,
-} from './links.ts'
-export { DEFAULT_LOCALE, LocaleSchema } from './locale.ts'
+} from './ids.schema.ts';
+export { EntityRefSchema, RelatedLinkSchema } from './links.schema.ts';
+export { LocaleSchema } from './locale.schema.ts';
 export {
   DemoKindSchema,
   PublicationClaimSchema,
   PublicationSchema,
   PublicationStatusSchema,
-  type Publication,
-  type PublicationClaim,
-} from './publication.ts'
+} from './publication.schema.ts';
+export type { ContentBundle } from './bundle.schema.ts';
+export type {
+  CaseStudy,
+  Competency,
+  CompetencyArea,
+  Contact,
+  Experience,
+  LabExperiment,
+  Period,
+  Profile,
+  Project,
+  Sector,
+  Solution,
+} from './entities.schema.ts';
+export type {
+  CaseStudyId,
+  CompetencyId,
+  ExperienceId,
+  LabExperimentId,
+  ProjectId,
+  SolutionId,
+} from './ids.schema.ts';
+export type { EntityRef, EntityType, RelatedLink } from './links.schema.ts';
+export type { Publication, PublicationClaim } from './publication.schema.ts';

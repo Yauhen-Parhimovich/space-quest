@@ -1,9 +1,8 @@
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath } from 'node:url';
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vitest/config';
 
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vitest/config'
-
-import { alias } from '../../../aliases.ts'
+import { alias } from '../../../aliases.ts';
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
@@ -18,4 +17,4 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['**/*.test.ts'],
   },
-})
+});

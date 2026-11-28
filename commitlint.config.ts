@@ -1,6 +1,7 @@
-import { RuleConfigSeverity, type UserConfig } from '@commitlint/types'
+import { RuleConfigSeverity } from '@commitlint/types';
+import type { UserConfig } from '@commitlint/types';
 
-const { Disabled, Error } = RuleConfigSeverity
+const { Disabled, Error } = RuleConfigSeverity;
 
 const config: UserConfig = {
   extends: ['@commitlint/config-conventional'],
@@ -33,6 +34,6 @@ const config: UserConfig = {
     'body-max-line-length': [Error, 'always', 100],
     'trailer-exists': [Disabled],
   },
-}
+};
 
-export default config
+export default config;

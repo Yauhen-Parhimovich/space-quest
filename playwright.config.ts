@@ -1,13 +1,12 @@
-import process from 'node:process'
+import process from 'node:process';
+import { defineConfig, devices } from '@playwright/test';
 
-import { defineConfig, devices } from '@playwright/test'
-
-const isCI = process.env['CI'] === 'true'
+const isCI = process.env['CI'] === 'true';
 
 const apps = [
   { name: 'professional', port: 3000 },
   { name: 'universe', port: 4173 },
-] as const
+] as const;
 
 export default defineConfig({
   forbidOnly: isCI,
@@ -26,4 +25,4 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !isCI,
   })),
-})
+});
