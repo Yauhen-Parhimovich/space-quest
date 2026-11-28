@@ -14,27 +14,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import type { HeadingLevel } from '@shared/ui/model';
+import type { AppSectionHeaderProps, AppSectionHeaderSlots } from './AppSectionHeader.types.ts';
 
 /** Section heading: the semantic `level` follows the page outline, the look stays the same. */
-const {
-  title,
-  eyebrow,
-  lead,
-  level = 2,
-  headingId,
-} = defineProps<{
-  title: string;
-  eyebrow?: string;
-  lead?: string;
-  level?: HeadingLevel;
-  /** Lets the section reference its heading: `<section :aria-labelledby="headingId">`. */
-  headingId?: string;
-}>();
+const { title, eyebrow, lead, level = 2, headingId } = defineProps<AppSectionHeaderProps>();
 
-const slots = defineSlots<{ action?(): unknown }>();
+const slots = defineSlots<AppSectionHeaderSlots>();
 
 const headingTag = computed(() => `h${level}`);
 </script>
 
-<style scoped src="./AppSectionHeader.css"></style>
+<style scoped src="./AppSectionHeader.css" />

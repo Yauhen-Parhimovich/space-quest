@@ -35,22 +35,15 @@ import { computed, onMounted, useId, useTemplateRef, watch } from 'vue';
 import { ButtonSize, ButtonVariant } from '@shared/ui/model';
 
 import AppButton from '../AppButton/AppButton.vue';
+import type { AppDialogProps, AppDialogSlots } from './AppDialog.types.ts';
 
 /**
  * Modal dialog on the native `<dialog>`: focus trap, Esc, top layer and focus return come from
  * the browser. A click on the backdrop closes it too.
  */
-const {
-  title,
-  description,
-  closeLabel = 'Закрыть',
-} = defineProps<{
-  title: string;
-  description?: string;
-  closeLabel?: string;
-}>();
+const { title, description, closeLabel = 'Закрыть' } = defineProps<AppDialogProps>();
 
-const slots = defineSlots<{ default(): unknown; footer?(): unknown }>();
+const slots = defineSlots<AppDialogSlots>();
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -92,4 +85,4 @@ watch(open, syncDialog);
 onMounted(() => syncDialog(open.value));
 </script>
 
-<style scoped src="./AppDialog.css"></style>
+<style scoped src="./AppDialog.css" />

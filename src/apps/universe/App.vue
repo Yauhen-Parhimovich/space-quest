@@ -8,4 +8,4 @@
 const title = 'Dev Quest Universe';
 </script>
 
-<style scoped src="./App.css"></style>
+<style scoped src="./App.css" />

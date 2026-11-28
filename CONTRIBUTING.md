@@ -52,7 +52,9 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 ### Vue
 
 - `<script setup lang="ts">` only; block order `template → script → style`.
-- Type-based `defineProps` / `defineEmits`, typed refs, explicit slots.
+- Type-based `defineProps` / `defineEmits` / `defineSlots`, typed refs. The types live in a sibling
+  `Name.types.ts` (`NameProps`, `NameEmits`, `NameSlots`), never as literals in the macro; for
+  `pages/` and `layouts/` (scanned by Nuxt) they go to `model/*.types.ts`.
 - Components in templates are kebab-case (`<app-card>`, `<nuxt-link>`); event names are kebab-case
   everywhere (`defineEmits<{ 'value-change': [] }>()`, `emit('value-change')`, `@value-change`).
 - `v-html` is forbidden (content safety). No inline static styles.
@@ -66,7 +68,7 @@ Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`
 
 - Design tokens via CSS custom properties; named colors, `!important` and ID selectors are forbidden.
 - Component styles live next to the component in a same-named file (`AppButton.vue` → `AppButton.css`)
-  and are attached as `<style scoped src="./AppButton.css"></style>`; no inline CSS in SFCs, no
+  and are attached as a self-closing `<style scoped src="./AppButton.css" />`; no inline CSS in SFCs, no
   unscoped component styles. `:slotted()` does not work with `src` styles — style slot content with
   `.parent :deep(.child)`.
 - Class names follow kebab-case BEM: `block__element--modifier`. Properties are ordered (recess order).

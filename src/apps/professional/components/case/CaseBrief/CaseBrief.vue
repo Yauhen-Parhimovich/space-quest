@@ -10,10 +10,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import type { CaseStudy } from '@modules/content';
+import type { CaseBriefProps } from './CaseBrief.types.ts';
 
 /** Brief layer (30–60 s): the problem, the approach and the outcome. */
-const { brief } = defineProps<{ brief: CaseStudy['brief'] }>();
+const { brief } = defineProps<CaseBriefProps>();
 
 const { t } = useI18n();
 
@@ -24,4 +24,4 @@ const blocks = computed(() => [
 ]);
 </script>
 
-<style scoped src="./CaseBrief.css"></style>
+<style scoped src="./CaseBrief.css" />

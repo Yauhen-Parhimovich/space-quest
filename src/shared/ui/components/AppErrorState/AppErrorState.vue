@@ -20,6 +20,7 @@
 import { ButtonSize, ButtonVariant } from '@shared/ui/model';
 
 import AppButton from '../AppButton/AppButton.vue';
+import type { AppErrorStateEmits, AppErrorStateProps } from './AppErrorState.types.ts';
 
 /** A failure the user should know about; announced immediately (`role="alert"`). */
 const {
@@ -27,19 +28,13 @@ const {
   description,
   retryable = false,
   retryLabel = 'Повторить',
-} = defineProps<{
-  title?: string;
-  description?: string;
-  /** Shows a retry button that emits `retry`. */
-  retryable?: boolean;
-  retryLabel?: string;
-}>();
+} = defineProps<AppErrorStateProps>();
 
-const emit = defineEmits<{ retry: [] }>();
+const emit = defineEmits<AppErrorStateEmits>();
 
 function handleRetry(): void {
   emit('retry');
 }
 </script>
 
-<style scoped src="./AppErrorState.css"></style>
+<style scoped src="./AppErrorState.css" />

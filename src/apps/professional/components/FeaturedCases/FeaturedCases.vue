@@ -30,8 +30,10 @@ import { getCasePath, toOrdinal } from '~/model';
 import { AppCard, AppTag, CardVariant } from '@shared/ui';
 import type { CaseStudy } from '@modules/content';
 
+import type { FeaturedCasesProps } from './FeaturedCases.types.ts';
+
 /** Featured case stories as large editorial cards; the whole card links to the case page. */
-const { cases } = defineProps<{ cases: CaseStudy[] }>();
+const { cases } = defineProps<FeaturedCasesProps>();
 
 const localePath = useLocalePath();
 
@@ -40,4 +42,4 @@ function getCaseTo({ slug }: CaseStudy): string {
 }
 </script>
 
-<style scoped src="./FeaturedCases.css"></style>
+<style scoped src="./FeaturedCases.css" />

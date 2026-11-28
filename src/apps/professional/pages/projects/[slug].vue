@@ -133,4 +133,4 @@ usePageSeo(
 );
 </script>
 
-<style scoped src="./[slug].css"></style>
+<style scoped src="./[slug].css" />

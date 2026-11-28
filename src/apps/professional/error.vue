@@ -13,12 +13,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { NuxtError } from '#app';
 
 import { AppButton } from '@shared/ui';
 
+import type { ErrorProps } from './error.types.ts';
+
 /** 404 and unexpected errors inside the regular shell, with a safe way back home. */
-const { error } = defineProps<{ error: NuxtError }>();
+const { error } = defineProps<ErrorProps>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -52,4 +53,4 @@ async function handleGoHome() {
 }
 </script>
 
-<style scoped src="./error.css"></style>
+<style scoped src="./error.css" />

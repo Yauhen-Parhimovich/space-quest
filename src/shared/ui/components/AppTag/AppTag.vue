@@ -7,12 +7,14 @@ import { computed } from 'vue';
 
 import { Tone } from '@shared/ui/model';
 
-/** Short label for technologies and topics. For publication status use `AppStatusBadge`. */
-const { tone = Tone.NEUTRAL } = defineProps<{ tone?: Tone }>();
+import type { AppTagProps, AppTagSlots } from './AppTag.types.ts';
 
-defineSlots<{ default(): unknown }>();
+/** Short label for technologies and topics. For publication status use `AppStatusBadge`. */
+const { tone = Tone.NEUTRAL } = defineProps<AppTagProps>();
+
+defineSlots<AppTagSlots>();
 
 const classes = computed(() => ['app-tag', `app-tag--${tone}`]);
 </script>
 
-<style scoped src="./AppTag.css"></style>
+<style scoped src="./AppTag.css" />

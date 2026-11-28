@@ -19,16 +19,15 @@ import { computed, shallowRef, useId } from 'vue';
 
 import { TooltipPlacement } from '@shared/ui/model';
 
+import type { AppTooltipProps, AppTooltipSlots } from './AppTooltip.types.ts';
+
 /**
  * Short hint on hover and keyboard focus; Esc dismisses it. Bind `describedBy` from the slot to
  * the trigger's `aria-describedby`. Never put essential or interactive content in a tooltip.
  */
-const { text, placement = TooltipPlacement.TOP } = defineProps<{
-  text: string;
-  placement?: TooltipPlacement;
-}>();
+const { text, placement = TooltipPlacement.TOP } = defineProps<AppTooltipProps>();
 
-defineSlots<{ default(props: { describedBy: string }): unknown }>();
+defineSlots<AppTooltipSlots>();
 
 const tooltipId = useId();
 const visible = shallowRef(false);
@@ -44,4 +43,4 @@ function hide(): void {
 }
 </script>
 
-<style scoped src="./AppTooltip.css"></style>
+<style scoped src="./AppTooltip.css" />

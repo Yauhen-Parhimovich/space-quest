@@ -11,6 +11,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import type { AppLinkProps, AppLinkSlots } from './AppLink.types.ts';
+
 /**
  * Text link. Router links in apps reuse its look via
  * `<RouterLink custom v-slot="{ href, navigate }"><AppLink :href="href" @click="navigate">`.
@@ -20,15 +22,9 @@ const {
   external = false,
   accent = false,
   externalLabel = 'откроется в новой вкладке',
-} = defineProps<{
-  href: string;
-  /** Forces a new tab; absolute `http(s)` URLs open in one anyway. */
-  external?: boolean;
-  accent?: boolean;
-  externalLabel?: string;
-}>();
+} = defineProps<AppLinkProps>();
 
-defineSlots<{ default(): unknown }>();
+defineSlots<AppLinkSlots>();
 
 const isExternal = computed(() => external || /^https?:\/\//.test(href));
 const classes = computed(() => ['app-link', { 'app-link--accent': accent }]);
@@ -36,4 +32,4 @@ const target = computed(() => (isExternal.value ? '_blank' : undefined));
 const rel = computed(() => (isExternal.value ? 'noopener noreferrer' : undefined));
 </script>
 
-<style scoped src="./AppLink.css"></style>
+<style scoped src="./AppLink.css" />

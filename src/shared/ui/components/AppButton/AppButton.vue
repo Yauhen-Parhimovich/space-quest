@@ -20,6 +20,8 @@ import { computed } from 'vue';
 
 import { ButtonSize, ButtonType, ButtonVariant } from '@shared/ui/model';
 
+import type { AppButtonProps, AppButtonSlots } from './AppButton.types.ts';
+
 const {
   variant = ButtonVariant.PRIMARY,
   size = ButtonSize.MD,
@@ -28,19 +30,9 @@ const {
   disabled = false,
   loading = false,
   iconOnly = false,
-} = defineProps<{
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  type?: ButtonType;
-  /** Renders a link styled as a button; a disabled link loses its `href`. */
-  href?: string;
-  disabled?: boolean;
-  loading?: boolean;
-  /** Square button for a single glyph; give it an accessible name via `aria-label`. */
-  iconOnly?: boolean;
-}>();
+} = defineProps<AppButtonProps>();
 
-defineSlots<{ default(): unknown }>();
+defineSlots<AppButtonSlots>();
 
 const isInactive = computed(() => disabled || loading);
 // `undefined` drops the attribute instead of rendering `aria-*="false"`.
@@ -56,4 +48,4 @@ const classes = computed(() => [
 ]);
 </script>
 
-<style scoped src="./AppButton.css"></style>
+<style scoped src="./AppButton.css" />

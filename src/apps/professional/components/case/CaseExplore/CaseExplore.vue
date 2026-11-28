@@ -56,19 +56,14 @@ import {
   Tone,
 } from '@shared/ui';
 import { DemoKind } from '@modules/content';
-import type { LabExperiment, Sector } from '@modules/content';
+
+import type { CaseExploreProps } from './CaseExplore.types.ts';
 
 /**
  * Explore layer: synthetic lab sandboxes that demonstrate the case and its universe mission.
  * Without approved labs it says so instead of passing a plan off as an implementation.
  */
-const { labs, sector, labsTo, missionUrl } = defineProps<{
-  labs: LabExperiment[];
-  sector: Sector | undefined;
-  /** Localized path of the lab section. */
-  labsTo: string;
-  missionUrl: string;
-}>();
+const { labs, sector, labsTo, missionUrl } = defineProps<CaseExploreProps>();
 
 const { t } = useI18n();
 
@@ -95,4 +90,4 @@ const labCards = computed(() =>
 );
 </script>
 
-<style scoped src="./CaseExplore.css"></style>
+<style scoped src="./CaseExplore.css" />

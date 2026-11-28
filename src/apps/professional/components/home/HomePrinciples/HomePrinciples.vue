@@ -10,8 +10,10 @@
 <script setup lang="ts">
 import { toOrdinal } from '~/model';
 
+import type { HomePrinciplesProps } from './HomePrinciples.types.ts';
+
 /** Engineering principles from the profile, as a numbered two-column list. */
-const { principles } = defineProps<{ principles: string[] }>();
+const { principles } = defineProps<HomePrinciplesProps>();
 </script>
 
-<style scoped src="./HomePrinciples.css"></style>
+<style scoped src="./HomePrinciples.css" />

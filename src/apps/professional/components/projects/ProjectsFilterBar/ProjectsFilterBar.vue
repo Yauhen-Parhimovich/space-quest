@@ -32,11 +32,10 @@ import { CASE_FILTERS } from '~/model';
 import { computed } from 'vue';
 import type { CaseFilter } from '~/model';
 
+import type { ProjectsFilterBarProps } from './ProjectsFilterBar.types.ts';
+
 /** Kind filter and full-text search of the catalogue; results update as you type. */
-const { disabled = false } = defineProps<{
-  /** Blocks input until the page can react to it (before hydration). */
-  disabled?: boolean;
-}>();
+const { disabled = false } = defineProps<ProjectsFilterBarProps>();
 
 const filter = defineModel<CaseFilter>('filter', { required: true });
 const search = defineModel<string>('search', { required: true });
@@ -62,4 +61,4 @@ function handleFilterSelect(option: CaseFilter): void {
 }
 </script>
 
-<style scoped src="./ProjectsFilterBar.css"></style>
+<style scoped src="./ProjectsFilterBar.css" />

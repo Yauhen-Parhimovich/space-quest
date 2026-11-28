@@ -6,8 +6,10 @@
 </template>
 
 <script setup lang="ts">
+import type { AppFooterSlots } from './AppFooter.types.ts';
+
 /** Page footer: meta text on the start side, links or controls on the end side. */
-const slots = defineSlots<{ default(): unknown; end?(): unknown }>();
+const slots = defineSlots<AppFooterSlots>();
 </script>
 
-<style scoped src="./AppFooter.css"></style>
+<style scoped src="./AppFooter.css" />

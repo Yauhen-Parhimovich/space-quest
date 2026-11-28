@@ -10,10 +10,12 @@
 </template>
 
 <script setup lang="ts">
-/** Nothing to show yet (empty filter result, planned section). Offers a way forward via `action`. */
-const { title, description } = defineProps<{ title: string; description?: string }>();
+import type { AppEmptyStateProps, AppEmptyStateSlots } from './AppEmptyState.types.ts';
 
-const slots = defineSlots<{ icon?(): unknown; action?(): unknown }>();
+/** Nothing to show yet (empty filter result, planned section). Offers a way forward via `action`. */
+const { title, description } = defineProps<AppEmptyStateProps>();
+
+const slots = defineSlots<AppEmptyStateSlots>();
 </script>
 
-<style scoped src="./AppEmptyState.css"></style>
+<style scoped src="./AppEmptyState.css" />

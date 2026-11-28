@@ -31,19 +31,15 @@
 <script setup lang="ts">
 import { useId, useTemplateRef } from 'vue';
 
-import type { TabItem } from '@shared/ui/model';
+import type { AppTabsProps, AppTabsSlots } from './AppTabs.types.ts';
 
 /**
  * WAI-ARIA tabs with automatic activation: arrows move and select, Home/End jump to the ends.
  * The selected id is a `v-model`; bind it to `useHashModel` for deep links (`#engineering`).
  */
-const { tabs, label } = defineProps<{
-  tabs: readonly TabItem[];
-  /** Accessible name of the tab list. */
-  label: string;
-}>();
+const { tabs, label } = defineProps<AppTabsProps>();
 
-defineSlots<{ default(props: { activeId: string }): unknown }>();
+defineSlots<AppTabsSlots>();
 
 const active = defineModel<string>({ required: true });
 
@@ -110,4 +106,4 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 </script>
 
-<style scoped src="./AppTabs.css"></style>
+<style scoped src="./AppTabs.css" />

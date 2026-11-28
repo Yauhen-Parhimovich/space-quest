@@ -60,10 +60,11 @@ import { ShellTopbar, TextLink } from '~/components';
 import { useContentBundle, useShellNav } from '~/composables';
 import { Section } from '~/model';
 import { computed } from 'vue';
+import type { DefaultLayoutSlots } from '~/model';
 
 import { AppButton, AppFooter, AppNavRail, ButtonVariant } from '@shared/ui';
 
-defineSlots<{ default(): unknown }>();
+defineSlots<DefaultLayoutSlots>();
 
 const { t } = useI18n();
 const { currentSection, railItems, getLocalizedPath } = useShellNav();
@@ -98,4 +99,4 @@ function getAriaCurrent(current: boolean): 'page' | undefined {
 }
 </script>
 
-<style scoped src="./default.css"></style>
+<style scoped src="./default.css" />

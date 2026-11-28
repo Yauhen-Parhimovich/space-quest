@@ -15,8 +15,10 @@ import { toYear } from '~/model';
 
 import type { Experience } from '@modules/content';
 
+import type { HomeCareerTeaserProps } from './HomeCareerTeaser.types.ts';
+
 /** Career milestones, newest first, as a compact timeline. */
-const { experiences } = defineProps<{ experiences: Experience[] }>();
+const { experiences } = defineProps<HomeCareerTeaserProps>();
 
 const { t } = useI18n();
 
@@ -27,4 +29,4 @@ function getPeriod({ period }: Experience): string {
 }
 </script>
 
-<style scoped src="./HomeCareerTeaser.css"></style>
+<style scoped src="./HomeCareerTeaser.css" />

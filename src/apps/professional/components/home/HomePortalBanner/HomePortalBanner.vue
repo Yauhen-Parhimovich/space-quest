@@ -19,8 +19,10 @@ import { computed } from 'vue';
 
 import { AppButton } from '@shared/ui';
 
+import type { HomePortalBannerProps } from './HomePortalBanner.types.ts';
+
 /** Invitation to the optional Universe mode. */
-const { universeUrl } = defineProps<{ universeUrl: string }>();
+const { universeUrl } = defineProps<HomePortalBannerProps>();
 
 const { t } = useI18n();
 
@@ -32,4 +34,4 @@ const labels = computed(() => ({
 }));
 </script>
 
-<style scoped src="./HomePortalBanner.css"></style>
+<style scoped src="./HomePortalBanner.css" />

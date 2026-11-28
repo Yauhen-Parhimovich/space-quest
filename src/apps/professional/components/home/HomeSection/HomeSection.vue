@@ -14,25 +14,12 @@ import { TextLink } from '~/components/TextLink';
 
 import { AppSectionHeader } from '@shared/ui';
 
-/** Home page block: a section header with a "see more" link to the full section, then content. */
-const {
-  headingId,
-  eyebrow,
-  title,
-  lead = '',
-  moreTo,
-  moreLabel,
-} = defineProps<{
-  headingId: string;
-  eyebrow: string;
-  title: string;
-  lead?: string;
-  /** Localized path of the full section. */
-  moreTo: string;
-  moreLabel: string;
-}>();
+import type { HomeSectionProps, HomeSectionSlots } from './HomeSection.types.ts';
 
-defineSlots<{ default(): unknown }>();
+/** Home page block: a section header with a "see more" link to the full section, then content. */
+const { headingId, eyebrow, title, lead = '', moreTo, moreLabel } = defineProps<HomeSectionProps>();
+
+defineSlots<HomeSectionSlots>();
 </script>
 
-<style scoped src="./HomeSection.css"></style>
+<style scoped src="./HomeSection.css" />

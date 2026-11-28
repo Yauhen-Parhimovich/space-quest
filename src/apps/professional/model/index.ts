@@ -28,3 +28,4 @@ export type { CatalogueState } from './projects.types.ts';
 export { RAIL_SECTIONS } from './shell.constants.ts';
 export { Section } from './shell.enums.ts';
 export { getSectionFromRouteName, getSectionPath } from './shell.utils.ts';
+export type { DefaultLayoutSlots } from './shell.types.ts';

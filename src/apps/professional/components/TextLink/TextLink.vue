@@ -7,13 +7,12 @@
 <script setup lang="ts">
 import { AppLink } from '@shared/ui';
 
-/** `AppLink` that navigates inside the app (client-side routing, modifier-clicks kept). */
-const { to } = defineProps<{
-  /** Localized app path. */
-  to: string;
-}>();
+import type { TextLinkProps, TextLinkSlots } from './TextLink.types.ts';
 
-defineSlots<{ default(): unknown }>();
+/** `AppLink` that navigates inside the app (client-side routing, modifier-clicks kept). */
+const { to } = defineProps<TextLinkProps>();
+
+defineSlots<TextLinkSlots>();
 
 /** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
 function getHref(href: string | null | undefined): string {

@@ -11,6 +11,8 @@ import { computed } from 'vue';
 
 import { CardVariant } from '@shared/ui/model';
 
+import type { AppCardProps, AppCardSlots } from './AppCard.types.ts';
+
 /**
  * Content card. For a fully clickable card set `interactive` and put a link with the class
  * `app-card-link` inside: its hit area stretches over the whole card (one tab stop, one name).
@@ -19,13 +21,9 @@ const {
   variant = CardVariant.COMPACT,
   tag = 'article',
   interactive = false,
-} = defineProps<{
-  variant?: CardVariant;
-  tag?: 'article' | 'div' | 'li' | 'section';
-  interactive?: boolean;
-}>();
+} = defineProps<AppCardProps>();
 
-const slots = defineSlots<{ default(): unknown; header?(): unknown; footer?(): unknown }>();
+const slots = defineSlots<AppCardSlots>();
 
 const classes = computed(() => [
   'app-card',
@@ -34,4 +32,4 @@ const classes = computed(() => [
 ]);
 </script>
 
-<style scoped src="./AppCard.css"></style>
+<style scoped src="./AppCard.css" />

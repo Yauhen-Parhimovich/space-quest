@@ -32,6 +32,8 @@ import { computed } from 'vue';
 
 import type { NavItem } from '@shared/ui/model';
 
+import type { AppNavRailProps, AppNavRailSlots } from './AppNavRail.types.ts';
+
 /**
  * Vertical primary navigation. `compact` keeps glyphs only (Universe). Apps render router links
  * through the `link` slot, applying `linkClass` and `aria-current` themselves.
@@ -41,18 +43,9 @@ const {
   currentId,
   label = 'Основная навигация',
   compact = false,
-} = defineProps<{
-  items: readonly NavItem[];
-  currentId?: string;
-  label?: string;
-  compact?: boolean;
-}>();
+} = defineProps<AppNavRailProps>();
 
-const slots = defineSlots<{
-  brand?(): unknown;
-  footer?(): unknown;
-  link?(props: { item: NavItem; current: boolean; linkClass: string }): unknown;
-}>();
+const slots = defineSlots<AppNavRailSlots>();
 
 const classes = computed(() => ['app-nav-rail', { 'app-nav-rail--compact': compact }]);
 const labelClasses = computed(() => ({ 'dq-visually-hidden': compact }));
@@ -71,4 +64,4 @@ function getTitle(item: NavItem): string | undefined {
 }
 </script>
 
-<style scoped src="./AppNavRail.css"></style>
+<style scoped src="./AppNavRail.css" />

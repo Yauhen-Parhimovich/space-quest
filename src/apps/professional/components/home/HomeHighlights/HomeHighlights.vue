@@ -20,8 +20,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import type { HomeHighlightsProps } from './HomeHighlights.types.ts';
+
 /** Quick strip under the hero: numbers a recruiter scans first. Values come from content. */
-const { years, caseCount } = defineProps<{ years: number; caseCount: number }>();
+const { years, caseCount } = defineProps<HomeHighlightsProps>();
 
 const { t } = useI18n();
 
@@ -34,4 +36,4 @@ const labels = computed(() => ({
 }));
 </script>
 
-<style scoped src="./HomeHighlights.css"></style>
+<style scoped src="./HomeHighlights.css" />

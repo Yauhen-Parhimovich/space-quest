@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, shallowRef } from 'vue';
 import { ButtonSize, ButtonVariant, CopyStatus } from '@shared/ui/model';
 
 import AppButton from '../AppButton/AppButton.vue';
+import type { AppCopyButtonEmits, AppCopyButtonProps } from './AppCopyButton.types.ts';
 
 const {
   value,
@@ -21,17 +22,9 @@ const {
   copiedLabel = 'Скопировано',
   failedLabel = 'Не удалось скопировать',
   resetAfter = 2000,
-} = defineProps<{
-  /** Text placed on the clipboard. */
-  value: string;
-  label?: string;
-  copiedLabel?: string;
-  failedLabel?: string;
-  /** Milliseconds before the button returns to its idle label. */
-  resetAfter?: number;
-}>();
+} = defineProps<AppCopyButtonProps>();
 
-const emit = defineEmits<{ copied: []; failed: [error: unknown] }>();
+const emit = defineEmits<AppCopyButtonEmits>();
 
 const status = shallowRef<CopyStatus>(CopyStatus.IDLE);
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -69,4 +62,4 @@ async function handleCopy(): Promise<void> {
 onBeforeUnmount(() => clearTimeout(resetTimer));
 </script>
 
-<style scoped src="./AppCopyButton.css"></style>
+<style scoped src="./AppCopyButton.css" />

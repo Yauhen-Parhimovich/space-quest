@@ -24,10 +24,11 @@ import { computed } from 'vue';
 
 import { AppCard, AppStatusBadge, AppTag, Tone } from '@shared/ui';
 import { DemoKind } from '@modules/content';
-import type { CaseStudy } from '@modules/content';
+
+import type { ProjectsCaseTileProps } from './ProjectsCaseTile.types.ts';
 
 /** Catalogue entry with honest status badges; the whole card links to the case page. */
-const { item } = defineProps<{ item: CaseStudy }>();
+const { item } = defineProps<ProjectsCaseTileProps>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -40,4 +41,4 @@ const hasDemoBadge = computed(() => item.publication.demo !== DemoKind.NONE);
 const demoLabel = computed(() => t(`projects.demo.${item.publication.demo}.label`));
 </script>
 
-<style scoped src="./ProjectsCaseTile.css"></style>
+<style scoped src="./ProjectsCaseTile.css" />

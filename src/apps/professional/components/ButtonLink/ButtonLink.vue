@@ -16,6 +16,8 @@
 <script setup lang="ts">
 import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 
+import type { ButtonLinkProps, ButtonLinkSlots } from './ButtonLink.types.ts';
+
 /** `AppButton` that navigates inside the app (client-side routing, modifier-clicks kept). */
 defineOptions({ inheritAttrs: false });
 
@@ -24,15 +26,9 @@ const {
   variant = ButtonVariant.PRIMARY,
   size = ButtonSize.MD,
   iconOnly = false,
-} = defineProps<{
-  /** Localized app path. */
-  to: string;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  iconOnly?: boolean;
-}>();
+} = defineProps<ButtonLinkProps>();
 
-defineSlots<{ default(): unknown }>();
+defineSlots<ButtonLinkSlots>();
 
 /** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
 function getHref(href: string | null | undefined): string {

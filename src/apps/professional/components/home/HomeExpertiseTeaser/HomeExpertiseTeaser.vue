@@ -8,10 +8,11 @@
 
 <script setup lang="ts">
 import { AppTag, Tone } from '@shared/ui';
-import type { Competency } from '@modules/content';
+
+import type { HomeExpertiseTeaserProps } from './HomeExpertiseTeaser.types.ts';
 
 /** Core competencies as a tag cloud; depth levels and evidence live on the expertise page. */
-const { competencies } = defineProps<{ competencies: Competency[] }>();
+const { competencies } = defineProps<HomeExpertiseTeaserProps>();
 </script>
 
-<style scoped src="./HomeExpertiseTeaser.css"></style>
+<style scoped src="./HomeExpertiseTeaser.css" />

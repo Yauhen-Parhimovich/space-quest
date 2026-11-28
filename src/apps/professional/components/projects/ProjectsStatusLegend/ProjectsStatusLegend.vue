@@ -47,4 +47,4 @@ function getDemoDescription(demo: DemoKind): string {
 }
 </script>
 
-<style scoped src="./ProjectsStatusLegend.css"></style>
+<style scoped src="./ProjectsStatusLegend.css" />

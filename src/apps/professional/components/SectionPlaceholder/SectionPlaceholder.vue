@@ -15,14 +15,14 @@
 <script setup lang="ts">
 import { usePageSeo } from '~/composables';
 import { computed } from 'vue';
-import type { Section } from '~/model';
 
 import { AppEmptyState, ButtonVariant } from '@shared/ui';
 
 import { ButtonLink } from '../ButtonLink';
+import type { SectionPlaceholderProps } from './SectionPlaceholder.types.ts';
 
 /** Stand-in for a section whose plan step has not landed yet; keeps navigation free of 404s. */
-const { section } = defineProps<{ section: Section }>();
+const { section } = defineProps<SectionPlaceholderProps>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -40,4 +40,4 @@ const title = computed(() => t(`nav.${section}`));
 usePageSeo(title, () => t('placeholder.description'));
 </script>
 
-<style scoped src="./SectionPlaceholder.css"></style>
+<style scoped src="./SectionPlaceholder.css" />

@@ -25,14 +25,11 @@ import { computed, useId } from 'vue';
 
 import { AppButton, AppCard, ButtonSize, ButtonVariant } from '@shared/ui';
 import { DemoKind } from '@modules/content';
-import type { CaseStudy, Sector } from '@modules/content';
+
+import type { CaseMetaProps } from './CaseMeta.types.ts';
 
 /** Side panel of a case: type, publication status, demo kind, universe sector and a notice. */
-const { item, sector, missionUrl } = defineProps<{
-  item: CaseStudy;
-  sector: Sector | undefined;
-  missionUrl: string;
-}>();
+const { item, sector, missionUrl } = defineProps<CaseMetaProps>();
 
 const { t } = useI18n();
 const headingId = useId();
@@ -59,4 +56,4 @@ const rows = computed(() => [
 ]);
 </script>
 
-<style scoped src="./CaseMeta.css"></style>
+<style scoped src="./CaseMeta.css" />

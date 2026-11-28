@@ -68,4 +68,4 @@ const iconActions = computed(() => [
 ]);
 </script>
 
-<style scoped src="./ShellTopbar.css"></style>
+<style scoped src="./ShellTopbar.css" />

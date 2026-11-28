@@ -39,4 +39,4 @@ const items = computed(() =>
 );
 </script>
 
-<style scoped src="./LocaleSwitch.css"></style>
+<style scoped src="./LocaleSwitch.css" />

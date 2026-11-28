@@ -109,4 +109,4 @@ usePageSeo(
 );
 </script>
 
-<style scoped src="./index.css"></style>
+<style scoped src="./index.css" />

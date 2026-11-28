@@ -46,14 +46,11 @@ import { ButtonLink } from '~/components/ButtonLink';
 import { computed } from 'vue';
 
 import { ButtonVariant } from '@shared/ui';
-import type { Profile } from '@modules/content';
+
+import type { HomeHeroProps } from './HomeHero.types.ts';
 
 /** First screen: who I am, the positioning headline and the two primary actions. */
-const { profile, projectsTo, resumeTo } = defineProps<{
-  profile: Profile;
-  projectsTo: string;
-  resumeTo: string;
-}>();
+const { profile, projectsTo, resumeTo } = defineProps<HomeHeroProps>();
 
 const { t } = useI18n();
 
@@ -64,4 +61,4 @@ const labels = computed(() => ({
 }));
 </script>
 
-<style scoped src="./HomeHero.css"></style>
+<style scoped src="./HomeHero.css" />

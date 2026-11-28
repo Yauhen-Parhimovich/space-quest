@@ -10,6 +10,8 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 
+import { localPlugin } from './eslint.rules.ts';
+
 /**
  * Types PascalCase without an `I` prefix; type parameters `T`, `S` or `TName`.
  * Module-level constants: camelCase / PascalCase, UPPER_CASE only in `*.constants.ts`.
@@ -29,6 +31,7 @@ export default defineConfig(
   {
     files: ['**/*.vue'],
     extends: [vue.configs['flat/recommended']],
+    plugins: { local: localPlugin },
     languageOptions: {
       parserOptions: {
         parser: tseslint.parser,
@@ -65,7 +68,17 @@ export default defineConfig(
       'vue/prefer-true-attribute-shorthand': 'error',
       'vue/prefer-use-template-ref': 'error',
       'vue/require-typed-ref': 'error',
-      'vue/require-explicit-slots': 'error',
+      // Replaced by `local/require-define-slots`: slot types live in `*.types.ts`, which this rule
+      // cannot resolve.
+      'vue/require-explicit-slots': 'off',
+      'local/require-define-slots': 'error',
+      'local/component-types-in-file': 'error',
+      'local/self-closing-style-src': 'error',
+      // Components are imported explicitly; an unresolved tag silently renders nothing.
+      'vue/no-undef-components': [
+        'error',
+        { ignorePatterns: ['^nuxt-', '^client-only$', '^router-(link|view)$'] },
+      ],
       'vue/no-static-inline-styles': 'error',
       'vue/padding-line-between-blocks': ['error', 'always'],
       'vue/multi-word-component-names': 'error',

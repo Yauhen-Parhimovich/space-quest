@@ -52,14 +52,11 @@ import { PUBLICATION_STATUS_TONE } from '~/model';
 import { computed } from 'vue';
 
 import { AppStatusBadge, AppTag } from '@shared/ui';
-import type { CaseStudy, Competency, Solution } from '@modules/content';
+
+import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
 /** Engineering layer (3–5 min): context, solutions, trade-offs and evidence notes with statuses. */
-const { engineering, solutions, competencies } = defineProps<{
-  engineering: CaseStudy['engineering'];
-  solutions: Solution[];
-  competencies: Competency[];
-}>();
+const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();
 
@@ -86,4 +83,4 @@ const claims = computed(() =>
 );
 </script>
 
-<style scoped src="./CaseEngineering.css"></style>
+<style scoped src="./CaseEngineering.css" />
