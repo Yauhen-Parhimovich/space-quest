@@ -18,10 +18,7 @@ export default {
       '^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$',
       { message: 'Use kebab-case BEM: block__element--modifier' },
     ],
-    'selector-pseudo-class-no-unknown': [
-      true,
-      { ignorePseudoClasses: ['deep', 'global', 'slotted'] },
-    ],
+    'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep', 'global'] }],
     // Colors come only from design tokens (src/shared/tokens).
     'color-no-hex': true,
     'function-disallowed-list': [
