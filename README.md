@@ -38,4 +38,11 @@ npm run dev:professional   # http://localhost:3000
 npm run dev:universe       # http://localhost:5173
 ```
 
+Professional build environment (set at deploy time):
+
+| Variable                   | Default                 | Purpose                                        |
+| -------------------------- | ----------------------- | ---------------------------------------------- |
+| `NUXT_SITE_URL`            | `http://localhost:3000` | Public origin for canonical, hreflang, sitemap |
+| `NUXT_PUBLIC_UNIVERSE_URL` | `/universe/`            | Entry point of the Universe app                |
+
 Development workflow, branching model and code standards: [CONTRIBUTING.md](CONTRIBUTING.md).

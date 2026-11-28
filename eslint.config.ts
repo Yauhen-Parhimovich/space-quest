@@ -90,6 +90,11 @@ export default defineConfig(
     },
   },
   {
+    // Nuxt derives route and layout names from file names (`index.vue`, `default.vue`).
+    files: ['src/apps/professional/{pages,layouts}/**/*.vue', 'src/apps/professional/error.vue'],
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
+  {
     files: ['**/*.{ts,vue}'],
     languageOptions: { parser: vueParser, parserOptions: { parser: tseslint.parser } },
     plugins: { '@typescript-eslint': tseslint.plugin },

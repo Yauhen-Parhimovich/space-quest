@@ -1,0 +1,43 @@
+{
+  "site": {
+    "brandSub": "Инженерное портфолио",
+    "mode": "Professional",
+    "skipLink": "Перейти к содержимому"
+  },
+  "nav": {
+    "label": "Основная навигация",
+    "home": "Главная",
+    "projects": "Проекты",
+    "expertise": "Компетенции",
+    "experience": "Опыт",
+    "lab": "Лаборатория",
+    "about": "Обо мне",
+    "resume": "Резюме",
+    "contact": "Контакт"
+  },
+  "actions": {
+    "label": "Быстрые действия",
+    "universe": "Войти во вселенную",
+    "universeShort": "Universe",
+    "toHome": "На главную"
+  },
+  "locale": {
+    "label": "Язык сайта"
+  },
+  "footer": {
+    "copyright": "© {year} {name}",
+    "links": "Ссылки в подвале"
+  },
+  "placeholder": {
+    "title": "Раздел в разработке",
+    "description": "Этот раздел появится в одном из ближайших релизов."
+  },
+  "error": {
+    "notFoundEyebrow": "404 / Сигнал потерян",
+    "notFoundTitle": "Такой страницы нет",
+    "notFoundDescription": "Возможно, ссылка устарела. Вернитесь в портфолио — всё основное там.",
+    "genericEyebrow": "Ошибка",
+    "genericTitle": "Что-то пошло не так",
+    "genericDescription": "Попробуйте обновить страницу или вернитесь на главную."
+  }
+}

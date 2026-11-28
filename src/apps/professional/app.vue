@@ -1,9 +1,17 @@
 <template>
-  <main class="app">
-    <h1 class="app__title dq-heading-lg">{{ title }}</h1>
-  </main>
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
-const title = 'Dev Quest';
+/** Root: `lang`/`dir`, canonical and hreflang alternates come from the active i18n locale. */
+const localeHead = useLocaleHead();
+
+useHead(() => ({
+  htmlAttrs: localeHead.value.htmlAttrs,
+  link: localeHead.value.link,
+  meta: localeHead.value.meta,
+  titleTemplate: (title?: string) => (title ? `${title} · Dev Quest` : 'Dev Quest'),
+}));
 </script>

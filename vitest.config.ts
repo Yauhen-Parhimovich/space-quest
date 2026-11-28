@@ -12,7 +12,10 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/{shared,modules}/**/*.test.ts'],
+          include: [
+            'src/{shared,modules}/**/*.test.ts',
+            'src/apps/professional/model/**/*.test.ts',
+          ],
           exclude: ['src/shared/ui/**'],
         },
       },

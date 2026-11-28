@@ -1,0 +1,43 @@
+{
+  "site": {
+    "brandSub": "Engineering portfolio",
+    "mode": "Professional",
+    "skipLink": "Skip to content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "projects": "Projects",
+    "expertise": "Expertise",
+    "experience": "Experience",
+    "lab": "Lab",
+    "about": "About",
+    "resume": "Resume",
+    "contact": "Contact"
+  },
+  "actions": {
+    "label": "Quick actions",
+    "universe": "Enter the universe",
+    "universeShort": "Universe",
+    "toHome": "Back to home"
+  },
+  "locale": {
+    "label": "Site language"
+  },
+  "footer": {
+    "copyright": "© {year} {name}",
+    "links": "Footer links"
+  },
+  "placeholder": {
+    "title": "Section in progress",
+    "description": "This section is coming in one of the next releases."
+  },
+  "error": {
+    "notFoundEyebrow": "404 / Signal lost",
+    "notFoundTitle": "This page does not exist",
+    "notFoundDescription": "The link may be outdated. Head back to the portfolio — everything important is there.",
+    "genericEyebrow": "Error",
+    "genericTitle": "Something went wrong",
+    "genericDescription": "Try reloading the page or go back to the home page."
+  }
+}
