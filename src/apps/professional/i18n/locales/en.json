@@ -39,5 +39,47 @@
     "genericEyebrow": "Error",
     "genericTitle": "Something went wrong",
     "genericDescription": "Try reloading the page or go back to the home page."
+  },
+  "home": {
+    "stack": "Vue 3 / TypeScript / Domain engineering",
+    "actions": {
+      "projects": "Explore projects",
+      "resume": "Resume"
+    },
+    "highlights": {
+      "label": "At a glance",
+      "yearsCaption": "years of commercial frontend development",
+      "stackValue": "Vue + TS",
+      "stackCaption": "core specialization",
+      "casesCaption": "engineering cases with decision breakdowns"
+    },
+    "featured": {
+      "eyebrow": "01 / Selected cases",
+      "title": "Work where architecture matters",
+      "more": "All projects"
+    },
+    "principles": {
+      "eyebrow": "02 / Engineering approach",
+      "title": "Complexity is my working environment",
+      "more": "Expertise map"
+    },
+    "expertise": {
+      "eyebrow": "03 / Core expertise",
+      "title": "Backed by years of practice",
+      "lead": "No percentages or stars — only areas with years of confirmed practice.",
+      "more": "All competencies"
+    },
+    "career": {
+      "eyebrow": "04 / Professional journey",
+      "title": "From tasks to technical ownership",
+      "more": "Open the timeline",
+      "present": "now"
+    },
+    "portal": {
+      "eyebrow": "A different way to explore",
+      "title": "Discover my experience through an entire universe",
+      "text": "Planets, missions, labs and secrets. An optional mode for those who want to dig deeper.",
+      "cta": "Enter Dev Quest Universe"
+    }
   }
 }
