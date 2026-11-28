@@ -1,0 +1,19 @@
+.expertise-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--dq-space-8) var(--dq-space-10);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.expertise-index__area {
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: start;
+}
+
+.expertise-index__title {
+  padding-bottom: var(--dq-space-2);
+  border-bottom: 2px solid var(--dq-color-accent-strong);
+}

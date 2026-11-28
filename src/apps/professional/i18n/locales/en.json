@@ -201,5 +201,44 @@
         "independent": "Implementation status and personal technical contribution still need verification."
       }
     }
+  },
+  "expertise": {
+    "eyebrow": "Knowledge / evidence / practice",
+    "title": "Engineering",
+    "titleAccent": "map.",
+    "lead": "No technology percentages. Links between directions, skills and the projects that prove them.",
+    "map": {
+      "title": "Directions map",
+      "label": "Competency directions",
+      "center": "Frontend engineering",
+      "hint": "Pick a direction: the panel shows its skills, depth of experience and supporting cases. Keyboard: arrows, Home and End."
+    },
+    "proof": {
+      "eyebrow": "Selected direction",
+      "skills": "Skills and depth",
+      "cases": "Supporting cases",
+      "noCases": "No public cases in this direction yet.",
+      "note": "Depth is based on confirmed experience; the map assigns no percentages or ranks."
+    },
+    "index": {
+      "eyebrow": "Competency index",
+      "title": "All directions as a list",
+      "lead": "The same map without interaction: every skill, its depth and cases."
+    },
+    "depth": {
+      "title": "Depth levels",
+      "level": {
+        "core": "Core",
+        "working": "Working",
+        "additional": "Additional",
+        "growth": "Growth"
+      },
+      "description": {
+        "core": "Years of confirmed practice.",
+        "working": "Practice in specific tasks.",
+        "additional": "Limited use.",
+        "growth": "A gap or not enough evidence yet."
+      }
+    }
   }
 }

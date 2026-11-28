@@ -1,0 +1,18 @@
+.expertise-depth {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--dq-space-4) var(--dq-space-6);
+  margin: 0;
+}
+
+.expertise-depth__item {
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: start;
+  justify-items: start;
+}
+
+.expertise-depth__item dd {
+  margin: 0;
+  color: var(--dq-color-text-muted);
+}
