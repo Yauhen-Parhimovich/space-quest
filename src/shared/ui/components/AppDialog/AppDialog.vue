@@ -10,7 +10,7 @@
     <div class="app-dialog__surface">
       <header class="app-dialog__header">
         <h2 :id="titleId" class="dq-title">{{ title }}</h2>
-        <AppButton
+        <app-button
           :variant="ButtonVariant.QUIET"
           :size="ButtonSize.SM"
           icon-only
@@ -18,7 +18,7 @@
           @click="close"
         >
           <span aria-hidden="true">✕</span>
-        </AppButton>
+        </app-button>
       </header>
       <p v-if="description" :id="descriptionId" class="dq-body-sm app-dialog__description">
         {{ description }}

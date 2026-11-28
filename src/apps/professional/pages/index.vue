@@ -1,26 +1,26 @@
 <template>
   <div v-if="content" class="home">
     <div class="home__intro">
-      <HomeHero
+      <home-hero
         :profile="content.profile"
         :projects-to="paths.projects"
         :resume-to="paths.resume"
       />
-      <HomeHighlights :years="experienceYears" :case-count="engineeringCaseCount" />
+      <home-highlights :years="experienceYears" :case-count="engineeringCaseCount" />
     </div>
-    <HomeSection v-bind="sections.featured">
-      <FeaturedCases :cases="featuredCases" :case-to="paths.projects" />
-    </HomeSection>
-    <HomeSection v-bind="sections.principles">
-      <HomePrinciples :principles="content.profile.principles" />
-    </HomeSection>
-    <HomeSection v-bind="sections.expertise">
-      <HomeExpertiseTeaser :competencies="coreCompetencies" />
-    </HomeSection>
-    <HomeSection v-bind="sections.career">
-      <HomeCareerTeaser :experiences="content.experiences" />
-    </HomeSection>
-    <HomePortalBanner :universe-url="universeUrl" />
+    <home-section v-bind="sections.featured">
+      <featured-cases :cases="featuredItems" />
+    </home-section>
+    <home-section v-bind="sections.principles">
+      <home-principles :principles="content.profile.principles" />
+    </home-section>
+    <home-section v-bind="sections.expertise">
+      <home-expertise-teaser :competencies="coreCompetencies" />
+    </home-section>
+    <home-section v-bind="sections.career">
+      <home-career-teaser :experiences="content.experiences" />
+    </home-section>
+    <home-portal-banner :universe-url="universeUrl" />
   </div>
 </template>
 
@@ -89,7 +89,7 @@ const sections = computed(() => ({
     moreLabel: t('home.career.more'),
   },
 }));
-const featuredCases = computed(() =>
+const featuredItems = computed(() =>
   getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),
 );
 const engineeringCaseCount = computed(() =>

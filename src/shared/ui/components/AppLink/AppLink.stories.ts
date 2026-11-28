@@ -17,9 +17,9 @@ export const Kinds: Story = {
     components: { AppLink },
     template: `
       <p class="dq-body">
-        Посмотрите <AppLink href="#projects">все проекты</AppLink>,
-        <AppLink href="#lab" accent>лабораторию</AppLink>
-        или <AppLink href="https://example.com">внешний источник</AppLink>.
+        Посмотрите <app-link href="#projects">все проекты</app-link>,
+        <app-link href="#lab" accent>лабораторию</app-link>
+        или <app-link href="https://example.com">внешний источник</app-link>.
       </p>
     `,
   }),

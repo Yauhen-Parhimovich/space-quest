@@ -2,13 +2,13 @@
   <section class="section-placeholder" aria-labelledby="section-placeholder-title">
     <p class="dq-eyebrow">{{ labels.mode }} / {{ title }}</p>
     <h1 id="section-placeholder-title" class="dq-heading-lg">{{ title }}</h1>
-    <AppEmptyState :title="labels.title" :description="labels.description">
+    <app-empty-state :title="labels.title" :description="labels.description">
       <template #action>
-        <ButtonLink :to="homePath" :variant="ButtonVariant.SECONDARY">
+        <button-link :to="homePath" :variant="ButtonVariant.SECONDARY">
           {{ labels.toHome }}
-        </ButtonLink>
+        </button-link>
       </template>
-    </AppEmptyState>
+    </app-empty-state>
   </section>
 </template>
 

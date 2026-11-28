@@ -24,7 +24,7 @@ export const Tags: Story = {
     setup: () => ({ tones }),
     template: `
       <div class="story__row">
-        <AppTag v-for="tone in tones" :key="tone" :tone="tone">{{ tone }}</AppTag>
+        <app-tag v-for="tone in tones" :key="tone" :tone="tone">{{ tone }}</app-tag>
       </div>
     `,
   }),
@@ -35,11 +35,11 @@ export const StatusBadges: Story = {
     components: { AppStatusBadge },
     template: `
       <div class="story__row">
-        <AppStatusBadge tone="success">Approved</AppStatusBadge>
-        <AppStatusBadge tone="accent">Demo</AppStatusBadge>
-        <AppStatusBadge>Synthetic</AppStatusBadge>
-        <AppStatusBadge tone="planned">Planned</AppStatusBadge>
-        <AppStatusBadge tone="danger">Unavailable</AppStatusBadge>
+        <app-status-badge tone="success">Approved</app-status-badge>
+        <app-status-badge tone="accent">Demo</app-status-badge>
+        <app-status-badge>Synthetic</app-status-badge>
+        <app-status-badge tone="planned">Planned</app-status-badge>
+        <app-status-badge tone="danger">Unavailable</app-status-badge>
       </div>
     `,
   }),

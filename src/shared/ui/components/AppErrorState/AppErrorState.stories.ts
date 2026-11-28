@@ -17,6 +17,6 @@ export const Retryable: Story = {};
 export const Static: Story = {
   render: () => ({
     components: { AppErrorState },
-    template: '<AppErrorState title="Раздел временно недоступен" />',
+    template: '<app-error-state title="Раздел временно недоступен" />',
   }),
 };

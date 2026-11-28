@@ -2,7 +2,7 @@
   <nav class="locale-switch" :aria-label="labels.label">
     <template v-for="item in items" :key="item.code">
       <span v-if="item.hasDivider" class="locale-switch__divider" aria-hidden="true">/</span>
-      <NuxtLink
+      <nuxt-link
         class="locale-switch__link"
         :to="item.path"
         :lang="item.code"
@@ -11,7 +11,7 @@
       >
         {{ item.shortName }}
         <span class="dq-visually-hidden">({{ item.name }})</span>
-      </NuxtLink>
+      </nuxt-link>
     </template>
   </nav>
 </template>

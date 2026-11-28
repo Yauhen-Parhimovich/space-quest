@@ -2,18 +2,18 @@
   <div class="shell">
     <a class="shell__skip" href="#main">{{ labels.skipLink }}</a>
     <div class="shell__rail">
-      <AppNavRail :items="railItems" :current-id="railCurrentId" :label="labels.label">
+      <app-nav-rail :items="railItems" :current-id="railCurrentId" :label="labels.label">
         <template #brand>
-          <NuxtLink class="shell__brand" :to="homePath">
+          <nuxt-link class="shell__brand" :to="homePath">
             <span class="shell__sigil" aria-hidden="true">⬡</span>
             <span class="shell__brand-text shell__collapsible">
               <span class="shell__brand-name">{{ profileName }}</span>
               <span class="shell__brand-sub">{{ labels.brandSub }}</span>
             </span>
-          </NuxtLink>
+          </nuxt-link>
         </template>
         <template #link="{ item, current, linkClass }">
-          <NuxtLink
+          <nuxt-link
             :class="linkClass"
             :to="item.href"
             :aria-current="getAriaCurrent(current)"
@@ -21,31 +21,35 @@
           >
             <span class="shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
             <span class="shell__collapsible">{{ item.label }}</span>
-          </NuxtLink>
+          </nuxt-link>
         </template>
         <template #footer>
-          <AppButton class="shell__universe" :href="universeUrl" :variant="ButtonVariant.SECONDARY">
+          <app-button
+            class="shell__universe"
+            :href="universeUrl"
+            :variant="ButtonVariant.SECONDARY"
+          >
             <span aria-hidden="true">✦</span> {{ labels.universe }}
-          </AppButton>
+          </app-button>
         </template>
-      </AppNavRail>
+      </app-nav-rail>
     </div>
     <div class="shell__main">
-      <ShellTopbar />
+      <shell-topbar />
       <main id="main" class="shell__content" tabindex="-1">
         <slot />
       </main>
       <div class="shell__footer">
-        <AppFooter>
+        <app-footer>
           {{ copyright }}
           <template #end>
             <nav class="shell__footer-links" :aria-label="labels.links">
-              <TextLink v-for="link in footerLinks" :key="link.section" :to="link.href">
+              <text-link v-for="link in footerLinks" :key="link.section" :to="link.href">
                 {{ link.label }}
-              </TextLink>
+              </text-link>
             </nav>
           </template>
-        </AppFooter>
+        </app-footer>
       </div>
     </div>
   </div>

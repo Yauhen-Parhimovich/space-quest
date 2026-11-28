@@ -9,8 +9,8 @@
       </template>
     </p>
     <div class="shell-topbar__actions">
-      <LocaleSwitch class="shell-topbar__locale" />
-      <ButtonLink
+      <locale-switch class="shell-topbar__locale" />
+      <button-link
         v-for="action in iconActions"
         :key="action.section"
         :to="action.href"
@@ -21,10 +21,10 @@
         :title="action.label"
       >
         <span class="shell-topbar__glyph" aria-hidden="true">{{ action.glyph }}</span>
-      </ButtonLink>
-      <AppButton :href="universeUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
+      </button-link>
+      <app-button :href="universeUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
         <span aria-hidden="true">◉</span> {{ labels.universeShort }}
-      </AppButton>
+      </app-button>
     </div>
   </header>
 </template>

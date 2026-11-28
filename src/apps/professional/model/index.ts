@@ -1,3 +1,13 @@
+export { CASE_LAYERS } from './case.constants.ts';
+export { CaseLayer } from './case.enums.ts';
+export {
+  getCaseBySlug,
+  getCasePath,
+  getCaseRelations,
+  getMissionUrl,
+  getNextLayer,
+} from './case.utils.ts';
+export type { CaseRelations } from './case.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
   CASE_FILTERS,

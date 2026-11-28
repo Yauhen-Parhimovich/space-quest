@@ -20,14 +20,14 @@ export const Featured: Story = {
     components: { AppCard, AppStatusBadge, AppTag },
     template: `
       <div class="story__grid">
-        <AppCard v-for="n in 3" :key="n" variant="featured" interactive>
+        <app-card v-for="n in 3" :key="n" variant="featured" interactive>
           <template #header><span class="dq-eyebrow">Кейс 0{{ n }}</span></template>
           <h3 class="dq-title"><a class="app-card-link" href="#case">Пример кейса {{ n }}</a></h3>
           <p class="dq-body-sm">Нейтральный текст-заполнитель для проверки композиции карточки.</p>
           <template #footer>
-            <AppStatusBadge tone="accent">Demo</AppStatusBadge>
+            <app-status-badge tone="accent">Demo</app-status-badge>
           </template>
-        </AppCard>
+        </app-card>
       </div>
     `,
   }),
@@ -38,14 +38,14 @@ export const Compact: Story = {
     components: { AppCard, AppTag },
     template: `
       <ul class="story__grid">
-        <AppCard v-for="n in 4" :key="n" tag="li">
+        <app-card v-for="n in 4" :key="n" tag="li">
           <h3 class="dq-subtitle">Компактная карточка {{ n }}</h3>
           <p class="dq-caption">Короткое описание</p>
           <template #footer>
-            <AppTag>TypeScript</AppTag>
-            <AppTag tone="accent">Vue</AppTag>
+            <app-tag>TypeScript</app-tag>
+            <app-tag tone="accent">Vue</app-tag>
           </template>
-        </AppCard>
+        </app-card>
       </ul>
     `,
   }),

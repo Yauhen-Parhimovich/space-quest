@@ -26,11 +26,11 @@ export const Default: Story = {
     components: { AppTabs },
     setup: () => ({ args, active: shallowRef('brief') }),
     template: `
-      <AppTabs v-model="active" :tabs="args.tabs" :label="args.label">
+      <app-tabs v-model="active" :tabs="args.tabs" :label="args.label">
         <template #default="{ activeId }">
           <p class="dq-body">Содержимое слоя «{{ activeId }}». Стрелки, Home и End переключают вкладки.</p>
         </template>
-      </AppTabs>
+      </app-tabs>
     `,
   }),
 };
@@ -41,11 +41,11 @@ export const DeepLink: Story = {
     components: { AppTabs },
     setup: () => ({ args, active: useHashModel(['brief', 'engineering', 'explore'], 'brief') }),
     template: `
-      <AppTabs v-model="active" :tabs="args.tabs" :label="args.label">
+      <app-tabs v-model="active" :tabs="args.tabs" :label="args.label">
         <template #default="{ activeId }">
           <p class="dq-body">Адрес обновляется: #{{ activeId }}</p>
         </template>
-      </AppTabs>
+      </app-tabs>
     `,
   }),
 };

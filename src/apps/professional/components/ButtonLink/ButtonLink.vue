@@ -1,6 +1,6 @@
 <template>
-  <NuxtLink v-slot="{ href, navigate }" custom :to="to">
-    <AppButton
+  <nuxt-link v-slot="{ href, navigate }" custom :to="to">
+    <app-button
       v-bind="$attrs"
       :href="getHref(href)"
       :variant="variant"
@@ -9,8 +9,8 @@
       @click="navigate"
     >
       <slot />
-    </AppButton>
-  </NuxtLink>
+    </app-button>
+  </nuxt-link>
 </template>
 
 <script setup lang="ts">

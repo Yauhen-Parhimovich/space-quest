@@ -11,9 +11,9 @@ const DialogHost = defineComponent({
     return { open };
   },
   template: `
-    <AppDialog v-model:open="open" title="Contact" description="Pick a channel" close-label="Close">
+    <app-dialog v-model:open="open" title="Contact" description="Pick a channel" close-label="Close">
       <p>Body</p>
-    </AppDialog>
+    </app-dialog>
   `,
 });
 

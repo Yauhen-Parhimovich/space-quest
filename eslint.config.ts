@@ -42,10 +42,10 @@ export default defineConfig(
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/component-name-in-template-casing': [
         'error',
-        'PascalCase',
+        'kebab-case',
         { registeredComponentsOnly: false },
       ],
-      'vue/custom-event-name-casing': ['error', 'camelCase'],
+      'vue/custom-event-name-casing': ['error', 'kebab-case'],
       'vue/define-emits-declaration': ['error', 'type-literal'],
       'vue/define-macros-order': [
         'error',

@@ -1,9 +1,9 @@
 <template>
   <span class="app-copy-button">
-    <AppButton :variant="ButtonVariant.QUIET" :size="ButtonSize.SM" @click="handleCopy">
+    <app-button :variant="ButtonVariant.QUIET" :size="ButtonSize.SM" @click="handleCopy">
       <span aria-hidden="true">{{ glyph }}</span>
       {{ buttonLabel }}
-    </AppButton>
+    </app-button>
     <span class="dq-visually-hidden" role="status">{{ announcement }}</span>
   </span>
 </template>

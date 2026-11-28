@@ -22,9 +22,9 @@ export const WithAction: Story = {
     components: { AppSectionHeader, AppLink },
     setup: () => ({ args }),
     template: `
-      <AppSectionHeader v-bind="args">
-        <template #action><AppLink href="#projects" accent>Все проекты →</AppLink></template>
-      </AppSectionHeader>
+      <app-section-header v-bind="args">
+        <template #action><app-link href="#projects" accent>Все проекты →</app-link></template>
+      </app-section-header>
     `,
   }),
 };
@@ -32,6 +32,6 @@ export const WithAction: Story = {
 export const TitleOnly: Story = {
   render: () => ({
     components: { AppSectionHeader },
-    template: '<AppSectionHeader title="Только заголовок" :level="3" />',
+    template: '<app-section-header title="Только заголовок" :level="3" />',
   }),
 };

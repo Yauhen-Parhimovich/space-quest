@@ -5,12 +5,12 @@
       <h1 id="home-title" class="home-hero__title dq-heading-md">{{ profile.headline }}</h1>
       <p class="home-hero__summary dq-lead">{{ profile.summary }}</p>
       <div class="home-hero__actions">
-        <ButtonLink :to="projectsTo">
+        <button-link :to="projectsTo">
           {{ labels.projects }} <span aria-hidden="true">↗</span>
-        </ButtonLink>
-        <ButtonLink :to="resumeTo" :variant="ButtonVariant.SECONDARY">
+        </button-link>
+        <button-link :to="resumeTo" :variant="ButtonVariant.SECONDARY">
           {{ labels.resume }} <span aria-hidden="true">↗</span>
-        </ButtonLink>
+        </button-link>
       </div>
       <p class="home-hero__stack dq-mono">{{ labels.stack }}</p>
     </div>

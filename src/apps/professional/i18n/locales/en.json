@@ -152,5 +152,54 @@
         "description": "Synthetic data, not the original production system."
       }
     }
+  },
+  "case": {
+    "back": "All projects",
+    "eyebrow": "Case / {id}",
+    "layers": {
+      "label": "Case layers",
+      "brief": "01 · Brief",
+      "engineering": "02 · Engineering",
+      "explore": "03 · Explore",
+      "next": {
+        "engineering": "Understand the engineering decision",
+        "explore": "Go to the interactive layer"
+      }
+    },
+    "brief": {
+      "problem": "Problem",
+      "decision": "My approach",
+      "outcome": "Outcome"
+    },
+    "engineering": {
+      "context": "Context",
+      "solutions": "Engineering solutions",
+      "tradeoffs": "Trade-offs and limits",
+      "evidence": "Evidence",
+      "evidenceLead": "Every statement is marked with its verification status.",
+      "competencies": "Competencies",
+      "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
+    },
+    "explore": {
+      "labs": "Lab experiments",
+      "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
+      "labsCta": "Open the lab",
+      "emptyTitle": "No sandbox approved yet",
+      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation.",
+      "sector": "Universe sector",
+      "missionCta": "Open as a mission"
+    },
+    "meta": {
+      "title": "Case navigation",
+      "kind": "Type",
+      "status": "Status",
+      "demo": "Demo",
+      "sector": "Sector",
+      "demoNone": "None",
+      "notice": {
+        "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
+        "independent": "Implementation status and personal technical contribution still need verification."
+      }
+    }
   }
 }

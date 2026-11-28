@@ -10,33 +10,33 @@
     </header>
 
     <section class="projects-page__section" :aria-labelledby="sections.featured.headingId">
-      <AppSectionHeader v-bind="sections.featured" />
-      <FeaturedCases :cases="featuredCases" />
+      <app-section-header v-bind="sections.featured" />
+      <featured-cases :cases="featuredItems" />
     </section>
 
     <section class="projects-page__section" :aria-labelledby="sections.catalogue.headingId">
-      <AppSectionHeader v-bind="sections.catalogue">
+      <app-section-header v-bind="sections.catalogue">
         <template #action>
           <p class="dq-meta" aria-live="polite">{{ countLabel }}</p>
         </template>
-      </AppSectionHeader>
-      <ProjectsFilterBar v-model:filter="filter" v-model:search="search" :disabled="isPending" />
+      </app-section-header>
+      <projects-filter-bar v-model:filter="filter" v-model:search="search" :disabled="isPending" />
       <ul v-if="hasResults" class="projects-page__list" role="list">
-        <ProjectsCaseTile v-for="item in visibleCases" :key="item.id" :item="item" />
+        <projects-case-tile v-for="item in visibleCases" :key="item.id" :item="item" />
       </ul>
-      <AppEmptyState v-else :title="labels.emptyTitle" :description="labels.emptyDescription">
+      <app-empty-state v-else :title="labels.emptyTitle" :description="labels.emptyDescription">
         <template #action>
-          <AppButton :variant="ButtonVariant.SECONDARY" @click="handleReset">
+          <app-button :variant="ButtonVariant.SECONDARY" @click="handleReset">
             {{ labels.reset }}
-          </AppButton>
+          </app-button>
         </template>
-      </AppEmptyState>
+      </app-empty-state>
       <p class="projects-page__note dq-body-sm">{{ labels.note }}</p>
     </section>
 
     <section class="projects-page__section" :aria-labelledby="sections.legend.headingId">
-      <AppSectionHeader v-bind="sections.legend" />
-      <ProjectsStatusLegend />
+      <app-section-header v-bind="sections.legend" />
+      <projects-status-legend />
     </section>
   </div>
 </template>
@@ -112,7 +112,7 @@ const sections = computed(() => ({
 }));
 // Controls stay disabled until hydration, so early input is not lost.
 const isPending = computed(() => !isHydrated.value);
-const featuredCases = computed(() =>
+const featuredItems = computed(() =>
   getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),
 );
 const visibleCases = computed(() => filterCases(content.value?.caseStudies ?? [], state.value));

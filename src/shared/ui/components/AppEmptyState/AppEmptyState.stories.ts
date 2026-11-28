@@ -21,10 +21,10 @@ export const WithAction: Story = {
     components: { AppEmptyState, AppButton },
     setup: () => ({ args }),
     template: `
-      <AppEmptyState v-bind="args">
+      <app-empty-state v-bind="args">
         <template #icon>∅</template>
-        <template #action><AppButton variant="quiet" size="sm">Сбросить фильтры</AppButton></template>
-      </AppEmptyState>
+        <template #action><app-button variant="quiet" size="sm">Сбросить фильтры</app-button></template>
+      </app-empty-state>
     `,
   }),
 };

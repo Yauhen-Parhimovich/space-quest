@@ -20,11 +20,11 @@ export const Shapes: Story = {
       <div class="story" aria-busy="true">
         <span class="dq-visually-hidden">Загрузка…</span>
         <div class="story__row">
-          <AppSkeleton shape="circle" />
-          <AppSkeleton width="220px" />
+          <app-skeleton shape="circle" />
+          <app-skeleton width="220px" />
         </div>
-        <AppSkeleton :lines="3" />
-        <AppSkeleton shape="block" />
+        <app-skeleton :lines="3" />
+        <app-skeleton shape="block" />
       </div>
     `,
   }),

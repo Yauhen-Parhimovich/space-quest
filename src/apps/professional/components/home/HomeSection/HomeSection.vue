@@ -1,10 +1,10 @@
 <template>
   <section class="home-section" :aria-labelledby="headingId">
-    <AppSectionHeader :heading-id="headingId" :eyebrow="eyebrow" :title="title" :lead="lead">
+    <app-section-header :heading-id="headingId" :eyebrow="eyebrow" :title="title" :lead="lead">
       <template #action>
-        <TextLink :to="moreTo">{{ moreLabel }} <span aria-hidden="true">↗</span></TextLink>
+        <text-link :to="moreTo">{{ moreLabel }} <span aria-hidden="true">↗</span></text-link>
       </template>
-    </AppSectionHeader>
+    </app-section-header>
     <slot />
   </section>
 </template>

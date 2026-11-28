@@ -1,5 +1,5 @@
 <template>
-  <SectionPlaceholder :section="Section.EXPERIENCE" />
+  <section-placeholder :section="Section.EXPERIENCE" />
 </template>
 
 <script setup lang="ts">

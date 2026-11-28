@@ -5,14 +5,14 @@
       <p class="dq-subtitle">{{ title }}</p>
       <p v-if="description" class="app-error-state__description dq-body-sm">{{ description }}</p>
     </div>
-    <AppButton
+    <app-button
       v-if="retryable"
       :variant="ButtonVariant.SECONDARY"
       :size="ButtonSize.SM"
       @click="handleRetry"
     >
       {{ retryLabel }}
-    </AppButton>
+    </app-button>
   </div>
 </template>
 

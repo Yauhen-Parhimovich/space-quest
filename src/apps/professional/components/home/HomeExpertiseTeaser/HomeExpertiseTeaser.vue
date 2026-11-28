@@ -1,7 +1,7 @@
 <template>
   <ul class="home-expertise" role="list">
     <li v-for="competency in competencies" :key="competency.id">
-      <AppTag :tone="Tone.ACCENT">{{ competency.label }}</AppTag>
+      <app-tag :tone="Tone.ACCENT">{{ competency.label }}</app-tag>
     </li>
   </ul>
 </template>

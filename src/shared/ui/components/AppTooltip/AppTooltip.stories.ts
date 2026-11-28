@@ -21,16 +21,16 @@ export const Default: Story = {
     setup: () => ({ args }),
     template: `
       <div class="story__row story__tooltip-space">
-        <AppTooltip v-bind="args">
+        <app-tooltip v-bind="args">
           <template #default="{ describedBy }">
-            <AppButton variant="quiet" :aria-describedby="describedBy">Наведите</AppButton>
+            <app-button variant="quiet" :aria-describedby="describedBy">Наведите</app-button>
           </template>
-        </AppTooltip>
-        <AppTooltip text="Снизу" placement="bottom">
+        </app-tooltip>
+        <app-tooltip text="Снизу" placement="bottom">
           <template #default="{ describedBy }">
-            <AppButton variant="quiet" :aria-describedby="describedBy">Bottom</AppButton>
+            <app-button variant="quiet" :aria-describedby="describedBy">Bottom</app-button>
           </template>
-        </AppTooltip>
+        </app-tooltip>
       </div>
     `,
   }),

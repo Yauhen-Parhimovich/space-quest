@@ -178,6 +178,7 @@
         "**/layouts/**",
         "**/plugins/**",
         "**/middleware/**",
+        "**/router.options.ts",
         "**/server/**",
         "**/*.stories.ts",
         ".storybook/**"

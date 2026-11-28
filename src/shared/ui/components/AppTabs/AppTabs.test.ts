@@ -17,9 +17,9 @@ const TabsHost = defineComponent({
     return { active, tabs };
   },
   template: `
-    <AppTabs v-model="active" :tabs="tabs" label="Layers">
+    <app-tabs v-model="active" :tabs="tabs" label="Layers">
       <template #default="{ activeId }">Panel {{ activeId }}</template>
-    </AppTabs>
+    </app-tabs>
   `,
 });
 

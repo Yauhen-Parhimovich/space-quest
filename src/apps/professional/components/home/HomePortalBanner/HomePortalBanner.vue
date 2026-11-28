@@ -5,9 +5,9 @@
       <h2 id="home-portal-title" class="dq-heading-md">{{ labels.title }}</h2>
       <p class="home-portal__text dq-lead">{{ labels.text }}</p>
       <div>
-        <AppButton :href="universeUrl">
+        <app-button :href="universeUrl">
           <span aria-hidden="true">✦</span> {{ labels.cta }}
-        </AppButton>
+        </app-button>
       </div>
     </div>
     <div class="home-portal__orb" aria-hidden="true" />

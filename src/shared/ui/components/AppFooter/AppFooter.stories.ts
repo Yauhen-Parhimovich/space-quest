@@ -16,13 +16,13 @@ export const Default: Story = {
   render: () => ({
     components: { AppFooter, AppLink },
     template: `
-      <AppFooter>
+      <app-footer>
         <span>Dev Quest · 2026</span>
         <template #end>
-          <AppLink href="#resume">Резюме</AppLink>
-          <AppLink href="#contact">Контакты</AppLink>
+          <app-link href="#resume">Резюме</app-link>
+          <app-link href="#contact">Контакты</app-link>
         </template>
-      </AppFooter>
+      </app-footer>
     `,
   }),
 };

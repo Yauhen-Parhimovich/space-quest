@@ -33,9 +33,9 @@ test.describe('professional home', () => {
     const featured = page.getByRole('region', { name: 'Работы, в которых важна архитектура' });
 
     await expect(featured.getByRole('listitem')).toHaveCount(3);
-    await featured.getByRole('link').first().click();
+    await featured.getByRole('listitem').first().getByRole('link').click();
 
-    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page).toHaveURL(/\/projects\/complex-configuration$/);
   });
 
   test('hero actions lead to projects and resume', async ({ page }) => {

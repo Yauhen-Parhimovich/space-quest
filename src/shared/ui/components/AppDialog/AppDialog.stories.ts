@@ -23,14 +23,14 @@ export const Default: Story = {
     setup: () => ({ args, open: shallowRef(true) }),
     template: `
       <div>
-        <AppButton @click="open = true">Открыть диалог</AppButton>
-        <AppDialog v-model:open="open" :title="args.title" :description="args.description">
+        <app-button @click="open = true">Открыть диалог</app-button>
+        <app-dialog v-model:open="open" :title="args.title" :description="args.description">
           <p class="dq-body-sm">Esc, клик по фону или кнопка «Закрыть» закрывают окно.</p>
           <template #footer>
-            <AppButton variant="quiet" size="sm" @click="open = false">Отмена</AppButton>
-            <AppButton size="sm" @click="open = false">Готово</AppButton>
+            <app-button variant="quiet" size="sm" @click="open = false">Отмена</app-button>
+            <app-button size="sm" @click="open = false">Готово</app-button>
           </template>
-        </AppDialog>
+        </app-dialog>
       </div>
     `,
   }),

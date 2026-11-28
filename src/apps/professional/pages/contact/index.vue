@@ -1,5 +1,5 @@
 <template>
-  <SectionPlaceholder :section="Section.CONTACT" />
+  <section-placeholder :section="Section.CONTACT" />
 </template>
 
 <script setup lang="ts">

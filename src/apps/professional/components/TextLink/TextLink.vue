@@ -1,7 +1,7 @@
 <template>
-  <NuxtLink v-slot="{ href, navigate }" custom :to="to">
-    <AppLink :href="getHref(href)" @click="navigate"><slot /></AppLink>
-  </NuxtLink>
+  <nuxt-link v-slot="{ href, navigate }" custom :to="to">
+    <app-link :href="getHref(href)" @click="navigate"><slot /></app-link>
+  </nuxt-link>
 </template>
 
 <script setup lang="ts">

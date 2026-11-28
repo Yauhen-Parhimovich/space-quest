@@ -1,14 +1,14 @@
 <template>
-  <NuxtLayout>
+  <nuxt-layout>
     <section class="error-page" aria-labelledby="error-title">
       <p class="dq-eyebrow">{{ copy.eyebrow }}</p>
       <h1 id="error-title" class="dq-heading-lg">{{ copy.title }}</h1>
       <p class="error-page__description dq-lead">{{ copy.description }}</p>
-      <AppButton :href="homePath" @click.prevent="handleGoHome">
+      <app-button :href="homePath" @click.prevent="handleGoHome">
         {{ labels.toHome }}
-      </AppButton>
+      </app-button>
     </section>
-  </NuxtLayout>
+  </nuxt-layout>
 </template>
 
 <script setup lang="ts">

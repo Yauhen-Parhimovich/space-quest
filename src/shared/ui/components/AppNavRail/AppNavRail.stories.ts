@@ -30,10 +30,10 @@ export const Expanded: Story = {
     setup: () => ({ args }),
     template: `
       <div class="story__frame">
-        <AppNavRail v-bind="args">
+        <app-nav-rail v-bind="args">
           <template #brand><span class="dq-eyebrow">Dev Quest</span></template>
           <template #footer><span class="dq-caption">RU · EN</span></template>
-        </AppNavRail>
+        </app-nav-rail>
         <main class="story__frame-main dq-body">Контент страницы</main>
       </div>
     `,

@@ -2,13 +2,15 @@
   <dl class="projects-status-legend">
     <div v-for="status in LEGEND_STATUSES" :key="status" class="projects-status-legend__item">
       <dt>
-        <AppStatusBadge :tone="getStatusTone(status)">{{ getStatusLabel(status) }}</AppStatusBadge>
+        <app-status-badge :tone="getStatusTone(status)">{{
+          getStatusLabel(status)
+        }}</app-status-badge>
       </dt>
       <dd class="dq-body-sm">{{ getStatusDescription(status) }}</dd>
     </div>
     <div v-for="demo in LEGEND_DEMO_KINDS" :key="demo" class="projects-status-legend__item">
       <dt>
-        <AppStatusBadge :tone="Tone.ACCENT">{{ getDemoLabel(demo) }}</AppStatusBadge>
+        <app-status-badge :tone="Tone.ACCENT">{{ getDemoLabel(demo) }}</app-status-badge>
       </dt>
       <dd class="dq-body-sm">{{ getDemoDescription(demo) }}</dd>
     </div>
