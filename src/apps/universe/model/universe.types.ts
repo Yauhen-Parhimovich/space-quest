@@ -1,6 +1,7 @@
 import type { ComputedRef } from 'vue';
 
 import type { ContentBundle, Locale } from '@modules/content';
+import type { SceneNodeKind } from '@modules/renderer';
 
 import type { RouteName } from './universe.enums.ts';
 
@@ -42,8 +43,23 @@ export type UniverseTexts = {
   nav: Record<NavRouteName, string>;
   /** Короткие подписи экранов для верхней панели. */
   trail: Record<RouteName, string>;
-  galaxy: ScreenTexts & { sectorsTitle: string; sectorEyebrow: string };
-  sector: { eyebrow: string; toProfessional: string; gameOnly: string };
+  galaxy: ScreenTexts & {
+    sectorsTitle: string;
+    sectorEyebrow: string;
+    /** Доступное имя сцены карты. */
+    sceneLabel: string;
+    /** Подпись счётчика посещённых систем в HUD. */
+    visited: string;
+  };
+  sector: {
+    eyebrow: string;
+    toProfessional: string;
+    gameOnly: string;
+    /** Начало доступного имени сцены, к нему добавляется название сектора. */
+    sceneLabel: string;
+    objectsTitle: string;
+    objectEyebrow: Record<SceneNodeKind, string>;
+  };
   mission: { eyebrow: string; toProfessional: string };
   planned: Record<PlannedRouteName, ScreenTexts>;
   plannedStatus: string;

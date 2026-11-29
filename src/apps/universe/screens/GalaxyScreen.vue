@@ -1,6 +1,11 @@
 <template>
   <div class="galaxy-screen">
     <screen-header v-bind="header" />
+    <flat-render-host v-bind="host" @select="handleSelect" @flight-done="handleFlightDone">
+      <p class="galaxy-screen__hud dq-mono">
+        {{ labels.visited }} <strong>{{ visitedCount }}</strong>
+      </p>
+    </flat-render-host>
     <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="dq-heading-md">{{ labels.sectorsTitle }}</h2>
       <ul class="galaxy-screen__grid">
@@ -19,15 +24,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { AppCard } from '@shared/ui';
+import { FlatRenderHost } from '@modules/renderer';
+import type { CameraRequest } from '@modules/renderer';
 
 import { ScreenHeader } from '../components';
 import { useUniverseContext } from '../composables';
+import { ProgressEventType, useProgressStore } from '../progress';
+import { buildCameraRequest, buildGalaxyScene, getRenderSettings, getSectorPath } from '../scene';
 
-/** Карта галактики. Пока без рендерера (шаг 5.4) — доступный список систем. */
+/**
+ * Карта галактики: 2D-сцена систем и тот же список карточками ниже. Выбор системы на сцене
+ * наводит камеру, по прибытии открывается обзор сектора.
+ */
 const { content, texts } = useUniverseContext();
+const router = useRouter();
+const progress = useProgressStore();
+
+const settings = getRenderSettings();
+const targetId = shallowRef<string | undefined>();
 
 const header = computed(() => ({
   eyebrow: texts.galaxy.eyebrow,
@@ -35,7 +53,24 @@ const header = computed(() => ({
   lead: texts.galaxy.lead,
 }));
 
-const labels = computed(() => ({ sectorsTitle: texts.galaxy.sectorsTitle }));
+const labels = computed(() => ({
+  sectorsTitle: texts.galaxy.sectorsTitle,
+  visited: texts.galaxy.visited,
+}));
+
+const host = computed(() => ({
+  scene: buildGalaxyScene(content.sectors),
+  label: texts.galaxy.sceneLabel,
+  camera: buildCameraRequest(targetId.value),
+  ...settings,
+}));
+
+const visitedCount = computed(() => {
+  const visited = content.sectors.filter((sector) =>
+    progress.checkRecorded(ProgressEventType.SECTOR_VISIT, sector.id),
+  );
+  return `${visited.length}/${content.sectors.length}`;
+});
 
 const sectors = computed(() =>
   content.sectors.map((sector) => ({
@@ -43,9 +78,20 @@ const sectors = computed(() =>
     name: sector.name,
     summary: sector.summary,
     eyebrow: `${texts.galaxy.sectorEyebrow} / ${sector.topic}`,
-    path: `/sector/${sector.id}`,
+    path: getSectorPath(sector.id),
   })),
 );
+
+function handleSelect(id: string): void {
+  targetId.value = id;
+}
+
+/** Камера долетела до выбранной системы — открываем её обзор. */
+function handleFlightDone(request: CameraRequest): void {
+  if (request.targetId !== undefined) {
+    void router.push(getSectorPath(request.targetId));
+  }
+}
 </script>
 
 <style scoped src="./GalaxyScreen.css" />

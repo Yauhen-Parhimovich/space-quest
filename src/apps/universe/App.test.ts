@@ -59,6 +59,27 @@ describe('App', () => {
     expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['FORGE', 'ECHO']);
   });
 
+  it('opens a sector selected on the galaxy scene', async () => {
+    const wrapper = await mountAt('/');
+
+    expect(wrapper.get('[aria-label="Карта галактики"]').text()).toContain('FORGE');
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+  });
+
+  it('shows the sector missions on the scene and as cards', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('[aria-label="Обзор системы FORGE"]').text()).toContain('Fixture case');
+    expect(wrapper.get('a[href="/mission/G-01"]').text()).toBe('Complex forms');
+
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+  });
+
   it('links a sector to its professional section', async () => {
     const wrapper = await mountAt('/sector/forge');
 

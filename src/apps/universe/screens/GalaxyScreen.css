@@ -27,3 +27,18 @@
 .galaxy-screen__summary {
   color: var(--dq-color-text-muted);
 }
+
+/* HUD поверх сцены: счётчик посещённых систем. */
+.galaxy-screen__hud {
+  justify-self: start;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  margin: var(--dq-space-4);
+  color: var(--dq-color-text-muted);
+  background: var(--dq-color-bg-deep);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.galaxy-screen__hud strong {
+  color: var(--dq-color-accent-strong);
+}

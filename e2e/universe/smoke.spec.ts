@@ -28,3 +28,19 @@ test('global navigation and fallback route', async ({ page }) => {
   await page.getByRole('link', { name: 'Терминал' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Терминал');
 });
+
+test('galaxy scene leads to a sector and on to a mission', async ({ page }) => {
+  await page.goto('./');
+
+  await page
+    .getByRole('list', { name: 'Карта галактики' })
+    .getByRole('button', { name: 'FORGE' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+
+  await page
+    .getByRole('list', { name: 'Обзор системы FORGE' })
+    .getByRole('button', { name: 'API Independence' })
+    .click();
+  await expect(page).toHaveURL(/\/universe\/mission\/G-01$/);
+});

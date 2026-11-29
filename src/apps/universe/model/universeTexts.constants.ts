@@ -38,11 +38,16 @@ export const UNIVERSE_TEXTS: Record<Locale, UniverseTexts> = {
       lead: 'Каждая система раскрывает одну сторону инженерного опыта. Основные сведения доступны сразу, без полёта и 3D.',
       sectorsTitle: 'Навигация по системам',
       sectorEyebrow: 'Sector',
+      sceneLabel: 'Карта галактики',
+      visited: 'Систем посещено',
     },
     sector: {
       eyebrow: 'Discovery / Sector',
       toProfessional: 'Открыть раздел в Professional',
       gameOnly: 'Игровой сектор: профессиональных материалов здесь нет, ничего важного не скрыто.',
+      sceneLabel: 'Обзор системы',
+      objectsTitle: 'Объекты системы',
+      objectEyebrow: { sector: 'Sector', mission: 'Mission', station: 'Station' },
     },
     mission: {
       eyebrow: 'Mission report',
@@ -128,12 +133,17 @@ export const UNIVERSE_TEXTS: Record<Locale, UniverseTexts> = {
       lead: 'Each system reveals one side of the engineering experience. The essentials are available right away, without flight or 3D.',
       sectorsTitle: 'Systems',
       sectorEyebrow: 'Sector',
+      sceneLabel: 'Galaxy map',
+      visited: 'Systems visited',
     },
     sector: {
       eyebrow: 'Discovery / Sector',
       toProfessional: 'Open the section in Professional',
       gameOnly:
         'A game-only sector: there is no professional material here and nothing important is hidden.',
+      sceneLabel: 'System overview',
+      objectsTitle: 'System objects',
+      objectEyebrow: { sector: 'Sector', mission: 'Mission', station: 'Station' },
     },
     mission: {
       eyebrow: 'Mission report',

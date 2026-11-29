@@ -1,0 +1,17 @@
+import type { QualityPreset, SceneNodeKind } from '@modules/renderer';
+
+/** Объект обзора сектора: узел сцены и карточка под ней. `label` — короткая подпись на сцене. */
+export type SectorObject = {
+  id: string;
+  kind: SceneNodeKind;
+  label: string;
+  title: string;
+  summary: string;
+  path: string;
+};
+
+/** Тексты карточки станции — из экрана станции, чтобы не дублировать их. */
+export type StationTexts = { title: string; lead: string };
+
+/** Как рисовать сцену на этом устройстве. */
+export type RenderSettings = { quality: QualityPreset; reducedMotion: boolean };
