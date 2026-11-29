@@ -3,13 +3,24 @@ import { WorkspaceTab } from '@modules/lab';
 
 import { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
 
-/** Реализованные песочницы в порядке показа — как избранные кейсы: G-02, затем G-01. */
-export const LAB_DEMOS: readonly LabDemo[] = [LabDemo.PLAN_FORM, LabDemo.API_ADAPTER];
+/**
+ * Реализованные песочницы в порядке показа: сначала кейсы, как избранные (G-02, G-01), затем
+ * эксперименты Engineering Lab.
+ */
+export const LAB_DEMOS: readonly LabDemo[] = [
+  LabDemo.PLAN_FORM,
+  LabDemo.API_ADAPTER,
+  LabDemo.CONTRACT_DRIFT,
+];
 
-/** Кейсы, которые иллюстрируют песочницы (KB G-01/G-02, раздел «Песочница»). */
-export const LAB_DEMO_CASES: Readonly<Record<LabDemo, string>> = {
+/**
+ * Запись контента, которую показывает песочница: кейс (KB G-01/G-02, раздел «Песочница») или
+ * эксперимент Engineering Lab (KB G.7).
+ */
+export const LAB_DEMO_SOURCES: Readonly<Record<LabDemo, string>> = {
   [LabDemo.PLAN_FORM]: 'G-02',
   [LabDemo.API_ADAPTER]: 'G-01',
+  [LabDemo.CONTRACT_DRIFT]: 'L01',
 };
 
 /** Фильтры в порядке показа. */

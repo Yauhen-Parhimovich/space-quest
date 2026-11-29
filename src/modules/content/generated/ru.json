@@ -1277,15 +1277,15 @@
     {
       "id": "L01",
       "slug": "contract-drift",
-      "title": "Contract Drift / Zod",
-      "summary": "Валидный и повреждённый payload, режим диагностики против блокировки, типы из схем.",
+      "title": "Contract Drift",
+      "summary": "Валидный и повреждённый ответ API, режим диагностики против блокировки, типы из схем.",
       "track": "engineering",
       "competencyIds": [
         "api-contracts",
         "typescript"
       ],
       "publication": {
-        "status": "planned",
+        "status": "implemented-unverified",
         "demo": "synthetic"
       }
     },

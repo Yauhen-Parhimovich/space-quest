@@ -29,7 +29,7 @@ test.describe('professional case study', () => {
 
     await main.getByRole('tab', { name: '02 · Инженерный разбор' }).press('ArrowRight');
     await expect(page).toHaveURL(/#explore$/);
-    await expect(main.getByRole('heading', { name: 'Contract Drift / Zod' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Contract Drift' })).toBeVisible();
     await expect(main.getByText('SYNTHETIC').first()).toBeVisible();
   });
 

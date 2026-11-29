@@ -18,8 +18,9 @@ const cases = [
   createCaseStudy({ id: 'G-03', slug: 'metadata-driven-ui' }),
 ];
 const labs = [
-  createLabExperiment({ id: 'L01', slug: 'contract-drift' }),
+  createLabExperiment({ id: 'L01', slug: 'contract-drift', title: 'Contract Drift' }),
   createLabExperiment({ id: 'L02', slug: 'api-independence' }),
+  createLabExperiment({ id: 'L03', slug: 'mapper-round-trip' }),
 ];
 
 describe('getLabPath', () => {
@@ -31,23 +32,31 @@ describe('getLabPath', () => {
 describe('buildLabEntries', () => {
   const entries = buildLabEntries(cases, labs);
 
-  it('lists case sandboxes first, in the editorial order, then planned experiments', () => {
+  it('lists sandboxes first, in the editorial order, then planned experiments', () => {
     expect(entries.map(({ id, status }) => [id, status])).toEqual([
       ['G-02', LabEntryStatus.DEMO],
       ['G-01', LabEntryStatus.DEMO],
-      ['L01', LabEntryStatus.PLANNED],
+      ['L01', LabEntryStatus.DEMO],
+      ['L03', LabEntryStatus.PLANNED],
     ]);
   });
 
-  it('links a sandbox to its demo and titles it with the case label', () => {
+  it('links a case sandbox to its demo and case, titled with the case label', () => {
     expect(getLabEntryBySlug(entries, 'api-independence')).toMatchObject({
       title: 'API Independence',
       demo: LabDemo.API_ADAPTER,
+      caseSlug: 'api-independence',
     });
   });
 
-  it('skips a sandbox whose case is missing', () => {
-    expect(buildLabEntries([], labs).map(({ id }) => id)).toEqual(['L01', 'L02']);
+  it('turns an implemented experiment into a sandbox without a case', () => {
+    const entry = getLabEntryBySlug(entries, 'contract-drift');
+    expect(entry).toMatchObject({ title: 'Contract Drift', demo: LabDemo.CONTRACT_DRIFT });
+    expect(entry).not.toHaveProperty('caseSlug');
+  });
+
+  it('skips a sandbox whose source is missing', () => {
+    expect(buildLabEntries([], labs.slice(1)).map(({ id }) => id)).toEqual(['L02', 'L03']);
   });
 });
 
@@ -79,12 +88,12 @@ describe('filterLabEntries', () => {
   const entries = buildLabEntries(cases, labs);
 
   it('keeps every entry for all', () => {
-    expect(filterLabEntries(entries, { filter: LabFilter.ALL })).toHaveLength(3);
+    expect(filterLabEntries(entries, { filter: LabFilter.ALL })).toHaveLength(4);
   });
 
   it('keeps only entries with the selected status', () => {
     expect(filterLabEntries(entries, { filter: LabFilter.PLANNED }).map(({ id }) => id)).toEqual([
-      'L01',
+      'L03',
     ]);
   });
 });

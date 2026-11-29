@@ -15,5 +15,9 @@ export const LabFilter = {
 export type LabFilter = ValueOf<typeof LabFilter>;
 
 /** Реализованные песочницы; у каждой своя обвязка в `components/lab`. */
-export const LabDemo = { API_ADAPTER: 'api-adapter', PLAN_FORM: 'plan-form' } as const;
+export const LabDemo = {
+  API_ADAPTER: 'api-adapter',
+  PLAN_FORM: 'plan-form',
+  CONTRACT_DRIFT: 'contract-drift',
+} as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

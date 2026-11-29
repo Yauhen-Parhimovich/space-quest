@@ -23,6 +23,11 @@ export {
   API_ADAPTER_PREVIEW_LABELS,
   API_ADAPTER_TEXTS,
 } from './labApiAdapter.constants.ts';
+export {
+  CONTRACT_DRIFT_PRESENTATION,
+  CONTRACT_DRIFT_PREVIEW_LABELS,
+  CONTRACT_DRIFT_TEXTS,
+} from './labContractDrift.constants.ts';
 export { LAB_FILTERS, LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
 export { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
 export {

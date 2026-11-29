@@ -1,14 +1,15 @@
-# KB G.7. Каждый эксперимент `planned`, пока не реализован
+# KB G.7. Каждый эксперимент `planned`, пока не реализован; реализованный — `implemented-unverified`
 # (затем фиксируются дата, стек, тесты, ограничения, доля AI).
 - id: L01
   slug: contract-drift
-  title: { ru: Contract Drift / Zod, en: Contract Drift / Zod }
+  title: { ru: Contract Drift, en: Contract Drift }
   summary:
-    ru: Валидный и повреждённый payload, режим диагностики против блокировки, типы из схем.
-    en: Valid and broken payloads, diagnostic vs blocking mode, types inferred from schemas.
+    ru: Валидный и повреждённый ответ API, режим диагностики против блокировки, типы из схем.
+    en: Valid and broken API responses, diagnostic vs blocking mode, types inferred from schemas.
   track: engineering
   competencyIds: [api-contracts, typescript]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: valibot + Vue, unit-тесты модуля и e2e, данные синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L02
   slug: async-race
   title: { ru: Async Race Lab, en: Async Race Lab }

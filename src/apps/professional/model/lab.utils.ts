@@ -1,9 +1,10 @@
 import type { CaseStudy, LabExperiment } from '@modules/content';
 
-import { LAB_DEMO_CASES, LAB_DEMOS, LAB_FILTERS, LAB_QUERY } from './lab.constants.ts';
+import { LAB_DEMO_SOURCES, LAB_DEMOS, LAB_FILTERS, LAB_QUERY } from './lab.constants.ts';
 import { LabEntryStatus, LabFilter } from './lab.enums.ts';
 import { Section } from './shell.enums.ts';
 import { getFirstString, getSectionPath } from './shell.utils.ts';
+import type { LabDemo } from './lab.enums.ts';
 import type { LabCatalogueState, LabEntry } from './lab.types.ts';
 
 /** Путь записи лаборатории без префикса локали. */
@@ -11,19 +12,35 @@ export function getLabPath(slug: string): string {
   return `${getSectionPath(Section.LAB)}/${slug}`;
 }
 
-function toDemoEntries(cases: readonly CaseStudy[]): LabEntry[] {
-  return LAB_DEMOS.flatMap((demo) =>
-    cases
-      .filter(({ id }) => id === LAB_DEMO_CASES[demo])
-      .map(({ id, slug, label, summary }) => ({
-        id,
-        slug,
-        title: label,
-        summary,
-        status: LabEntryStatus.DEMO,
-        demo,
-      })),
-  );
+/** Запись песочницы из её источника — кейса или эксперимента; пусто, если источника нет. */
+function buildDemoEntries(
+  demo: LabDemo,
+  cases: readonly CaseStudy[],
+  labs: readonly LabExperiment[],
+): LabEntry[] {
+  const source = LAB_DEMO_SOURCES[demo];
+  const fromCases = cases
+    .filter(({ id }) => id === source)
+    .map(({ id, slug, label, summary }) => ({
+      id,
+      slug,
+      title: label,
+      summary,
+      status: LabEntryStatus.DEMO,
+      demo,
+      caseSlug: slug,
+    }));
+  const fromLabs = labs
+    .filter(({ id }) => id === source)
+    .map(({ id, slug, title, summary }) => ({
+      id,
+      slug,
+      title,
+      summary,
+      status: LabEntryStatus.DEMO,
+      demo,
+    }));
+  return [...fromCases, ...fromLabs];
 }
 
 function toPlannedEntry({ id, slug, title, summary }: LabExperiment): LabEntry {
@@ -31,16 +48,17 @@ function toPlannedEntry({ id, slug, title, summary }: LabExperiment): LabEntry {
 }
 
 /**
- * Каталог лаборатории: сначала работающие песочницы кейсов, затем эксперименты Engineering Lab.
- * Эксперимент, чей slug уже занят песочницей, пропускается — адрес записи должен быть однозначным.
+ * Каталог лаборатории: сначала работающие песочницы, затем запланированные эксперименты
+ * Engineering Lab. Эксперимент, уже ставший песочницей или чей slug занят ею, пропускается —
+ * адрес записи должен быть однозначным.
  */
 export function buildLabEntries(
   cases: readonly CaseStudy[],
   labs: readonly LabExperiment[],
 ): LabEntry[] {
-  const demos = toDemoEntries(cases);
+  const demos = LAB_DEMOS.flatMap((demo) => buildDemoEntries(demo, cases, labs));
   const planned = labs
-    .filter(({ slug }) => demos.every((entry) => entry.slug !== slug))
+    .filter(({ id, slug }) => demos.every((entry) => entry.slug !== slug && entry.id !== id))
     .map(toPlannedEntry);
   return [...demos, ...planned];
 }

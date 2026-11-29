@@ -1277,15 +1277,15 @@
     {
       "id": "L01",
       "slug": "contract-drift",
-      "title": "Contract Drift / Zod",
-      "summary": "Valid and broken payloads, diagnostic vs blocking mode, types inferred from schemas.",
+      "title": "Contract Drift",
+      "summary": "Valid and broken API responses, diagnostic vs blocking mode, types inferred from schemas.",
       "track": "engineering",
       "competencyIds": [
         "api-contracts",
         "typescript"
       ],
       "publication": {
-        "status": "planned",
+        "status": "implemented-unverified",
         "demo": "synthetic"
       }
     },

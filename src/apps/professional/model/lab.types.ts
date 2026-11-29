@@ -12,6 +12,8 @@ export type LabEntry = {
   status: LabEntryStatus;
   /** Есть только у записей со статусом `demo`. */
   demo?: LabDemo;
+  /** Slug кейса, который иллюстрирует песочница; у экспериментов Engineering Lab его нет. */
+  caseSlug?: string;
 };
 
 /** Состояние каталога, живущее в query URL. */

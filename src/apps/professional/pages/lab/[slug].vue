@@ -27,7 +27,13 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonLink, LabApiAdapterDemo, LabPlanFormDemo, TextLink } from '~/components';
+import {
+  ButtonLink,
+  LabApiAdapterDemo,
+  LabContractDriftDemo,
+  LabPlanFormDemo,
+  TextLink,
+} from '~/components';
 import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
 import {
   buildLabEntries,
@@ -47,6 +53,7 @@ import { AppEmptyState, AppStatusBadge, ButtonSize, ButtonVariant } from '@share
 const demoComponents: Readonly<Record<LabDemo, Component>> = {
   [LabDemo.PLAN_FORM]: LabPlanFormDemo,
   [LabDemo.API_ADAPTER]: LabApiAdapterDemo,
+  [LabDemo.CONTRACT_DRIFT]: LabContractDriftDemo,
 };
 
 const { t, locale } = useI18n();
@@ -82,11 +89,11 @@ const statusTone = computed(() => LAB_STATUS_TONE[entry.value?.status ?? LabEntr
 const demoComponent = computed(() =>
   entry.value?.demo === undefined ? undefined : demoComponents[entry.value.demo],
 );
-/** Песочница иллюстрирует кейс с тем же slug; у запланированного эксперимента кейса нет. */
-const hasCase = computed(() => entry.value?.status === LabEntryStatus.DEMO);
+/** Ссылка на кейс есть только у песочницы кейса; у экспериментов Engineering Lab кейса нет. */
+const hasCase = computed(() => entry.value?.caseSlug !== undefined);
 const paths = computed(() => ({
   lab: getLocalizedPath(Section.LAB),
-  case: localePath(getCasePath(slug.value)),
+  case: localePath(getCasePath(entry.value?.caseSlug ?? '')),
 }));
 
 usePageSeo(
