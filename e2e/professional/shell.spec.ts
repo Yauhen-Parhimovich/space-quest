@@ -1,7 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('professional shell', () => {
   test('home renders in Russian by default', async ({ page }) => {
@@ -68,14 +65,6 @@ test.describe('professional shell', () => {
 
     const sitemap = await request.get('/sitemap_index.xml');
     expect(sitemap.ok()).toBe(true);
-  });
-
-  test('home has no WCAG 2.2 AA violations', async ({ page }) => {
-    await page.goto('/');
-
-    const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-
-    expect(violations).toEqual([]);
   });
 
   test('mobile layout has no horizontal overflow', async ({ page }) => {

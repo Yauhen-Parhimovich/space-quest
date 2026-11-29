@@ -44,7 +44,10 @@
     "preview:storybook": "vite preview --outDir dist/storybook --port 6006 --strictPort",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
-    "test:visual:docker": "docker run --rm --ipc=host -v \\\"$PWD\\\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.1-noble sh -c \\\"npm ci --ignore-scripts && npx playwright test --config playwright.visual.config.ts\\\""
+    "test:visual:docker": "docker run --rm --ipc=host -v \\\"$PWD\\\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.1-noble sh -c \\\"npm ci --ignore-scripts && npx playwright test --config playwright.visual.config.ts\\\"",
+    "og:generate": "tsx scripts/generate-og-images.ts",
+    "size:check": "tsx scripts/check-bundle-size.ts",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
@@ -61,6 +64,7 @@
     "@commitlint/config-conventional": "21.2.4",
     "@commitlint/types": "21.2.3",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/vue3-vite": "10.6.9",

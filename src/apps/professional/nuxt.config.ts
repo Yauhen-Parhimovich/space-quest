@@ -16,7 +16,7 @@ const strictCompilerOptions = {
   allowImportingTsExtensions: true,
 };
 
-/** Public origin of the site; the production value is set in the deploy environment (step 3.9). */
+/** Публичный origin сайта; продакшен-значение задаётся в окружении деплоя (шаг 3.9). */
 const siteUrl = process.env['NUXT_SITE_URL'] ?? 'http://localhost:3000';
 
 export default defineNuxtConfig({
@@ -24,8 +24,8 @@ export default defineNuxtConfig({
   srcDir: '.',
   alias,
   modules: ['@nuxtjs/i18n', '@nuxtjs/robots', '@nuxtjs/sitemap'],
-  // App components and composables are imported explicitly (code style, knip); Nuxt and module
-  // composables (useI18n, useHead, …) stay auto-imported.
+  // Компоненты и композаблы приложения импортируются явно (стиль кода, knip); композаблы Nuxt и
+  // модулей (useI18n, useHead, …) остаются автоимпортом.
   components: { dirs: [] },
   imports: { scan: false },
   devtools: { enabled: true },
@@ -38,12 +38,14 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      /** Entry point of the Universe app; overridden by `NUXT_PUBLIC_UNIVERSE_URL`. */
+      /** Точка входа приложения Universe; переопределяется `NUXT_PUBLIC_UNIVERSE_URL`. */
       universeUrl: '/universe/',
+      /** Абсолютный origin для карточек шеринга; простой конфиг не тянет рантайм site-config в entry. */
+      siteUrl,
     },
   },
   nitro: {
-    // The Universe app is a separate build deployed next to this one.
+    // Universe — отдельная сборка, которая деплоится рядом с этой.
     prerender: { ignore: ['/universe'] },
   },
   site: {

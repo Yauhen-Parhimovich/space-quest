@@ -5,13 +5,7 @@
 </template>
 
 <script setup lang="ts">
-/** Root: `lang`/`dir`, canonical and hreflang alternates come from the active i18n locale. */
-const localeHead = useLocaleHead();
+import { useDocumentHead } from '~/composables';
 
-useHead(() => ({
-  htmlAttrs: localeHead.value.htmlAttrs,
-  link: localeHead.value.link,
-  meta: localeHead.value.meta,
-  titleTemplate: (title?: string) => (title ? `${title} · Dev Quest` : 'Dev Quest'),
-}));
+useDocumentHead();
 </script>

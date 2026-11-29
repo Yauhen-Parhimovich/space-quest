@@ -42,3 +42,6 @@ storybook-static/
 # Визуальные эталоны коммитятся только для Linux (CI / test:visual:docker)
 e2e/**/__screenshots__/**/*-darwin.png
 e2e/**/__screenshots__/**/*-win32.png
+
+# Lighthouse CI
+.lighthouseci/

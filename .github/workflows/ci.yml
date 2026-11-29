@@ -119,24 +119,36 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Bundle size budget
+        run: npm run size:check
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Playwright
         run: npm run test:e2e
 
-      - name: Upload report
+      # Эмуляция мобильного (по умолчанию в Lighthouse), 3 прогона на страницу — раннер шумный;
+      # пороги — в lighthouserc.json.
+      - name: Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: e2e-reports
+          # `.lighthouseci` — скрытая папка, без флага upload-artifact её пропускает.
+          include-hidden-files: true
+          path: |
+            playwright-report/
+            .lighthouseci/
           retention-days: 7
 
   visual:
     name: Storybook visual tests
     runs-on: ubuntu-latest
-    # Baselines are rendered in the official Playwright image (same as `npm run test:visual:docker`).
+    # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:visual:docker`).
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
@@ -156,7 +168,7 @@ jobs:
       - name: Playwright visual
         run: npm run test:visual
 
-      # Missing baselines are written next to the spec: download them from here and commit.
+      # Недостающие бейзлайны пишутся рядом со спекой: скачать отсюда и закоммитить.
       - name: Upload report and screenshots
         if: failure()
         uses: actions/upload-artifact@v7

@@ -1,0 +1,116 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import process from 'node:process';
+import { gzipSync } from 'node:zlib';
+
+/** Gzip-бюджеты сборки Professional в КиБ; поднимать только с обоснованием в PR. */
+const budgets = {
+  /** Скрипты и стили, которые одна пререндеренная страница грузит до гидрации (худшая страница). */
+  initialJs: 150,
+  initialCss: 16,
+  /** Все чанки, которые приложение может подгрузить лениво. */
+  totalJs: 200,
+  totalCss: 20,
+};
+
+const publicDir = new URL('../src/apps/professional/.output/public/', import.meta.url).pathname;
+/** Скрипты, modulepreload и стили; фоновые ссылки `rel="prefetch"` к начальной загрузке не относятся. */
+const assetPattern =
+  /<(?:script|link)(?![^>]*rel="prefetch")[^>]*(?:src|href)="(\/_nuxt\/[^"]+\.(?:js|css))"/g;
+const gzipCache = new Map<string, number>();
+
+function getGzipSize(file: string): number {
+  const cached = gzipCache.get(file);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const size = gzipSync(readFileSync(file)).length;
+  gzipCache.set(file, size);
+
+  return size;
+}
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+
+    return statSync(path).isDirectory() ? listFiles(path) : [path];
+  });
+}
+
+function sumSizes(files: Iterable<string>): number {
+  let total = 0;
+
+  for (const file of files) {
+    total += getGzipSize(file);
+  }
+
+  return total;
+}
+
+function getInitialAssets(html: string, extension: string): Set<string> {
+  const assets = new Set<string>();
+
+  for (const [, href] of html.matchAll(assetPattern)) {
+    if (href?.endsWith(extension) === true) {
+      assets.add(join(publicDir, href));
+    }
+  }
+
+  return assets;
+}
+
+function getWorstPage(pages: string[], extension: string): { page: string; size: number } {
+  let worst = { page: '-', size: 0 };
+
+  for (const page of pages) {
+    const size = sumSizes(getInitialAssets(readFileSync(page, 'utf8'), extension));
+
+    if (size > worst.size) {
+      worst = { page: relative(publicDir, page), size };
+    }
+  }
+
+  return worst;
+}
+
+function toKib(bytes: number): string {
+  return (bytes / 1024).toFixed(1);
+}
+
+if (!existsSync(publicDir)) {
+  process.stderr.write('bundle: no build output, run `npm run build:professional` first\n');
+  process.exit(1);
+}
+
+const files = listFiles(publicDir);
+const pages = files.filter((file) => file.endsWith('.html'));
+const chunks = files.filter((file) => file.includes('/_nuxt/'));
+const initialJs = getWorstPage(pages, '.js');
+const initialCss = getWorstPage(pages, '.css');
+const scripts = chunks.filter((file) => file.endsWith('.js'));
+const styles = chunks.filter((file) => file.endsWith('.css'));
+
+const checks = [
+  { name: 'initialJs', limit: budgets.initialJs, ...initialJs },
+  { name: 'initialCss', limit: budgets.initialCss, ...initialCss },
+  { name: 'totalJs', limit: budgets.totalJs, page: 'all chunks', size: sumSizes(scripts) },
+  { name: 'totalCss', limit: budgets.totalCss, page: 'all chunks', size: sumSizes(styles) },
+];
+
+let failed = false;
+
+for (const { name, limit, page, size } of checks) {
+  const over = size > limit * 1024;
+  failed ||= over;
+  process.stdout.write(
+    `${over ? '✗' : '✓'} ${name}: ${toKib(size)} / ${limit} KiB gzip (${page})\n`,
+  );
+}
+
+if (failed) {
+  process.stderr.write('bundle: size budget exceeded\n');
+  process.exitCode = 1;
+}

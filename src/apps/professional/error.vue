@@ -12,14 +12,17 @@
 </template>
 
 <script setup lang="ts">
+import { useDocumentHead } from '~/composables';
 import { computed } from 'vue';
 
 import { AppButton } from '@shared/ui';
 
 import type { ErrorProps } from './error.types.ts';
 
-/** 404 and unexpected errors inside the regular shell, with a safe way back home. */
+/** 404 и непредвиденные ошибки внутри обычной оболочки, с безопасным возвратом на главную. */
 const { error } = defineProps<ErrorProps>();
+
+useDocumentHead();
 
 const { t } = useI18n();
 const localePath = useLocalePath();

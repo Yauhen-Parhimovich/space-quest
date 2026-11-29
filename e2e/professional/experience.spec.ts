@@ -1,7 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('professional experience', () => {
   test('lists roles newest first with the current one marked', async ({ page }) => {
@@ -49,13 +46,5 @@ test.describe('professional experience', () => {
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('The path into engineering.');
     await expect(main.getByText('December 2022 — present')).toBeVisible();
-  });
-
-  test('has no WCAG 2.2 AA violations', async ({ page }) => {
-    await page.goto('/experience');
-
-    const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-
-    expect(violations).toEqual([]);
   });
 });

@@ -1,0 +1,42 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** Все пререндеренные маршруты; слои кейса — отдельные состояния одной страницы. */
+const routes = [
+  '/',
+  '/projects',
+  '/projects/complex-configuration',
+  '/projects/complex-configuration#engineering',
+  '/projects/complex-configuration#explore',
+  '/projects/barry',
+  '/expertise',
+  '/experience',
+  '/lab',
+  '/about',
+  '/resume',
+  '/contact',
+  '/missing-page',
+];
+
+const locales = [
+  { name: 'ru', prefix: '' },
+  { name: 'en', prefix: '/en' },
+];
+
+test.describe('professional accessibility (WCAG 2.2 AA)', () => {
+  for (const { name, prefix } of locales) {
+    for (const route of routes) {
+      const path = `${prefix}${route}`;
+
+      test(`${name} ${route} has no violations`, async ({ page }) => {
+        await page.goto(path, { waitUntil: 'networkidle' });
+
+        const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+
+        expect(violations).toEqual([]);
+      });
+    }
+  }
+});

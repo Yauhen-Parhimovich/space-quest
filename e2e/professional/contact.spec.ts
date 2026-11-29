@@ -1,7 +1,4 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('professional contact', () => {
   test('links email and Telegram', async ({ page }) => {
@@ -27,13 +24,5 @@ test.describe('professional contact', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       'yauhen.parhimovich@gmail.com',
     );
-  });
-
-  test('has no WCAG 2.2 AA violations', async ({ page }) => {
-    await page.goto('/contact');
-
-    const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-
-    expect(violations).toEqual([]);
   });
 });

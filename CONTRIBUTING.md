@@ -97,12 +97,15 @@ Local macOS/Windows baselines (`npm run test:visual:update`) are git-ignored and
 | `npm run test`        | Vitest unit and component tests                                  |
 | `npm run test:e2e`    | Playwright end-to-end tests (run `npm run build` first)          |
 | `npm run build`       | Build both apps (`build:professional`, `build:universe`)         |
+| `npm run size:check`  | Gzip budget of the Professional build (after `build`)            |
+| `npm run lighthouse`  | Lighthouse CI, mobile; thresholds in `lighthouserc.json`         |
+| `npm run og:generate` | Re-render the share cards `public/og/<locale>.png` from content  |
 | `npm run storybook`   | Storybook dev server (http://localhost:6006)                     |
 | `npm run test:visual` | Storybook visual tests (run `npm run build:storybook` first)     |
 | `npm run dev:*`       | Dev server for `professional` or `universe`                      |
 | `npm run tokens:*`    | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
 | `npm run knip`        | Unused files, exports and dependencies                           |
-| `npm run check`       | Everything above — must pass before a merge request              |
+| `npm run check`       | Static checks and unit tests — must pass before a merge request  |
 
 Linting is split deliberately: **oxlint** owns script/TS rules (including type-aware ones via tsgolint),
 **ESLint** runs `eslint-plugin-vue` for templates and `naming-convention` for TS, overlapping rules disabled,
