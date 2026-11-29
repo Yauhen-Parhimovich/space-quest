@@ -39,7 +39,8 @@
     en: Deep links, typed parse and serialize, page reset on sort, back and forward navigation.
   track: engineering
   competencyIds: [system-design, typescript]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: типизированный parse/serialize, история в песочнице, unit-тесты и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L05
   slug: temporal-identity
   title: { ru: Temporal Identity, en: Temporal Identity }

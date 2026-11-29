@@ -22,5 +22,6 @@ export const LabDemo = {
   ASYNC_RACE: 'async-race',
   MAPPER: 'mapper-round-trip',
   WIDGET: 'framework-agnostic-ui',
+  URL_STATE: 'url-state',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

@@ -20,6 +20,7 @@ const routes = [
   '/lab/async-race',
   '/lab/mapper-round-trip',
   '/lab/framework-agnostic-ui',
+  '/lab/url-state',
   '/about',
   '/resume',
   '/contact',

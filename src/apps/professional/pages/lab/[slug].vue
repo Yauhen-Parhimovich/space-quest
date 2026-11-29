@@ -72,6 +72,10 @@ const demoComponents: Readonly<Record<LabDemo, Component>> = {
     const { LabWidgetDemo } = await import('~/components/lab/LabWidgetDemo');
     return LabWidgetDemo;
   }),
+  [LabDemo.URL_STATE]: defineAsyncComponent(async () => {
+    const { LabUrlStateDemo } = await import('~/components/lab/LabUrlStateDemo');
+    return LabUrlStateDemo;
+  }),
 };
 
 const { t, locale } = useI18n();

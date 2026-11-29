@@ -11,8 +11,8 @@ test.describe('professional lab', () => {
     await catalogue.getByRole('button', { name: 'Песочницы' }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(6);
-    await expect(catalogue.getByText('6 записей')).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(7);
+    await expect(catalogue.getByText('7 записей')).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -107,11 +107,30 @@ test.describe('professional lab', () => {
     await expect(main.getByText('Vue-хост: dq-rate { value: 4, previous: 3 }')).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
+  test('restores list state from the url, resets the page and goes back', async ({ page }) => {
     await page.goto('/lab/url-state');
     const main = page.getByRole('main');
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('URL State Explorer');
+    await expect(async () => {
+      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('deep-link');
+      await expect(main.getByText('Стр. 2 из 3 · 13 задач')).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    await main.getByRole('textbox', { name: 'Адрес' }).fill('?status=done&page=zero');
+    await main.getByRole('button', { name: 'Открыть' }).click();
+    await expect(main.getByText('page=zero')).toBeVisible();
+    await expect(main.getByText('Стр. 1 из 2 · 7 задач')).toBeVisible();
+
+    await main.getByRole('button', { name: 'Назад' }).click();
+    await expect(main.getByText('Стр. 2 из 3 · 13 задач')).toBeVisible();
+  });
+
+  test('marks a planned experiment honestly', async ({ page }) => {
+    await page.goto('/lab/matrix-invariants');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Matrix Invariant Editor');
     await expect(main.getByText('Эксперимент запланирован')).toBeVisible();
   });
 });
