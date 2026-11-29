@@ -23,5 +23,6 @@ export const LabDemo = {
   MAPPER: 'mapper-round-trip',
   WIDGET: 'framework-agnostic-ui',
   URL_STATE: 'url-state',
+  MATRIX: 'matrix-invariants',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

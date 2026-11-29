@@ -1402,7 +1402,7 @@
         "testing"
       ],
       "publication": {
-        "status": "planned",
+        "status": "implemented-unverified",
         "demo": "synthetic"
       }
     },

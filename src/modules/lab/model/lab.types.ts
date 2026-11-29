@@ -13,6 +13,11 @@ type ControlId<TInput, TValue> = string extends keyof TInput
 type ControlBase = {
   label: string;
   hint?: string;
+  /**
+   * Значение редактирует визуализация (например, ячейка таблицы), а не панель контролов: контрол
+   * не выводится, но нормализация и журнал работают как обычно.
+   */
+  hidden?: boolean;
 };
 
 export type NumberControl<TInput = ExperimentInput> = ControlBase & {

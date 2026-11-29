@@ -11,8 +11,8 @@ test.describe('professional lab', () => {
     await catalogue.getByRole('button', { name: 'Песочницы' }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(7);
-    await expect(catalogue.getByText('7 записей')).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(8);
+    await expect(catalogue.getByText('8 записей')).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -126,11 +126,32 @@ test.describe('professional lab', () => {
     await expect(main.getByText('Стр. 2 из 3 · 13 задач')).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
+  test('marks the exact cell that breaks a matrix invariant', async ({ page }) => {
     await page.goto('/lab/matrix-invariants');
     const main = page.getByRole('main');
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Matrix Invariant Editor');
+    await expect(async () => {
+      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('min-max');
+      await expect(main.getByText('rows[1].max', { exact: false }).first()).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
+    await expect(main.getByRole('spinbutton', { name: 'Макс., строка 2' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+
+    await main.getByRole('spinbutton', { name: 'Макс., строка 2' }).fill('40');
+    await main.getByRole('spinbutton', { name: 'Макс., строка 2' }).blur();
+    await expect(main.getByText('Все инварианты соблюдены')).toBeVisible();
+  });
+
+  test('marks a planned experiment honestly', async ({ page }) => {
+    await page.goto('/lab/temporal-identity');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Temporal Identity');
     await expect(main.getByText('Эксперимент запланирован')).toBeVisible();
   });
 });

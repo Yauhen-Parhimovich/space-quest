@@ -9,6 +9,7 @@ import {
 } from '@modules/lab/testing';
 
 import { useExperiment } from '../composables';
+import { createExperimentSession } from '../core';
 import { WorkspaceTab } from '../model';
 import LabWorkspace from './LabWorkspace.vue';
 
@@ -113,6 +114,26 @@ describe('LabWorkspace', () => {
     expect(wrapper.get('code').text()).toContain('checkLimit');
     await tabs[2]?.trigger('click');
     expect(wrapper.text()).toContain('cross-field invariants');
+  });
+
+  it('does not render hidden controls edited by the visual', () => {
+    const experiment = createDemoExperiment();
+    const definition = {
+      ...experiment,
+      controls: experiment.controls.map((control, index) =>
+        index === 0 ? { ...control, hidden: true } : control,
+      ),
+    };
+    const session = createExperimentSession(definition);
+    const wrapper = mount(LabWorkspace, {
+      props: {
+        definition,
+        snapshot: session.getSnapshot(),
+        presentation: createDemoPresentation(),
+        labels: createDemoLabels(),
+      },
+    });
+    expect(wrapper.findAll('.lab-controls__field')).toHaveLength(experiment.controls.length - 1);
   });
 
   it('collapses to a single column without a visual slot', () => {

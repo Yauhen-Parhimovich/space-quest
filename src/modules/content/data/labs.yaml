@@ -86,7 +86,8 @@
     en: Unique thresholds, weight totals, min / max and row errors, with boundary-case tests.
   track: engineering
   competencyIds: [complex-rules, testing]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: инварианты матрицы с путями ошибок, тесты на границы и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L10
   slug: form-state-scope
   title: { ru: Local vs Global Form State, en: Local vs Global Form State }

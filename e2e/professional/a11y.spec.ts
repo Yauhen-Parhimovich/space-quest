@@ -21,6 +21,7 @@ const routes = [
   '/lab/mapper-round-trip',
   '/lab/framework-agnostic-ui',
   '/lab/url-state',
+  '/lab/matrix-invariants',
   '/about',
   '/resume',
   '/contact',

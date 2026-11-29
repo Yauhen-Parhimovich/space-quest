@@ -38,7 +38,7 @@
         <div :class="gridClasses">
           <div class="lab-workspace__panel">
             <lab-controls
-              :controls="definition.controls"
+              :controls="visibleControls"
               :input="snapshot.input"
               :legend="labels.controls"
               :invalid-ids="invalidIds"
@@ -132,6 +132,8 @@ const isDemo = computed(() => tab.value === WorkspaceTab.DEMO);
 const isCode = computed(() => tab.value === WorkspaceTab.CODE);
 
 const hasVisual = computed(() => slots.visual !== undefined);
+
+const visibleControls = computed(() => definition.controls.filter(({ hidden }) => hidden !== true));
 
 const gridClasses = computed(() => [
   'lab-workspace__grid',
