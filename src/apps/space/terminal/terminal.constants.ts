@@ -1,7 +1,7 @@
 import { SectorId } from '@modules/content';
 
 import { EasterEggId, TerminalCommandType } from './terminal.enums.ts';
-import type { SimpleCommandType } from './terminal.types.ts';
+import type { CommandName, SimpleCommandType } from './terminal.types.ts';
 
 /** Предел длины строки: всё длиннее считается неизвестной командой, не разбирается дальше. */
 export const MAX_INPUT_LENGTH = 100;
@@ -34,3 +34,36 @@ export const TRAVEL_SECTORS: readonly SectorId[] = [
   SectorId.NEXUS,
   SectorId.RELAY,
 ];
+
+/** Порядок команд в справке. */
+export const HELP_ORDER: readonly CommandName[] = [
+  TerminalCommandType.HELP,
+  TerminalCommandType.MAP,
+  TerminalCommandType.TRAVEL,
+  TerminalCommandType.STATUS,
+  TerminalCommandType.SCAN,
+  TerminalCommandType.JOURNAL,
+  TerminalCommandType.INSPECT,
+  TerminalCommandType.SHIP,
+];
+
+/** Команды, которые доступны кнопками (у `travel` и `inspect` кнопки — карточки на карте). */
+export const BUTTON_COMMANDS: readonly SimpleCommandType[] = [
+  TerminalCommandType.HELP,
+  TerminalCommandType.MAP,
+  TerminalCommandType.STATUS,
+  TerminalCommandType.SCAN,
+  TerminalCommandType.JOURNAL,
+  TerminalCommandType.SHIP,
+];
+
+/** Слова, которые дополняются по Tab; пасхалки намеренно не в списке. */
+export const COMPLETABLE_WORDS: readonly string[] = [
+  ...Object.keys(SIMPLE_COMMANDS),
+  'travel',
+  'inspect',
+];
+
+/** Длина истории команд и журнала вывода: старое вытесняется. */
+export const MAX_HISTORY = 50;
+export const MAX_LOG_ENTRIES = 100;

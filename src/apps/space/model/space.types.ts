@@ -4,6 +4,7 @@ import type { ContentBundle, Locale, PublicationStatus } from '@modules/content'
 import type { LabLabels } from '@modules/lab';
 import type { SceneNodeKind } from '@modules/renderer';
 
+import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
 /** Экраны, которые в каркасе показываются заглушкой и наполняются в шагах 5.5–5.10. */
@@ -103,6 +104,7 @@ export type SpaceTexts = {
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };
+  terminal: TerminalTexts;
   plannedStatus: string;
   backToGalaxy: string;
   notFound: ScreenTexts & { toProfessional: string };

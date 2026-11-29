@@ -210,6 +210,46 @@ describe('App', () => {
     expect(wrapper.text()).toContain('пока запланированы');
   });
 
+  it('runs terminal commands: navigation, status and unknown input', async () => {
+    const wrapper = await mountAt('/terminal');
+
+    expect(wrapper.get('h1').text()).toBe('Терминал');
+    await wrapper.get('input').setValue('status');
+    await wrapper.get('form').trigger('submit');
+    expect(wrapper.get('[role="log"]').text()).toContain('Системы: 0/2');
+
+    await wrapper.get('input').setValue('rm -rf /');
+    await wrapper.get('form').trigger('submit');
+    expect(wrapper.get('[role="log"]').text()).toContain('Неизвестная команда');
+    expect(wrapper.get('h1').text()).toBe('Терминал');
+
+    await wrapper.get('input').setValue('inspect g-01');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+  });
+
+  it('completes a command with Tab and recalls history with the arrow keys', async () => {
+    const wrapper = await mountAt('/terminal');
+    const input = wrapper.get('input');
+
+    await input.setValue('sta');
+    await input.trigger('keydown', { key: 'Tab' });
+    expect(input.element.value).toBe('status');
+
+    await wrapper.get('form').trigger('submit');
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    expect(input.element.value).toBe('status');
+  });
+
+  it('runs a command from its button', async () => {
+    const wrapper = await mountAt('/terminal');
+
+    const help = wrapper.findAll('button').find((button) => button.text() === 'help');
+    await help?.trigger('click');
+    expect(wrapper.get('[role="log"]').text()).toContain('Доступные команды');
+  });
+
   it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99', '/station/lab/L99'])(
     'falls back safely for %s',
     async (path) => {

@@ -12,6 +12,7 @@ import {
   StationBayScreen,
   StationLabScreen,
   StationScreen,
+  TerminalScreen,
 } from '../screens';
 
 /** Маршруты IA §3. Экраны маленькие, поэтому без ленивой загрузки до появления рендерера. */
@@ -38,6 +39,7 @@ export const routes: RouteRecordRaw[] = [
     component: StationLabScreen,
     props: true,
   },
+  { path: '/terminal', name: RouteName.TERMINAL, component: TerminalScreen },
   ...PLANNED_ROUTES.map(({ name, path }) => ({
     path,
     name,

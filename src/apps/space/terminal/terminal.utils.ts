@@ -1,6 +1,7 @@
 import type { SectorId } from '@modules/content';
 
 import {
+  COMPLETABLE_WORDS,
   EASTER_EGGS,
   INSPECT_TARGET_PATTERN,
   MAX_INPUT_LENGTH,
@@ -69,4 +70,35 @@ export function parseCommand(raw: string): TerminalCommand {
   }
 
   return unknownCommand;
+}
+
+function pickUnique(candidates: readonly string[], prefix: string): string | undefined {
+  const matches = candidates.filter((word) => word.startsWith(prefix));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+/**
+ * Автодополнение по Tab: слово команды или идентификатор системы после `travel`. Дополняется
+ * только однозначное совпадение, иначе строка возвращается как есть.
+ */
+export function completeInput(raw: string): string {
+  if (raw.length > MAX_INPUT_LENGTH) {
+    return raw;
+  }
+  const input = raw.trimStart().toLowerCase();
+  const [word = '', ...rest] = input.split(/\s+/u);
+  if (rest.length === 0) {
+    const found = pickUnique(COMPLETABLE_WORDS, word);
+    if (found === undefined) {
+      return raw;
+    }
+    return found === TerminalCommandType.TRAVEL || found === TerminalCommandType.INSPECT
+      ? `${found} `
+      : found;
+  }
+  if (word === TerminalCommandType.TRAVEL && rest.length === 1) {
+    const found = pickUnique(TRAVEL_SECTORS, rest[0] ?? '');
+    return found === undefined ? raw : `${word} ${found}`;
+  }
+  return raw;
 }

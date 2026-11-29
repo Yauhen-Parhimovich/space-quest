@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EasterEggId, TerminalCommandType } from './terminal.enums.ts';
-import { parseCommand } from './terminal.utils.ts';
+import { completeInput, parseCommand } from './terminal.utils.ts';
 
 describe('parseCommand', () => {
   it('parses commands without arguments', () => {
@@ -84,5 +84,23 @@ describe('parseCommand', () => {
     ]) {
       expect(parseCommand(input)).toEqual(unknown);
     }
+  });
+});
+
+describe('completeInput', () => {
+  it('completes a unique command word', () => {
+    expect(completeInput('sta')).toBe('status');
+    expect(completeInput('tra')).toBe('travel ');
+  });
+
+  it('completes the system after travel', () => {
+    expect(completeInput('travel fo')).toBe('travel forge');
+  });
+
+  it('leaves ambiguous, unknown and hidden input as is', () => {
+    expect(completeInput('s')).toBe('s');
+    expect(completeInput('zzz')).toBe('zzz');
+    expect(completeInput('travel e')).toBe('travel e');
+    expect(completeInput('cof')).toBe('cof');
   });
 });
