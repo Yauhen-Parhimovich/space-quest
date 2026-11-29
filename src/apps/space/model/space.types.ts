@@ -79,7 +79,22 @@ export type SpaceTexts = {
     /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
     status: Record<PublicationStatus, string>;
   };
+  /** Заголовки экранов; у станции и её отсеков они же служат шапкой готовых экранов. */
   planned: Record<PlannedRouteName, ScreenTexts>;
+  station: {
+    baysTitle: string;
+    openBay: string;
+    /** Подпись счётчика экспериментов отсека. */
+    experiments: string;
+    experimentsTitle: string;
+    /** Отсек без экспериментов в контенте. */
+    empty: string;
+    /** Запуск песочницы на станции пока не встроен: демо открывается в Professional. */
+    sandboxNote: string;
+    openDemo: string;
+    toStation: string;
+    toProfessional: string;
+  };
   plannedStatus: string;
   backToGalaxy: string;
   notFound: ScreenTexts & { toProfessional: string };

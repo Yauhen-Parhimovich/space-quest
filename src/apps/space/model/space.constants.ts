@@ -16,9 +16,6 @@ export const NAV_ROUTES: readonly NavRoute[] = [
 ];
 
 export const PLANNED_ROUTES: readonly PlannedRoute[] = [
-  { name: RouteName.STATION, path: '/station' },
-  { name: RouteName.STATION_ENGINEERING, path: '/station/engineering' },
-  { name: RouteName.STATION_CREATIVE, path: '/station/creative' },
   { name: RouteName.TERMINAL, path: '/terminal' },
   { name: RouteName.JOURNAL, path: '/journal' },
   { name: RouteName.SHIP, path: '/ship' },

@@ -3,7 +3,12 @@ import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
-import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+import {
+  createCaseStudy,
+  createContentBundle,
+  createLabExperiment,
+  createSector,
+} from '@modules/content/testing';
 import type { Sector } from '@modules/content';
 
 import App from './App.vue';
@@ -16,6 +21,7 @@ import { createSpaceRouter } from './router';
 const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
 
 const content = createContentBundle({
+  labs: [createLabExperiment({ id: 'L01', slug: 'plan-form', track: 'engineering' })],
   caseStudies: [
     createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
     createCaseStudy({
@@ -148,12 +154,28 @@ describe('App', () => {
     expect(wrapper.get('[role="status"]').text()).toContain('Челлендж пройден');
   });
 
-  it('shows a planned screen for routes without content yet', async () => {
+  it('shows the station hub with both wings', async () => {
+    const wrapper = await mountAt('/station');
+
+    expect(wrapper.get('h1').text()).toBe('Исследовательская станция');
+    expect(wrapper.text()).toContain('Инженерная лаборатория');
+    expect(wrapper.text()).toContain('Творческая площадка');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it('lists lab experiments of the wing with demo links', async () => {
     const wrapper = await mountAt('/station/engineering');
 
     expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
+    expect(wrapper.find('a[href="/lab/plan-form"]').exists()).toBe(true);
     expect(getProfessionalHrefs(wrapper)).toContain('/lab');
-    expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it('shows an empty state for a wing without experiments', async () => {
+    const wrapper = await mountAt('/station/creative');
+
+    expect(wrapper.get('h1').text()).toBe('Творческая площадка');
+    expect(wrapper.text()).toContain('пока запланированы');
   });
 
   it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99'])(

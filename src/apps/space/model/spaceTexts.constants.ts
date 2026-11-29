@@ -118,6 +118,18 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         lead: 'Интерактивная схема границ приложений, общего контента и сменного рендерера.',
       },
     },
+    station: {
+      baysTitle: 'Отсеки станции',
+      openBay: 'Открыть отсек',
+      experiments: 'Экспериментов',
+      experimentsTitle: 'Эксперименты отсека',
+      empty: 'Эксперименты этого отсека пока запланированы — опубликованных песочниц нет.',
+      sandboxNote:
+        'Запуск песочниц прямо на станции появится позже; пока демонстрации открываются в Professional.',
+      openDemo: 'Открыть демонстрацию',
+      toStation: 'К станции',
+      toProfessional: 'Открыть лабораторию в Professional',
+    },
     plannedStatus: 'Экран строится. Пока можно вернуться к карте или открыть Professional.',
     backToGalaxy: 'К карте галактики',
     notFound: {
@@ -241,6 +253,18 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         title: 'Dev Quest architecture',
         lead: 'An interactive map of app boundaries, shared content and the replaceable renderer.',
       },
+    },
+    station: {
+      baysTitle: 'Station wings',
+      openBay: 'Open wing',
+      experiments: 'Experiments',
+      experimentsTitle: 'Wing experiments',
+      empty: 'Experiments of this wing are still planned — no published sandboxes yet.',
+      sandboxNote:
+        'Running sandboxes right on the station is coming later; for now demos open in Professional.',
+      openDemo: 'Open the demo',
+      toStation: 'To the station',
+      toProfessional: 'Open the lab in Professional',
     },
     plannedStatus: 'This screen is under construction. Go back to the map or open Professional.',
     backToGalaxy: 'Back to the galaxy map',
