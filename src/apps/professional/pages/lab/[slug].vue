@@ -15,7 +15,14 @@
       </button-link>
     </header>
 
-    <component :is="demoComponent" v-if="demoComponent" :key="locale" />
+    <lab-demo-host
+      v-if="demo"
+      :key="locale"
+      v-model:tab="tab"
+      :demo="demo"
+      :locale="locale"
+      :labels="workspaceLabels"
+    />
     <app-empty-state v-else :title="labels.plannedTitle" :description="labels.plannedDescription">
       <template #action>
         <button-link :to="paths.lab" :variant="ButtonVariant.SECONDARY">
@@ -28,65 +35,35 @@
 
 <script setup lang="ts">
 import { ButtonLink, TextLink } from '~/components';
-import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
+import {
+  useContentBundle,
+  useLabLabels,
+  usePageSeo,
+  useRouteHashModel,
+  useShellNav,
+} from '~/composables';
 import {
   buildLabEntries,
   getCasePath,
   getLabEntryBySlug,
   LAB_STATUS_TONE,
-  LabDemo,
+  LAB_WORKSPACE_TABS,
   LabEntryStatus,
   Section,
 } from '~/model';
-import { computed, defineAsyncComponent } from 'vue';
-import type { Component } from 'vue';
+import { computed } from 'vue';
 
 import { AppEmptyState, AppStatusBadge, ButtonSize, ButtonVariant } from '@shared/ui';
-
-/**
- * Обвязка каждой реализованной песочницы. Загружается лениво: модули экспериментов и их тексты
- * не должны попадать в начальный бандл остальных страниц.
- */
-const demoComponents: Readonly<Record<LabDemo, Component>> = {
-  [LabDemo.PLAN_FORM]: defineAsyncComponent(async () => {
-    const { LabPlanFormDemo } = await import('~/components/lab/LabPlanFormDemo');
-    return LabPlanFormDemo;
-  }),
-  [LabDemo.API_ADAPTER]: defineAsyncComponent(async () => {
-    const { LabApiAdapterDemo } = await import('~/components/lab/LabApiAdapterDemo');
-    return LabApiAdapterDemo;
-  }),
-  [LabDemo.CONTRACT_DRIFT]: defineAsyncComponent(async () => {
-    const { LabContractDriftDemo } = await import('~/components/lab/LabContractDriftDemo');
-    return LabContractDriftDemo;
-  }),
-  [LabDemo.ASYNC_RACE]: defineAsyncComponent(async () => {
-    const { LabAsyncRaceDemo } = await import('~/components/lab/LabAsyncRaceDemo');
-    return LabAsyncRaceDemo;
-  }),
-  [LabDemo.MAPPER]: defineAsyncComponent(async () => {
-    const { LabMapperDemo } = await import('~/components/lab/LabMapperDemo');
-    return LabMapperDemo;
-  }),
-  [LabDemo.WIDGET]: defineAsyncComponent(async () => {
-    const { LabWidgetDemo } = await import('~/components/lab/LabWidgetDemo');
-    return LabWidgetDemo;
-  }),
-  [LabDemo.URL_STATE]: defineAsyncComponent(async () => {
-    const { LabUrlStateDemo } = await import('~/components/lab/LabUrlStateDemo');
-    return LabUrlStateDemo;
-  }),
-  [LabDemo.MATRIX]: defineAsyncComponent(async () => {
-    const { LabMatrixDemo } = await import('~/components/lab/LabMatrixDemo');
-    return LabMatrixDemo;
-  }),
-};
+import { WorkspaceTab } from '@modules/lab';
+import { LabDemoHost } from '@modules/lab-demos';
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
 const { getLocalizedPath } = useShellNav();
 const { data: content } = await useContentBundle();
+const workspaceLabels = useLabLabels();
+const tab = useRouteHashModel(LAB_WORKSPACE_TABS, WorkspaceTab.DEMO);
 
 const slug = computed(() => {
   const { slug: value } = route.params;
@@ -112,9 +89,7 @@ const labels = computed(() => ({
   plannedDescription: t('lab.entry.plannedDescription'),
 }));
 const statusTone = computed(() => LAB_STATUS_TONE[entry.value?.status ?? LabEntryStatus.PLANNED]);
-const demoComponent = computed(() =>
-  entry.value?.demo === undefined ? undefined : demoComponents[entry.value.demo],
-);
+const demo = computed(() => entry.value?.demo);
 /** Ссылка на кейс есть только у песочницы кейса; у экспериментов Engineering Lab кейса нет. */
 const hasCase = computed(() => entry.value?.caseSlug !== undefined);
 const paths = computed(() => ({

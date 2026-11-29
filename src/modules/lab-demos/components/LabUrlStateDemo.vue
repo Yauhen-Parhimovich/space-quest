@@ -24,32 +24,31 @@
 </template>
 
 <script setup lang="ts">
-import { useLabLabels, useRouteHashModel } from '~/composables';
-import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
-import { LabWorkspace, WorkspaceTab } from '@modules/lab';
+import { LabWorkspace } from '@modules/lab';
 import { UrlStatePreview, useUrlStateLab } from '@modules/url-state';
+import type { WorkspaceTab } from '@modules/lab';
 
 import {
   URL_STATE_PRESENTATION,
   URL_STATE_PREVIEW_LABELS,
   URL_STATE_TEXTS,
 } from './LabUrlStateDemo.constants.ts';
+import type { LabUrlStateDemoProps } from './LabUrlStateDemo.types.ts';
 
 /**
  * Песочница URL State Explorer (KB L04). История и адресная строка — внутри песочницы: настоящий
  * URL страницы хранит только вкладку воркспейса. Тексты фиксируются при создании, поэтому
- * страница пересоздаёт компонент при смене локали.
+ * пересоздаёт компонент при смене локали.
  */
-const { locale } = useI18n();
-const labels = useLabLabels();
-const tab = useRouteHashModel(LAB_WORKSPACE_TABS, WorkspaceTab.DEMO);
+const props = defineProps<LabUrlStateDemoProps>();
+const tab = defineModel<WorkspaceTab>('tab', { required: true });
 
-const lab = useUrlStateLab(URL_STATE_TEXTS[locale.value]);
+const lab = useUrlStateLab(URL_STATE_TEXTS[props.locale]);
 const { experiment, history, problems } = lab;
 const { snapshot } = experiment;
 
-const presentation = computed(() => URL_STATE_PRESENTATION[locale.value]);
-const previewLabels = computed(() => URL_STATE_PREVIEW_LABELS[locale.value]);
+const presentation = computed(() => URL_STATE_PRESENTATION[props.locale]);
+const previewLabels = computed(() => URL_STATE_PREVIEW_LABELS[props.locale]);
 </script>

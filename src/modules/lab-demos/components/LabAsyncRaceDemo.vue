@@ -16,30 +16,29 @@
 </template>
 
 <script setup lang="ts">
-import { useLabLabels, useRouteHashModel } from '~/composables';
-import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { AsyncRacePreview, createAsyncRaceExperiment } from '@modules/async-race';
-import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+import { LabWorkspace, useExperiment } from '@modules/lab';
+import type { WorkspaceTab } from '@modules/lab';
 
 import {
   ASYNC_RACE_PRESENTATION,
   ASYNC_RACE_PREVIEW_LABELS,
   ASYNC_RACE_TEXTS,
 } from './LabAsyncRaceDemo.constants.ts';
+import type { LabAsyncRaceDemoProps } from './LabAsyncRaceDemo.types.ts';
 
 /**
- * Песочница Async Race (KB L02). Тексты фиксируются при создании сессии, поэтому страница
+ * Песочница Async Race (KB L02). Тексты фиксируются при создании сессии, поэтому хост
  * пересоздаёт компонент при смене локали.
  */
-const { locale } = useI18n();
-const labels = useLabLabels();
-const tab = useRouteHashModel(LAB_WORKSPACE_TABS, WorkspaceTab.DEMO);
+const props = defineProps<LabAsyncRaceDemoProps>();
+const tab = defineModel<WorkspaceTab>('tab', { required: true });
 
-const experiment = useExperiment(createAsyncRaceExperiment(ASYNC_RACE_TEXTS[locale.value]));
+const experiment = useExperiment(createAsyncRaceExperiment(ASYNC_RACE_TEXTS[props.locale]));
 const { snapshot } = experiment;
 
-const presentation = computed(() => ASYNC_RACE_PRESENTATION[locale.value]);
-const previewLabels = computed(() => ASYNC_RACE_PREVIEW_LABELS[locale.value]);
+const presentation = computed(() => ASYNC_RACE_PRESENTATION[props.locale]);
+const previewLabels = computed(() => ASYNC_RACE_PREVIEW_LABELS[props.locale]);
 </script>

@@ -20,30 +20,29 @@
 </template>
 
 <script setup lang="ts">
-import { useLabLabels, useRouteHashModel } from '~/composables';
-import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
-import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+import { LabWorkspace, useExperiment } from '@modules/lab';
 import { createMatrixExperiment, MatrixEditor } from '@modules/matrix-invariants';
+import type { WorkspaceTab } from '@modules/lab';
 
 import {
   MATRIX_EDITOR_LABELS,
   MATRIX_PRESENTATION,
   MATRIX_TEXTS,
 } from './LabMatrixDemo.constants.ts';
+import type { LabMatrixDemoProps } from './LabMatrixDemo.types.ts';
 
 /**
- * Песочница Matrix Invariant Editor (KB L09). Тексты фиксируются при создании сессии, поэтому страница
+ * Песочница Matrix Invariant Editor (KB L09). Тексты фиксируются при создании сессии, поэтому хост
  * пересоздаёт компонент при смене локали.
  */
-const { locale } = useI18n();
-const labels = useLabLabels();
-const tab = useRouteHashModel(LAB_WORKSPACE_TABS, WorkspaceTab.DEMO);
+const props = defineProps<LabMatrixDemoProps>();
+const tab = defineModel<WorkspaceTab>('tab', { required: true });
 
-const experiment = useExperiment(createMatrixExperiment(MATRIX_TEXTS[locale.value]));
+const experiment = useExperiment(createMatrixExperiment(MATRIX_TEXTS[props.locale]));
 const { snapshot } = experiment;
 
-const presentation = computed(() => MATRIX_PRESENTATION[locale.value]);
-const previewLabels = computed(() => MATRIX_EDITOR_LABELS[locale.value]);
+const presentation = computed(() => MATRIX_PRESENTATION[props.locale]);
+const previewLabels = computed(() => MATRIX_EDITOR_LABELS[props.locale]);
 </script>

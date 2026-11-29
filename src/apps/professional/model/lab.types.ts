@@ -1,4 +1,6 @@
-import type { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
+import type { LabDemo } from '@modules/lab-demos';
+
+import type { LabEntryStatus, LabFilter } from './lab.enums.ts';
 
 /**
  * Запись каталога лаборатории: песочница инженерного кейса (`G-xx`) или эксперимент

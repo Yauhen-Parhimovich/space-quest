@@ -16,31 +16,30 @@
 </template>
 
 <script setup lang="ts">
-import { useLabLabels, useRouteHashModel } from '~/composables';
-import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { ApiAdapterPreview, createApiAdapterExperiment } from '@modules/api-adapter';
-import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+import { LabWorkspace, useExperiment } from '@modules/lab';
+import type { WorkspaceTab } from '@modules/lab';
 
 import {
   API_ADAPTER_PRESENTATION,
   API_ADAPTER_PREVIEW_LABELS,
   API_ADAPTER_TEXTS,
 } from './LabApiAdapterDemo.constants.ts';
+import type { LabApiAdapterDemoProps } from './LabApiAdapterDemo.types.ts';
 
 /**
- * Песочница API Adapter Studio. Тексты фиксируются при создании сессии, поэтому страница
+ * Песочница API Adapter Studio. Тексты фиксируются при создании сессии, поэтому хост
  * пересоздаёт компонент при смене локали.
  */
-const { locale } = useI18n();
-const labels = useLabLabels();
-const tab = useRouteHashModel(LAB_WORKSPACE_TABS, WorkspaceTab.DEMO);
+const props = defineProps<LabApiAdapterDemoProps>();
+const tab = defineModel<WorkspaceTab>('tab', { required: true });
 
-const texts = API_ADAPTER_TEXTS[locale.value];
+const texts = API_ADAPTER_TEXTS[props.locale];
 const experiment = useExperiment(createApiAdapterExperiment(texts));
 const { snapshot } = experiment;
 
-const presentation = computed(() => API_ADAPTER_PRESENTATION[locale.value]);
-const previewLabels = computed(() => API_ADAPTER_PREVIEW_LABELS[locale.value]);
+const presentation = computed(() => API_ADAPTER_PRESENTATION[props.locale]);
+const previewLabels = computed(() => API_ADAPTER_PREVIEW_LABELS[props.locale]);
 </script>
