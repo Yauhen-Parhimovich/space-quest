@@ -66,6 +66,13 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       claims: 'Утверждения и их статус',
       sector: 'Система',
       labs: 'Эксперименты лаборатории',
+      challenge: {
+        title: 'Челлендж · Выбери компромисс',
+        lead: 'Необязательно: какой из вариантов — компромисс именно этого кейса? Остальные взяты из других миссий.',
+        wrongMark: 'Не этот кейс',
+        retry: 'Не совпало — попробуйте другой вариант.',
+        passed: 'Верно: это компромисс этого кейса. Челлендж пройден.',
+      },
       status: {
         'verified-private': 'Подтверждено',
         'approved-public': 'Опубликовано',
@@ -183,6 +190,13 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       claims: 'Claims and their status',
       sector: 'System',
       labs: 'Lab experiments',
+      challenge: {
+        title: 'Challenge · Pick the trade-off',
+        lead: 'Optional: which option is the trade-off of this very case? The others come from other missions.',
+        wrongMark: 'Not this case',
+        retry: 'No match — try another option.',
+        passed: 'Correct: this is the trade-off of this case. Challenge passed.',
+      },
       status: {
         'verified-private': 'Verified',
         'approved-public': 'Published',

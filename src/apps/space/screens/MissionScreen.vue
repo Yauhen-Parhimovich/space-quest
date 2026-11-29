@@ -55,6 +55,13 @@
       </template>
     </section>
 
+    <mission-challenge
+      v-if="challenge"
+      :challenge="challenge"
+      :passed="challengePassed"
+      @pass="handleChallengePass"
+    />
+
     <screen-actions :professional-label="labels.toProfessional" />
   </div>
   <not-found-screen v-else />
@@ -66,7 +73,8 @@ import { computed, watch } from 'vue';
 import { AppCard, AppStatusBadge, AppTag } from '@shared/ui';
 import type { CaseStudy } from '@modules/content';
 
-import { ScreenActions, ScreenHeader } from '../components';
+import { buildChallenge } from '../challenge';
+import { MissionChallenge, ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { findCaseStudy, findSector } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
@@ -86,6 +94,13 @@ const progress = useProgressStore();
 const study = computed(() => findCaseStudy(content, id));
 
 const view = computed(() => study.value && buildView(study.value));
+
+const challenge = computed(() =>
+  study.value ? buildChallenge(content, study.value.id) : undefined,
+);
+const challengePassed = computed(() =>
+  study.value ? progress.checkRecorded(ProgressEventType.CHALLENGE_PASSED, study.value.id) : false,
+);
 
 const hasStack = computed(() => (view.value?.stack.length ?? 0) > 0);
 const hasTradeoffs = computed(() => (view.value?.tradeoffs.length ?? 0) > 0);
@@ -139,6 +154,12 @@ function buildView(source: CaseStudy) {
 function handleMissionOpen(caseId: string | undefined): void {
   if (caseId !== undefined) {
     progress.recordEvent(ProgressEventType.CASE_INSPECTED, caseId);
+  }
+}
+
+function handleChallengePass(): void {
+  if (study.value) {
+    progress.recordEvent(ProgressEventType.CHALLENGE_PASSED, study.value.id);
   }
 }
 

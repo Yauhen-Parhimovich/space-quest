@@ -6,6 +6,7 @@ type ValueOf<TEnum> = TEnum[keyof TEnum];
 export const ProgressEventType = {
   SECTOR_VISIT: 'sector_visit',
   CASE_INSPECTED: 'case_inspected',
+  CHALLENGE_PASSED: 'challenge_passed',
   LAB_EXPERIMENT: 'lab_experiment',
   SCAN: 'scan',
   SECRET_FOUND: 'secret_found',

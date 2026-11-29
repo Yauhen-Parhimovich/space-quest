@@ -74,6 +74,8 @@ export type SpaceTexts = {
     claims: string;
     sector: string;
     labs: string;
+    /** Необязательный челлендж «выбери компромисс». */
+    challenge: { title: string; lead: string; wrongMark: string; retry: string; passed: string };
     /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
     status: Record<PublicationStatus, string>;
   };

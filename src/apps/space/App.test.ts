@@ -16,7 +16,14 @@ import { createSpaceRouter } from './router';
 const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
 
 const content = createContentBundle({
-  caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' })],
+  caseStudies: [
+    createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
+    createCaseStudy({
+      id: 'G-02',
+      slug: 'other-case',
+      engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
+    }),
+  ],
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
 });
 
@@ -112,6 +119,7 @@ describe('App', () => {
       'Слой 1 · Сводка',
       'Слой 2 · Инженерная глубина',
       'Слой 3 · Исследование',
+      'Челлендж · Выбери компромисс',
     ]);
     expect(wrapper.text()).toContain('Fixture problem');
     expect(wrapper.text()).toContain('Fixture trade-off');
@@ -122,6 +130,22 @@ describe('App', () => {
     await mountAt('/mission/G-99');
     const progress = useProgressStore();
     expect(progress.countEvents(ProgressEventType.CASE_INSPECTED)).toBe(1);
+  });
+
+  it('counts the challenge once after the right trade-off, wrong picks do not block', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+    const progress = useProgressStore();
+    const buttons = wrapper.findAll('.mission-challenge button');
+
+    const wrong = buttons.find((button) => button.text() === 'Other trade-off');
+    await wrong?.trigger('click');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+    expect(wrapper.get('[role="status"]').text()).toContain('попробуйте');
+
+    const right = buttons.find((button) => button.text() === 'Fixture trade-off');
+    await right?.trigger('click');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    expect(wrapper.get('[role="status"]').text()).toContain('Челлендж пройден');
   });
 
   it('shows a planned screen for routes without content yet', async () => {

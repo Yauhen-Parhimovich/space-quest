@@ -1,0 +1,21 @@
+.mission-challenge {
+  display: grid;
+  gap: var(--dq-space-4);
+}
+
+.mission-challenge__options {
+  display: grid;
+  gap: var(--dq-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mission-challenge__mark {
+  margin-inline-start: var(--dq-space-3);
+}
+
+.mission-challenge__result {
+  min-height: 1.5em;
+  margin: 0;
+}
