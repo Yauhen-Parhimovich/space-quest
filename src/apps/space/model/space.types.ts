@@ -1,6 +1,6 @@
 import type { ComputedRef } from 'vue';
 
-import type { ContentBundle, Locale } from '@modules/content';
+import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
 import type { SceneNodeKind } from '@modules/renderer';
 
 import type { RouteName } from './space.enums.ts';
@@ -60,7 +60,23 @@ export type SpaceTexts = {
     objectsTitle: string;
     objectEyebrow: Record<SceneNodeKind, string>;
   };
-  mission: { eyebrow: string; toProfessional: string };
+  mission: {
+    eyebrow: string;
+    toProfessional: string;
+    /** Три слоя кейса: сводка за 30 секунд, инженерная глубина, исследование. */
+    layers: { brief: string; engineering: string; explore: string };
+    problem: string;
+    decision: string;
+    outcome: string;
+    context: string;
+    stack: string;
+    tradeoffs: string;
+    claims: string;
+    sector: string;
+    labs: string;
+    /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
+    status: Record<PublicationStatus, string>;
+  };
   planned: Record<PlannedRouteName, ScreenTexts>;
   plannedStatus: string;
   backToGalaxy: string;

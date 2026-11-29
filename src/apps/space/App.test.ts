@@ -104,6 +104,26 @@ describe('App', () => {
     expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
   });
 
+  it('shows the three layers of a case and counts the inspection once', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+
+    const layers = wrapper.findAll('h2').map((heading) => heading.text());
+    expect(layers).toEqual([
+      'Слой 1 · Сводка',
+      'Слой 2 · Инженерная глубина',
+      'Слой 3 · Исследование',
+    ]);
+    expect(wrapper.text()).toContain('Fixture problem');
+    expect(wrapper.text()).toContain('Fixture trade-off');
+    expect(wrapper.text()).toContain('Иллюстративно');
+    expect(wrapper.get('a[href="/sector/forge"]').text()).toBe('FORGE');
+
+    await mountAt('/mission/G-01');
+    await mountAt('/mission/G-99');
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.CASE_INSPECTED)).toBe(1);
+  });
+
   it('shows a planned screen for routes without content yet', async () => {
     const wrapper = await mountAt('/station/engineering');
 

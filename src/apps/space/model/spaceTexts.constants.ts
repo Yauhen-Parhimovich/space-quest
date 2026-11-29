@@ -52,6 +52,27 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     mission: {
       eyebrow: 'Mission report',
       toProfessional: 'Открыть кейс в Professional',
+      layers: {
+        brief: 'Слой 1 · Сводка',
+        engineering: 'Слой 2 · Инженерная глубина',
+        explore: 'Слой 3 · Исследование',
+      },
+      problem: 'Проблема',
+      decision: 'Решение',
+      outcome: 'Результат',
+      context: 'Контекст',
+      stack: 'Стек',
+      tradeoffs: 'Компромиссы',
+      claims: 'Утверждения и их статус',
+      sector: 'Система',
+      labs: 'Эксперименты лаборатории',
+      status: {
+        'verified-private': 'Подтверждено',
+        'approved-public': 'Опубликовано',
+        illustrative: 'Иллюстративно',
+        planned: 'Запланировано',
+        'implemented-unverified': 'Реализовано, не проверено',
+      },
     },
     planned: {
       station: {
@@ -148,6 +169,27 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     mission: {
       eyebrow: 'Mission report',
       toProfessional: 'Open the case in Professional',
+      layers: {
+        brief: 'Layer 1 · Brief',
+        engineering: 'Layer 2 · Engineering depth',
+        explore: 'Layer 3 · Explore',
+      },
+      problem: 'Problem',
+      decision: 'Decision',
+      outcome: 'Outcome',
+      context: 'Context',
+      stack: 'Stack',
+      tradeoffs: 'Trade-offs',
+      claims: 'Claims and their status',
+      sector: 'System',
+      labs: 'Lab experiments',
+      status: {
+        'verified-private': 'Verified',
+        'approved-public': 'Published',
+        illustrative: 'Illustrative',
+        planned: 'Planned',
+        'implemented-unverified': 'Implemented, unverified',
+      },
     },
     planned: {
       station: {
