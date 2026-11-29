@@ -45,12 +45,16 @@ jobs:
         env:
           HEAD_REF: ${{ github.head_ref }}
 
+      # Коммиты из develop уже прошли линт в своих PR, поэтому release/* проверяет только свои.
       - name: Lint commit messages
-        run: >
-          npx commitlint
-          --from ${{ github.event.pull_request.base.sha }}
-          --to ${{ github.event.pull_request.head.sha }}
-          --verbose
+        run: |
+          from="$BASE_SHA"
+          case "$HEAD_REF" in release/*) from="origin/develop" ;; esac
+          npx commitlint --from "$from" --to "$HEAD_SHA" --verbose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
 
   quality:
     name: Quality
