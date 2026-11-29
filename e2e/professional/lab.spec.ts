@@ -11,8 +11,8 @@ test.describe('professional lab', () => {
     await catalogue.getByRole('button', { name: 'Песочницы' }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(5);
-    await expect(catalogue.getByText('5 записей')).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(6);
+    await expect(catalogue.getByText('6 записей')).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -85,6 +85,26 @@ test.describe('professional lab', () => {
 
     await main.getByRole('checkbox', { name: 'Наивный маппер' }).uncheck();
     await expect(main.getByText('Тесты проходят')).toBeVisible();
+  });
+
+  test('counts listeners a leaky custom element leaves behind', async ({ page }) => {
+    await page.goto('/lab/framework-agnostic-ui');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Framework-agnostic UI');
+    await expect(async () => {
+      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('leak');
+      await expect(main.getByText('Утечка: обработчики переживают виджеты')).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
+    const measured = main.getByRole('definition').nth(1);
+    await expect(measured).toHaveText('5');
+
+    await main.getByRole('checkbox', { name: 'Очистка при отключении' }).check();
+    await expect(measured).toHaveText('2');
+    await main.getByRole('button', { name: '4 / 5' }).first().click();
+    await expect(main.getByText('Vue-хост: dq-rate { value: 4, previous: 3 }')).toBeVisible();
   });
 
   test('marks a planned experiment honestly', async ({ page }) => {

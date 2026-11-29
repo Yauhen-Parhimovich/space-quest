@@ -78,7 +78,7 @@ export default defineConfig(
       // Компоненты импортируются явно; неразрешённый тег молча ничего не рендерит.
       'vue/no-undef-components': [
         'error',
-        { ignorePatterns: ['^nuxt-', '^client-only$', '^router-(link|view)$'] },
+        { ignorePatterns: ['^nuxt-', '^client-only$', '^router-(link|view)$', '^dq-'] },
       ],
       'vue/no-static-inline-styles': 'error',
       'vue/padding-line-between-blocks': ['error', 'always'],

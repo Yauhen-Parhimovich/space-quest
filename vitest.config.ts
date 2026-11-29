@@ -2,6 +2,7 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 
 import { alias } from './aliases.ts';
+import { vueCompilerOptions } from './vueCompiler.ts';
 
 export default defineConfig({
   resolve: { alias },
@@ -11,7 +12,7 @@ export default defineConfig({
         extends: true,
         // Модули зависят друг от друга только через публичный index, который тянет и .vue —
         // плагин нужен для импорта, компоненты в unit-тестах не монтируются.
-        plugins: [vue()],
+        plugins: [vue({ template: { compilerOptions: vueCompilerOptions } })],
         test: {
           name: 'unit',
           environment: 'node',
@@ -24,7 +25,7 @@ export default defineConfig({
       },
       {
         extends: true,
-        plugins: [vue()],
+        plugins: [vue({ template: { compilerOptions: vueCompilerOptions } })],
         test: {
           name: 'ui',
           environment: 'happy-dom',

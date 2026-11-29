@@ -21,5 +21,6 @@ export const LabDemo = {
   CONTRACT_DRIFT: 'contract-drift',
   ASYNC_RACE: 'async-race',
   MAPPER: 'mapper-round-trip',
+  WIDGET: 'framework-agnostic-ui',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

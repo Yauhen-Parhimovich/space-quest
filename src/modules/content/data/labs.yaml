@@ -57,7 +57,8 @@
     en: One Custom Element in two host applications — Shadow DOM, typed events, cleanup on unmount.
   track: engineering
   competencyIds: [web-components-file-api, ui-components]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Custom Element + Vue-хост и хост без фреймворка, unit-тесты и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L07
   slug: module-graph
   title: { ru: Module Dependency Graph, en: Module Dependency Graph }

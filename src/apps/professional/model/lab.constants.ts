@@ -13,6 +13,7 @@ export const LAB_DEMOS: readonly LabDemo[] = [
   LabDemo.CONTRACT_DRIFT,
   LabDemo.ASYNC_RACE,
   LabDemo.MAPPER,
+  LabDemo.WIDGET,
 ];
 
 /**
@@ -25,6 +26,7 @@ export const LAB_DEMO_SOURCES: Readonly<Record<LabDemo, string>> = {
   [LabDemo.CONTRACT_DRIFT]: 'L01',
   [LabDemo.ASYNC_RACE]: 'L02',
   [LabDemo.MAPPER]: 'L03',
+  [LabDemo.WIDGET]: 'L06',
 };
 
 /** Фильтры в порядке показа. */
