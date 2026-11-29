@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+
+import { ProgressEventType } from './progress.enums.ts';
+import {
+  addProgressEvent,
+  checkEventRecorded,
+  createEmptyProgress,
+  migrateProgress,
+  parseStoredProgress,
+} from './progress.utils.ts';
+import type { ProgressEvent } from './progress.types.ts';
+
+const at = '2026-11-29T10:00:00.000Z';
+const visitForge: ProgressEvent = { type: ProgressEventType.SECTOR_VISIT, id: 'forge', at };
+
+describe('addProgressEvent', () => {
+  it('records a new event', () => {
+    const state = addProgressEvent(createEmptyProgress(), visitForge);
+
+    expect(state.events).toEqual([visitForge]);
+    expect(checkEventRecorded(state, ProgressEventType.SECTOR_VISIT, 'forge')).toBe(true);
+  });
+
+  it('ignores a repeated type + id pair and keeps the same state', () => {
+    const state = addProgressEvent(createEmptyProgress(), visitForge);
+
+    expect(addProgressEvent(state, { ...visitForge, at: '2026-11-30T10:00:00.000Z' })).toBe(state);
+  });
+
+  it('treats the same id with another type as a different event', () => {
+    const state = addProgressEvent(createEmptyProgress(), visitForge);
+    const scanned = addProgressEvent(state, { ...visitForge, type: ProgressEventType.SCAN });
+
+    expect(scanned.events).toHaveLength(2);
+  });
+});
+
+describe('migrateProgress', () => {
+  it('accepts data of the current version and drops duplicates', () => {
+    const state = migrateProgress({ schemaVersion: 1, events: [visitForge, visitForge] });
+
+    expect(state).toEqual({ schemaVersion: 1, events: [visitForge] });
+  });
+
+  it('runs migrations along the version chain', () => {
+    const migrations = {
+      1: (data: Record<string, unknown>) => ({ ...data, visits: data['events'] }),
+      2: (data: Record<string, unknown>) => ({ events: data['visits'] }),
+    };
+
+    const state = migrateProgress({ schemaVersion: 1, events: [visitForge] }, migrations, 3);
+
+    expect(state).toEqual({ schemaVersion: 3, events: [visitForge] });
+  });
+
+  it.each([
+    ['not an object', 'progress'],
+    ['no version', { events: [] }],
+    ['a version from the future', { schemaVersion: 2, events: [] }],
+    ['an unknown event type', { schemaVersion: 1, events: [{ ...visitForge, type: 'click' }] }],
+    ['an empty event id', { schemaVersion: 1, events: [{ ...visitForge, id: '' }] }],
+  ])('starts over on %s', (_label, data) => {
+    expect(migrateProgress(data)).toEqual(createEmptyProgress());
+  });
+
+  it('starts over when a migration is missing', () => {
+    expect(migrateProgress({ schemaVersion: 1, events: [] }, {}, 2)).toEqual({
+      schemaVersion: 1,
+      events: [],
+    });
+  });
+});
+
+describe('parseStoredProgress', () => {
+  it('returns empty progress when nothing is stored or JSON is broken', () => {
+    expect(parseStoredProgress(null)).toEqual(createEmptyProgress());
+    expect(parseStoredProgress('{broken')).toEqual(createEmptyProgress());
+  });
+
+  it('parses stored progress', () => {
+    const raw = JSON.stringify({ schemaVersion: 1, events: [visitForge] });
+
+    expect(parseStoredProgress(raw).events).toEqual([visitForge]);
+  });
+});

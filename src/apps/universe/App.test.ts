@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { createPinia } from 'pinia';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
@@ -8,6 +9,7 @@ import type { Sector } from '@modules/content';
 import App from './App.vue';
 import { universeContextKey } from './composables';
 import { UNIVERSE_TEXTS } from './model';
+import { ProgressEventType, useProgressStore } from './progress';
 import { createUniverseRouter } from './router';
 
 // У игрового сектора нет раздела в Professional.
@@ -23,7 +25,7 @@ async function mountAt(path: string) {
   await router.push(path);
   const wrapper = mount(App, {
     global: {
-      plugins: [router],
+      plugins: [createPinia(), router],
       provide: {
         [universeContextKey]: {
           locale: 'ru',
@@ -46,6 +48,10 @@ function getProfessionalHrefs(wrapper: Awaited<ReturnType<typeof mountAt>>): str
 }
 
 describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it('lists sectors on the galaxy map', async () => {
     const wrapper = await mountAt('/');
 
@@ -59,6 +65,15 @@ describe('App', () => {
     expect(wrapper.get('h1').text()).toBe('FORGE');
     expect(getProfessionalHrefs(wrapper)).toContain('/projects');
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Галактика');
+  });
+
+  it('counts a sector visit once and ignores unknown sectors', async () => {
+    await mountAt('/sector/forge');
+    await mountAt('/sector/pluto');
+
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.SECTOR_VISIT)).toBe(1);
+    expect(progress.checkRecorded(ProgressEventType.SECTOR_VISIT, 'forge')).toBe(true);
   });
 
   it('links a mission to its case page by the case ID', async () => {

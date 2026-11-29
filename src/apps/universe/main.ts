@@ -1,5 +1,6 @@
 import '@shared/ui/styles/global.css';
 
+import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import { createWebHistory } from 'vue-router';
 
@@ -23,6 +24,7 @@ async function mountUniverse(): Promise<void> {
       texts: UNIVERSE_TEXTS[locale],
       professionalUrl: PROFESSIONAL_URL,
     });
+    app.use(createPinia());
     app.use(createUniverseRouter(createWebHistory(import.meta.env.BASE_URL)));
     app.mount('#app');
   } catch (error: unknown) {

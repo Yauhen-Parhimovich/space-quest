@@ -8,11 +8,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 import { ScreenActions, ScreenHeader } from '../components';
 import { useUniverseContext } from '../composables';
 import { findSector } from '../model';
+import { ProgressEventType, useProgressStore } from '../progress';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { SectorScreenProps } from './SectorScreen.types.ts';
 
@@ -20,6 +21,7 @@ import type { SectorScreenProps } from './SectorScreen.types.ts';
 const { id } = defineProps<SectorScreenProps>();
 
 const { content, texts } = useUniverseContext();
+const progress = useProgressStore();
 
 const sector = computed(() => findSector(content, id));
 
@@ -38,6 +40,15 @@ const labels = computed(() => ({
   gameOnly: texts.sector.gameOnly,
   toProfessional: gameOnly.value ? texts.professional : texts.sector.toProfessional,
 }));
+
+/** Визит засчитывается один раз на сектор; неизвестный ID не считается. */
+function handleSectorOpen(sectorId: string | undefined): void {
+  if (sectorId !== undefined) {
+    progress.recordEvent(ProgressEventType.SECTOR_VISIT, sectorId);
+  }
+}
+
+watch(() => sector.value?.id, handleSectorOpen, { immediate: true });
 </script>
 
 <style scoped src="./SectorScreen.css" />
