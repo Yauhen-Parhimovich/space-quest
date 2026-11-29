@@ -16,7 +16,7 @@ export default defineConfig({
             'src/{shared,modules}/**/*.test.ts',
             'src/apps/professional/model/**/*.test.ts',
           ],
-          exclude: ['src/shared/ui/**'],
+          exclude: ['src/shared/ui/**', 'src/modules/*/{components,composables}/**'],
         },
       },
       {
@@ -25,7 +25,10 @@ export default defineConfig({
         test: {
           name: 'ui',
           environment: 'happy-dom',
-          include: ['src/shared/ui/**/*.test.ts'],
+          include: [
+            'src/shared/ui/**/*.test.ts',
+            'src/modules/*/{components,composables}/**/*.test.ts',
+          ],
         },
       },
       'src/apps/universe/vite.config.ts',

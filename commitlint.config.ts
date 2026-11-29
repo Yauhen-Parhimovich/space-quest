@@ -22,6 +22,7 @@ const config: UserConfig = {
         'contracts',
         'tokens',
         'renderer',
+        'lab',
         'ui',
         'deps',
         'ci',
