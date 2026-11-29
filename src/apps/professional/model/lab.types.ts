@@ -1,0 +1,18 @@
+import type { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
+
+/**
+ * Запись каталога лаборатории: песочница инженерного кейса (`G-xx`) или эксперимент
+ * Engineering Lab (`Lxx`).
+ */
+export type LabEntry = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  status: LabEntryStatus;
+  /** Есть только у записей со статусом `demo`. */
+  demo?: LabDemo;
+};
+
+/** Состояние каталога, живущее в query URL. */
+export type LabCatalogueState = { filter: LabFilter };

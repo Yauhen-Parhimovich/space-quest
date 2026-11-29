@@ -25,3 +25,9 @@ export function getSectionFromRouteName(routeName?: string): Section | undefined
   const [head = ''] = routeName.split('-');
   return checkSection(head) ? head : undefined;
 }
+
+/** Первая строка значения query маршрута (`?q=a&q=b` → `a`). */
+export function getFirstString(value: unknown): string {
+  const first: unknown = Array.isArray(value) ? value[0] : value;
+  return typeof first === 'string' ? first : '';
+}
