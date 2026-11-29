@@ -1,13 +1,13 @@
 /**
- * Closed value sets of the projects catalogue, as const-object enums (`erasableSyntaxOnly` rules
- * out TypeScript `enum`).
+ * Закрытые наборы значений каталога проектов в виде const-object enum (`erasableSyntaxOnly`
+ * исключает TypeScript `enum`).
  */
 
 import { CaseKind } from '@modules/content';
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Catalogue filter; besides `all` each value is a case kind and is kept in the `kind` query. */
+/** Фильтр каталога; помимо `all` каждое значение — вид кейса, хранится в query `kind`. */
 export const CaseFilter = {
   ALL: 'all',
   ENGINEERING: CaseKind.ENGINEERING,

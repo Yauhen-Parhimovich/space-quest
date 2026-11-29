@@ -1,4 +1,4 @@
-/* Single global stylesheet entry for every app and Storybook. Order matters. */
+/* Единая точка входа глобальных стилей для всех приложений и Storybook. Порядок важен. */
 
 @import '@fontsource-variable/inter/wght.css';
 @import '@shared/tokens/tokens.css';

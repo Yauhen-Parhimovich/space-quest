@@ -11,7 +11,7 @@ import { AppTag, Tone } from '@shared/ui';
 
 import type { HomeExpertiseTeaserProps } from './HomeExpertiseTeaser.types.ts';
 
-/** Core competencies as a tag cloud; depth levels and evidence live on the expertise page. */
+/** Ключевые компетенции облаком тегов; уровни глубины и подтверждения — на странице экспертизы. */
 const { competencies } = defineProps<HomeExpertiseTeaserProps>();
 </script>
 

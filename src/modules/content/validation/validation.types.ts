@@ -1,5 +1,5 @@
 export type ContentIssue = {
-  /** Dot path to the offending value, e.g. `caseStudies.0.brief.problem`; empty for the root. */
+  /** Dot-путь к некорректному значению, например `caseStudies.0.brief.problem`; пусто для корня. */
   readonly path: string;
   readonly message: string;
 };

@@ -93,7 +93,7 @@ if (!item.value) {
   throw createError({ statusCode: 404, statusMessage: 'Case study not found', fatal: true });
 }
 
-// Deep link to any layer (`#engineering`, `#explore`) without reading the previous ones.
+// Глубокая ссылка на любой слой (`#engineering`, `#explore`) без чтения предыдущих.
 const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
 
 const labels = computed(() => ({

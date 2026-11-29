@@ -1,11 +1,11 @@
 /**
- * Closed value sets of the Professional shell, as const-object enums (`erasableSyntaxOnly` rules
- * out TypeScript `enum`).
+ * Закрытые наборы значений оболочки Professional в виде const-object enum (`erasableSyntaxOnly`
+ * исключает TypeScript `enum`).
  */
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Top-level sections of the portfolio; each value is also the first route segment and i18n key. */
+/** Разделы верхнего уровня портфолио; значение — ещё и первый сегмент маршрута и ключ i18n. */
 export const Section = {
   HOME: 'home',
   PROJECTS: 'projects',

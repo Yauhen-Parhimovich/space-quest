@@ -1,6 +1,6 @@
 import { Section } from './shell.enums.ts';
 
-/** Rail entries in display order (design mockup); resume and contact live in the top bar. */
+/** Пункты рейла в порядке показа (дизайн-макет); резюме и контакты — в верхней панели. */
 export const RAIL_SECTIONS = [
   { section: Section.HOME, glyph: '⌂' },
   { section: Section.PROJECTS, glyph: '▦' },

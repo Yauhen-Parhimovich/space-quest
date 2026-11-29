@@ -12,8 +12,8 @@ import {
 import { HttpsUrlSchema, TextSchema } from './primitives.schema.ts';
 
 /**
- * Semantic reference to a content entity. Each app resolves it to its own route, which is what
- * makes Professional ↔ Universe navigation possible without sharing URLs.
+ * Семантическая ссылка на контентную сущность. Каждое приложение преобразует её в свой маршрут,
+ * что и делает возможной навигацию Professional ↔ Universe без общих URL.
  */
 export const EntityRefSchema = v.variant('type', [
   v.strictObject({ type: v.literal('case'), id: CaseStudyIdSchema }),

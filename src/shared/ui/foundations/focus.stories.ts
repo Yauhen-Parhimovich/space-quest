@@ -10,7 +10,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Tab through the controls: every focusable element gets the same visible ring. */
+/** Пройдите Tab по элементам: каждый фокусируемый элемент получает одно и то же видимое кольцо. */
 export const KeyboardFocus: Story = {
   render: () => ({
     template: `

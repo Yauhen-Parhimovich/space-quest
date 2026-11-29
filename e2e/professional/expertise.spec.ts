@@ -28,7 +28,7 @@ test.describe('professional expertise', () => {
   test('arrows move the selection across the map', async ({ page }) => {
     await page.goto('/expertise');
     const main = page.getByRole('main');
-    // The hash only changes once the page is hydrated.
+    // Хеш меняется только после гидратации страницы.
     await main.getByRole('radio', { name: 'Языки' }).click();
     await expect(page).toHaveURL(/#languages$/);
 

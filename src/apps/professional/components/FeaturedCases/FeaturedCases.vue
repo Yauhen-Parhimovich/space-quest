@@ -32,7 +32,7 @@ import type { CaseStudy } from '@modules/content';
 
 import type { FeaturedCasesProps } from './FeaturedCases.types.ts';
 
-/** Featured case stories as large editorial cards; the whole card links to the case page. */
+/** Избранные кейсы крупными редакционными карточками; вся карточка ведёт на страницу кейса. */
 const { cases } = defineProps<FeaturedCasesProps>();
 
 const localePath = useLocalePath();

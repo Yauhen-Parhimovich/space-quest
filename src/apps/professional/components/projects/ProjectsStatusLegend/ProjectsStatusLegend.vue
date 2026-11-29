@@ -23,7 +23,7 @@ import { LEGEND_DEMO_KINDS, LEGEND_STATUSES, PUBLICATION_STATUS_TONE } from '~/m
 import { AppStatusBadge, Tone } from '@shared/ui';
 import type { DemoKind, PublicationStatus } from '@modules/content';
 
-/** What every status and demo badge in the catalogue means. */
+/** Что означает каждый бейдж статуса и демо в каталоге. */
 const { t } = useI18n();
 
 function getStatusTone(status: PublicationStatus): Tone {

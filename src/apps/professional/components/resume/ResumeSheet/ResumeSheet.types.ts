@@ -2,9 +2,9 @@ import type { Experience, Profile } from '@modules/content';
 
 export type ResumeSheetProps = {
   profile: Profile;
-  /** Roles newest first. */
+  /** Роли, сначала новые. */
   experiences: readonly Experience[];
-  /** Core and working skills. */
+  /** Ключевые и рабочие навыки. */
   skills: readonly string[];
   additional: readonly string[];
 };

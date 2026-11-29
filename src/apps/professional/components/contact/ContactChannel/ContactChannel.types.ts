@@ -1,14 +1,14 @@
 export type ContactChannelProps = {
-  /** Heading id the card is labelled by. */
+  /** Id заголовка, которым подписана карточка. */
   headingId: string;
   eyebrow: string;
   title: string;
-  /** Address or handle shown in large type and placed on the clipboard. */
+  /** Адрес или ник: показывается крупно и копируется в буфер обмена. */
   value: string;
   note: string;
   href: string;
   actionLabel: string;
-  /** Opens `href` in a new tab; the label then announces it. */
+  /** Открывает `href` в новой вкладке; подпись это озвучивает. */
   newTab?: boolean;
   newTabLabel?: string;
   copyLabel: string;

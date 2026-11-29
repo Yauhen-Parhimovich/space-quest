@@ -1,6 +1,6 @@
 import type { Competency, LabExperiment, Sector, Solution } from '@modules/content';
 
-/** Entities a case links to, resolved from the bundle in the order the case lists them. */
+/** Сущности, на которые ссылается кейс, взятые из бандла в порядке, заданном кейсом. */
 export type CaseRelations = {
   solutions: Solution[];
   competencies: Competency[];

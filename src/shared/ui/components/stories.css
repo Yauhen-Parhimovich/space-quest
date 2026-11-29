@@ -1,4 +1,4 @@
-/* Layout helpers for component stories only (not part of the UI kit). */
+/* Вспомогательная раскладка только для stories компонентов (не часть UI-кита). */
 
 .story {
   display: grid;

@@ -28,7 +28,7 @@ import { DemoKind } from '@modules/content';
 
 import type { CaseMetaProps } from './CaseMeta.types.ts';
 
-/** Side panel of a case: type, publication status, demo kind, universe sector and a notice. */
+/** Боковая панель кейса: тип, статус публикации, вид демо, сектор вселенной и примечание. */
 const { item, sector, missionUrl } = defineProps<CaseMetaProps>();
 
 const { t } = useI18n();

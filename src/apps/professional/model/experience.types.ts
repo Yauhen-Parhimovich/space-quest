@@ -1,13 +1,13 @@
 import type { CaseStudy, Experience } from '@modules/content';
 
-/** A career entry of the timeline: the role, its length and the cases that came out of it. */
+/** Запись карьеры на таймлайне: роль, её длительность и кейсы, которые из неё выросли. */
 export type CareerEntry = {
   experience: Experience;
   isCurrent: boolean;
-  /** Calendar months the role covers, counting the first and the last month. */
+  /** Календарные месяцы роли, считая первый и последний. */
   months: number;
   cases: CaseStudy[];
 };
 
-/** Whole years and the remaining months of a duration. */
+/** Целые годы и оставшиеся месяцы длительности. */
 export type CareerDuration = { years: number; months: number };

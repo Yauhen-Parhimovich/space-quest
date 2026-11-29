@@ -35,7 +35,7 @@ const {
 defineSlots<AppButtonSlots>();
 
 const isInactive = computed(() => disabled || loading);
-// `undefined` drops the attribute instead of rendering `aria-*="false"`.
+// `undefined` убирает атрибут вместо рендера `aria-*="false"`.
 const linkHref = computed(() => (isInactive.value ? undefined : href));
 const ariaDisabled = computed(() => isInactive.value || undefined);
 const ariaBusy = computed(() => loading || undefined);

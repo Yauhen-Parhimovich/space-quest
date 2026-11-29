@@ -1,4 +1,4 @@
-# Universe sectors. Texts describe the site structure, not career facts (prototype app.js).
+# Секторы Universe. Тексты описывают структуру сайта, а не карьерные факты (прототип app.js).
 - id: forge
   name: FORGE
   topic: { ru: Engineering Missions, en: Engineering Missions }

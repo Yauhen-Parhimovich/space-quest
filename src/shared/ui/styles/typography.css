@@ -1,6 +1,6 @@
 /*
- * Typographic scale. Elements stay semantic (h1–h6, p); visual size comes from these classes,
- * so a section heading can be an h2 on one page and an h3 on another without changing its look.
+ * Типографская шкала. Элементы остаются семантическими (h1–h6, p); визуальный размер задают эти
+ * классы, поэтому заголовок секции может быть h2 на одной странице и h3 на другой без смены вида.
  */
 
 .dq-display {
@@ -89,7 +89,7 @@
   line-height: var(--dq-font-leading-relaxed);
 }
 
-/* Hidden visually, still announced by screen readers (skip links, icon-button labels). */
+/* Скрыто визуально, но озвучивается скринридерами (skip-ссылки, подписи icon-кнопок). */
 .dq-visually-hidden {
   position: absolute;
   width: 1px;

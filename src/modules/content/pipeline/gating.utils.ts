@@ -9,10 +9,10 @@ export function hasContentTodo(text: string): boolean {
 }
 
 /**
- * Publication gate. `verified-private` material must never reach the public source, in any
- * mode: hiding it in the UI is not enough. Release builds additionally reject `TODO(content)`.
- * `illustrative`, `planned` and `implemented-unverified` are public statuses rendered with
- * their badge, as required by the publication policy.
+ * Гейт публикации. Материал `verified-private` не должен попадать в публичный источник ни в
+ * каком режиме: скрыть его в UI недостаточно. Release-сборки дополнительно отклоняют
+ * `TODO(content)`. `illustrative`, `planned` и `implemented-unverified` — публичные статусы,
+ * отображаемые с бейджем, как требует политика публикации.
  */
 export function checkPublication(bundle: ContentBundle, mode: BuildMode): ContentIssue[] {
   const issues: ContentIssue[] = [];

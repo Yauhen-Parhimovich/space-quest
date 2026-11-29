@@ -3,9 +3,9 @@ import type { CaseStudy, ContentBundle } from '@modules/content';
 import type { ExpertiseArea } from './expertise.types.ts';
 
 /**
- * The engineering map: directions → skills → cases. Directions keep the bundle order and are
- * skipped when they have no published skills; a direction's cases are the union of its skills'
- * cases in case order.
+ * Инженерная карта: направления → навыки → кейсы. Направления сохраняют порядок бандла и
+ * пропускаются, если у них нет опубликованных навыков; кейсы направления — объединение кейсов
+ * его навыков в порядке кейсов.
  */
 export function buildExpertiseAreas(bundle: ContentBundle): ExpertiseArea[] {
   return bundle.competencyAreas.flatMap((area) => {
@@ -24,7 +24,7 @@ export function buildExpertiseAreas(bundle: ContentBundle): ExpertiseArea[] {
   });
 }
 
-/** Direction with the given id, falling back to the first one. */
+/** Направление с заданным id, иначе первое. */
 export function getExpertiseArea(
   areas: readonly ExpertiseArea[],
   id: string,

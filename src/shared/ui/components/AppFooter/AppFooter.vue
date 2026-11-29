@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import type { AppFooterSlots } from './AppFooter.types.ts';
 
-/** Page footer: meta text on the start side, links or controls on the end side. */
+/** Подвал страницы: мета-текст в начале, ссылки или элементы управления в конце. */
 const slots = defineSlots<AppFooterSlots>();
 </script>
 

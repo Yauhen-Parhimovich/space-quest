@@ -8,10 +8,11 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 /**
- * Resolves authored source content for one locale. Any object whose keys are locale codes is a
- * localized value (`{ ru: '…', en: '…' }`, or lists per locale) and is replaced by its entry for
- * `locale`; everything else — IDs, relations, statuses — is shared between locales by design.
- * A localized value must define every locale, so a missing translation fails the build.
+ * Разрешает авторский исходный контент для одной локали. Любой объект, ключи которого — коды
+ * локалей, — локализованное значение (`{ ru: '…', en: '…' }` или списки по локалям) и
+ * заменяется своей записью для `locale`; всё остальное — ID, связи, статусы — по замыслу общее
+ * для локалей. Локализованное значение обязано задавать каждую локаль, поэтому пропущенный
+ * перевод ломает сборку.
  */
 export function localize(source: unknown, locale: Locale): LocalizeResult {
   const locales: readonly string[] = Object.values(Locale);

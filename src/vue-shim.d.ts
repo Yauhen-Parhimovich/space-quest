@@ -1,4 +1,5 @@
-// Lets type-aware oxlint (tsgolint) resolve SFC imports; vue-tsc resolves real component types itself.
+// Позволяет type-aware oxlint (tsgolint) разрешать импорты SFC; реальные типы vue-tsc
+// разрешает сам.
 declare module '*.vue' {
   import type { DefineComponent } from 'vue';
 

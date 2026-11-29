@@ -22,7 +22,7 @@ import { computed } from 'vue';
 
 import type { HomeHighlightsProps } from './HomeHighlights.types.ts';
 
-/** Quick strip under the hero: numbers a recruiter scans first. Values come from content. */
+/** Быстрая полоса под героем: цифры, которые рекрутер смотрит первыми; значения из контента. */
 const { years, caseCount } = defineProps<HomeHighlightsProps>();
 
 const { t } = useI18n();

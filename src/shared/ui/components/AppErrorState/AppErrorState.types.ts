@@ -1,7 +1,7 @@
 export type AppErrorStateProps = {
   title?: string;
   description?: string;
-  /** Shows a retry button that emits `retry`. */
+  /** Показывает кнопку повтора, которая эмитит `retry`. */
   retryable?: boolean;
   retryLabel?: string;
 };

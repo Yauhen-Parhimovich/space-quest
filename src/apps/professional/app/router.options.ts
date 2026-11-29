@@ -1,9 +1,9 @@
 import type { RouterConfig } from 'nuxt/schema';
 
 /**
- * Scrolling between routes: back/forward restores the saved position, a new page starts at the top,
- * and a change of only the query or hash on the same page (catalogue filters, case layers) keeps
- * the position — those hashes select tabs, they are not anchors.
+ * Прокрутка между маршрутами: назад/вперёд восстанавливает сохранённую позицию, новая страница
+ * начинается сверху, а смена только query или hash на той же странице (фильтры каталога, слои
+ * кейса) сохраняет позицию — эти hash выбирают вкладки, а не являются якорями.
  */
 const routerOptions: RouterConfig = {
   scrollBehavior(to, from, savedPosition) {

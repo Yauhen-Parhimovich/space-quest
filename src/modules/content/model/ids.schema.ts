@@ -4,11 +4,11 @@ import { CompetencyAreaId, SectorId } from './content.enums.ts';
 import { SlugSchema } from './primitives.schema.ts';
 
 /**
- * Stable identifiers from the knowledge base. Branded so that, for example, a `SolutionId`
- * can never be passed where a `CaseStudyId` is expected.
+ * Стабильные идентификаторы из базы знаний. Branded, чтобы, например, `SolutionId`
+ * нельзя было передать туда, где ожидается `CaseStudyId`.
  */
 
-/** `G-01…` — commercial engineering case; `H-01…` — independent (personal) project case. */
+/** `G-01…` — коммерческий инженерный кейс; `H-01…` — кейс независимого (личного) проекта. */
 export const CaseStudyIdSchema = v.pipe(
   v.string(),
   v.regex(/^[GH]-\d{2}$/u, 'Expected a case ID like G-01 or H-01'),
@@ -16,7 +16,7 @@ export const CaseStudyIdSchema = v.pipe(
 );
 export type CaseStudyId = v.InferOutput<typeof CaseStudyIdSchema>;
 
-/** `S01…S23` — engineering solution. */
+/** `S01…S23` — инженерное решение. */
 export const SolutionIdSchema = v.pipe(
   v.string(),
   v.regex(/^S\d{2}$/u, 'Expected a solution ID like S01'),
@@ -24,7 +24,7 @@ export const SolutionIdSchema = v.pipe(
 );
 export type SolutionId = v.InferOutput<typeof SolutionIdSchema>;
 
-/** `L01…` — lab experiment. */
+/** `L01…` — эксперимент лаборатории. */
 export const LabExperimentIdSchema = v.pipe(
   v.string(),
   v.regex(/^L\d{2}$/u, 'Expected a lab experiment ID like L01'),

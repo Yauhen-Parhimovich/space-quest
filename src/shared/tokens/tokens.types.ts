@@ -8,7 +8,7 @@ export type TokenOverrides<T> = {
 
 type JoinPath<S extends string, T extends string> = T extends '' ? S : `${S}.${T}`;
 
-/** Dot-separated path to every leaf token of `T`, e.g. `'color.accent.base'`. */
+/** Dot-путь к каждому листовому токену `T`, например `'color.accent.base'`. */
 export type TokenPath<T> = {
   [K in keyof T & string]: T[K] extends string ? K : JoinPath<K, TokenPath<T[K]>>;
 }[keyof T & string];

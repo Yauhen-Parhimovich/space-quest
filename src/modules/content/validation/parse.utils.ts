@@ -8,8 +8,8 @@ function toIssue(issue: v.BaseIssue<unknown>): ContentIssue {
 }
 
 /**
- * Validates `input` against a content schema and returns the typed (branded) output.
- * @throws {ContentValidationError} listing every issue, not only the first one.
+ * Валидирует `input` по контентной схеме и возвращает типизированный (branded) результат.
+ * @throws {ContentValidationError} со списком всех ошибок, а не только первой.
  */
 export function parseContent<T extends v.GenericSchema>(
   schema: T,

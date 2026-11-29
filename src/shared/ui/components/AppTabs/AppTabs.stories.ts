@@ -35,7 +35,7 @@ export const Default: Story = {
   }),
 };
 
-/** The selection lives in `location.hash`: reload the frame with `#engineering` to deep-link. */
+/** Выбор хранится в `location.hash`: перезагрузите фрейм с `#engineering` для deep-link. */
 export const DeepLink: Story = {
   render: (args) => ({
     components: { AppTabs },

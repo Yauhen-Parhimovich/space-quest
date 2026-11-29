@@ -12,7 +12,7 @@ type ShellNav = {
   getLocalizedPath: (section: Section) => string;
 };
 
-/** Localized navigation of the shell: rail entries, the active section and section links. */
+/** Локализованная навигация оболочки: пункты рейла, активный раздел и ссылки разделов. */
 export function useShellNav(): ShellNav {
   const { t } = useI18n();
   const localePath = useLocalePath();

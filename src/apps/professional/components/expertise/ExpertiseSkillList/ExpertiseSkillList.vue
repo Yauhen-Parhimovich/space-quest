@@ -26,7 +26,7 @@ import type { Tone } from '@shared/ui';
 
 import type { ExpertiseSkillListProps } from './ExpertiseSkillList.types.ts';
 
-/** Skills with an honest depth tag; optionally each skill lists the cases that prove it. */
+/** Навыки с честной меткой глубины; при желании каждый навык перечисляет подтверждающие кейсы. */
 const { skills, withCases = false } = defineProps<ExpertiseSkillListProps>();
 
 const { t } = useI18n();

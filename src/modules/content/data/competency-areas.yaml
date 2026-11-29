@@ -1,4 +1,4 @@
-# Competency directions, KB section E.
+# Направления компетенций, KB раздел E.
 - { id: architecture, label: { ru: Архитектура, en: Architecture } }
 - { id: domain, label: { ru: Доменная логика, en: Domain logic } }
 - { id: api, label: { ru: API и интеграция, en: API and integration } }

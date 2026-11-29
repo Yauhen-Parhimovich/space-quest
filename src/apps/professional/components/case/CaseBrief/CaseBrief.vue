@@ -12,7 +12,7 @@ import { computed } from 'vue';
 
 import type { CaseBriefProps } from './CaseBrief.types.ts';
 
-/** Brief layer (30–60 s): the problem, the approach and the outcome. */
+/** Слой «кратко» (30–60 с): проблема, подход и результат. */
 const { brief } = defineProps<CaseBriefProps>();
 
 const { t } = useI18n();

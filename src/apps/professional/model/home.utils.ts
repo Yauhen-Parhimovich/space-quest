@@ -3,17 +3,17 @@ import type { Competency, Experience } from '@modules/content';
 
 const monthsPerYear = 12;
 
-/** Competencies backed by years of confirmed practice. */
+/** Компетенции, подтверждённые годами практики. */
 export function getCoreCompetencies(competencies: readonly Competency[]): Competency[] {
   return competencies.filter(({ depth }) => depth === CompetencyDepth.CORE);
 }
 
-/** Year of a `YYYY-MM` value. */
+/** Год значения `YYYY-MM`. */
 export function toYear(yearMonth: string): string {
   return yearMonth.slice(0, 4);
 }
 
-/** Whole years from the earliest experience start to `today`; 0 without experience. */
+/** Целые годы от начала самого раннего опыта до `today`; 0 без опыта. */
 export function getExperienceYears(experiences: readonly Experience[], today: Date): number {
   const starts = experiences.map(({ period }) => period.start);
   if (starts.length === 0) {
@@ -27,7 +27,7 @@ export function getExperienceYears(experiences: readonly Experience[], today: Da
   return Math.max(0, Math.floor(months / monthsPerYear));
 }
 
-/** Two-digit display number of a zero-based list index: `0` → `01`. */
+/** Двузначный номер для показа по индексу списка с нуля: `0` → `01`. */
 export function toOrdinal(index: number): string {
   return String(index + 1).padStart(2, '0');
 }

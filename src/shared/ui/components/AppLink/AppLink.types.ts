@@ -1,6 +1,6 @@
 export type AppLinkProps = {
   href: string;
-  /** Forces a new tab; absolute `http(s)` URLs open in one anyway. */
+  /** Принудительно открывает в новой вкладке; абсолютные `http(s)` URL и так открываются в ней. */
   external?: boolean;
   accent?: boolean;
   externalLabel?: string;

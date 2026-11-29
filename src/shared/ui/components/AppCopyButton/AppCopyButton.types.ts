@@ -1,10 +1,10 @@
 export type AppCopyButtonProps = {
-  /** Text placed on the clipboard. */
+  /** Текст, помещаемый в буфер обмена. */
   value: string;
   label?: string;
   copiedLabel?: string;
   failedLabel?: string;
-  /** Milliseconds before the button returns to its idle label. */
+  /** Миллисекунды до возврата кнопки к исходной подписи. */
   resetAfter?: number;
 };
 

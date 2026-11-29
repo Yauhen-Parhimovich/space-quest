@@ -2,6 +2,6 @@ import type { ExpertiseSkill } from '~/model';
 
 export type ExpertiseSkillListProps = {
   skills: readonly ExpertiseSkill[];
-  /** Lists the cases behind every skill. */
+  /** Показывает кейсы за каждым навыком. */
   withCases?: boolean;
 };

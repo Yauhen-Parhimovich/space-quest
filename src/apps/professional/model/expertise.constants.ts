@@ -1,7 +1,7 @@
 import { Tone } from '@shared/ui/model';
 import { CompetencyDepth } from '@modules/content';
 
-/** Depth levels in display order, from the deepest to the growth areas. */
+/** Уровни глубины в порядке показа: от самого глубокого до зон роста. */
 export const COMPETENCY_DEPTHS: readonly CompetencyDepth[] = [
   CompetencyDepth.CORE,
   CompetencyDepth.WORKING,
@@ -9,7 +9,7 @@ export const COMPETENCY_DEPTHS: readonly CompetencyDepth[] = [
   CompetencyDepth.GROWTH,
 ];
 
-/** Tag tone per depth; the tag text always names the level, colour is a secondary cue. */
+/** Тон тега для каждой глубины; текст тега всегда называет уровень, цвет — вторичный признак. */
 export const COMPETENCY_DEPTH_TONE: Readonly<Record<CompetencyDepth, Tone>> = {
   [CompetencyDepth.CORE]: Tone.ACCENT,
   [CompetencyDepth.WORKING]: Tone.SUCCESS,

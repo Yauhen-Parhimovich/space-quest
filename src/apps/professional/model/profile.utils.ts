@@ -10,7 +10,7 @@ function checkLocale(value: string): value is Locale {
   return locales.includes(value);
 }
 
-/** First contact of a kind, if the profile has one. */
+/** Первый контакт вида, если он есть в профиле. */
 export function findContact<TKind extends Contact['kind']>(
   contacts: readonly Contact[],
   kind: TKind,
@@ -18,7 +18,7 @@ export function findContact<TKind extends Contact['kind']>(
   return contacts.find((contact): contact is ContactOf<TKind> => contact.kind === kind);
 }
 
-/** Link that opens a contact: a mail client, Telegram or the page itself. */
+/** Ссылка, открывающая контакт: почтовый клиент, Telegram или сама страница. */
 export function getContactHref(contact: Contact): string {
   if (contact.kind === 'email') {
     return `mailto:${contact.value}`;
@@ -29,7 +29,7 @@ export function getContactHref(contact: Contact): string {
   return contact.value;
 }
 
-/** Labels of the competencies of the given depths, in content order. */
+/** Подписи компетенций заданных глубин в порядке контента. */
 export function getCompetencyLabels(
   competencies: readonly Competency[],
   depths: readonly CompetencyDepth[],
@@ -37,7 +37,7 @@ export function getCompetencyLabels(
   return competencies.filter(({ depth }) => depths.includes(depth)).map(({ label }) => label);
 }
 
-/** Downloadable CV of a locale; unknown locales fall back to Russian. */
+/** Скачиваемое резюме локали; неизвестные локали откатываются к русскому. */
 export function getResumePdfPath(locale: string): string {
   return RESUME_PDF_PATHS[checkLocale(locale) ? locale : Locale.RU];
 }

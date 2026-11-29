@@ -12,7 +12,7 @@ import { toOrdinal } from '~/model';
 
 import type { HomePrinciplesProps } from './HomePrinciples.types.ts';
 
-/** Engineering principles from the profile, as a numbered two-column list. */
+/** Инженерные принципы из профиля нумерованным списком в две колонки. */
 const { principles } = defineProps<HomePrinciplesProps>();
 </script>
 

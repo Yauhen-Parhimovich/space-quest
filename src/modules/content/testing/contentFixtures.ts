@@ -1,6 +1,6 @@
 /**
- * Synthetic, schema-valid fixtures for consumer tests. Texts are deliberately neutral and must
- * never be used as public content.
+ * Синтетические фикстуры, валидные по схеме, для тестов потребителей. Тексты намеренно
+ * нейтральны и не должны использоваться как публичный контент.
  */
 import type * as v from 'valibot';
 

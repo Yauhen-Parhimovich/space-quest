@@ -1,4 +1,4 @@
 import type { Contact } from '@modules/content';
 
-/** Contact of one kind, narrowed by its `kind`. */
+/** Контакт одного вида, суженный по `kind`. */
 export type ContactOf<TKind extends Contact['kind']> = Extract<Contact, { kind: TKind }>;

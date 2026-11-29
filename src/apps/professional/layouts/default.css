@@ -109,7 +109,7 @@
   gap: var(--dq-space-4);
 }
 
-/* Tablet: the rail collapses to glyphs; labels stay available to assistive tech. */
+/* Планшет: рейл сворачивается до глифов; подписи доступны для вспомогательных технологий. */
 @media (width <= 1180px) {
   .shell {
     grid-template-columns: 72px minmax(0, 1fr);
@@ -146,7 +146,7 @@
   }
 }
 
-/* Mobile: the rail becomes a horizontal strip above the top bar. */
+/* Мобильный: рейл становится горизонтальной полосой над верхней панелью. */
 @media (width <= 780px) {
   .shell {
     display: block;
@@ -195,7 +195,7 @@
   }
 }
 
-/* Printing a page (the resume above all) keeps only its content. */
+/* Печать страницы (прежде всего резюме) оставляет только её содержимое. */
 @media print {
   .shell {
     display: block;

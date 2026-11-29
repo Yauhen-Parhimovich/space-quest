@@ -6,7 +6,10 @@ import { localize } from './localize.utils.ts';
 import type { BuildMode, ContentBundle, Locale } from '../model';
 import type { ContentIssue } from '../validation';
 
-/** `caseStudies.6.stack.0` → `caseStudies[H-01].stack.0`, so issues point at the authored file. */
+/**
+ * `caseStudies.6.stack.0` → `caseStudies[H-01].stack.0`, чтобы ошибки указывали на авторский
+ * файл.
+ */
 function addEntityIdToPath(bundle: ContentBundle, issue: ContentIssue): ContentIssue {
   const [collection, index, ...rest] = issue.path.split('.');
   if (collection === undefined || index === undefined || !/^\d+$/u.test(index)) {
@@ -21,9 +24,9 @@ function addEntityIdToPath(bundle: ContentBundle, issue: ContentIssue): ContentI
 }
 
 /**
- * Authored source → public bundle for one locale: resolve localized values, validate the
- * structure, check referential integrity, apply the publication gate.
- * @throws {ContentValidationError} with every issue found by the failing stage.
+ * Авторский источник → публичный бандл для одной локали: разрешить локализованные значения,
+ * проверить структуру и ссылочную целостность, применить гейт публикации.
+ * @throws {ContentValidationError} со всеми ошибками, найденными упавшим этапом.
  */
 export function buildContentBundle(
   source: Readonly<Record<string, unknown>>,

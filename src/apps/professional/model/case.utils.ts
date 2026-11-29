@@ -6,17 +6,17 @@ import { getSectionPath } from './shell.utils.ts';
 import type { CaseLayer } from './case.enums.ts';
 import type { CaseRelations } from './case.types.ts';
 
-/** Case with the given slug, if any. */
+/** Кейс с заданным slug, если есть. */
 export function getCaseBySlug(cases: readonly CaseStudy[], slug: string): CaseStudy | undefined {
   return cases.find((item) => item.slug === slug);
 }
 
-/** Absolute path of a case page, without the locale prefix. */
+/** Абсолютный путь страницы кейса без префикса локали. */
 export function getCasePath(slug: string): string {
   return `${getSectionPath(Section.PROJECTS)}/${slug}`;
 }
 
-/** Items with the given IDs, in the order of `ids`; unknown IDs are skipped. */
+/** Элементы с заданными ID в порядке `ids`; неизвестные ID пропускаются. */
 export function pickByIds<T extends { id: string }>(
   items: readonly T[],
   ids: readonly string[],
@@ -24,7 +24,7 @@ export function pickByIds<T extends { id: string }>(
   return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
-/** Solutions, competencies, labs and the universe sector a case links to. */
+/** Решения, компетенции, лаборатории и сектор вселенной, на которые ссылается кейс. */
 export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRelations {
   return {
     solutions: pickByIds(bundle.solutions, item.solutionIds),
@@ -34,12 +34,12 @@ export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRe
   };
 }
 
-/** Layer after the given one, or `undefined` for the last layer. */
+/** Слой после заданного или `undefined` для последнего слоя. */
 export function getNextLayer(layer: CaseLayer): CaseLayer | undefined {
   return CASE_LAYERS[CASE_LAYERS.indexOf(layer) + 1];
 }
 
-/** Universe mission of a case (`/universe/mission/:caseId` in the IA). */
+/** Миссия вселенной для кейса (`/universe/mission/:caseId` в IA). */
 export function getMissionUrl(universeUrl: string, caseId: string): string {
   const base = universeUrl.endsWith('/') ? universeUrl : `${universeUrl}/`;
   return `${base}mission/${encodeURIComponent(caseId)}`;

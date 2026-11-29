@@ -5,10 +5,10 @@ import { parse } from 'yaml';
 import { buildContentBundle, BuildMode, ContentValidationError, Locale } from '@modules/content';
 
 /**
- * Authored YAML (`src/modules/content/data`, localized fields as `{ ru, en }`) →
- * validated public bundles (`src/modules/content/generated/<locale>.json`).
- *   --check    fail if the generated bundles are stale instead of writing them
- *   --release  also apply the release gate (no `TODO(content)`)
+ * Авторский YAML (`src/modules/content/data`, локализованные поля как `{ ru, en }`) →
+ * проверенные публичные бандлы (`src/modules/content/generated/<locale>.json`).
+ *   --check    упасть, если сгенерированные бандлы устарели, вместо записи
+ *   --release  дополнительно применить релизный гейт (без `TODO(content)`)
  */
 
 const dataDir = new URL('../src/modules/content/data/', import.meta.url);

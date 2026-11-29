@@ -1,4 +1,4 @@
-/* Layout helpers for the Foundations stories only; never imported by apps. */
+/* Вспомогательная раскладка только для stories Foundations; приложения её не импортируют. */
 
 .foundation {
   display: grid;

@@ -39,9 +39,9 @@ import type { StyleValue } from 'vue';
 import type { ExpertiseMapProps } from './ExpertiseMap.types.ts';
 
 /**
- * Radial map of competency directions — a WAI-ARIA radio group: arrows move and select, Home/End
- * jump to the ends, the selected node is the single tab stop. Below 780px the orbit collapses to
- * a wrapped list of the same buttons.
+ * Радиальная карта направлений компетенций — WAI-ARIA radio group: стрелки перемещают и выбирают,
+ * Home/End переходят к краям, выбранный узел — единственная точка табуляции. Ниже 780px орбита
+ * сворачивается в переносимый список тех же кнопок.
  */
 const { areas, label, center } = defineProps<ExpertiseMapProps>();
 
@@ -49,7 +49,7 @@ const active = defineModel<string>({ required: true });
 
 const orbit = useTemplateRef<HTMLElement>('orbit');
 
-// Neighbours alternate between two rings so that sixteen labels do not overlap.
+// Соседи чередуются между двумя кольцами, чтобы шестнадцать подписей не перекрывались.
 const outerRadius = '43%';
 const innerRadius = '27%';
 
@@ -65,7 +65,7 @@ function getWireClasses(id: string): Array<string | Record<string, boolean>> {
   return ['expertise-map__wire', { 'expertise-map__wire--active': checkActive(id) }];
 }
 
-/** Polar position consumed by the CSS (`--angle`, `--radius`). */
+/** Полярная позиция для CSS (`--angle`, `--radius`). */
 function getNodeStyle(index: number): StyleValue {
   const angle = -90 + (index * 360) / Math.max(areas.length, 1);
   return {

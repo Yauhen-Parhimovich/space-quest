@@ -12,10 +12,10 @@ export const BRANCH_TYPES = [
   'ci',
 ];
 
-/** `<type>/<optional TICKET-123->kebab-case-description` or `release/x.y.z` */
+/** `<type>/<необязательный TICKET-123->kebab-case-description` или `release/x.y.z` */
 export const WORK_BRANCH_PATTERN = new RegExp(
   `^(${BRANCH_TYPES.join('|')})/([A-Z][A-Z0-9]+-\\d+-)?[a-z0-9]+(-[a-z0-9]+)*$`,
 );
 export const RELEASE_BRANCH_PATTERN = /^release\/\d+\.\d+\.\d+$/;
-/** Branches created by automation (Dependabot) */
+/** Ветки, создаваемые автоматикой (Dependabot) */
 export const BOT_BRANCH_PATTERN = /^dependabot\//;

@@ -39,7 +39,7 @@ import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { ButtonLink } from '../ButtonLink';
 import { LocaleSwitch } from '../LocaleSwitch';
 
-/** Sticky top bar: location trail, language switch, resume / contact shortcuts and the Universe CTA. */
+/** Липкая верхняя панель: хлебные крошки, язык, ссылки на резюме / контакты и CTA Universe. */
 const { t } = useI18n();
 const { currentSection, getLocalizedPath } = useShellNav();
 const { universeUrl } = useRuntimeConfig().public;

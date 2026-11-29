@@ -53,7 +53,7 @@ const { data: content } = await useContentBundle();
 const areas = computed(() => (content.value ? buildExpertiseAreas(content.value) : []));
 const mapAreas = computed(() => areas.value.map(({ area }) => area));
 
-// Deep link to a direction (`/expertise#architecture`); area ids are the same in every locale.
+// Глубокая ссылка на направление (`/expertise#architecture`); id областей одинаковы в локалях.
 const areaIds = areas.value.map(({ area }) => area.id);
 const active = useRouteHashModel<string>(areaIds, areaIds[0] ?? '');
 

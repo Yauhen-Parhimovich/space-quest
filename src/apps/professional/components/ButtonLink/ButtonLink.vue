@@ -18,7 +18,7 @@ import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 
 import type { ButtonLinkProps, ButtonLinkSlots } from './ButtonLink.types.ts';
 
-/** `AppButton` that navigates inside the app (client-side routing, modifier-clicks kept). */
+/** `AppButton`, ведущий внутри приложения (клиентская навигация, клики с модификаторами). */
 defineOptions({ inheritAttrs: false });
 
 const {
@@ -30,7 +30,7 @@ const {
 
 defineSlots<ButtonLinkSlots>();
 
-/** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
+/** `NuxtLink` не отдаёт `href` для неразрешённого маршрута; тогда берём исходный путь. */
 function getHref(href: string | null | undefined): string {
   return href ?? to;
 }

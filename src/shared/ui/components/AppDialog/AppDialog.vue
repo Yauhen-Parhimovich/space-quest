@@ -38,8 +38,8 @@ import AppButton from '../AppButton/AppButton.vue';
 import type { AppDialogProps, AppDialogSlots } from './AppDialog.types.ts';
 
 /**
- * Modal dialog on the native `<dialog>`: focus trap, Esc, top layer and focus return come from
- * the browser. A click on the backdrop closes it too.
+ * Модальное окно на нативном `<dialog>`: focus trap, Esc, top layer и возврат фокуса дают
+ * браузер. Клик по подложке тоже закрывает его.
  */
 const { title, description, closeLabel = 'Закрыть' } = defineProps<AppDialogProps>();
 

@@ -5,9 +5,9 @@ const isCI = process.env['CI'] === 'true';
 const port = 6006;
 
 /**
- * Visual regression tests for the built Storybook (`npm run build:storybook`).
- * Baselines are committed for Linux only (CI and `npm run test:visual:docker` render in the
- * official Playwright image); local macOS/Windows baselines are git-ignored.
+ * Визуальные регрессионные тесты собранного Storybook (`npm run build:storybook`).
+ * Эталоны коммитятся только для Linux (CI и `npm run test:visual:docker` рендерят в
+ * официальном образе Playwright); локальные эталоны macOS/Windows в git-ignore.
  */
 export default defineConfig({
   testDir: 'e2e/storybook',

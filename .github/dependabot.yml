@@ -12,10 +12,10 @@ updates:
       include: scope
     labels: [dependencies]
     ignore:
-      # typescript-eslint supports TypeScript < 6.1; revisit when it adds TS 7 support
+      # typescript-eslint поддерживает TypeScript < 6.1; пересмотреть, когда появится поддержка TS 7
       - dependency-name: typescript
         update-types: [version-update:semver-major]
-      # must match the Node.js major version in .nvmrc
+      # должна совпадать с мажорной версией Node.js в .nvmrc
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
     groups:

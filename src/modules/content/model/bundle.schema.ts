@@ -14,8 +14,8 @@ import {
 import { LocaleSchema } from './locale.schema.ts';
 
 /**
- * All public content for one locale. Structural validation only; referential integrity and
- * publication gating are enforced by the content pipeline.
+ * Весь публичный контент для одной локали. Только структурная валидация; ссылочную
+ * целостность и гейтинг публикации обеспечивает контентный пайплайн.
  */
 export const ContentBundleSchema = v.strictObject({
   locale: LocaleSchema,

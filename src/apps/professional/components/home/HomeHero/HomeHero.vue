@@ -49,7 +49,7 @@ import { ButtonVariant } from '@shared/ui';
 
 import type { HomeHeroProps } from './HomeHero.types.ts';
 
-/** First screen: who I am, the positioning headline and the two primary actions. */
+/** Первый экран: кто я, заголовок позиционирования и два основных действия. */
 const { profile, projectsTo, resumeTo } = defineProps<HomeHeroProps>();
 
 const { t } = useI18n();

@@ -1,9 +1,9 @@
 /**
- * Design tokens — the single source of truth for visual constants.
+ * Дизайн-токены — единый источник истины для визуальных констант.
  *
- * Values are PROVISIONAL: taken from the Dev Quest 2.0 prototype (`styles.css`) and will be
- * replaced after the design review. Consumers must reference tokens by name only, so the
- * final palette and scale can be swapped here without touching components.
+ * Значения ВРЕМЕННЫЕ: взяты из прототипа Dev Quest 2.0 (`styles.css`) и будут заменены после
+ * дизайн-ревью. Потребители обязаны ссылаться на токены только по имени, чтобы итоговую палитру
+ * и шкалу можно было заменить здесь, не трогая компоненты.
  */
 
 import type { TokenOverrides, TokenTree } from './tokens.types.ts';
@@ -147,7 +147,7 @@ export const tokens = {
 
 export type Tokens = typeof tokens;
 
-/** Applied under `@media (prefers-reduced-motion: reduce)`. */
+/** Применяется в `@media (prefers-reduced-motion: reduce)`. */
 export const reducedMotionOverrides = {
   motion: {
     duration: {
@@ -158,7 +158,7 @@ export const reducedMotionOverrides = {
   },
 } as const satisfies TokenOverrides<Tokens>;
 
-/** Applied under `@media (prefers-contrast: more)`. */
+/** Применяется в `@media (prefers-contrast: more)`. */
 export const highContrastOverrides = {
   color: {
     line: {
@@ -172,7 +172,10 @@ export const highContrastOverrides = {
   },
 } as const satisfies TokenOverrides<Tokens>;
 
-/** Viewport breakpoints in px for `matchMedia` and renderers (CSS vars cannot be used in media queries). */
+/**
+ * Брейкпоинты вьюпорта в px для `matchMedia` и рендереров (CSS-переменные в media queries
+ * недоступны).
+ */
 export const breakpoints = {
   sm: 430,
   md: 780,

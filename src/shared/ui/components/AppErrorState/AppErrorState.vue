@@ -22,7 +22,7 @@ import { ButtonSize, ButtonVariant } from '@shared/ui/model';
 import AppButton from '../AppButton/AppButton.vue';
 import type { AppErrorStateEmits, AppErrorStateProps } from './AppErrorState.types.ts';
 
-/** A failure the user should know about; announced immediately (`role="alert"`). */
+/** Сбой, о котором пользователь должен знать; озвучивается сразу (`role="alert"`). */
 const {
   title = 'Что-то пошло не так',
   description,

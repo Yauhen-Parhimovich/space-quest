@@ -1,4 +1,4 @@
 export type ProjectsFilterBarProps = {
-  /** Blocks input until the page can react to it (before hydration). */
+  /** Блокирует ввод, пока страница не может на него реагировать (до гидрации). */
   disabled?: boolean;
 };

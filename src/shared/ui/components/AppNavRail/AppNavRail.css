@@ -26,8 +26,8 @@
 }
 
 /*
- * Links come from the `link` slot or the fallback. `:slotted()` is not used: with
- * `\3c style scoped src>` the template compiler cannot see it and drops the slot scope id.
+ * Ссылки приходят из слота `link` или fallback. `:slotted()` не используется: при
+ * `\3c style scoped src>` компилятор шаблонов его не видит и теряет slot scope id.
  */
 .app-nav-rail__list :deep(.app-nav-rail__link) {
   display: flex;

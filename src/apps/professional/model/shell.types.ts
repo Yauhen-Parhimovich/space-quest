@@ -1,2 +1,2 @@
-/** Slots of the default layout: `layouts/` is scanned by Nuxt, so its types live in the model. */
+/** Слоты default-лейаута: `layouts/` сканирует Nuxt, поэтому его типы лежат в model. */
 export type DefaultLayoutSlots = { default(): unknown };

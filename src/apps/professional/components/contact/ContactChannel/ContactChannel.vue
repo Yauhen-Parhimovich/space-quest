@@ -28,7 +28,7 @@ import { AppButton, AppCard, AppCopyButton } from '@shared/ui';
 
 import type { ContactChannelProps } from './ContactChannel.types.ts';
 
-/** One way to reach the author: the address, a link that opens it and a copy button. */
+/** Один способ связаться с автором: адрес, ссылка для его открытия и кнопка копирования. */
 const { href, newTab = false } = defineProps<ContactChannelProps>();
 
 const linkAttrs = computed(() => (newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}));

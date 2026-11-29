@@ -14,8 +14,8 @@ export const PublicationSchema = v.strictObject({
 export type Publication = v.InferOutput<typeof PublicationSchema>;
 
 /**
- * A single public statement backing a case (evidence note). Source references, dates and
- * confidence live only in the private editorial system and are rejected here.
+ * Отдельное публичное утверждение в подтверждение кейса (evidence note). Ссылки на источники,
+ * даты и уровень уверенности живут только в приватной редакторской системе и здесь отклоняются.
  */
 export const PublicationClaimSchema = v.strictObject({
   statement: TextSchema,

@@ -1,5 +1,5 @@
-# KB section E. Depth is honest, including growth areas (KB I.1: published as is).
-# Self-assessment scores (INT) are internal and never published.
+# KB раздел E. Глубина честная, включая зоны роста (KB I.1: публикуется как есть).
+# Баллы самооценки (INT) внутренние и никогда не публикуются.
 - id: data-modeling
   area: architecture
   depth: core

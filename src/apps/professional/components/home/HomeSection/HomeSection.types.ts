@@ -3,7 +3,7 @@ export type HomeSectionProps = {
   eyebrow: string;
   title: string;
   lead?: string;
-  /** Localized path of the full section. */
+  /** Локализованный путь полного раздела. */
   moreTo: string;
   moreLabel: string;
 };

@@ -1,16 +1,16 @@
 /**
- * Closed value sets of the content model, as const-object enums (`erasableSyntaxOnly` rules out
- * TypeScript `enum`). Each enum is both a value (`Locale.RU`) and a union type (`Locale`);
- * schemas validate them with `v.enum(...)`.
+ * Закрытые наборы значений контентной модели в виде const-object enum (`erasableSyntaxOnly`
+ * запрещает TypeScript `enum`). Каждый enum — и значение (`Locale.RU`), и union-тип (`Locale`);
+ * схемы валидируют их через `v.enum(...)`.
  */
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Locales the public content is authored in. RU is primary; EN routes exist from day one. */
+/** Локали, на которых написан публичный контент. RU основная; EN-маршруты есть с первого дня. */
 export const Locale = { RU: 'ru', EN: 'en' } as const;
 export type Locale = ValueOf<typeof Locale>;
 
-/** Universe sectors (planets and the station). */
+/** Секторы Universe (планеты и станция). */
 export const SectorId = {
   FORGE: 'forge',
   HELIX: 'helix',
@@ -22,7 +22,7 @@ export const SectorId = {
 } as const;
 export type SectorId = ValueOf<typeof SectorId>;
 
-/** Competency directions from the knowledge base (section E). */
+/** Направления компетенций из базы знаний (раздел E). */
 export const CompetencyAreaId = {
   ARCHITECTURE: 'architecture',
   DOMAIN: 'domain',
@@ -44,11 +44,11 @@ export const CompetencyAreaId = {
 export type CompetencyAreaId = ValueOf<typeof CompetencyAreaId>;
 
 /**
- * Honest depth scale from the knowledge base; never rendered as percentages.
- * - `core` — years of confirmed practice.
- * - `working` — practice in specific tasks.
- * - `additional` — limited use.
- * - `growth` — a gap or not enough evidence yet.
+ * Честная шкала глубины из базы знаний; никогда не отображается в процентах.
+ * - `core` — годы подтверждённой практики.
+ * - `working` — практика в конкретных задачах.
+ * - `additional` — ограниченное использование.
+ * - `growth` — пробел или пока недостаточно подтверждений.
  */
 export const CompetencyDepth = {
   CORE: 'core',
@@ -59,11 +59,11 @@ export const CompetencyDepth = {
 export type CompetencyDepth = ValueOf<typeof CompetencyDepth>;
 
 /**
- * - `verified-private` — confirmed, but not cleared for publication.
- * - `approved-public` — confirmed and cleared for publication.
- * - `illustrative` — neutral synthetic demonstration.
- * - `planned` — intended, not implemented.
- * - `implemented-unverified` — implementation claimed, real-world use not verified.
+ * - `verified-private` — подтверждено, но не разрешено к публикации.
+ * - `approved-public` — подтверждено и разрешено к публикации.
+ * - `illustrative` — нейтральная синтетическая демонстрация.
+ * - `planned` — запланировано, не реализовано.
+ * - `implemented-unverified` — реализация заявлена, реальное использование не проверено.
  */
 export const PublicationStatus = {
   VERIFIED_PRIVATE: 'verified-private',
@@ -74,18 +74,21 @@ export const PublicationStatus = {
 } as const;
 export type PublicationStatus = ValueOf<typeof PublicationStatus>;
 
-/** How the material is presented: real, an interactive demo, or synthetic data (DEMO / SYNTHETIC badges). */
+/**
+ * Как подан материал: реальный, интерактивное демо или синтетические данные
+ * (бейджи DEMO / SYNTHETIC).
+ */
 export const DemoKind = { NONE: 'none', DEMO: 'demo', SYNTHETIC: 'synthetic' } as const;
 export type DemoKind = ValueOf<typeof DemoKind>;
 
-/** `engineering` — commercial case (`G-xx`); `independent` — personal project case (`H-xx`). */
+/** `engineering` — коммерческий кейс (`G-xx`); `independent` — кейс личного проекта (`H-xx`). */
 export const CaseKind = { ENGINEERING: 'engineering', INDEPENDENT: 'independent' } as const;
 export type CaseKind = ValueOf<typeof CaseKind>;
 
 export const LabTrack = { ENGINEERING: 'engineering', CREATIVE: 'creative' } as const;
 export type LabTrack = ValueOf<typeof LabTrack>;
 
-/** Professional sections a universe sector maps to. */
+/** Разделы Professional, которым соответствует сектор Universe. */
 export const ProfessionalSection = {
   HOME: 'home',
   PROJECTS: 'projects',
@@ -98,6 +101,6 @@ export const ProfessionalSection = {
 } as const;
 export type ProfessionalSection = ValueOf<typeof ProfessionalSection>;
 
-/** `dev` shows pending content (with a badge in the UI); `release` refuses it. */
+/** `dev` показывает ожидающий контент (с бейджем в UI); `release` его отклоняет. */
 export const BuildMode = { DEV: 'dev', RELEASE: 'release' } as const;
 export type BuildMode = ValueOf<typeof BuildMode>;

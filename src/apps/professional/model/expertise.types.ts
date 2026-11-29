@@ -1,12 +1,12 @@
 import type { CaseStudy, Competency, CompetencyArea } from '@modules/content';
 
-/** A skill with the cases that prove it, in case order. */
+/** Навык с подтверждающими кейсами в порядке кейсов. */
 export type ExpertiseSkill = {
   competency: Competency;
   cases: CaseStudy[];
 };
 
-/** A competency direction of the engineering map: its skills and every case behind them. */
+/** Направление компетенций инженерной карты: его навыки и все кейсы за ними. */
 export type ExpertiseArea = {
   area: CompetencyArea;
   skills: ExpertiseSkill[];

@@ -96,7 +96,7 @@ const engineeringCaseCount = computed(() =>
   countEngineeringCases(content.value?.caseStudies ?? []),
 );
 const coreCompetencies = computed(() => getCoreCompetencies(content.value?.competencies ?? []));
-// Render time travels in the payload: the prerendered count and hydration always agree.
+// Время рендера едет в payload: предрендеренный счёт и гидрация всегда совпадают.
 const renderedAt = useState('home-rendered-at', () => new Date().toISOString());
 
 const experienceYears = computed(() =>

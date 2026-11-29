@@ -14,8 +14,9 @@ import { CardVariant } from '@shared/ui/model';
 import type { AppCardProps, AppCardSlots } from './AppCard.types.ts';
 
 /**
- * Content card. For a fully clickable card set `interactive` and put a link with the class
- * `app-card-link` inside: its hit area stretches over the whole card (one tab stop, one name).
+ * Карточка контента. Для полностью кликабельной карточки задайте `interactive` и поместите внутрь
+ * ссылку с классом `app-card-link`: её область нажатия растягивается на всю карточку (один
+ * tab stop, одно имя).
  */
 const {
   variant = CardVariant.COMPACT,

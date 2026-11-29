@@ -6,7 +6,7 @@ const { Disabled, Error } = RuleConfigSeverity;
 const config: UserConfig = {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    // `core` replaces the conventional `chore` type for tooling, configuration and scaffolding.
+    // `core` заменяет стандартный тип `chore` для тулинга, конфигурации и каркаса проекта.
     'type-enum': [
       Error,
       'always',

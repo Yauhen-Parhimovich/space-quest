@@ -13,7 +13,7 @@ function getLuminance(hex: string): number {
   return 0.2126 * getChannel(hex, 1) + 0.7152 * getChannel(hex, 3) + 0.0722 * getChannel(hex, 5);
 }
 
-/** WCAG 2.x contrast ratio between two `#rrggbb` colors. */
+/** Коэффициент контраста WCAG 2.x между двумя цветами `#rrggbb`. */
 function getContrast(foreground: string, background: string): number {
   const [light, dark] = [getLuminance(foreground), getLuminance(background)].toSorted(
     (a, b) => b - a,

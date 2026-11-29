@@ -13,8 +13,8 @@ import { Tone } from '@shared/ui/model';
 import type { AppStatusBadgeProps, AppStatusBadgeSlots } from './AppStatusBadge.types.ts';
 
 /**
- * Status of a material (`DEMO`, `SYNTHETIC`, `PLANNED`, …). The text carries the meaning;
- * the dot color only repeats it, so the badge never relies on color alone.
+ * Статус материала (`DEMO`, `SYNTHETIC`, `PLANNED`, …). Смысл несёт текст; цвет точки лишь
+ * дублирует его, поэтому бейдж никогда не полагается только на цвет.
  */
 const { tone = Tone.NEUTRAL } = defineProps<AppStatusBadgeProps>();
 

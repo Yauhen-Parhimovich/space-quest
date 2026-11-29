@@ -1,22 +1,22 @@
 import * as v from 'valibot';
 
-/** Trimmed, non-empty human-readable text. */
+/** Обрезанный непустой читаемый текст. */
 export const TextSchema = v.pipe(v.string(), v.trim(), v.nonEmpty('Text must not be empty'));
 
-/** Lower-case kebab-case identifier used in URLs and as a stable ID. */
+/** Идентификатор в нижнем регистре kebab-case для URL и в роли стабильного ID. */
 export const SlugSchema = v.pipe(
   v.string(),
   v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'Expected a kebab-case slug'),
 );
 
-/** Secure absolute URL. */
+/** Безопасный абсолютный URL. */
 export const HttpsUrlSchema = v.pipe(
   v.string(),
   v.url('Expected an absolute URL'),
   v.startsWith('https://', 'Only https URLs are allowed'),
 );
 
-/** Calendar month, `YYYY-MM`. Lexicographic order equals chronological order. */
+/** Календарный месяц, `YYYY-MM`. Лексикографический порядок совпадает с хронологическим. */
 export const YearMonthSchema = v.pipe(
   v.string(),
   v.regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u, 'Expected YYYY-MM'),
@@ -30,7 +30,7 @@ type NonEmptyUniqueArraySchema<T extends v.GenericSchema> = v.SchemaWithPipe<
   readonly [UniqueArraySchema<T>, v.NonEmptyAction<Array<v.InferOutput<T>>, string>]
 >;
 
-/** Array without duplicate items (compared with `Object.is`). */
+/** Массив без дубликатов (сравнение через `Object.is`). */
 export function uniqueArray<T extends v.GenericSchema>(item: T): UniqueArraySchema<T> {
   return v.pipe(
     v.array(item),
@@ -38,7 +38,7 @@ export function uniqueArray<T extends v.GenericSchema>(item: T): UniqueArraySche
   );
 }
 
-/** Non-empty array without duplicate items. */
+/** Непустой массив без дубликатов. */
 export function nonEmptyUniqueArray<T extends v.GenericSchema>(
   item: T,
 ): NonEmptyUniqueArraySchema<T> {

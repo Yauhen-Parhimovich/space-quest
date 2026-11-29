@@ -1,4 +1,4 @@
-/* Document-level defaults shared by every app: colors, font, focus, selection, scrollbars. */
+/* Базовые настройки документа для всех приложений: цвета, шрифт, фокус, выделение, скроллбары. */
 
 :root {
   --dq-focus-ring-width: 2px;
@@ -44,7 +44,7 @@ samp {
   font-family: var(--dq-font-family-mono);
 }
 
-/* Keyboard focus is always visible; pointer focus stays quiet. */
+/* Фокус с клавиатуры всегда виден; фокус от указателя остаётся незаметным. */
 :focus-visible {
   outline: var(--dq-focus-ring-width) solid var(--dq-color-focus-ring);
   outline-offset: var(--dq-focus-ring-offset);

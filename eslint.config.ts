@@ -1,7 +1,7 @@
 /**
- * ESLint is scoped to what oxlint cannot cover: Vue SFC templates and naming conventions.
- * Script logic is linted by oxlint (see .oxlintrc.json); overlapping rules are disabled
- * via eslint-plugin-oxlint, formatting is owned by Prettier.
+ * ESLint ограничен тем, что не покрывает oxlint: шаблоны Vue SFC и соглашения об именах.
+ * Логику скриптов линтит oxlint (см. .oxlintrc.json); пересекающиеся правила отключены
+ * через eslint-plugin-oxlint, форматирование отдано Prettier.
  */
 import prettier from 'eslint-config-prettier';
 import oxlint from 'eslint-plugin-oxlint';
@@ -13,8 +13,8 @@ import vueParser from 'vue-eslint-parser';
 import { localPlugin } from './eslint.rules.ts';
 
 /**
- * Types PascalCase without an `I` prefix; type parameters `T`, `S` or `TName`.
- * Module-level constants: camelCase / PascalCase, UPPER_CASE only in `*.constants.ts`.
+ * Типы в PascalCase без префикса `I`; параметры типов `T`, `S` или `TName`.
+ * Константы уровня модуля: camelCase / PascalCase, UPPER_CASE только в `*.constants.ts`.
  */
 const namingSelectors = [
   { selector: 'typeLike', format: ['PascalCase'] },
@@ -63,18 +63,19 @@ export default defineConfig(
       'vue/no-useless-v-bind': 'error',
       'vue/no-v-html': 'error',
       'vue/no-required-prop-with-default': 'error',
-      // Type-based optional props: `undefined` already means "not set"; a fake '' default hides it.
+      // Опциональные props по типам: `undefined` уже означает «не задано»;
+      // фиктивный '' это скрывает.
       'vue/require-default-prop': 'off',
       'vue/prefer-true-attribute-shorthand': 'error',
       'vue/prefer-use-template-ref': 'error',
       'vue/require-typed-ref': 'error',
-      // Replaced by `local/require-define-slots`: slot types live in `*.types.ts`, which this rule
-      // cannot resolve.
+      // Заменено на `local/require-define-slots`: типы слотов лежат в `*.types.ts`, которые это
+      // правило не умеет разрешать.
       'vue/require-explicit-slots': 'off',
       'local/require-define-slots': 'error',
       'local/component-types-in-file': 'error',
       'local/self-closing-style-src': 'error',
-      // Components are imported explicitly; an unresolved tag silently renders nothing.
+      // Компоненты импортируются явно; неразрешённый тег молча ничего не рендерит.
       'vue/no-undef-components': [
         'error',
         { ignorePatterns: ['^nuxt-', '^client-only$', '^router-(link|view)$'] },
@@ -104,7 +105,7 @@ export default defineConfig(
     },
   },
   {
-    // Nuxt derives route and layout names from file names (`index.vue`, `default.vue`).
+    // Nuxt выводит имена маршрутов и лейаутов из имён файлов (`index.vue`, `default.vue`).
     files: ['src/apps/professional/{pages,layouts}/**/*.vue', 'src/apps/professional/error.vue'],
     rules: { 'vue/multi-word-component-names': 'off' },
   },

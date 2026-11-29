@@ -55,7 +55,7 @@ import { AppStatusBadge, AppTag } from '@shared/ui';
 
 import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
-/** Engineering layer (3–5 min): context, solutions, trade-offs and evidence notes with statuses. */
+/** Инженерный слой (3–5 мин): контекст, решения, компромиссы и заметки о доказательствах. */
 const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();

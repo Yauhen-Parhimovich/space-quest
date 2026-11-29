@@ -12,5 +12,5 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Click to copy; the result is announced through a polite live region. */
+/** Клик копирует; результат озвучивается через polite live region. */
 export const Default: Story = {};

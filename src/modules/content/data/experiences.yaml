@@ -1,4 +1,4 @@
-# KB section B. Self-study before Nov 2021 is not commercial experience and is not listed.
+# KB раздел B. Самообучение до ноября 2021 не считается коммерческим опытом и не указывается.
 - id: mindtech-development
   organization: Mindtech Development
   role: { ru: Frontend-разработчик, en: Frontend Developer }
@@ -19,7 +19,8 @@
       - Modernized live products — Vue 2 → Vue 3 and TypeScript, moving to Pinia and Vite.
       - Built reusable modules and components used by applications of several teams.
       - Regularly review code of neighbouring teams and help colleagues with architecture and standards.
-  # KB A.3: authority within the frontend; final product and management decisions stay with leadership.
+  # KB A.3: полномочия в рамках фронтенда;
+  # итоговые продуктовые и управленческие решения — за руководством.
   authority:
     ru:
       - Самостоятельно определяю архитектуру и реализацию в пределах frontend.

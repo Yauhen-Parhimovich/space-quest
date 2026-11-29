@@ -5,7 +5,7 @@ export type AppSectionHeaderProps = {
   eyebrow?: string;
   lead?: string;
   level?: HeadingLevel;
-  /** Lets the section reference its heading: `<section :aria-labelledby="headingId">`. */
+  /** Позволяет секции сослаться на свой заголовок: `<section :aria-labelledby="headingId">`. */
   headingId?: string;
 };
 

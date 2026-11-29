@@ -10,7 +10,7 @@
 import { ExperienceCard } from '../ExperienceCard';
 import type { ExperienceTimelineProps } from './ExperienceTimeline.types.ts';
 
-/** Career roles, newest first, on a vertical line. */
+/** Роли карьеры, сначала новые, на вертикальной линии. */
 const { entries } = defineProps<ExperienceTimelineProps>();
 </script>
 

@@ -7,7 +7,7 @@ export default {
   ],
   ignoreFiles: ['**/dist/**', '**/.output/**', '**/.nuxt/**', '**/coverage/**', 'docs/**'],
   rules: {
-    // Bundlers (Vite) resolve string imports, including aliases and packages.
+    // Бандлеры (Vite) разрешают строковые импорты, включая алиасы и пакеты.
     'import-notation': 'string',
     'declaration-no-important': true,
     'selector-max-id': 0,
@@ -19,7 +19,7 @@ export default {
       { message: 'Use kebab-case BEM: block__element--modifier' },
     ],
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep', 'global'] }],
-    // Colors come only from design tokens (src/shared/tokens).
+    // Цвета берутся только из дизайн-токенов (src/shared/tokens).
     'color-no-hex': true,
     'function-disallowed-list': [
       ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color'],

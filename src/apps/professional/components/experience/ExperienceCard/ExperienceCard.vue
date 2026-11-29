@@ -50,7 +50,7 @@ import type { CaseStudy } from '@modules/content';
 
 import type { ExperienceCardProps } from './ExperienceCard.types.ts';
 
-/** One role of the career timeline: period, contribution, authority and linked evidence. */
+/** Одна роль таймлайна карьеры: период, вклад, полномочия и связанные подтверждения. */
 const { entry } = defineProps<ExperienceCardProps>();
 
 const { t, locale } = useI18n();
@@ -80,7 +80,7 @@ const meta = computed(() => {
 const authority = computed(() => entry.experience.authority);
 const hasCases = computed(() => entry.cases.length > 0);
 
-/** `3 years 11 months`, leaving out a zero part. */
+/** `3 года 11 месяцев`, нулевая часть опускается. */
 function getDurationLabel(totalMonths: number): string {
   const { years, months } = toCareerDuration(totalMonths);
   const parts = [];

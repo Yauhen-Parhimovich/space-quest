@@ -12,7 +12,10 @@
 <script setup lang="ts">
 import type { AppEmptyStateProps, AppEmptyStateSlots } from './AppEmptyState.types.ts';
 
-/** Nothing to show yet (empty filter result, planned section). Offers a way forward via `action`. */
+/**
+ * Пока нечего показать (пустой результат фильтра, запланированный раздел). Через `action` даёт
+ * путь дальше.
+ */
 const { title, description } = defineProps<AppEmptyStateProps>();
 
 const slots = defineSlots<AppEmptyStateSlots>();

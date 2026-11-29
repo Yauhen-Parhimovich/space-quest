@@ -14,7 +14,7 @@ import { computed } from 'vue';
 import type { AppLinkProps, AppLinkSlots } from './AppLink.types.ts';
 
 /**
- * Text link. Router links in apps reuse its look via
+ * Текстовая ссылка. Router-ссылки в приложениях переиспользуют её вид через
  * `<RouterLink custom v-slot="{ href, navigate }"><AppLink :href="href" @click="navigate">`.
  */
 const {

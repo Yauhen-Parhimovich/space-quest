@@ -4,11 +4,11 @@ export type AppButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   type?: ButtonType;
-  /** Renders a link styled as a button; a disabled link loses its `href`. */
+  /** Рендерит ссылку в виде кнопки; у отключённой ссылки пропадает `href`. */
   href?: string;
   disabled?: boolean;
   loading?: boolean;
-  /** Square button for a single glyph; give it an accessible name via `aria-label`. */
+  /** Квадратная кнопка для одного глифа; задайте доступное имя через `aria-label`. */
   iconOnly?: boolean;
 };
 

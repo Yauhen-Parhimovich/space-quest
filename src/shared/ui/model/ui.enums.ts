@@ -1,11 +1,11 @@
 /**
- * Closed value sets of the UI kit, as const-object enums (`erasableSyntaxOnly` rules out
- * TypeScript `enum`). Each enum is both a value (`ButtonVariant.PRIMARY`) and a union type.
+ * Закрытые наборы значений UI-кита в виде const-object enum (`erasableSyntaxOnly` запрещает
+ * TypeScript `enum`). Каждый enum — и значение (`ButtonVariant.PRIMARY`), и union-тип.
  */
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Visual weight of a button: one primary action per view, secondary and quiet for the rest. */
+/** Визуальный вес кнопки: одно основное действие на экран, остальные — secondary и quiet. */
 export const ButtonVariant = {
   PRIMARY: 'primary',
   SECONDARY: 'secondary',
@@ -16,11 +16,11 @@ export type ButtonVariant = ValueOf<typeof ButtonVariant>;
 export const ButtonSize = { MD: 'md', SM: 'sm' } as const;
 export type ButtonSize = ValueOf<typeof ButtonSize>;
 
-/** Native button types; `button` by default so a button never submits a form by accident. */
+/** Нативные типы кнопки; по умолчанию `button`, чтобы кнопка случайно не отправляла форму. */
 export const ButtonType = { BUTTON: 'button', SUBMIT: 'submit', RESET: 'reset' } as const;
 export type ButtonType = ValueOf<typeof ButtonType>;
 
-/** Color tone of tags and status badges. */
+/** Цветовой тон тегов и бейджей статуса. */
 export const Tone = {
   NEUTRAL: 'neutral',
   ACCENT: 'accent',
@@ -30,7 +30,7 @@ export const Tone = {
 } as const;
 export type Tone = ValueOf<typeof Tone>;
 
-/** `featured` — large story card with a gradient surface; `compact` — dense catalog card. */
+/** `featured` — крупная карточка-история с градиентом; `compact` — плотная карточка каталога. */
 export const CardVariant = { FEATURED: 'featured', COMPACT: 'compact' } as const;
 export type CardVariant = ValueOf<typeof CardVariant>;
 
@@ -40,6 +40,6 @@ export type SkeletonShape = ValueOf<typeof SkeletonShape>;
 export const TooltipPlacement = { TOP: 'top', BOTTOM: 'bottom' } as const;
 export type TooltipPlacement = ValueOf<typeof TooltipPlacement>;
 
-/** Result of the last copy attempt in `AppCopyButton`. */
+/** Результат последней попытки копирования в `AppCopyButton`. */
 export const CopyStatus = { IDLE: 'idle', COPIED: 'copied', FAILED: 'failed' } as const;
 export type CopyStatus = ValueOf<typeof CopyStatus>;

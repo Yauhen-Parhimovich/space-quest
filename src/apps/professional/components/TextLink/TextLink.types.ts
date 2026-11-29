@@ -1,5 +1,5 @@
 export type TextLinkProps = {
-  /** Localized app path. */
+  /** Локализованный путь приложения. */
   to: string;
 };
 

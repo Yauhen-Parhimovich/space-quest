@@ -67,7 +67,7 @@ const route = useRoute();
 const router = useRouter();
 const { data: content } = await useContentBundle();
 
-// The prerendered HTML has no query: apply the URL state only after hydration to keep them equal.
+// В предрендеренном HTML нет query: состояние URL применяем после гидрации, чтобы они совпали.
 const isHydrated = ref(false);
 
 const state = computed<CatalogueState>(() =>
@@ -110,7 +110,7 @@ const sections = computed(() => ({
     title: t('projects.legend.title'),
   },
 }));
-// Controls stay disabled until hydration, so early input is not lost.
+// Элементы управления отключены до гидрации, чтобы ранний ввод не терялся.
 const isPending = computed(() => !isHydrated.value);
 const featuredItems = computed(() =>
   getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),

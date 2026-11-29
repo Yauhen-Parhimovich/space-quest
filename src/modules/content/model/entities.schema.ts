@@ -24,10 +24,10 @@ import {
 import { PublicationClaimSchema, PublicationSchema } from './publication.schema.ts';
 
 /**
- * Public content model. Every entity is locale-resolved (one bundle per locale) and uses strict
- * objects: unknown fields — e.g. a leaked private `sourceRef` — fail validation.
- * Relations are stored once, on the owning side (case → competencies/solutions/labs/sector);
- * reverse lookups are derived by the content pipeline.
+ * Публичная контентная модель. Каждая сущность разрешена по локали (один бандл на локаль) и
+ * использует строгие объекты: неизвестные поля — например, утёкший приватный `sourceRef` —
+ * не проходят валидацию. Связи хранятся один раз, на стороне владельца
+ * (кейс → компетенции/решения/лаборатория/сектор); обратные связи выводит контентный пайплайн.
  */
 
 export const ContactSchema = v.variant('kind', [
@@ -46,7 +46,7 @@ export const ProfileSchema = v.strictObject({
   headline: TextSchema,
   summary: TextSchema,
   principles: nonEmptyUniqueArray(TextSchema),
-  /** Where the author works from and the formats they are open to. */
+  /** Откуда работает автор и какие форматы рассматривает. */
   location: TextSchema,
   education: TextSchema,
   languages: TextSchema,
@@ -66,14 +66,14 @@ export type Period = v.InferOutput<typeof PeriodSchema>;
 
 export const ExperienceSchema = v.strictObject({
   id: ExperienceIdSchema,
-  /** May be a neutral description until the employer name is cleared for publication. */
+  /** Может быть нейтральным описанием, пока название работодателя не разрешено к публикации. */
   organization: TextSchema,
   role: TextSchema,
   period: PeriodSchema,
-  /** Scope of the role and the contribution in one or two sentences. */
+  /** Масштаб роли и вклад в одном-двух предложениях. */
   summary: TextSchema,
   responsibilities: nonEmptyUniqueArray(TextSchema),
-  /** Decisions owned in the role and where that authority ends; only where it is confirmed. */
+  /** Решения, которыми владеет роль, и где полномочия заканчиваются; только если подтверждено. */
   authority: v.optional(nonEmptyUniqueArray(TextSchema)),
   caseIds: uniqueArray(CaseStudyIdSchema),
   publication: PublicationSchema,
@@ -136,15 +136,15 @@ export const CaseStudySchema = v.pipe(
     title: TextSchema,
     summary: TextSchema,
     stack: nonEmptyUniqueArray(TextSchema),
-    /** Layer 1: the 30-second read. */
+    /** Слой 1: чтение за 30 секунд. */
     brief: v.strictObject({ problem: TextSchema, decision: TextSchema, outcome: TextSchema }),
-    /** Layer 2: technical depth with evidence notes. */
+    /** Слой 2: техническая глубина с пометками о подтверждениях. */
     engineering: v.strictObject({
       context: TextSchema,
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),
-    /** Layer 3: hands-on exploration in the lab and the universe. */
+    /** Слой 3: практическое изучение в лаборатории и вселенной. */
     explore: v.strictObject({
       labIds: uniqueArray(LabExperimentIdSchema),
       sectorId: SectorIdSchema,
@@ -169,7 +169,7 @@ export const SectorSchema = v.strictObject({
   name: TextSchema,
   topic: TextSchema,
   summary: TextSchema,
-  /** Absent for game-only sectors such as ECHO. */
+  /** Отсутствует у чисто игровых секторов, например ECHO. */
   professionalSection: v.optional(ProfessionalSectionSchema),
 });
 export type Sector = v.InferOutput<typeof SectorSchema>;

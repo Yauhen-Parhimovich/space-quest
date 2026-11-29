@@ -27,7 +27,7 @@ import { DemoKind } from '@modules/content';
 
 import type { ProjectsCaseTileProps } from './ProjectsCaseTile.types.ts';
 
-/** Catalogue entry with honest status badges; the whole card links to the case page. */
+/** Запись каталога с честными бейджами статуса; вся карточка ведёт на страницу кейса. */
 const { item } = defineProps<ProjectsCaseTileProps>();
 
 const { t } = useI18n();

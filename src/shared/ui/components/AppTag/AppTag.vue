@@ -9,7 +9,7 @@ import { Tone } from '@shared/ui/model';
 
 import type { AppTagProps, AppTagSlots } from './AppTag.types.ts';
 
-/** Short label for technologies and topics. For publication status use `AppStatusBadge`. */
+/** Короткая метка для технологий и тем. Для статуса публикации используйте `AppStatusBadge`. */
 const { tone = Tone.NEUTRAL } = defineProps<AppTagProps>();
 
 defineSlots<AppTagSlots>();

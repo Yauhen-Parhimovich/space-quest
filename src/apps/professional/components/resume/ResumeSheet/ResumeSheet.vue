@@ -54,7 +54,7 @@ import type { Experience } from '@modules/content';
 
 import type { ResumeSheetProps } from './ResumeSheet.types.ts';
 
-/** The CV as a document: readable on screen, laid out for print. */
+/** Резюме как документ: читается на экране, вёрстка рассчитана на печать. */
 const { profile, experiences, skills, additional } = defineProps<ResumeSheetProps>();
 
 const { t, locale } = useI18n();

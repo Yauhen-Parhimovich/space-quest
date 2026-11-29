@@ -34,7 +34,7 @@ import type { CaseFilter } from '~/model';
 
 import type { ProjectsFilterBarProps } from './ProjectsFilterBar.types.ts';
 
-/** Kind filter and full-text search of the catalogue; results update as you type. */
+/** Фильтр по типу и полнотекстовый поиск по каталогу; результаты обновляются по мере ввода. */
 const { disabled = false } = defineProps<ProjectsFilterBarProps>();
 
 const filter = defineModel<CaseFilter>('filter', { required: true });

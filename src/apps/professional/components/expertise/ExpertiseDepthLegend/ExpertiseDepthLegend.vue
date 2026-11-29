@@ -16,7 +16,7 @@ import { AppTag } from '@shared/ui';
 import type { CompetencyDepth } from '@modules/content';
 import type { Tone } from '@shared/ui';
 
-/** The honest depth scale: what each level means, never as percentages. */
+/** Честная шкала глубины: что значит каждый уровень, без процентов. */
 const { t } = useI18n();
 
 function getTone(depth: CompetencyDepth): Tone {

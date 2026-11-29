@@ -16,7 +16,7 @@ import { computed } from 'vue';
 
 import type { AppSectionHeaderProps, AppSectionHeaderSlots } from './AppSectionHeader.types.ts';
 
-/** Section heading: the semantic `level` follows the page outline, the look stays the same. */
+/** Заголовок секции: семантический `level` следует структуре страницы, внешний вид не меняется. */
 const { title, eyebrow, lead, level = 2, headingId } = defineProps<AppSectionHeaderProps>();
 
 const slots = defineSlots<AppSectionHeaderSlots>();

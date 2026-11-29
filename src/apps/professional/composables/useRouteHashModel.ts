@@ -2,10 +2,10 @@ import { computed, onMounted, shallowRef } from 'vue';
 import type { WritableComputedRef } from 'vue';
 
 /**
- * Two-way binding between a closed set of ids and the route hash — deep links to tabs and layers
- * (`/projects/foo#engineering`). The Nuxt counterpart of `useHashModel` from `@shared/ui`: the
- * router owns the URL here (it rewrites `location` while hydrating), so the hash is read from the
- * route. The prerendered HTML has no hash, so the fallback is used until hydration.
+ * Двусторонняя связь замкнутого набора id с hash маршрута — глубокие ссылки на вкладки и слои
+ * (`/projects/foo#engineering`). Аналог `useHashModel` из `@shared/ui` для Nuxt: URL здесь
+ * принадлежит роутеру (он переписывает `location` при гидрации), поэтому hash читается из
+ * маршрута. В предрендеренном HTML hash нет, до гидрации используется значение по умолчанию.
  */
 export function useRouteHashModel<T extends string>(
   allowed: readonly T[],

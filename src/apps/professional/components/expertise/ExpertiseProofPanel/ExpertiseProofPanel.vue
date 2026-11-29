@@ -35,7 +35,7 @@ import type { CaseStudy } from '@modules/content';
 import { ExpertiseSkillList } from '../ExpertiseSkillList';
 import type { ExpertiseProofPanelProps } from './ExpertiseProofPanel.types.ts';
 
-/** Evidence for the selected direction: its skills with depth and the cases behind them. */
+/** Подтверждения выбранного направления: навыки с глубиной и кейсы за ними. */
 const { item } = defineProps<ExpertiseProofPanelProps>();
 
 const { t } = useI18n();

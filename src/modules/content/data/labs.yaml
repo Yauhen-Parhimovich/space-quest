@@ -1,4 +1,5 @@
-# KB G.7. Every experiment is `planned` until implemented (then record date, stack, tests, limits, AI share).
+# KB G.7. Каждый эксперимент `planned`, пока не реализован
+# (затем фиксируются дата, стек, тесты, ограничения, доля AI).
 - id: L01
   slug: contract-drift
   title: { ru: Contract Drift / Zod, en: Contract Drift / Zod }

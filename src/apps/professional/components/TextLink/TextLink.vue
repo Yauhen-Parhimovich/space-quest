@@ -9,12 +9,12 @@ import { AppLink } from '@shared/ui';
 
 import type { TextLinkProps, TextLinkSlots } from './TextLink.types.ts';
 
-/** `AppLink` that navigates inside the app (client-side routing, modifier-clicks kept). */
+/** `AppLink`, ведущий внутри приложения (клиентская навигация, клики с модификаторами). */
 const { to } = defineProps<TextLinkProps>();
 
 defineSlots<TextLinkSlots>();
 
-/** `NuxtLink` gives no `href` for an unresolved route; fall back to the raw path. */
+/** `NuxtLink` не отдаёт `href` для неразрешённого маршрута; тогда берём исходный путь. */
 function getHref(href: string | null | undefined): string {
   return href ?? to;
 }

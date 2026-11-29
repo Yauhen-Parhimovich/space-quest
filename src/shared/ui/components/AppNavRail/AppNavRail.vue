@@ -35,8 +35,8 @@ import type { NavItem } from '@shared/ui/model';
 import type { AppNavRailProps, AppNavRailSlots } from './AppNavRail.types.ts';
 
 /**
- * Vertical primary navigation. `compact` keeps glyphs only (Universe). Apps render router links
- * through the `link` slot, applying `linkClass` and `aria-current` themselves.
+ * Вертикальная основная навигация. `compact` оставляет только глифы (Universe). Приложения
+ * рендерят router-ссылки через слот `link`, сами применяя `linkClass` и `aria-current`.
  */
 const {
   items,
@@ -58,7 +58,7 @@ function getAriaCurrent(item: NavItem): 'page' | undefined {
   return checkCurrent(item) ? 'page' : undefined;
 }
 
-/** Compact rail hides labels, so the native tooltip names the glyph. */
+/** Компактная панель скрывает подписи, поэтому нативный tooltip называет глиф. */
 function getTitle(item: NavItem): string | undefined {
   return compact ? item.label : undefined;
 }

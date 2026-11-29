@@ -1,11 +1,11 @@
 /**
- * Closed value sets of the case study page, as const-object enums (`erasableSyntaxOnly` rules out
- * TypeScript `enum`).
+ * Закрытые наборы значений страницы кейса в виде const-object enum (`erasableSyntaxOnly`
+ * исключает TypeScript `enum`).
  */
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Reading layers of a case; each value is also the URL hash of a deep link (`#explore`). */
+/** Слои чтения кейса; каждое значение — ещё и hash URL глубокой ссылки (`#explore`). */
 export const CaseLayer = {
   BRIEF: 'brief',
   ENGINEERING: 'engineering',

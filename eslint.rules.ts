@@ -1,7 +1,7 @@
 /**
- * Local ESLint rules for Vue SFCs (registered as the `local` plugin in eslint.config.ts).
- * Component types live in a sibling `Name.types.ts`, so the macros receive a type reference —
- * something `vue/require-explicit-slots` cannot resolve; `require-define-slots` replaces it.
+ * Локальные ESLint-правила для Vue SFC (регистрируются как плагин `local` в eslint.config.ts).
+ * Типы компонента лежат в соседнем `Name.types.ts`, поэтому макросы получают ссылку на тип —
+ * `vue/require-explicit-slots` такое не разрешает; его заменяет `require-define-slots`.
  */
 import type { ESLint, Rule } from 'eslint';
 
@@ -27,7 +27,7 @@ function checkUsesSlot(node: unknown): boolean {
   return Array.isArray(node.children) && node.children.some((child) => checkUsesSlot(child));
 }
 
-/** vue-eslint-parser attaches the template to the Program node. */
+/** vue-eslint-parser прикрепляет шаблон к узлу Program. */
 function getTemplateBody(context: Rule.RuleContext): unknown {
   return Reflect.get(context.sourceCode.ast, 'templateBody');
 }
@@ -38,7 +38,7 @@ function getCalleeName(node: Rule.Node): string | undefined {
     : undefined;
 }
 
-/** AST type of the first type argument of a call, as the TS parser exposes it. */
+/** AST-тип первого типового аргумента вызова в том виде, как его отдаёт TS-парсер. */
 function getTypeArgumentType(node: Rule.Node): string | undefined {
   const args: unknown = Reflect.get(node, 'typeArguments');
   if (!checkRecord(args) || !Array.isArray(args['params'])) {

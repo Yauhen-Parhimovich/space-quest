@@ -1,10 +1,10 @@
-/** One tab of `AppTabs`; `id` doubles as the deep-link value (`#id`). */
+/** Одна вкладка `AppTabs`; `id` служит и значением deep-link (`#id`). */
 export type TabItem = {
   id: string;
   label: string;
 };
 
-/** One entry of `AppNavRail`. `glyph` is a decorative symbol, hidden from assistive tech. */
+/** Пункт `AppNavRail`. `glyph` — декоративный символ, скрытый от вспомогательных технологий. */
 export type NavItem = {
   id: string;
   label: string;
@@ -12,5 +12,5 @@ export type NavItem = {
   glyph?: string;
 };
 
-/** Semantic heading level for section headers; the visual size does not depend on it. */
+/** Семантический уровень заголовка секции; визуальный размер от него не зависит. */
 export type HeadingLevel = 2 | 3 | 4;

@@ -16,7 +16,7 @@ import { AppSectionHeader } from '@shared/ui';
 
 import type { HomeSectionProps, HomeSectionSlots } from './HomeSection.types.ts';
 
-/** Home page block: a section header with a "see more" link to the full section, then content. */
+/** Блок главной: заголовок раздела со ссылкой «подробнее» на полный раздел, затем контент. */
 const { headingId, eyebrow, title, lead = '', moreTo, moreLabel } = defineProps<HomeSectionProps>();
 
 defineSlots<HomeSectionSlots>();

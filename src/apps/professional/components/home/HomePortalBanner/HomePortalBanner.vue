@@ -21,7 +21,7 @@ import { AppButton } from '@shared/ui';
 
 import type { HomePortalBannerProps } from './HomePortalBanner.types.ts';
 
-/** Invitation to the optional Universe mode. */
+/** Приглашение в необязательный режим Universe. */
 const { universeUrl } = defineProps<HomePortalBannerProps>();
 
 const { t } = useI18n();

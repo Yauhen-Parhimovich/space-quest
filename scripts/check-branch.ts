@@ -1,11 +1,11 @@
 /**
- * Git flow guard.
+ * Страж git flow.
  *
- * Usage:
- *   node scripts/check-branch.ts            validate the current branch name
- *   node scripts/check-branch.ts --protect  additionally forbid direct commits to protected branches
+ * Использование:
+ *   node scripts/check-branch.ts            проверить имя текущей ветки
+ *   node scripts/check-branch.ts --protect  ещё и запретить прямые коммиты в защищённые ветки
  *
- * In CI the branch is taken from the BRANCH_NAME env variable (pull request checkouts are detached).
+ * В CI ветка берётся из переменной окружения BRANCH_NAME (checkout pull request'ов — detached).
  */
 import { execFileSync } from 'node:child_process';
 import process from 'node:process';
@@ -35,7 +35,7 @@ const branch = getCurrentBranch();
 const shouldProtect = process.argv.includes('--protect');
 
 if (branch === 'HEAD') {
-  // Detached HEAD (rebase, bisect): nothing to validate.
+  // Detached HEAD (rebase, bisect): проверять нечего.
   process.exit(0);
 }
 

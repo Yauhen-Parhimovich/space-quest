@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-/** RU / EN switch that keeps the current page; the active locale is marked with `aria-current`. */
+/** Переключатель RU / EN с сохранением страницы; активная локаль помечена `aria-current`. */
 const { t, locale, locales } = useI18n();
 const switchLocalePath = useSwitchLocalePath();
 

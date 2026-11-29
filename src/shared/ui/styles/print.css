@@ -1,4 +1,4 @@
-/* Paper is light: switch the dark theme to system colors so print stays readable. */
+/* Бумага светлая: тёмная тема переключается на системные цвета, чтобы печать читалась. */
 
 @media print {
   :root {

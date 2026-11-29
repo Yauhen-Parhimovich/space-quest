@@ -1,7 +1,7 @@
 import type { ButtonSize, ButtonVariant } from '@shared/ui';
 
 export type ButtonLinkProps = {
-  /** Localized app path. */
+  /** Локализованный путь приложения. */
   to: string;
   variant?: ButtonVariant;
   size?: ButtonSize;

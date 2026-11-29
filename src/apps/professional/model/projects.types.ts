@@ -1,4 +1,4 @@
 import type { CaseFilter } from './projects.enums.ts';
 
-/** Catalogue state that lives in the URL query. */
+/** Состояние каталога, живущее в query URL. */
 export type CatalogueState = { filter: CaseFilter; search: string };

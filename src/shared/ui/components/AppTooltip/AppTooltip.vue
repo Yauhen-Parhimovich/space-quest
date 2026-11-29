@@ -22,8 +22,9 @@ import { TooltipPlacement } from '@shared/ui/model';
 import type { AppTooltipProps, AppTooltipSlots } from './AppTooltip.types.ts';
 
 /**
- * Short hint on hover and keyboard focus; Esc dismisses it. Bind `describedBy` from the slot to
- * the trigger's `aria-describedby`. Never put essential or interactive content in a tooltip.
+ * Короткая подсказка при наведении и фокусе с клавиатуры; Esc скрывает её. Привяжите
+ * `describedBy` из слота к `aria-describedby` триггера. Не помещайте в tooltip важное или
+ * интерактивное содержимое.
  */
 const { text, placement = TooltipPlacement.TOP } = defineProps<AppTooltipProps>();
 

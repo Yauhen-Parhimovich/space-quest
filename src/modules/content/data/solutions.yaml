@@ -1,4 +1,4 @@
-# KB section D, generalized per KB I.1: no code, business rules, product names or section F metrics.
+# KB раздел D, обобщено по KB I.1: без кода, бизнес-правил, названий продуктов и метрик раздела F.
 - id: S01
   title: { ru: Модели данных и адаптация API, en: Data models and API adaptation }
   summary:

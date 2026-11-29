@@ -17,8 +17,8 @@ import { SkeletonShape } from '@shared/ui/model';
 import type { AppSkeletonProps } from './AppSkeleton.types.ts';
 
 /**
- * Loading placeholder. Hidden from assistive tech: mark the loading region with
- * `aria-busy="true"` and announce completion there.
+ * Заглушка загрузки. Скрыта от вспомогательных технологий: пометьте загружаемую область
+ * `aria-busy="true"` и озвучьте завершение там.
  */
 const { shape = SkeletonShape.TEXT, lines = 1, width, height } = defineProps<AppSkeletonProps>();
 

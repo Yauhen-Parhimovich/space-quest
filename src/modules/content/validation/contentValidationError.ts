@@ -1,6 +1,6 @@
 import type { ContentIssue } from './validation.types.ts';
 
-/** Thrown when content does not satisfy its contract. */
+/** Выбрасывается, когда контент не соответствует контракту. */
 export class ContentValidationError extends Error {
   override readonly name = 'ContentValidationError';
   readonly source: string;

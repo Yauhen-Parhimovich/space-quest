@@ -34,7 +34,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const { data: content } = await useContentBundle();
 
-// The build date drives the length of the current role; shared with the client so hydration matches.
+// Дата сборки задаёт длительность текущей роли; передаётся клиенту, чтобы гидрация совпала.
 const renderedAt = useState('experience-rendered-at', () => new Date().toISOString());
 
 const entries = computed(() =>

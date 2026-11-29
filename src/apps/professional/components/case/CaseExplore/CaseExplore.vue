@@ -60,8 +60,8 @@ import { DemoKind } from '@modules/content';
 import type { CaseExploreProps } from './CaseExplore.types.ts';
 
 /**
- * Explore layer: synthetic lab sandboxes that demonstrate the case and its universe mission.
- * Without approved labs it says so instead of passing a plan off as an implementation.
+ * Слой «исследовать»: синтетические лабораторные песочницы, демонстрирующие кейс и его миссию во
+ * вселенной. Без одобренных лабораторий так и сообщает, не выдавая план за реализацию.
  */
 const { labs, sector, labsTo, missionUrl } = defineProps<CaseExploreProps>();
 

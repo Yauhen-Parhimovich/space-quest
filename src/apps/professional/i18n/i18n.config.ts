@@ -1,6 +1,6 @@
 const russianPlurals = new Intl.PluralRules('ru');
 
-/** Choice index for `none | one | few | many` Russian messages. */
+/** Индекс выбора для русских сообщений `none | one | few | many`. */
 function getRussianPluralIndex(choice: number): number {
   if (choice === 0) {
     return 0;

@@ -22,8 +22,8 @@ function collectUniqueValues(
 }
 
 /**
- * Cross-entity checks the schemas cannot express: unique IDs and slugs, every relation and
- * `EntityRef` resolves, every universe sector is described.
+ * Межсущностные проверки, которые схемы выразить не могут: уникальность ID и slug, разрешение
+ * каждой связи и `EntityRef`, описание каждого сектора universe.
  */
 export function checkIntegrity(bundle: ContentBundle): ContentIssue[] {
   const issues: ContentIssue[] = [];

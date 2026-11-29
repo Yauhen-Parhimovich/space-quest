@@ -34,8 +34,9 @@ import { useId, useTemplateRef } from 'vue';
 import type { AppTabsProps, AppTabsSlots } from './AppTabs.types.ts';
 
 /**
- * WAI-ARIA tabs with automatic activation: arrows move and select, Home/End jump to the ends.
- * The selected id is a `v-model`; bind it to `useHashModel` for deep links (`#engineering`).
+ * WAI-ARIA-вкладки с автоматической активацией: стрелки перемещают и выбирают, Home/End
+ * переходят к краям. Выбранный id — `v-model`; привяжите его к `useHashModel` для deep-link
+ * (`#engineering`).
  */
 const { tabs, label } = defineProps<AppTabsProps>();
 
@@ -59,12 +60,12 @@ function getTabClasses(id: string): Array<string | Record<string, boolean>> {
   return ['app-tabs__tab', { 'app-tabs__tab--active': checkActive(id) }];
 }
 
-/** Only the selected tab points at the shared panel. */
+/** Только выбранная вкладка указывает на общую панель. */
 function getControls(id: string): string | undefined {
   return checkActive(id) ? panelId : undefined;
 }
 
-/** Roving tabindex: the selected tab is the single tab stop of the list. */
+/** Roving tabindex: выбранная вкладка — единственный tab stop списка. */
 function getTabIndex(id: string): number {
   return checkActive(id) ? 0 : -1;
 }
