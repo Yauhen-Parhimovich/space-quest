@@ -3,7 +3,7 @@
 Personal engineering portfolio delivered as two independent applications sharing a single public content source:
 
 - **Professional Portfolio** — fast, indexable portfolio for recruiters and engineering leads.
-- **Dev Quest Universe** — optional sci‑fi exploration layer with interactive engineering missions.
+- **Dev Quest Space** — optional sci‑fi exploration layer with interactive engineering missions.
 
 ## Repository structure
 
@@ -13,7 +13,7 @@ One npm package, one `src/`, layered by responsibility:
 src/
   apps/
     professional/   Nuxt 4 (SSG): pages, layouts, app-level composition
-    universe/       Vite SPA: entry, router, app-level composition
+    space/       Vite SPA: entry, router, app-level composition
   modules/          features (content, lab, renderer, terminal, …), each with a public index.ts
   shared/           framework-level building blocks: design tokens, UI kit, utilities
 e2e/                Playwright tests per app
@@ -35,14 +35,14 @@ npm ci
 npm run check
 
 npm run dev:professional   # http://localhost:3000
-npm run dev:universe       # http://localhost:5173
+npm run dev:space       # http://localhost:5173
 ```
 
 Professional build environment (set at deploy time):
 
-| Variable                   | Default                 | Purpose                                        |
-| -------------------------- | ----------------------- | ---------------------------------------------- |
-| `NUXT_SITE_URL`            | `http://localhost:3000` | Public origin for canonical, hreflang, sitemap |
-| `NUXT_PUBLIC_UNIVERSE_URL` | `/universe/`            | Entry point of the Universe app                |
+| Variable                | Default                 | Purpose                                        |
+| ----------------------- | ----------------------- | ---------------------------------------------- |
+| `NUXT_SITE_URL`         | `http://localhost:3000` | Public origin for canonical, hreflang, sitemap |
+| `NUXT_PUBLIC_SPACE_URL` | `/space/`               | Entry point of the Space app                   |
 
 Development workflow, branching model and code standards: [CONTRIBUTING.md](CONTRIBUTING.md).

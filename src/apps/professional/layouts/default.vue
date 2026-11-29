@@ -23,13 +23,9 @@
             <span class="shell__collapsible">{{ item.label }}</span>
           </nuxt-link>
         </template>
-        <template v-if="universeEnabled" #footer>
-          <app-button
-            class="shell__universe"
-            :href="universeUrl"
-            :variant="ButtonVariant.SECONDARY"
-          >
-            <span aria-hidden="true">✦</span> {{ labels.universe }}
+        <template v-if="spaceEnabled" #footer>
+          <app-button class="shell__space" :href="spaceUrl" :variant="ButtonVariant.SECONDARY">
+            <span aria-hidden="true">✦</span> {{ labels.space }}
           </app-button>
         </template>
       </app-nav-rail>
@@ -68,7 +64,7 @@ defineSlots<DefaultLayoutSlots>();
 
 const { t } = useI18n();
 const { currentSection, railItems, getLocalizedPath } = useShellNav();
-const { universeUrl, universeEnabled } = useRuntimeConfig().public;
+const { spaceUrl, spaceEnabled } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
 const year = new Date().getFullYear();
@@ -77,7 +73,7 @@ const labels = computed(() => ({
   skipLink: t('site.skipLink'),
   label: t('nav.label'),
   brandSub: t('site.brandSub'),
-  universe: t('actions.universe'),
+  space: t('actions.space'),
   links: t('footer.links'),
 }));
 

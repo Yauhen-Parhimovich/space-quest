@@ -1,6 +1,6 @@
 # Renderer contract (`@modules/renderer`)
 
-Contract between Universe and its scene renderers. The app describes _what_ to show; a
+Contract between Space and its scene renderers. The app describes _what_ to show; a
 renderer decides _how_. 3D (`@modules/renderer-three`), lite and 2D implementations take the
 same input and emit the same events, so switching between them changes nothing else.
 

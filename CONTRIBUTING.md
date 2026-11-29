@@ -33,7 +33,7 @@
 
 Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `core`, `revert`.
 `core` is used instead of the conventional `chore` (tooling, configuration, scaffolding, dependencies).
-Scopes: `professional`, `universe`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `ci`, `tooling`, `release`.
+Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `ci`, `tooling`, `release`.
 
 ## Code standards
 
@@ -96,13 +96,13 @@ Local macOS/Windows baselines (`npm run test:visual:update`) are git-ignored and
 | `npm run typecheck`   | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
 | `npm run test`        | Vitest unit and component tests                                  |
 | `npm run test:e2e`    | Playwright end-to-end tests (run `npm run build` first)          |
-| `npm run build`       | Build both apps (`build:professional`, `build:universe`)         |
+| `npm run build`       | Build both apps (`build:professional`, `build:space`)            |
 | `npm run size:check`  | Gzip budget of the Professional build (after `build`)            |
 | `npm run lighthouse`  | Lighthouse CI, mobile; thresholds in `lighthouserc.json`         |
 | `npm run og:generate` | Re-render the share cards `public/og/<locale>.png` from content  |
 | `npm run storybook`   | Storybook dev server (http://localhost:6006)                     |
 | `npm run test:visual` | Storybook visual tests (run `npm run build:storybook` first)     |
-| `npm run dev:*`       | Dev server for `professional` or `universe`                      |
+| `npm run dev:*`       | Dev server for `professional` or `space`                         |
 | `npm run tokens:*`    | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
 | `npm run knip`        | Unused files, exports and dependencies                           |
 | `npm run check`       | Static checks and unit tests — must pass before a merge request  |

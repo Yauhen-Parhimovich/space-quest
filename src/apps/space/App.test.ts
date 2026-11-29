@@ -1,0 +1,124 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createMemoryHistory } from 'vue-router';
+
+import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+import type { Sector } from '@modules/content';
+
+import App from './App.vue';
+import { spaceContextKey } from './composables';
+import { SPACE_TEXTS } from './model';
+import { ProgressEventType, useProgressStore } from './progress';
+import { createSpaceRouter } from './router';
+
+// У игрового сектора нет раздела в Professional.
+const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+
+const content = createContentBundle({
+  caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' })],
+  sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
+});
+
+async function mountAt(path: string) {
+  const router = createSpaceRouter(createMemoryHistory());
+  await router.push(path);
+  const wrapper = mount(App, {
+    global: {
+      plugins: [createPinia(), router],
+      provide: {
+        [spaceContextKey]: {
+          locale: 'ru',
+          content,
+          texts: SPACE_TEXTS.ru,
+          professionalUrl: '/',
+        },
+      },
+    },
+  });
+  await flushPromises();
+  return wrapper;
+}
+
+function getProfessionalHrefs(wrapper: Awaited<ReturnType<typeof mountAt>>): string[] {
+  return wrapper
+    .findAll('a')
+    .filter((link) => link.text().includes('Professional'))
+    .map((link) => link.attributes('href') ?? '');
+}
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('lists sectors on the galaxy map', async () => {
+    const wrapper = await mountAt('/');
+
+    expect(wrapper.get('h1').text()).toBe('Карта галактики');
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['FORGE', 'ECHO']);
+  });
+
+  it('opens a sector selected on the galaxy scene', async () => {
+    const wrapper = await mountAt('/');
+
+    expect(wrapper.get('[aria-label="Карта галактики"]').text()).toContain('FORGE');
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+  });
+
+  it('shows the sector missions on the scene and as cards', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('[aria-label="Обзор системы FORGE"]').text()).toContain('Fixture case');
+    expect(wrapper.get('a[href="/mission/G-01"]').text()).toBe('Complex forms');
+
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+  });
+
+  it('links a sector to its professional section', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Галактика');
+  });
+
+  it('counts a sector visit once and ignores unknown sectors', async () => {
+    await mountAt('/sector/forge');
+    await mountAt('/sector/pluto');
+
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.SECTOR_VISIT)).toBe(1);
+    expect(progress.checkRecorded(ProgressEventType.SECTOR_VISIT, 'forge')).toBe(true);
+  });
+
+  it('links a mission to its case page by the case ID', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
+  });
+
+  it('shows a planned screen for routes without content yet', async () => {
+    const wrapper = await mountAt('/station/engineering');
+
+    expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99'])(
+    'falls back safely for %s',
+    async (path) => {
+      const wrapper = await mountAt(path);
+
+      expect(wrapper.get('h1').text()).toBe('Здесь пусто');
+      expect(wrapper.text()).toContain('К карте галактики');
+    },
+  );
+});

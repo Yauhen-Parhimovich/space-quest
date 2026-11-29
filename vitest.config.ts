@@ -35,7 +35,7 @@ export default defineConfig({
           ],
         },
       },
-      'src/apps/universe/vite.config.ts',
+      'src/apps/space/vite.config.ts',
     ],
     passWithNoTests: false,
     coverage: {

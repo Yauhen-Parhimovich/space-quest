@@ -30,7 +30,7 @@ export const QualityPreset = {
 } as const;
 export type QualityPreset = ValueOf<typeof QualityPreset>;
 
-/** Что показывает сцена — соответствует экранам Universe (IA §3). */
+/** Что показывает сцена — соответствует экранам Space (IA §3). */
 export const SceneKind = {
   GALAXY: 'galaxy',
   SECTOR: 'sector',

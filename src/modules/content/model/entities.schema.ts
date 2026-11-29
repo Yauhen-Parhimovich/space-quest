@@ -145,7 +145,7 @@ export const CaseStudySchema = v.pipe(
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),
-    /** Слой 3: практическое изучение в лаборатории и вселенной. */
+    /** Слой 3: практическое изучение в лаборатории и Space. */
     explore: v.strictObject({
       labIds: uniqueArray(LabExperimentIdSchema),
       sectorId: SectorIdSchema,

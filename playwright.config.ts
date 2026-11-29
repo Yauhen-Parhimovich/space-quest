@@ -5,8 +5,8 @@ const isCI = process.env['CI'] === 'true';
 
 const apps = [
   { name: 'professional', port: 3000, path: '/' },
-  // Universe собирается с base `/universe/`.
-  { name: 'universe', port: 4173, path: '/universe/' },
+  // Space собирается с base `/space/`.
+  { name: 'space', port: 4173, path: '/space/' },
 ] as const;
 
 export default defineConfig({

@@ -23,7 +23,7 @@ function collectUniqueValues(
 
 /**
  * Межсущностные проверки, которые схемы выразить не могут: уникальность ID и slug, разрешение
- * каждой связи и `EntityRef`, описание каждого сектора universe.
+ * каждой связи и `EntityRef`, описание каждого сектора space.
  */
 export function checkIntegrity(bundle: ContentBundle): ContentIssue[] {
   const issues: ContentIssue[] = [];

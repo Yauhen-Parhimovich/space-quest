@@ -5,7 +5,7 @@
       <h2 id="home-portal-title" class="dq-heading-md">{{ labels.title }}</h2>
       <p class="home-portal__text dq-lead">{{ labels.text }}</p>
       <div>
-        <app-button :href="universeUrl">
+        <app-button :href="spaceUrl">
           <span aria-hidden="true">✦</span> {{ labels.cta }}
         </app-button>
       </div>
@@ -21,8 +21,8 @@ import { AppButton } from '@shared/ui';
 
 import type { HomePortalBannerProps } from './HomePortalBanner.types.ts';
 
-/** Приглашение в необязательный режим Universe. */
-const { universeUrl } = defineProps<HomePortalBannerProps>();
+/** Приглашение в необязательный режим Space. */
+const { spaceUrl } = defineProps<HomePortalBannerProps>();
 
 const { t } = useI18n();
 

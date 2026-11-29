@@ -13,7 +13,7 @@ import { HttpsUrlSchema, TextSchema } from './primitives.schema.ts';
 
 /**
  * Семантическая ссылка на контентную сущность. Каждое приложение преобразует её в свой маршрут,
- * что и делает возможной навигацию Professional ↔ Universe без общих URL.
+ * что и делает возможной навигацию Professional ↔ Space без общих URL.
  */
 export const EntityRefSchema = v.variant('type', [
   v.strictObject({ type: v.literal('case'), id: CaseStudyIdSchema }),

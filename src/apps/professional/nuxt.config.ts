@@ -46,13 +46,13 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      /** Точка входа приложения Universe; переопределяется `NUXT_PUBLIC_UNIVERSE_URL`. */
-      universeUrl: '/universe/',
+      /** Точка входа приложения Space; переопределяется `NUXT_PUBLIC_SPACE_URL`. */
+      spaceUrl: '/space/',
       /**
-       * Показывать ли ссылки в Universe; пока она не готова — выключено.
-       * Включается `NUXT_PUBLIC_UNIVERSE_ENABLED=true` на этапе сборки.
+       * Показывать ли ссылки в Space; пока он не готов — выключено.
+       * Включается `NUXT_PUBLIC_SPACE_ENABLED=true` на этапе сборки.
        */
-      universeEnabled: false,
+      spaceEnabled: false,
       /** Абсолютный origin для карточек шеринга; простой конфиг не тянет рантайм site-config в entry. */
       siteUrl,
     },
@@ -61,8 +61,8 @@ export default defineNuxtConfig({
     // Без автоопределения хостинга (на Vercel был бы `vercel-static` с выводом в `.vercel/output`):
     // сборка всегда в `.output/public`, его и раздаёт `vercel.json`.
     preset: 'static',
-    // Universe — отдельная сборка, которая деплоится рядом с этой.
-    prerender: { ignore: ['/universe'] },
+    // Space — отдельная сборка, которая деплоится рядом с этой.
+    prerender: { ignore: ['/space'] },
   },
   site: {
     url: siteUrl,

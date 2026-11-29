@@ -8,11 +8,11 @@ function getNav(page: Page): Locator {
 }
 
 test.describe('professional user journeys', () => {
-  test('recruiter reaches the resume and a contact without the universe', async ({ page }) => {
-    const universeRequests: string[] = [];
+  test('recruiter reaches the resume and a contact without the space', async ({ page }) => {
+    const spaceRequests: string[] = [];
     page.on('request', (request) => {
-      if (request.url().includes('/universe')) {
-        universeRequests.push(request.url());
+      if (request.url().includes('/space')) {
+        spaceRequests.push(request.url());
       }
     });
 
@@ -26,7 +26,7 @@ test.describe('professional user journeys', () => {
     await expect(page.getByRole('link', { name: 'Написать письмо' })).toBeVisible();
 
     await expect(page.locator('canvas')).toHaveCount(0);
-    expect(universeRequests).toEqual([]);
+    expect(spaceRequests).toEqual([]);
   });
 
   test('CTO walks a case through every layer to the competency map', async ({ page }) => {

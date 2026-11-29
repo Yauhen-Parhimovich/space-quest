@@ -17,7 +17,7 @@ const config: UserConfig = {
       'always',
       [
         'professional',
-        'universe',
+        'space',
         'content',
         'contracts',
         'tokens',

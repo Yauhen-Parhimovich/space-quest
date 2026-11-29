@@ -23,12 +23,12 @@
         <span class="shell-topbar__glyph" aria-hidden="true">{{ action.glyph }}</span>
       </button-link>
       <app-button
-        v-if="universeEnabled"
-        :href="universeUrl"
+        v-if="spaceEnabled"
+        :href="spaceUrl"
         :variant="ButtonVariant.SECONDARY"
         :size="ButtonSize.SM"
       >
-        <span aria-hidden="true">◉</span> {{ labels.universeShort }}
+        <span aria-hidden="true">◉</span> {{ labels.spaceShort }}
       </app-button>
     </div>
   </header>
@@ -44,14 +44,14 @@ import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { ButtonLink } from '../ButtonLink';
 import { LocaleSwitch } from '../LocaleSwitch';
 
-/** Липкая верхняя панель: хлебные крошки, язык, ссылки на резюме / контакты и CTA Universe. */
+/** Липкая верхняя панель: хлебные крошки, язык, ссылки на резюме / контакты и CTA Space. */
 const { t } = useI18n();
 const { currentSection, getLocalizedPath } = useShellNav();
-const { universeUrl, universeEnabled } = useRuntimeConfig().public;
+const { spaceUrl, spaceEnabled } = useRuntimeConfig().public;
 
 const labels = computed(() => ({
   mode: t('site.mode'),
-  universeShort: t('actions.universeShort'),
+  spaceShort: t('actions.spaceShort'),
 }));
 const sectionLabel = computed(() =>
   currentSection.value === undefined ? '' : t(`nav.${currentSection.value}`),

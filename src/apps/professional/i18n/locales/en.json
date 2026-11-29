@@ -17,8 +17,8 @@
   },
   "actions": {
     "label": "Quick actions",
-    "universe": "Enter the universe",
-    "universeShort": "Universe",
+    "space": "Enter Space",
+    "spaceShort": "Space",
     "toHome": "Back to home"
   },
   "locale": {
@@ -75,7 +75,7 @@
       "eyebrow": "A different way to explore",
       "title": "Discover my experience through an entire universe",
       "text": "Planets, missions, labs and secrets. An optional mode for those who want to dig deeper.",
-      "cta": "Enter Dev Quest Universe"
+      "cta": "Enter Dev Quest Space"
     }
   },
   "projects": {
@@ -182,7 +182,7 @@
       "labsCta": "Open the lab",
       "emptyTitle": "No sandbox approved yet",
       "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation.",
-      "sector": "Universe sector",
+      "sector": "Space sector",
       "missionCta": "Open as a mission"
     },
     "meta": {
