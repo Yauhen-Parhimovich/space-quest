@@ -138,8 +138,8 @@
             "status": "approved-public"
           },
           {
-            "statement": "Building the interface before the API is ready. TODO(content) — a concrete example (KB J.1",
-            "status": "approved-public"
+            "statement": "Building the interface before the API is ready.",
+            "status": "implemented-unverified"
           }
         ]
       },
@@ -475,16 +475,14 @@
       "label": "BARRY",
       "title": "A personal learning tool",
       "summary": "A product grown out of a personal need — from requirements to iterative UX improvements.",
-      "stack": [
-        "TODO(content)"
-      ],
+      "stack": [],
       "brief": {
         "problem": "I needed a convenient tool for my own learning and growth.",
         "decision": "Derive requirements from a personal need and grow the product iteratively with AI assistance.",
-        "outcome": "TODO(content) — current version and working scenarios (KB J.1"
+        "outcome": "The base stage works and the product keeps evolving. Version and scenarios will be described after an audit."
       },
       "engineering": {
-        "context": "AI-assisted development — writing requirements, choosing user scenarios and accepting iterations. TODO(content) — architecture and personal code contribution.",
+        "context": "AI-assisted development — writing requirements, choosing user scenarios and accepting iterations.",
         "tradeoffs": [],
         "claims": []
       },
@@ -497,7 +495,7 @@
       "projectId": "barry",
       "related": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },
@@ -508,16 +506,14 @@
       "label": "Client Booking",
       "title": "Website and online booking for a professional",
       "summary": "A digital service for a real independent professional — services, portfolio and client booking.",
-      "stack": [
-        "TODO(content)"
-      ],
+      "stack": [],
       "brief": {
         "problem": "An independent professional needed a website showcasing services with online booking.",
         "decision": "Design the user journey from choosing a service to booking and build it with AI assistance.",
-        "outcome": "TODO(content) — launch status and working features (KB J.1"
+        "outcome": "The service is being finished. Launch status and working features will be described after verification."
       },
       "engineering": {
-        "context": "Problem framing, AI-assisted development, design and product iterations. TODO(content) — stack and how booking works.",
+        "context": "Problem framing, AI-assisted development, design and product iterations.",
         "tradeoffs": [],
         "claims": []
       },
@@ -530,7 +526,7 @@
       "projectId": "client-booking",
       "related": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },
@@ -541,13 +537,11 @@
       "label": "Family Screen Time",
       "title": "Children's screen time",
       "summary": "Product discovery and a prototype app for managing children's screen time.",
-      "stack": [
-        "TODO(content)"
-      ],
+      "stack": [],
       "brief": {
         "problem": "Parents need a clear way to limit their children's screen time.",
         "decision": "Research the audience's need and build a prototype with AI assistance.",
-        "outcome": "TODO(content) — what is implemented and on which platform (KB J.1"
+        "outcome": "A prototype. Implemented features and the platform will be described after verification."
       },
       "engineering": {
         "context": "Framing the need, the product idea and audience research. An interface prototype does not mean OS-level control.",
@@ -563,7 +557,7 @@
       "projectId": "family-screen-time",
       "related": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },
@@ -1461,30 +1455,30 @@
     {
       "id": "barry",
       "title": "BARRY",
-      "summary": "A personal learning and growth tool built with AI assistance. TODO(content) — current version, working scenarios and stack (KB J.1",
+      "summary": "A personal learning and growth tool built with AI assistance.",
       "links": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },
     {
       "id": "client-booking",
       "title": "Client Booking",
-      "summary": "A website and online booking for an independent beauty professional, built with AI assistance. TODO(content) — launch status, link and stack (KB J.1",
+      "summary": "A website and online booking for an independent beauty professional, built with AI assistance.",
       "links": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },
     {
       "id": "family-screen-time",
       "title": "Family Screen Time",
-      "summary": "A prototype app for managing children's screen time. TODO(content) — what is implemented and on which platform (KB J.1",
+      "summary": "A prototype app for managing children's screen time.",
       "links": [],
       "publication": {
-        "status": "implemented-unverified",
+        "status": "planned",
         "demo": "none"
       }
     },

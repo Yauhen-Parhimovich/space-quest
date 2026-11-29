@@ -6,7 +6,7 @@ title: { ru: Персональный инструмент обучения, en:
 summary:
   ru: Продукт, выросший из собственной потребности, — от требований до итеративного улучшения UX.
   en: A product grown out of a personal need — from requirements to iterative UX improvements.
-stack: [TODO(content)]
+stack: []
 brief:
   problem:
     ru: Нужен был удобный инструмент для собственного обучения и развития.
@@ -15,12 +15,12 @@ brief:
     ru: Сформулировать требования из личной потребности и развивать продукт итерациями с помощью ИИ.
     en: Derive requirements from a personal need and grow the product iteratively with AI assistance.
   outcome:
-    ru: TODO(content) — актуальная версия и работающие сценарии (KB J.1 №2).
-    en: TODO(content) — current version and working scenarios (KB J.1 #2).
+    ru: Базовый этап работает, продукт продолжает дорабатываться. Версия и сценарии будут описаны после аудита.
+    en: The base stage works and the product keeps evolving. Version and scenarios will be described after an audit.
 engineering:
   context:
-    ru: Разработка с помощью ИИ — постановка требований, выбор пользовательских сценариев и приёмка итераций. TODO(content) — архитектура и личный вклад в код.
-    en: AI-assisted development — writing requirements, choosing user scenarios and accepting iterations. TODO(content) — architecture and personal code contribution.
+    ru: Разработка с помощью ИИ — постановка требований, выбор пользовательских сценариев и приёмка итераций.
+    en: AI-assisted development — writing requirements, choosing user scenarios and accepting iterations.
   tradeoffs: []
   claims: []
 explore: { labIds: [], sectorId: forge }
@@ -28,4 +28,4 @@ competencyIds: []
 solutionIds: []
 projectId: barry
 related: []
-publication: { status: implemented-unverified, demo: none }
+publication: { status: planned, demo: none }

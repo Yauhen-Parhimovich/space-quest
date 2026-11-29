@@ -6,7 +6,7 @@ title: { ru: Экранное время детей, en: Children's screen time 
 summary:
   ru: Продуктовое исследование и прототип приложения для управления экранным временем детей.
   en: Product discovery and a prototype app for managing children's screen time.
-stack: [TODO(content)]
+stack: []
 brief:
   problem:
     ru: Родителям нужен понятный способ ограничивать экранное время детей.
@@ -15,8 +15,8 @@ brief:
     ru: Исследовать потребность аудитории и собрать прототип с помощью ИИ.
     en: Research the audience's need and build a prototype with AI assistance.
   outcome:
-    ru: TODO(content) — что реализовано и на какой платформе (KB J.1 №2).
-    en: TODO(content) — what is implemented and on which platform (KB J.1 #2).
+    ru: Прототип. Реализованные возможности и платформа будут описаны после проверки.
+    en: A prototype. Implemented features and the platform will be described after verification.
 engineering:
   context:
     ru: Формулирование потребности, идея продукта и исследование аудитории. Прототип интерфейса не означает системный контроль на уровне ОС.
@@ -28,4 +28,4 @@ competencyIds: []
 solutionIds: []
 projectId: family-screen-time
 related: []
-publication: { status: implemented-unverified, demo: none }
+publication: { status: planned, demo: none }

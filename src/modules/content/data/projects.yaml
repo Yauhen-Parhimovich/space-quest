@@ -1,25 +1,25 @@
-# KB раздел H. Статус, ссылки и стек H.1–H.3 открыты (KB J.1 #2).
+# KB раздел H. Статус, ссылки и стек H.1–H.3 не подтверждены (KB J.1 №2) — публикуются как planned.
 - id: barry
   title: { ru: BARRY, en: BARRY }
   summary:
-    ru: Персональный инструмент обучения и развития, созданный с помощью ИИ. TODO(content) — актуальная версия, работающие сценарии и стек (KB J.1 №2).
-    en: A personal learning and growth tool built with AI assistance. TODO(content) — current version, working scenarios and stack (KB J.1 #2).
+    ru: Персональный инструмент обучения и развития, созданный с помощью ИИ.
+    en: A personal learning and growth tool built with AI assistance.
   links: []
-  publication: { status: implemented-unverified, demo: none }
+  publication: { status: planned, demo: none }
 - id: client-booking
   title: { ru: Client Booking, en: Client Booking }
   summary:
-    ru: Сайт и онлайн-запись для частного мастера, созданные с помощью ИИ. TODO(content) — статус запуска, ссылка и стек (KB J.1 №2).
-    en: A website and online booking for an independent beauty professional, built with AI assistance. TODO(content) — launch status, link and stack (KB J.1 #2).
+    ru: Сайт и онлайн-запись для частного мастера, созданные с помощью ИИ.
+    en: A website and online booking for an independent beauty professional, built with AI assistance.
   links: []
-  publication: { status: implemented-unverified, demo: none }
+  publication: { status: planned, demo: none }
 - id: family-screen-time
   title: { ru: Family Screen Time, en: Family Screen Time }
   summary:
-    ru: Прототип приложения для управления экранным временем детей. TODO(content) — что реализовано и на какой платформе (KB J.1 №2).
-    en: A prototype app for managing children's screen time. TODO(content) — what is implemented and on which platform (KB J.1 #2).
+    ru: Прототип приложения для управления экранным временем детей.
+    en: A prototype app for managing children's screen time.
   links: []
-  publication: { status: implemented-unverified, demo: none }
+  publication: { status: planned, demo: none }
 - id: dev-quest
   title: { ru: Dev Quest 2.0, en: Dev Quest 2.0 }
   summary:

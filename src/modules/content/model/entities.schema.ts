@@ -135,7 +135,8 @@ export const CaseStudySchema = v.pipe(
     label: TextSchema,
     title: TextSchema,
     summary: TextSchema,
-    stack: nonEmptyUniqueArray(TextSchema),
+    /** Пустой — пока стек не подтверждён (статус `planned`). */
+    stack: uniqueArray(TextSchema),
     /** Слой 1: чтение за 30 секунд. */
     brief: v.strictObject({ problem: TextSchema, decision: TextSchema, outcome: TextSchema }),
     /** Слой 2: техническая глубина с пометками о подтверждениях. */

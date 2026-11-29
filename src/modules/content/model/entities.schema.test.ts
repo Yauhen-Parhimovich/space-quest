@@ -73,8 +73,10 @@ describe('CaseStudySchema', () => {
     expect(getIssuePaths(CaseStudySchema, input)).toEqual(['solutionIds']);
   });
 
-  it('requires a non-empty stack', () => {
-    expect(getIssuePaths(CaseStudySchema, { ...createCaseStudy(), stack: [] })).toEqual(['stack']);
+  it('allows an empty stack but rejects duplicates', () => {
+    expect(getIssuePaths(CaseStudySchema, { ...createCaseStudy(), stack: [] })).toEqual([]);
+    const input = { ...createCaseStudy(), stack: ['Vue', 'Vue'] };
+    expect(getIssuePaths(CaseStudySchema, input)).toEqual(['stack']);
   });
 
   it('rejects an unknown publication status', () => {
