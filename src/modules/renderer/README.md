@@ -6,13 +6,15 @@ same input and emit the same events, so switching between them changes nothing e
 
 ## Layers
 
-| Folder   | What                                                                           | Depends on |
-| -------- | ------------------------------------------------------------------------------ | ---------- |
-| `model/` | scene descriptor, camera request, quality preset, render host props and events | —          |
-| `core/`  | capability detection, render mode choice, camera transition, error normalizing | `model/`   |
+| Folder        | What                                                                                           | Depends on        |
+| ------------- | ---------------------------------------------------------------------------------------------- | ----------------- |
+| `model/`      | scene descriptor, camera request, quality preset, render host props and events                 | —                 |
+| `core/`       | capability detection, render mode choice, camera transition, error normalizing, 2D layout math | `model/`          |
+| `components/` | `FlatRenderHost` — the 2D implementation                                                       | `core/`, `model/` |
+| `testing/`    | synthetic scenes for tests and stories                                                         | `model/`          |
 
-No Vue, Three.js or DOM types leak into the contract; the 2D implementation lands in this
-module (step 5.4), the 3D one in a separate module so Professional never loads Three.js.
+No Vue, Three.js or DOM types leak into the contract (`model/`, `core/`); the 3D implementation
+lives in a separate module so Professional never loads Three.js.
 
 ## Render host
 
@@ -20,6 +22,7 @@ module (step 5.4), the 3D one in a separate module so Professional never loads T
 | --------- | ----------------- | ---------------------------------------------------------- |
 | `scene`   | `SceneDescriptor` | kind (`galaxy` / `sector` / `station`), focus, nodes by ID |
 | `camera`  | `CameraRequest`   | target node and `flight` / `cut` transition                |
+| `label`   | `string`          | accessible name of the scene, localized by the app         |
 | `quality` | `QualityPreset`   | `high` / `medium` / `low`                                  |
 
 Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTML overlay
@@ -35,3 +38,16 @@ Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTM
    3D → lite → 2D; 2D is always available.
 3. `getQualityPreset(mode, capabilities)` and `getCameraTransition(request, mode, reducedMotion)`
    — reduced motion and 2D always get a `cut` instead of a flight.
+
+## 2D implementation (`FlatRenderHost`)
+
+The reference implementation and the final fallback. An SVG backdrop (seeded starfield, routes
+between galaxy systems, a central body in sector and station views) sits under HTML buttons
+placed by percent, so every node is a real button: Tab enters the scene at the camera target,
+arrows move along the nodes with wrap-around, Home/End jump to the edges, Enter/Space select.
+
+- Camera: no flight in 2D — the target gets a ring and `aria-current="location"`, `flight-done`
+  fires right after the render with a `cut` transition.
+- Scene change: a short fade, disabled when `reducedMotion` is set.
+- Quality: only the starfield density changes (`FLAT_STAR_COUNT`).
+- `ready('2d')` on mount; 2D has no render errors, so `error` is never emitted.

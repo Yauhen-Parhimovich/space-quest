@@ -79,6 +79,8 @@ export type RenderModeRequest = {
  */
 export type RenderHostProps = {
   scene: SceneDescriptor;
+  /** Доступное имя сцены (уже локализовано приложением), например «Карта галактики». */
+  label: string;
   camera: CameraRequest;
   quality: QualityPreset;
   reducedMotion: boolean;
@@ -93,4 +95,26 @@ export type RenderHostEmits = {
   error: [error: RenderError];
   /** Сцена отрисована и готова к взаимодействию. */
   ready: [mode: RenderMode];
+};
+
+/** Слоты render host: HTML-оверлей поверх сцены (HUD, панели), одинаковый для всех режимов. */
+export type RenderHostSlots = { default?(): unknown };
+
+/** 2D: точка в процентах от размеров карты. */
+export type FlatPoint = {
+  x: number;
+  y: number;
+};
+
+/** 2D: декоративная звезда фона; `r` — радиус в единицах viewBox 0…100. */
+export type FlatStar = FlatPoint & {
+  id: number;
+  r: number;
+};
+
+/** 2D: отрезок маршрута между соседними объектами галактики, координаты в процентах. */
+export type FlatSegment = {
+  id: string;
+  from: FlatPoint;
+  to: FlatPoint;
 };
