@@ -58,6 +58,7 @@ export function createExperience(
     organization: 'Fixture organization',
     role: 'Fixture role',
     period: { start: '2020-01', end: '2022-12' },
+    summary: 'Fixture summary',
     responsibilities: ['Fixture responsibility'],
     caseIds: ['G-01'],
     publication,

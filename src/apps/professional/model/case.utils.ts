@@ -17,7 +17,10 @@ export function getCasePath(slug: string): string {
 }
 
 /** Items with the given IDs, in the order of `ids`; unknown IDs are skipped. */
-function pickByIds<T extends { id: string }>(items: readonly T[], ids: readonly string[]): T[] {
+export function pickByIds<T extends { id: string }>(
+  items: readonly T[],
+  ids: readonly string[],
+): T[] {
   return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 

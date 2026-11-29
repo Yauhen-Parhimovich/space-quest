@@ -11,6 +11,8 @@ export type { CaseRelations } from './case.types.ts';
 export { COMPETENCY_DEPTH_TONE, COMPETENCY_DEPTHS } from './expertise.constants.ts';
 export { buildExpertiseAreas, getExpertiseArea } from './expertise.utils.ts';
 export type { ExpertiseArea, ExpertiseSkill } from './expertise.types.ts';
+export { buildCareerEntries, formatYearMonth, toCareerDuration } from './experience.utils.ts';
+export type { CareerEntry } from './experience.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
   CASE_FILTERS,

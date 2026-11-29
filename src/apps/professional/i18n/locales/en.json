@@ -240,5 +240,29 @@
         "growth": "A gap or not enough evidence yet."
       }
     }
+  },
+  "experience": {
+    "eyebrow": "Career / ownership / growth",
+    "title": "The path into",
+    "titleAccent": "engineering.",
+    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the cases that grew out of it.",
+    "resume": "Full resume",
+    "timeline": {
+      "eyebrow": "01 / Timeline",
+      "title": "Commercial experience"
+    },
+    "card": {
+      "current": "Current",
+      "past": "Past",
+      "present": "present",
+      "contribution": "Contribution",
+      "authority": "Scope of authority",
+      "cases": "Linked cases"
+    },
+    "duration": {
+      "years": "{count} year | {count} years",
+      "months": "{count} month | {count} months"
+    },
+    "note": "Before November 2021 — self-study: layout, JavaScript, practice projects. It is not counted as commercial experience."
   }
 }

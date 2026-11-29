@@ -5,6 +5,7 @@ export * from './SectionPlaceholder';
 export * from './ShellTopbar';
 export * from './TextLink';
 export * from './case';
+export * from './experience';
 export * from './expertise';
 export * from './home';
 export * from './projects';

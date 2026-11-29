@@ -66,7 +66,11 @@ export const ExperienceSchema = v.strictObject({
   organization: TextSchema,
   role: TextSchema,
   period: PeriodSchema,
+  /** Scope of the role and the contribution in one or two sentences. */
+  summary: TextSchema,
   responsibilities: nonEmptyUniqueArray(TextSchema),
+  /** Decisions owned in the role and where that authority ends; only where it is confirmed. */
+  authority: v.optional(nonEmptyUniqueArray(TextSchema)),
   caseIds: uniqueArray(CaseStudyIdSchema),
   publication: PublicationSchema,
 });
