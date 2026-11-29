@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
 import {
@@ -21,7 +21,15 @@ import { createSpaceRouter } from './router';
 const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
 
 const content = createContentBundle({
-  labs: [createLabExperiment({ id: 'L01', slug: 'plan-form', track: 'engineering' })],
+  labs: [
+    createLabExperiment({
+      id: 'L01',
+      slug: 'plan-form',
+      track: 'engineering',
+      title: 'Fixture lab',
+    }),
+    createLabExperiment({ id: 'L05', slug: 'planned-lab', track: 'engineering' }),
+  ],
   caseStudies: [
     createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
     createCaseStudy({
@@ -163,12 +171,36 @@ describe('App', () => {
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
   });
 
-  it('lists lab experiments of the wing with demo links', async () => {
+  it('lists lab experiments of the wing with links to the station sandbox', async () => {
     const wrapper = await mountAt('/station/engineering');
 
     expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
-    expect(wrapper.find('a[href="/lab/plan-form"]').exists()).toBe(true);
+    expect(wrapper.get('a[href="/station/lab/L01"]').text()).toBe('Запустить песочницу');
+    expect(wrapper.text()).toContain('Песочница запланирована');
     expect(getProfessionalHrefs(wrapper)).toContain('/lab');
+  });
+
+  it('runs the sandbox on the station and counts the launch once', async () => {
+    const wrapper = await mountAt('/station/lab/L01');
+    // Песочница грузится лениво: ждём её вкладки.
+    await vi.waitFor(() => expect(wrapper.find('[role="tablist"]').exists()).toBe(true));
+
+    expect(wrapper.get('h1').text()).toBe('Fixture lab');
+    expect(wrapper.get('a[href="/station/engineering"]').text()).toBe('К отсеку');
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab/plan-form');
+
+    await mountAt('/station/lab/L01');
+    await mountAt('/station/lab/L05');
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(1);
+    expect(progress.checkRecorded(ProgressEventType.LAB_EXPERIMENT, 'L01')).toBe(true);
+  });
+
+  it('shows a planned experiment without a sandbox and does not count it', async () => {
+    const wrapper = await mountAt('/station/lab/L05');
+
+    expect(wrapper.text()).toContain('Песочницы для этого эксперимента пока нет');
+    expect(useProgressStore().countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(0);
   });
 
   it('shows an empty state for a wing without experiments', async () => {
@@ -178,7 +210,7 @@ describe('App', () => {
     expect(wrapper.text()).toContain('пока запланированы');
   });
 
-  it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99'])(
+  it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99', '/station/lab/L99'])(
     'falls back safely for %s',
     async (path) => {
       const wrapper = await mountAt(path);

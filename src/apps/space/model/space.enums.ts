@@ -13,6 +13,7 @@ export const RouteName = {
   STATION: 'station',
   STATION_ENGINEERING: 'station-engineering',
   STATION_CREATIVE: 'station-creative',
+  STATION_LAB: 'station-lab',
   TERMINAL: 'terminal',
   JOURNAL: 'journal',
   SHIP: 'ship',

@@ -1,6 +1,7 @@
 import type { ComputedRef } from 'vue';
 
 import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
+import type { LabLabels } from '@modules/lab';
 import type { SceneNodeKind } from '@modules/renderer';
 
 import type { RouteName } from './space.enums.ts';
@@ -89,11 +90,18 @@ export type SpaceTexts = {
     experimentsTitle: string;
     /** Отсек без экспериментов в контенте. */
     empty: string;
-    /** Запуск песочницы на станции пока не встроен: демо открывается в Professional. */
+    /** Пояснение под шапкой отсека: песочницы запускаются на станции. */
     sandboxNote: string;
-    openDemo: string;
+    openExperiment: string;
+    /** Эксперимент без песочницы. */
+    plannedExperiment: string;
+    toBay: string;
     toStation: string;
     toProfessional: string;
+    /** Экран эксперимента. */
+    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string };
+    /** Подписи воркспейса песочниц. */
+    workspace: LabLabels;
   };
   plannedStatus: string;
   backToGalaxy: string;

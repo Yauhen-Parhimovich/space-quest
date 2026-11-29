@@ -1,5 +1,7 @@
-import { Locale, ProfessionalSection } from '@modules/content';
-import type { CaseStudy, ContentBundle, Sector } from '@modules/content';
+import { LabTrack, Locale, ProfessionalSection } from '@modules/content';
+import { LAB_DEMO_SOURCES, LAB_DEMOS } from '@modules/lab-demos';
+import type { CaseStudy, ContentBundle, LabExperiment, Sector } from '@modules/content';
+import type { LabDemo } from '@modules/lab-demos';
 
 import { NAV_BY_ROUTE, PROFESSIONAL_SECTION_BY_ROUTE } from './space.constants.ts';
 import { RouteName } from './space.enums.ts';
@@ -25,6 +27,25 @@ export function findCaseStudy(content: ContentBundle, id: string): CaseStudy | u
   return content.caseStudies.find((item) => item.id === id);
 }
 
+export function findLabExperiment(content: ContentBundle, id: string): LabExperiment | undefined {
+  return content.labs.find((lab) => lab.id === id);
+}
+
+/** Песочница эксперимента: та, чей источник — запись с этим ID; `undefined` — эксперимент запланирован. */
+export function findLabDemo(labId: string): LabDemo | undefined {
+  return LAB_DEMOS.find((demo) => LAB_DEMO_SOURCES[demo] === labId);
+}
+
+/** Экран эксперимента на станции. */
+export function getLabPath(labId: string): string {
+  return `/station/lab/${labId}`;
+}
+
+/** Экран отсека, которому принадлежит трек эксперимента. */
+export function getBayPath(track: LabTrack): string {
+  return track === LabTrack.CREATIVE ? '/station/creative' : '/station/engineering';
+}
+
 /** Пункт навигации, к которому относится маршрут. */
 export function getNavRouteName(name: RouteName): NavRouteName | undefined {
   return NAV_BY_ROUTE[name];
@@ -47,6 +68,10 @@ export function getProfessionalPath(location: SpaceLocation, content: ContentBun
   if (location.name === RouteName.MISSION) {
     const item = findCaseStudy(content, location.id);
     return item ? `${fallback}/${item.slug}` : fallback;
+  }
+  if (location.name === RouteName.STATION_LAB) {
+    const lab = findLabExperiment(content, location.id);
+    return lab ? `${fallback}/${lab.slug}` : fallback;
   }
   return fallback;
 }

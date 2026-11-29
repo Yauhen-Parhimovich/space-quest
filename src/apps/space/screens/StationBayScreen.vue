@@ -10,9 +10,8 @@
           <p class="dq-eyebrow">{{ item.id }}</p>
           <h3 class="dq-heading-sm">{{ item.title }}</h3>
           <p class="station-bay__summary dq-body-sm">{{ item.summary }}</p>
-          <app-button :href="item.href">
-            <span aria-hidden="true">↗</span> {{ labels.openDemo }}
-          </app-button>
+          <router-link v-if="item.hasDemo" :to="item.path">{{ labels.openExperiment }}</router-link>
+          <p v-else class="station-bay__summary dq-body-sm">{{ labels.plannedExperiment }}</p>
         </app-card>
       </ul>
     </section>
@@ -26,21 +25,21 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { AppButton, AppCard } from '@shared/ui';
+import { AppCard } from '@shared/ui';
 import { LabTrack } from '@modules/content';
 
 import { ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
-import { buildProfessionalUrl } from '../model';
+import { findLabDemo, getLabPath } from '../model';
 import type { StationBayScreenProps } from './StationBayScreen.types.ts';
 
 /**
- * Отсек станции: эксперименты своего трека из контента. Запуск песочниц на станции — отдельный
- * шаг, пока каждая карточка ведёт на демонстрацию в Professional.
+ * Отсек станции: эксперименты своего трека из контента; карточки с песочницей ведут на экран
+ * эксперимента, остальные помечены как запланированные.
  */
 const { track } = defineProps<StationBayScreenProps>();
 
-const { content, locale, professionalUrl, texts } = useSpaceContext();
+const { content, texts } = useSpaceContext();
 
 const header = computed(() =>
   track === LabTrack.CREATIVE
@@ -51,11 +50,12 @@ const header = computed(() =>
 const experiments = computed(() =>
   content.labs
     .filter((lab) => lab.track === track)
-    .map(({ id, slug, title, summary }) => ({
+    .map(({ id, title, summary }) => ({
       id,
       title,
       summary,
-      href: buildProfessionalUrl(professionalUrl, locale, `/lab/${slug}`),
+      path: getLabPath(id),
+      hasDemo: findLabDemo(id) !== undefined,
     })),
 );
 

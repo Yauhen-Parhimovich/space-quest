@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+import {
+  createCaseStudy,
+  createContentBundle,
+  createLabExperiment,
+  createSector,
+} from '@modules/content/testing';
 import type { Sector } from '@modules/content';
 
 import { RouteName } from './space.enums.ts';
 import {
   buildProfessionalUrl,
   checkRouteName,
+  findLabDemo,
+  getBayPath,
+  getLabPath,
   getNavRouteName,
   getProfessionalPath,
   getRouteParam,
@@ -17,6 +25,7 @@ const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixt
 
 const content = createContentBundle({
   caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms' })],
+  labs: [createLabExperiment({ id: 'L01', slug: 'contract-drift' })],
   sectors: [createSector({ id: 'helix', name: 'HELIX', professionalSection: 'expertise' }), echo],
 });
 
@@ -53,6 +62,8 @@ describe('getProfessionalPath', () => {
     [RouteName.MISSION, 'G-01', '/projects/complex-forms'],
     [RouteName.MISSION, 'G-99', '/projects'],
     [RouteName.STATION_ENGINEERING, '', '/lab'],
+    [RouteName.STATION_LAB, 'L01', '/lab/contract-drift'],
+    [RouteName.STATION_LAB, 'L99', '/lab'],
     [RouteName.ARCHITECTURE, '', '/about'],
     [RouteName.TERMINAL, '', '/'],
     [RouteName.NOT_FOUND, '', '/'],
@@ -70,5 +81,18 @@ describe('buildProfessionalUrl', () => {
     expect(buildProfessionalUrl('https://example.com/', 'ru', '/lab')).toBe(
       'https://example.com/lab',
     );
+  });
+});
+
+describe('lab helpers', () => {
+  it('finds the sandbox by the experiment ID', () => {
+    expect(findLabDemo('L01')).toBe('contract-drift');
+    expect(findLabDemo('L05')).toBeUndefined();
+  });
+
+  it('builds station paths', () => {
+    expect(getLabPath('L01')).toBe('/station/lab/L01');
+    expect(getBayPath('creative')).toBe('/station/creative');
+    expect(getBayPath('engineering')).toBe('/station/engineering');
   });
 });

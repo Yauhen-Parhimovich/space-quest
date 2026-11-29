@@ -10,6 +10,7 @@ import {
   PlannedScreen,
   SectorScreen,
   StationBayScreen,
+  StationLabScreen,
   StationScreen,
 } from '../screens';
 
@@ -30,6 +31,12 @@ export const routes: RouteRecordRaw[] = [
     name: RouteName.STATION_CREATIVE,
     component: StationBayScreen,
     props: { track: LabTrack.CREATIVE },
+  },
+  {
+    path: '/station/lab/:id',
+    name: RouteName.STATION_LAB,
+    component: StationLabScreen,
+    props: true,
   },
   ...PLANNED_ROUTES.map(({ name, path }) => ({
     path,
