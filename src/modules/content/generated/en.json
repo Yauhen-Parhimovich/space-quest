@@ -12,7 +12,19 @@
       "Incremental modernization of a live product instead of a big-bang rewrite.",
       "Honesty about tech debt — strict typing and manual QA do not replace automated tests and monitoring."
     ],
-    "contacts": [],
+    "location": "Belarus · open to remote work and relocation",
+    "education": "Polotsk State University — Industrial and Civil Engineering (degree not completed).",
+    "languages": "Russian — native; English — basic.",
+    "contacts": [
+      {
+        "kind": "email",
+        "value": "yauhen.parhimovich@gmail.com"
+      },
+      {
+        "kind": "telegram",
+        "value": "@Yauhen_Parhimovich"
+      }
+    ],
     "publication": {
       "status": "approved-public",
       "demo": "none"

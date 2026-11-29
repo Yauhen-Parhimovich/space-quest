@@ -46,6 +46,10 @@ export const ProfileSchema = v.strictObject({
   headline: TextSchema,
   summary: TextSchema,
   principles: nonEmptyUniqueArray(TextSchema),
+  /** Where the author works from and the formats they are open to. */
+  location: TextSchema,
+  education: TextSchema,
+  languages: TextSchema,
   contacts: uniqueArray(ContactSchema),
   publication: PublicationSchema,
 });

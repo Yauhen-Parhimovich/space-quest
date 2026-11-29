@@ -1,4 +1,4 @@
-import type { ContentBundle, Period } from '@modules/content';
+import type { ContentBundle, Experience, Period } from '@modules/content';
 
 import { pickByIds } from './case.utils.ts';
 import type { CareerDuration, CareerEntry } from './experience.types.ts';
@@ -39,14 +39,17 @@ export function formatYearMonth(yearMonth: string, locale: string): string {
   return `${month} ${year}`;
 }
 
+/** Roles ordered by start, newest first. */
+export function sortExperiences(experiences: readonly Experience[]): Experience[] {
+  return experiences.toSorted((a, b) => b.period.start.localeCompare(a.period.start));
+}
+
 /** The career timeline, newest role first, each role with its length and linked cases. */
 export function buildCareerEntries(bundle: ContentBundle, today: Date): CareerEntry[] {
-  return bundle.experiences
-    .toSorted((a, b) => b.period.start.localeCompare(a.period.start))
-    .map((experience) => ({
-      experience,
-      isCurrent: experience.period.end === undefined,
-      months: getPeriodMonths(experience.period, today),
-      cases: pickByIds(bundle.caseStudies, experience.caseIds),
-    }));
+  return sortExperiences(bundle.experiences).map((experience) => ({
+    experience,
+    isCurrent: experience.period.end === undefined,
+    months: getPeriodMonths(experience.period, today),
+    cases: pickByIds(bundle.caseStudies, experience.caseIds),
+  }));
 }

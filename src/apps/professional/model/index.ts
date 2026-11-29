@@ -11,7 +11,12 @@ export type { CaseRelations } from './case.types.ts';
 export { COMPETENCY_DEPTH_TONE, COMPETENCY_DEPTHS } from './expertise.constants.ts';
 export { buildExpertiseAreas, getExpertiseArea } from './expertise.utils.ts';
 export type { ExpertiseArea, ExpertiseSkill } from './expertise.types.ts';
-export { buildCareerEntries, formatYearMonth, toCareerDuration } from './experience.utils.ts';
+export {
+  buildCareerEntries,
+  formatYearMonth,
+  sortExperiences,
+  toCareerDuration,
+} from './experience.utils.ts';
 export type { CareerEntry } from './experience.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
@@ -30,6 +35,12 @@ export {
   toCatalogueState,
 } from './projects.utils.ts';
 export type { CatalogueState } from './projects.types.ts';
+export {
+  findContact,
+  getCompetencyLabels,
+  getContactHref,
+  getResumePdfPath,
+} from './profile.utils.ts';
 export { RAIL_SECTIONS } from './shell.constants.ts';
 export { Section } from './shell.enums.ts';
 export { getSectionFromRouteName, getSectionPath } from './shell.utils.ts';

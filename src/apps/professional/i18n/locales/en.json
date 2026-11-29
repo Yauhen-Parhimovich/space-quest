@@ -264,5 +264,96 @@
       "months": "{count} month | {count} months"
     },
     "note": "Before November 2021 — self-study: layout, JavaScript, practice projects. It is not counted as commercial experience."
+  },
+  "about": {
+    "eyebrow": "Profile / approach / context",
+    "title": "My approach",
+    "titleAccent": "to engineering.",
+    "lead": "I am drawn to products where complex domain logic calls for precise models, clear architecture and independent decisions.",
+    "contact": "Get in touch",
+    "resume": "Resume",
+    "profile": {
+      "eyebrow": "About me",
+      "facts": "Key focus"
+    },
+    "facts": [
+      {
+        "term": "Priority",
+        "value": "Domain engineering"
+      },
+      {
+        "term": "Approach",
+        "value": "Pragmatic architecture"
+      },
+      {
+        "term": "Communication",
+        "value": "Cross-team work"
+      }
+    ],
+    "principles": {
+      "eyebrow": "01 / Principles",
+      "title": "How I make decisions"
+    },
+    "collaboration": {
+      "eyebrow": "02 / Collaboration",
+      "title": "Where I help most",
+      "items": [
+        "Senior Frontend in complex business applications with Vue and TypeScript: data models, multi-step workflows, API integration.",
+        "Technical ownership of a product area's frontend — from architecture and estimates to releases and tech debt. Hands-on Tech Lead is a target role, not a formal title.",
+        "Working alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs, cross-team code review."
+      ]
+    },
+    "beyond": {
+      "eyebrow": "03 / Beyond the core",
+      "title": "Additional experience",
+      "lead": "Limited practice outside the main stack — without overstating depth."
+    },
+    "growth": {
+      "eyebrow": "04 / Growth",
+      "title": "What I am working on",
+      "lead": "Honest about gaps: little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of them.",
+      "map": "Full competency map"
+    }
+  },
+  "resume": {
+    "eyebrow": "Resume / professional profile",
+    "title": "Resume.",
+    "lead": "Built for a quick scan. Download the PDF or print the page — the print version drops the navigation.",
+    "download": "Download PDF",
+    "print": "Print",
+    "sheet": {
+      "label": "Resume",
+      "contacts": "Contacts",
+      "profile": "Profile",
+      "skills": "Skills",
+      "additional": "Additional experience",
+      "experience": "Experience",
+      "education": "Education and languages",
+      "present": "present"
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact / reach out",
+    "title": "Let's discuss",
+    "titleAccent": "your project.",
+    "lead": "Senior Frontend, complex products, technical architecture or independent interface development.",
+    "email": {
+      "eyebrow": "Email / direct",
+      "title": "Email",
+      "note": "The preferred channel for professional matters.",
+      "action": "Write an email",
+      "copy": "Copy address"
+    },
+    "telegram": {
+      "eyebrow": "Messenger",
+      "title": "Telegram",
+      "note": "For quick questions and arranging a call.",
+      "action": "Open Telegram",
+      "copy": "Copy handle"
+    },
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "resume": "Open the resume",
+    "newTab": "(opens in a new tab)"
   }
 }

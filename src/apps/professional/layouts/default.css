@@ -194,3 +194,22 @@
     padding-inline: var(--dq-space-4);
   }
 }
+
+/* Printing a page (the resume above all) keeps only its content. */
+@media print {
+  .shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .shell__skip,
+  .shell__rail,
+  .shell__footer {
+    display: none;
+  }
+
+  .shell__content {
+    max-width: none;
+    padding: 0;
+  }
+}

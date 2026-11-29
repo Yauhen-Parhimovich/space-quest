@@ -1,0 +1,17 @@
+/* Paper is light: switch the dark theme to system colors so print stays readable. */
+
+@media print {
+  :root {
+    --dq-color-text-base: CanvasText;
+    --dq-color-text-muted: CanvasText;
+    --dq-color-text-faint: GrayText;
+    --dq-color-accent-strong: CanvasText;
+    --dq-color-accent-base: CanvasText;
+    --dq-color-line-base: GrayText;
+    --dq-color-line-soft: GrayText;
+    --dq-color-surface-card: Canvas;
+    --dq-color-bg-base: Canvas;
+
+    color-scheme: light;
+  }
+}
