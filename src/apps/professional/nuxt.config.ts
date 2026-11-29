@@ -16,8 +16,14 @@ const strictCompilerOptions = {
   allowImportingTsExtensions: true,
 };
 
-/** Публичный origin сайта; продакшен-значение задаётся в окружении деплоя (шаг 3.9). */
-const siteUrl = process.env['NUXT_SITE_URL'] ?? 'http://localhost:3000';
+/**
+ * Публичный origin сайта: `NUXT_SITE_URL`, иначе продакшен-домен проекта Vercel
+ * (системная переменная сборки), иначе локальный адрес.
+ */
+const vercelHost = process.env['VERCEL_PROJECT_PRODUCTION_URL'];
+const siteUrl =
+  process.env['NUXT_SITE_URL'] ??
+  (vercelHost === undefined ? 'http://localhost:3000' : `https://${vercelHost}`);
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
