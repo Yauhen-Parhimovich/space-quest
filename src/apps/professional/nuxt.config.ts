@@ -40,6 +40,11 @@ export default defineNuxtConfig({
     public: {
       /** Точка входа приложения Universe; переопределяется `NUXT_PUBLIC_UNIVERSE_URL`. */
       universeUrl: '/universe/',
+      /**
+       * Показывать ли ссылки в Universe; пока она не готова — выключено.
+       * Включается `NUXT_PUBLIC_UNIVERSE_ENABLED=true` на этапе сборки.
+       */
+      universeEnabled: false,
       /** Абсолютный origin для карточек шеринга; простой конфиг не тянет рантайм site-config в entry. */
       siteUrl,
     },

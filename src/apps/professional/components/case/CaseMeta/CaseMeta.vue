@@ -10,7 +10,7 @@
           <dd>{{ row.value }}</dd>
         </div>
       </dl>
-      <template #footer>
+      <template v-if="missionUrl" #footer>
         <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
           <span aria-hidden="true">◉</span> {{ labels.missionCta }}
         </app-button>

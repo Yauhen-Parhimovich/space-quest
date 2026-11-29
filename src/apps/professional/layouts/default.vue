@@ -23,7 +23,7 @@
             <span class="shell__collapsible">{{ item.label }}</span>
           </nuxt-link>
         </template>
-        <template #footer>
+        <template v-if="universeEnabled" #footer>
           <app-button
             class="shell__universe"
             :href="universeUrl"
@@ -68,7 +68,7 @@ defineSlots<DefaultLayoutSlots>();
 
 const { t } = useI18n();
 const { currentSection, railItems, getLocalizedPath } = useShellNav();
-const { universeUrl } = useRuntimeConfig().public;
+const { universeUrl, universeEnabled } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
 const year = new Date().getFullYear();

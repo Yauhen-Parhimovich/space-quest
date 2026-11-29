@@ -5,5 +5,6 @@ export type CaseExploreProps = {
   sector: Sector | undefined;
   /** Локализованный путь раздела лаборатории. */
   labsTo: string;
-  missionUrl: string;
+  /** Нет, пока Universe не готова. */
+  missionUrl: string | undefined;
 };

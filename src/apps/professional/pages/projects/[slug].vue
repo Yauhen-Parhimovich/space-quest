@@ -80,7 +80,7 @@ import {
 const { t } = useI18n();
 const route = useRoute();
 const { getLocalizedPath } = useShellNav();
-const { universeUrl } = useRuntimeConfig().public;
+const { universeUrl, universeEnabled } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
 const slug = computed(() => {
@@ -112,7 +112,10 @@ const relations = computed<CaseRelations>(() =>
     ? getCaseRelations(content.value, item.value)
     : { solutions: [], competencies: [], labs: [], sector: undefined },
 );
-const missionUrl = computed(() => getMissionUrl(universeUrl, item.value?.id ?? ''));
+/** Без готовой Universe ссылка на миссию не показывается. */
+const missionUrl = computed(() =>
+  universeEnabled && item.value ? getMissionUrl(universeUrl, item.value.id) : undefined,
+);
 const isBriefLayer = computed(() => layer.value === CaseLayer.BRIEF);
 const isEngineeringLayer = computed(() => layer.value === CaseLayer.ENGINEERING);
 const nextLayer = computed(() => getNextLayer(layer.value));

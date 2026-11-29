@@ -22,7 +22,12 @@
       >
         <span class="shell-topbar__glyph" aria-hidden="true">{{ action.glyph }}</span>
       </button-link>
-      <app-button :href="universeUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
+      <app-button
+        v-if="universeEnabled"
+        :href="universeUrl"
+        :variant="ButtonVariant.SECONDARY"
+        :size="ButtonSize.SM"
+      >
         <span aria-hidden="true">◉</span> {{ labels.universeShort }}
       </app-button>
     </div>
@@ -42,7 +47,7 @@ import { LocaleSwitch } from '../LocaleSwitch';
 /** Липкая верхняя панель: хлебные крошки, язык, ссылки на резюме / контакты и CTA Universe. */
 const { t } = useI18n();
 const { currentSection, getLocalizedPath } = useShellNav();
-const { universeUrl } = useRuntimeConfig().public;
+const { universeUrl, universeEnabled } = useRuntimeConfig().public;
 
 const labels = computed(() => ({
   mode: t('site.mode'),

@@ -41,10 +41,9 @@ test.describe('professional case study', () => {
       'aria-selected',
       'true',
     );
-    await expect(main.getByRole('link', { name: /Открыть как миссию/u }).first()).toHaveAttribute(
-      'href',
-      '/universe/mission/G-02',
-    );
+    // Universe ещё не готова: ссылки на миссию выключены флагом `universeEnabled`.
+    await expect(page.getByRole('link', { name: /Открыть как миссию/u })).toHaveCount(0);
+    await expect(page.locator('a[href*="/universe"]')).toHaveCount(0);
   });
 
   test('says honestly when a case has no approved sandbox', async ({ page }) => {

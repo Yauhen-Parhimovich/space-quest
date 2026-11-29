@@ -31,7 +31,7 @@
         <h3 class="dq-title">{{ sector.name }}</h3>
         <p class="case-explore__topic">{{ sector.topic }}</p>
         <p class="case-explore__muted dq-body-sm">{{ sector.summary }}</p>
-        <div>
+        <div v-if="missionUrl">
           <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY">
             <span aria-hidden="true">◉</span> {{ labels.missionCta }}
           </app-button>

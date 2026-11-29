@@ -11,7 +11,6 @@ test.describe('professional home', () => {
       'Сложность — моя рабочая среда',
       'Подтверждено годами практики',
       'От задач до технической ответственности',
-      'Узнай мой опыт через целую вселенную',
     ];
     await Promise.all(
       titles.map((title) =>
@@ -26,6 +25,15 @@ test.describe('professional home', () => {
       'href',
       '/experience',
     );
+  });
+
+  test('hides the universe portal until the universe is ready', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('heading', { name: 'Узнай мой опыт через целую вселенную' }),
+    ).toHaveCount(0);
+    await expect(page.locator('a[href*="/universe"]')).toHaveCount(0);
   });
 
   test('featured cases come from content in editorial order', async ({ page }) => {
