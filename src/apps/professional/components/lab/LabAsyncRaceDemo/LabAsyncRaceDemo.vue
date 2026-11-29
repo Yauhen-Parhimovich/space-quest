@@ -17,16 +17,17 @@
 
 <script setup lang="ts">
 import { useLabLabels, useRouteHashModel } from '~/composables';
-import {
-  ASYNC_RACE_PRESENTATION,
-  ASYNC_RACE_PREVIEW_LABELS,
-  ASYNC_RACE_TEXTS,
-  LAB_WORKSPACE_TABS,
-} from '~/model';
+import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { AsyncRacePreview, createAsyncRaceExperiment } from '@modules/async-race';
 import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+
+import {
+  ASYNC_RACE_PRESENTATION,
+  ASYNC_RACE_PREVIEW_LABELS,
+  ASYNC_RACE_TEXTS,
+} from './LabAsyncRaceDemo.constants.ts';
 
 /**
  * Песочница Async Race (KB L02). Тексты фиксируются при создании сессии, поэтому страница

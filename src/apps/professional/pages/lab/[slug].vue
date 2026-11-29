@@ -64,6 +64,10 @@ const demoComponents: Readonly<Record<LabDemo, Component>> = {
     const { LabAsyncRaceDemo } = await import('~/components/lab/LabAsyncRaceDemo');
     return LabAsyncRaceDemo;
   }),
+  [LabDemo.MAPPER]: defineAsyncComponent(async () => {
+    const { LabMapperDemo } = await import('~/components/lab/LabMapperDemo');
+    return LabMapperDemo;
+  }),
 };
 
 const { t, locale } = useI18n();

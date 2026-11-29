@@ -17,16 +17,17 @@
 
 <script setup lang="ts">
 import { useLabLabels, useRouteHashModel } from '~/composables';
-import {
-  API_ADAPTER_PRESENTATION,
-  API_ADAPTER_PREVIEW_LABELS,
-  API_ADAPTER_TEXTS,
-  LAB_WORKSPACE_TABS,
-} from '~/model';
+import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { ApiAdapterPreview, createApiAdapterExperiment } from '@modules/api-adapter';
 import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+
+import {
+  API_ADAPTER_PRESENTATION,
+  API_ADAPTER_PREVIEW_LABELS,
+  API_ADAPTER_TEXTS,
+} from './LabApiAdapterDemo.constants.ts';
 
 /**
  * Песочница API Adapter Studio. Тексты фиксируются при создании сессии, поэтому страница

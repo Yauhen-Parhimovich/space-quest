@@ -20,7 +20,7 @@ const cases = [
 const labs = [
   createLabExperiment({ id: 'L01', slug: 'contract-drift', title: 'Contract Drift' }),
   createLabExperiment({ id: 'L04', slug: 'api-independence' }),
-  createLabExperiment({ id: 'L03', slug: 'mapper-round-trip' }),
+  createLabExperiment({ id: 'L05', slug: 'temporal-identity' }),
 ];
 
 describe('getLabPath', () => {
@@ -37,7 +37,7 @@ describe('buildLabEntries', () => {
       ['G-02', LabEntryStatus.DEMO],
       ['G-01', LabEntryStatus.DEMO],
       ['L01', LabEntryStatus.DEMO],
-      ['L03', LabEntryStatus.PLANNED],
+      ['L05', LabEntryStatus.PLANNED],
     ]);
   });
 
@@ -56,7 +56,7 @@ describe('buildLabEntries', () => {
   });
 
   it('skips a sandbox whose source is missing', () => {
-    expect(buildLabEntries([], labs.slice(1)).map(({ id }) => id)).toEqual(['L04', 'L03']);
+    expect(buildLabEntries([], labs.slice(1)).map(({ id }) => id)).toEqual(['L04', 'L05']);
   });
 });
 
@@ -93,7 +93,7 @@ describe('filterLabEntries', () => {
 
   it('keeps only entries with the selected status', () => {
     expect(filterLabEntries(entries, { filter: LabFilter.PLANNED }).map(({ id }) => id)).toEqual([
-      'L03',
+      'L05',
     ]);
   });
 });

@@ -20,5 +20,6 @@ export const LabDemo = {
   PLAN_FORM: 'plan-form',
   CONTRACT_DRIFT: 'contract-drift',
   ASYNC_RACE: 'async-race',
+  MAPPER: 'mapper-round-trip',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

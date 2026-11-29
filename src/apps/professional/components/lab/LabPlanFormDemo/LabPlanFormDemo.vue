@@ -17,16 +17,17 @@
 
 <script setup lang="ts">
 import { useLabLabels, useRouteHashModel } from '~/composables';
-import {
-  LAB_WORKSPACE_TABS,
-  PLAN_FORM_PRESENTATION,
-  PLAN_FORM_PREVIEW_LABELS,
-  PLAN_FORM_TEXTS,
-} from '~/model';
+import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { createPlanFormExperiment, PlanFormPreview } from '@modules/dynamic-form';
 import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+
+import {
+  PLAN_FORM_PRESENTATION,
+  PLAN_FORM_PREVIEW_LABELS,
+  PLAN_FORM_TEXTS,
+} from './LabPlanFormDemo.constants.ts';
 
 /**
  * Песочница Dynamic Form Engine. Тексты фиксируются при создании сессии, поэтому страница

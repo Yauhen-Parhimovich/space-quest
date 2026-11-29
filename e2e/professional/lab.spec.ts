@@ -11,8 +11,8 @@ test.describe('professional lab', () => {
     await catalogue.getByRole('button', { name: 'Песочницы' }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(4);
-    await expect(catalogue.getByText('4 записи')).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(5);
+    await expect(catalogue.getByText('5 записей')).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -72,11 +72,26 @@ test.describe('professional lab', () => {
     await expect(main.getByRole('cell', { name: 'отменён' })).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
+  test('catches a naive mapper with a fixture, not with a round-trip', async ({ page }) => {
     await page.goto('/lab/mapper-round-trip');
     const main = page.getByRole('main');
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Mapper Round-trip Testing');
+    // Прямой заход: выбор до гидрации теряется, поэтому повторяем, пока песочница не ответит.
+    await expect(async () => {
+      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('yen');
+      await expect(main.getByText('Тесты падают')).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    await main.getByRole('checkbox', { name: 'Наивный маппер' }).uncheck();
+    await expect(main.getByText('Тесты проходят')).toBeVisible();
+  });
+
+  test('marks a planned experiment honestly', async ({ page }) => {
+    await page.goto('/lab/url-state');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('URL State Explorer');
     await expect(main.getByText('Эксперимент запланирован')).toBeVisible();
   });
 });

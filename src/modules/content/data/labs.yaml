@@ -29,7 +29,8 @@
     en: Pure mappers without a global store, fixtures and normalization tests with Vitest.
   track: engineering
   competencyIds: [data-modeling, testing]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Vue + Vitest, чистый маппер и проверки round-trip, данные синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L04
   slug: url-state
   title: { ru: URL State Explorer, en: URL State Explorer }

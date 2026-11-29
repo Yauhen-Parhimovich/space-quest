@@ -2,7 +2,7 @@ import type { AsyncRacePreviewLabels, AsyncRaceTexts } from '@modules/async-race
 import type { Locale } from '@modules/content';
 import type { ExperimentPresentation } from '@modules/lab';
 
-/** Тексты песочницы Async Race; типизированы контрактом модуля, как в `labContractDrift`. */
+/** Тексты песочницы Async Race; типизированы контрактом модуля. */
 export const ASYNC_RACE_TEXTS: Readonly<Record<Locale, AsyncRaceTexts>> = {
   ru: {
     fields: {

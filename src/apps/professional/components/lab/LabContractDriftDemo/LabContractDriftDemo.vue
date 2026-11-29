@@ -17,16 +17,17 @@
 
 <script setup lang="ts">
 import { useLabLabels, useRouteHashModel } from '~/composables';
-import {
-  CONTRACT_DRIFT_PRESENTATION,
-  CONTRACT_DRIFT_PREVIEW_LABELS,
-  CONTRACT_DRIFT_TEXTS,
-  LAB_WORKSPACE_TABS,
-} from '~/model';
+import { LAB_WORKSPACE_TABS } from '~/model';
 import { computed } from 'vue';
 
 import { ContractDriftPreview, createContractDriftExperiment } from '@modules/contract-drift';
 import { LabWorkspace, useExperiment, WorkspaceTab } from '@modules/lab';
+
+import {
+  CONTRACT_DRIFT_PRESENTATION,
+  CONTRACT_DRIFT_PREVIEW_LABELS,
+  CONTRACT_DRIFT_TEXTS,
+} from './LabContractDriftDemo.constants.ts';
 
 /**
  * Песочница Contract Drift (KB L01). Тексты фиксируются при создании сессии, поэтому страница

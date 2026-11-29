@@ -2,7 +2,7 @@ import type { Locale } from '@modules/content';
 import type { ContractDriftPreviewLabels, ContractDriftTexts } from '@modules/contract-drift';
 import type { ExperimentPresentation } from '@modules/lab';
 
-/** Тексты песочницы Contract Drift; типизированы контрактом модуля, как в `labApiAdapter`. */
+/** Тексты песочницы Contract Drift; типизированы контрактом модуля. */
 export const CONTRACT_DRIFT_TEXTS: Readonly<Record<Locale, ContractDriftTexts>> = {
   ru: {
     fields: {

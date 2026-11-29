@@ -18,6 +18,7 @@ const routes = [
   '/lab/api-independence#code',
   '/lab/contract-drift',
   '/lab/async-race',
+  '/lab/mapper-round-trip',
   '/about',
   '/resume',
   '/contact',

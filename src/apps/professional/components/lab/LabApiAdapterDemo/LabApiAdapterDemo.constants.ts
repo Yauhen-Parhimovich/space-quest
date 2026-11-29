@@ -2,7 +2,7 @@ import type { ApiAdapterPreviewLabels, ApiAdapterTexts } from '@modules/api-adap
 import type { Locale } from '@modules/content';
 import type { ExperimentPresentation } from '@modules/lab';
 
-/** Тексты песочницы API Adapter Studio; типизированы контрактом модуля, как в `labPlanForm`. */
+/** Тексты песочницы API Adapter Studio; типизированы контрактом модуля. */
 export const API_ADAPTER_TEXTS: Readonly<Record<Locale, ApiAdapterTexts>> = {
   ru: {
     fields: {
