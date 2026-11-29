@@ -1,0 +1,24 @@
+import type { RouteRecordRaw } from 'vue-router';
+
+import { PLANNED_ROUTES, RouteName } from '../model';
+import {
+  GalaxyScreen,
+  MissionScreen,
+  NotFoundScreen,
+  PlannedScreen,
+  SectorScreen,
+} from '../screens';
+
+/** Маршруты IA §3. Экраны маленькие, поэтому без ленивой загрузки до появления рендерера. */
+export const routes: RouteRecordRaw[] = [
+  { path: '/', name: RouteName.GALAXY, component: GalaxyScreen },
+  { path: '/sector/:id', name: RouteName.SECTOR, component: SectorScreen, props: true },
+  { path: '/mission/:id', name: RouteName.MISSION, component: MissionScreen, props: true },
+  ...PLANNED_ROUTES.map(({ name, path }) => ({
+    path,
+    name,
+    component: PlannedScreen,
+    props: { screen: name },
+  })),
+  { path: '/:pathMatch(.*)*', name: RouteName.NOT_FOUND, component: NotFoundScreen },
+];

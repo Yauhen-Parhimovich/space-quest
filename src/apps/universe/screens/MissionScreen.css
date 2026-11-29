@@ -1,0 +1,4 @@
+.mission-screen {
+  display: grid;
+  gap: var(--dq-space-8);
+}

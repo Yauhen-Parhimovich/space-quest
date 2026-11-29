@@ -4,8 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 const isCI = process.env['CI'] === 'true';
 
 const apps = [
-  { name: 'professional', port: 3000 },
-  { name: 'universe', port: 4173 },
+  { name: 'professional', port: 3000, path: '/' },
+  // Universe собирается с base `/universe/`.
+  { name: 'universe', port: 4173, path: '/universe/' },
 ] as const;
 
 export default defineConfig({
@@ -15,14 +16,14 @@ export default defineConfig({
   use: {
     trace: 'on-first-retry',
   },
-  projects: apps.map(({ name, port }) => ({
+  projects: apps.map(({ name, port, path }) => ({
     name,
     testDir: `e2e/${name}`,
-    use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}` },
+    use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}${path}` },
   })),
-  webServer: apps.map(({ name, port }) => ({
+  webServer: apps.map(({ name, port, path }) => ({
     command: `npm run preview:${name}`,
-    url: `http://localhost:${port}`,
+    url: `http://localhost:${port}${path}`,
     reuseExistingServer: !isCI,
   })),
 });

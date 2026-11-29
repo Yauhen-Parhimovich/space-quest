@@ -1,0 +1,9 @@
+.sector-screen {
+  display: grid;
+  gap: var(--dq-space-8);
+}
+
+.sector-screen__note {
+  max-width: 760px;
+  color: var(--dq-color-text-muted);
+}

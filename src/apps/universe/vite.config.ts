@@ -6,6 +6,8 @@ import { alias } from '../../../aliases.ts';
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  // Universe деплоится рядом с Professional, в `/universe/`.
+  base: '/universe/',
   plugins: [vue()],
   resolve: { alias },
   build: {

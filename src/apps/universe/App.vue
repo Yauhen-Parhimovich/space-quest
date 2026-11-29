@@ -1,11 +1,9 @@
 <template>
-  <main class="app">
-    <h1 class="app__title dq-heading-md">{{ title }}</h1>
-  </main>
+  <universe-shell>
+    <router-view />
+  </universe-shell>
 </template>
 
 <script setup lang="ts">
-const title = 'Dev Quest Universe';
+import { UniverseShell } from './components';
 </script>
-
-<style scoped src="./App.css" />

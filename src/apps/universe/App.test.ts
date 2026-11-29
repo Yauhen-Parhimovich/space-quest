@@ -1,12 +1,88 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { createMemoryHistory } from 'vue-router';
+
+import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+import type { Sector } from '@modules/content';
 
 import App from './App.vue';
+import { universeContextKey } from './composables';
+import { UNIVERSE_TEXTS } from './model';
+import { createUniverseRouter } from './router';
+
+// У игрового сектора нет раздела в Professional.
+const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+
+const content = createContentBundle({
+  caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' })],
+  sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
+});
+
+async function mountAt(path: string) {
+  const router = createUniverseRouter(createMemoryHistory());
+  await router.push(path);
+  const wrapper = mount(App, {
+    global: {
+      plugins: [router],
+      provide: {
+        [universeContextKey]: {
+          locale: 'ru',
+          content,
+          texts: UNIVERSE_TEXTS.ru,
+          professionalUrl: '/',
+        },
+      },
+    },
+  });
+  await flushPromises();
+  return wrapper;
+}
+
+function getProfessionalHrefs(wrapper: Awaited<ReturnType<typeof mountAt>>): string[] {
+  return wrapper
+    .findAll('a')
+    .filter((link) => link.text().includes('Professional'))
+    .map((link) => link.attributes('href') ?? '');
+}
 
 describe('App', () => {
-  it('renders the application title', () => {
-    const wrapper = mount(App);
+  it('lists sectors on the galaxy map', async () => {
+    const wrapper = await mountAt('/');
 
-    expect(wrapper.get('h1').text()).toBe('Dev Quest Universe');
+    expect(wrapper.get('h1').text()).toBe('Карта галактики');
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['FORGE', 'ECHO']);
   });
+
+  it('links a sector to its professional section', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Галактика');
+  });
+
+  it('links a mission to its case page by the case ID', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
+  });
+
+  it('shows a planned screen for routes without content yet', async () => {
+    const wrapper = await mountAt('/station/engineering');
+
+    expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99'])(
+    'falls back safely for %s',
+    async (path) => {
+      const wrapper = await mountAt(path);
+
+      expect(wrapper.get('h1').text()).toBe('Здесь пусто');
+      expect(wrapper.text()).toContain('К карте галактики');
+    },
+  );
 });

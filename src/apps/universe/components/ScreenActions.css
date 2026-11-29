@@ -1,0 +1,5 @@
+.screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+}

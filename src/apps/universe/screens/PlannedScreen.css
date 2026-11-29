@@ -1,0 +1,12 @@
+.planned-screen {
+  display: grid;
+  gap: var(--dq-space-8);
+}
+
+.planned-screen__status {
+  max-width: 760px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  color: var(--dq-color-text-muted);
+  border: 1px dashed var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
