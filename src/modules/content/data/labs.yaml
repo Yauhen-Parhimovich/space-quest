@@ -18,7 +18,9 @@
     en: Artificial delays and stale responses; a baseline compared with latest-wins and AbortController.
   track: engineering
   competencyIds: [async-concurrency]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Vue + AbortController, unit-тесты модуля (fake timers) и e2e,
+  # данные и задержки синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L03
   slug: mapper-round-trip
   title: { ru: Mapper Round-trip Testing, en: Mapper Round-trip Testing }

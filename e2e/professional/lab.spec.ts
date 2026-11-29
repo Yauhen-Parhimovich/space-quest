@@ -11,8 +11,8 @@ test.describe('professional lab', () => {
     await catalogue.getByRole('button', { name: 'Песочницы' }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(3);
-    await expect(catalogue.getByText('3 записи')).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(4);
+    await expect(catalogue.getByText('4 записи')).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -54,11 +54,29 @@ test.describe('professional lab', () => {
     await expect(main.getByText('недоступно')).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
+  test('shows a stale response and fixes it with a race strategy', async ({ page }) => {
     await page.goto('/lab/async-race');
     const main = page.getByRole('main');
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Async Race Lab');
+    // Прямой заход: выбор до гидрации теряется, поэтому повторяем, пока песочница не ответит.
+    await expect(async () => {
+      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('stale');
+      await expect(main.getByText('Устарело: результаты старого запроса')).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
+
+    await main.getByRole('combobox', { name: 'Стратегия' }).selectOption('abort');
+    await expect(main.getByText('Актуально: результаты соответствуют вводу')).toBeVisible();
+    await expect(main.getByRole('cell', { name: 'отменён' })).toBeVisible();
+  });
+
+  test('marks a planned experiment honestly', async ({ page }) => {
+    await page.goto('/lab/mapper-round-trip');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Mapper Round-trip Testing');
     await expect(main.getByText('Эксперимент запланирован')).toBeVisible();
   });
 });

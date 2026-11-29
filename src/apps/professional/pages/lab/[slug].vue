@@ -27,13 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ButtonLink,
-  LabApiAdapterDemo,
-  LabContractDriftDemo,
-  LabPlanFormDemo,
-  TextLink,
-} from '~/components';
+import { ButtonLink, TextLink } from '~/components';
 import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
 import {
   buildLabEntries,
@@ -44,16 +38,32 @@ import {
   LabEntryStatus,
   Section,
 } from '~/model';
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import type { Component } from 'vue';
 
 import { AppEmptyState, AppStatusBadge, ButtonSize, ButtonVariant } from '@shared/ui';
 
-/** Обвязка каждой реализованной песочницы. */
+/**
+ * Обвязка каждой реализованной песочницы. Загружается лениво: модули экспериментов и их тексты
+ * не должны попадать в начальный бандл остальных страниц.
+ */
 const demoComponents: Readonly<Record<LabDemo, Component>> = {
-  [LabDemo.PLAN_FORM]: LabPlanFormDemo,
-  [LabDemo.API_ADAPTER]: LabApiAdapterDemo,
-  [LabDemo.CONTRACT_DRIFT]: LabContractDriftDemo,
+  [LabDemo.PLAN_FORM]: defineAsyncComponent(async () => {
+    const { LabPlanFormDemo } = await import('~/components/lab/LabPlanFormDemo');
+    return LabPlanFormDemo;
+  }),
+  [LabDemo.API_ADAPTER]: defineAsyncComponent(async () => {
+    const { LabApiAdapterDemo } = await import('~/components/lab/LabApiAdapterDemo');
+    return LabApiAdapterDemo;
+  }),
+  [LabDemo.CONTRACT_DRIFT]: defineAsyncComponent(async () => {
+    const { LabContractDriftDemo } = await import('~/components/lab/LabContractDriftDemo');
+    return LabContractDriftDemo;
+  }),
+  [LabDemo.ASYNC_RACE]: defineAsyncComponent(async () => {
+    const { LabAsyncRaceDemo } = await import('~/components/lab/LabAsyncRaceDemo');
+    return LabAsyncRaceDemo;
+  }),
 };
 
 const { t, locale } = useI18n();

@@ -19,5 +19,6 @@ export const LabDemo = {
   API_ADAPTER: 'api-adapter',
   PLAN_FORM: 'plan-form',
   CONTRACT_DRIFT: 'contract-drift',
+  ASYNC_RACE: 'async-race',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

@@ -19,7 +19,7 @@ const cases = [
 ];
 const labs = [
   createLabExperiment({ id: 'L01', slug: 'contract-drift', title: 'Contract Drift' }),
-  createLabExperiment({ id: 'L02', slug: 'api-independence' }),
+  createLabExperiment({ id: 'L04', slug: 'api-independence' }),
   createLabExperiment({ id: 'L03', slug: 'mapper-round-trip' }),
 ];
 
@@ -56,7 +56,7 @@ describe('buildLabEntries', () => {
   });
 
   it('skips a sandbox whose source is missing', () => {
-    expect(buildLabEntries([], labs.slice(1)).map(({ id }) => id)).toEqual(['L02', 'L03']);
+    expect(buildLabEntries([], labs.slice(1)).map(({ id }) => id)).toEqual(['L04', 'L03']);
   });
 });
 

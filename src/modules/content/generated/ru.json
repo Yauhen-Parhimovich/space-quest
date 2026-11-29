@@ -1299,7 +1299,7 @@
         "async-concurrency"
       ],
       "publication": {
-        "status": "planned",
+        "status": "implemented-unverified",
         "demo": "synthetic"
       }
     },

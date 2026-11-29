@@ -24,6 +24,11 @@ export {
   API_ADAPTER_TEXTS,
 } from './labApiAdapter.constants.ts';
 export {
+  ASYNC_RACE_PRESENTATION,
+  ASYNC_RACE_PREVIEW_LABELS,
+  ASYNC_RACE_TEXTS,
+} from './labAsyncRace.constants.ts';
+export {
   CONTRACT_DRIFT_PRESENTATION,
   CONTRACT_DRIFT_PREVIEW_LABELS,
   CONTRACT_DRIFT_TEXTS,
