@@ -1,0 +1,36 @@
+/* Вспомогательная раскладка только для stories компонентов (не часть UI-кита). */
+
+.story {
+  display: grid;
+  gap: var(--dq-space-6);
+  max-width: 1100px;
+}
+
+.story__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+}
+
+.story__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--dq-space-4);
+}
+
+.story__frame {
+  display: flex;
+  height: 560px;
+  overflow: hidden;
+  border: 1px dashed var(--dq-color-line-base);
+}
+
+.story__frame-main {
+  flex: 1;
+  padding: var(--dq-space-6);
+}
+
+.story__tooltip-space {
+  padding-top: var(--dq-space-12);
+}

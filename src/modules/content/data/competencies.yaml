@@ -1,0 +1,214 @@
+# KB раздел E. Глубина честная, включая зоны роста (KB I.1: публикуется как есть).
+# Баллы самооценки (INT) внутренние и никогда не публикуются.
+- id: data-modeling
+  area: architecture
+  depth: core
+  label: { ru: Модели данных, en: Data modeling }
+  summary:
+    ru: Разделение транспортных DTO, доменных, form- и view-моделей с явным маппингом между ними.
+    en: Separating transport DTOs from domain, form and view models with explicit mapping between them.
+  publication: { status: approved-public, demo: none }
+- id: modularity
+  area: architecture
+  depth: core
+  label: { ru: Модульность, en: Modularity }
+  summary:
+    ru: Декомпозиция по сущностям и слоям, направления зависимостей, эволюция структуры действующих приложений.
+    en: Decomposition by entities and layers, dependency direction, evolving the structure of live applications.
+  publication: { status: approved-public, demo: none }
+- id: system-design
+  area: architecture
+  depth: working
+  label: { ru: Проектирование SPA, en: SPA design }
+  summary:
+    ru: Интеграция и жизненный цикл SPA внутри существующей платформы; проектирование самой платформы — не мой опыт.
+    en: Integrating SPAs and their lifecycle into an existing platform; designing the platform itself is not my experience.
+  publication: { status: approved-public, demo: none }
+- id: complex-rules
+  area: domain
+  depth: core
+  label: { ru: Сложные бизнес-правила, en: Complex business rules }
+  summary:
+    ru: Динамические конфигураторы, условные шаги и действия, межполевые и межстрочные инварианты.
+    en: Dynamic configurators, conditional steps and actions, cross-field and cross-row invariants.
+  publication: { status: approved-public, demo: none }
+- id: hierarchies-identity
+  area: domain
+  depth: working
+  label: { ru: Иерархии и идентичность записей, en: Hierarchies and record identity }
+  summary:
+    ru: Деревья выбора с ленивой загрузкой, календарные записи, дедупликация, семантика create и update.
+    en: Lazy-loaded selection trees, calendar records, deduplication, create vs update semantics.
+  publication: { status: approved-public, demo: none }
+- id: api-contracts
+  area: api
+  depth: core
+  label: { ru: API-контракты, en: API contracts }
+  summary:
+    ru: Типизированный транспорт, DTO и мапперы, единый результат запроса, поэтапная миграция версий контракта.
+    en: Typed transport, DTOs and mappers, a unified request result, staged migration of contract versions.
+  publication: { status: approved-public, demo: none }
+- id: async-concurrency
+  area: api
+  depth: growth
+  label: { ru: Асинхронная конкурентность, en: Async concurrency }
+  summary:
+    ru: Базовая асинхронная практика есть; гонки запросов, request-id и отмена — зона развития.
+    en: Solid async basics; request races, request IDs and cancellation are an area I am growing in.
+  publication: { status: approved-public, demo: none }
+- id: typescript
+  area: languages
+  depth: core
+  label: { ru: TypeScript, en: TypeScript }
+  summary:
+    ru: Generics, type guards, mapped и indexed types, exhaustive-проверки через never, строгий режим без any.
+    en: Generics, type guards, mapped and indexed types, exhaustive checks with never, strict mode without any.
+  publication: { status: approved-public, demo: none }
+- id: javascript
+  area: languages
+  depth: core
+  label: { ru: JavaScript, en: JavaScript }
+  summary:
+    ru: Преобразование данных, асинхронность, коллекции, DOM API в прикладных задачах.
+    en: Data transformation, async code, collections, DOM APIs in applied tasks.
+  publication: { status: approved-public, demo: none }
+- id: vue
+  area: frameworks
+  depth: core
+  label: { ru: Vue 3 / Vue 2, en: Vue 3 / Vue 2 }
+  summary:
+    ru: Composition API, defineModel, provide/inject, router guards, реактивность и миграция с Vue 2.
+    en: Composition API, defineModel, provide/inject, router guards, reactivity and migration from Vue 2.
+  publication: { status: approved-public, demo: none }
+- id: react
+  area: frameworks
+  depth: additional
+  label: { ru: React, en: React }
+  summary:
+    ru: Небольшой вклад в React-оболочку микрофронтенд-платформы и учебная практика.
+    en: A small contribution to the React shell of a microfrontend platform, plus self-study.
+  publication: { status: approved-public, demo: none }
+- id: angular-ionic-jquery
+  area: frameworks
+  depth: additional
+  label: { ru: 'Angular, Ionic, jQuery', en: 'Angular, Ionic, jQuery' }
+  summary:
+    ru: Задачи в ранних коммерческих проектах.
+    en: Tasks in early commercial projects.
+  publication: { status: approved-public, demo: none }
+- id: pinia-vuex
+  area: state
+  depth: core
+  label: { ru: Pinia / Vuex, en: Pinia / Vuex }
+  summary:
+    ru: Декомпозиция сторов, фабрики начального состояния, выбор между глобальным и локальным состоянием формы.
+    en: Store decomposition, initial-state factories, choosing between global and local form state.
+  publication: { status: approved-public, demo: none }
+- id: ui-components
+  area: ui
+  depth: working
+  label: { ru: UI-компоненты, en: UI components }
+  summary:
+    ru: Обёртки над UI-библиотекой, динамические поля, селекторы, таблицы и формы.
+    en: Wrappers over a UI library, dynamic fields, selectors, tables and forms.
+  publication: { status: approved-public, demo: none }
+- id: html-css
+  area: ui
+  depth: working
+  label: { ru: HTML / CSS / SCSS, en: HTML / CSS / SCSS }
+  summary:
+    ru: Адаптивная вёрстка, компонентные стили, работа с UI-библиотеками.
+    en: Responsive layout, component styles, working with UI libraries.
+  publication: { status: approved-public, demo: none }
+- id: web-components-file-api
+  area: browser
+  depth: working
+  label: { ru: Web Components и File API, en: Web Components and File API }
+  summary:
+    ru: Custom Elements, Shadow DOM, события; чтение и разбор файлов через FileReader и ArrayBuffer.
+    en: Custom Elements, Shadow DOM, events; reading and parsing files with FileReader and ArrayBuffer.
+  publication: { status: approved-public, demo: none }
+- id: vite-webpack
+  area: tooling
+  depth: working
+  label: { ru: Vite / Webpack, en: Vite / Webpack }
+  summary:
+    ru: Миграции с vue-cli и Webpack на Vite, обновления тулчейна; оптимизация бандла — не моя специализация.
+    en: Migrations from vue-cli and Webpack to Vite, toolchain upgrades; bundle optimization is not my specialty.
+  publication: { status: approved-public, demo: none }
+- id: legacy-modernization
+  area: modernization
+  depth: core
+  label: { ru: Модернизация legacy, en: Legacy modernization }
+  summary:
+    ru: Инкрементальная миграция, переписывание доменного слоя, поэтапные переключатели вместо одномоментной замены.
+    en: Incremental migration, rewriting the domain layer, staged toggles instead of a big-bang replacement.
+  publication: { status: approved-public, demo: none }
+- id: engineering-standards
+  area: dx
+  depth: working
+  label: { ru: Стандарты и общие решения, en: Standards and shared solutions }
+  summary:
+    ru: Линтинг, строгий TypeScript, конвенции, вклад в стартовый шаблон, переиспользуемые компоненты.
+    en: Linting, strict TypeScript, conventions, contributions to a starter template, reusable components.
+  publication: { status: approved-public, demo: none }
+- id: ownership
+  area: leadership
+  depth: core
+  label: { ru: Техническое владение, en: Technical ownership }
+  summary:
+    ru: Самостоятельно веду frontend нескольких продуктов — архитектура, планы, релизы, работа с долгом.
+    en: I own the frontend of several products end to end — architecture, planning, releases, tech debt.
+  publication: { status: approved-public, demo: none }
+- id: code-review-mentoring
+  area: leadership
+  depth: working
+  label: { ru: Ревью и наставничество, en: Code review and mentoring }
+  summary:
+    ru: Регулярное кросс-командное ревью, консультации и помощь в адаптации; без найма и прямого управления людьми.
+    en: Regular cross-team review, consulting and onboarding help; no hiring and no direct reports.
+  publication: { status: approved-public, demo: none }
+- id: git-release-qa
+  area: delivery
+  depth: working
+  label: { ru: 'Git, релизы, QA', en: 'Git, releases, QA' }
+  summary:
+    ru: Ветки и merge requests с обязательным approve, окружения DEV / RC / PROD, работа с ручным QA.
+    en: Branches and merge requests with mandatory approval, DEV / RC / PROD environments, working with manual QA.
+  publication: { status: approved-public, demo: none }
+- id: testing
+  area: quality
+  depth: growth
+  label: { ru: Автотесты, en: Automated testing }
+  summary:
+    ru: Коммерческого опыта автотестов почти нет; развиваю на Vitest и Playwright в собственных проектах.
+    en: Little commercial experience with automated tests; building it with Vitest and Playwright in my own projects.
+  publication: { status: approved-public, demo: none }
+- id: observability-performance-security
+  area: quality
+  depth: growth
+  label:
+    {
+      ru: 'Наблюдаемость, производительность, безопасность',
+      en: 'Observability, performance, security',
+    }
+  summary:
+    ru: Отдельные практики — debounce, ленивая загрузка, права маршрутов, runtime-диагностика контрактов; зрелого мониторинга нет.
+    en: Individual practices — debounce, lazy loading, route permissions, runtime contract diagnostics; no mature monitoring.
+  publication: { status: approved-public, demo: none }
+- id: backend-devops
+  area: backend
+  depth: growth
+  label: { ru: 'Backend, БД, CI/CD', en: 'Backend, databases, CI/CD' }
+  summary:
+    ru: Минимальный опыт; не позиционирую себя как full-stack или DevOps-инженера.
+    en: Minimal experience; I do not position myself as a full-stack or DevOps engineer.
+  publication: { status: approved-public, demo: none }
+- id: webgl-three
+  area: graphics
+  depth: growth
+  label: { ru: WebGL / Three.js, en: WebGL / Three.js }
+  summary:
+    ru: Подтверждённой экспертизы нет; в Dev Quest 3D-слой — отдельный заменяемый модуль с типизированным контрактом.
+    en: No proven expertise; in Dev Quest the 3D layer is a separate, replaceable module behind a typed contract.
+  publication: { status: approved-public, demo: none }

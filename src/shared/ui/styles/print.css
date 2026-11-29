@@ -1,0 +1,17 @@
+/* Бумага светлая: тёмная тема переключается на системные цвета, чтобы печать читалась. */
+
+@media print {
+  :root {
+    --dq-color-text-base: CanvasText;
+    --dq-color-text-muted: CanvasText;
+    --dq-color-text-faint: GrayText;
+    --dq-color-accent-strong: CanvasText;
+    --dq-color-accent-base: CanvasText;
+    --dq-color-line-base: GrayText;
+    --dq-color-line-soft: GrayText;
+    --dq-color-surface-card: Canvas;
+    --dq-color-bg-base: Canvas;
+
+    color-scheme: light;
+  }
+}

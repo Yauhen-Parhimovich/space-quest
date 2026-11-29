@@ -1,0 +1,41 @@
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vitest/config';
+
+import { alias } from './aliases.ts';
+
+export default defineConfig({
+  resolve: { alias },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: [
+            'src/{shared,modules}/**/*.test.ts',
+            'src/apps/professional/model/**/*.test.ts',
+          ],
+          exclude: ['src/shared/ui/**'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [vue()],
+        test: {
+          name: 'ui',
+          environment: 'happy-dom',
+          include: ['src/shared/ui/**/*.test.ts'],
+        },
+      },
+      'src/apps/universe/vite.config.ts',
+    ],
+    passWithNoTests: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      include: ['src/**/*.{ts,vue}'],
+      exclude: ['**/*.config.ts', '**/*.d.ts'],
+    },
+  },
+});

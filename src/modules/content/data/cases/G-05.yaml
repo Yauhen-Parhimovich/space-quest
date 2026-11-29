@@ -1,0 +1,43 @@
+id: G-05
+slug: shared-engineering
+kind: engineering
+label: { ru: Shared Engineering, en: Shared Engineering }
+title:
+  ru: Влияние через переиспользование и ревью
+  en: Impact through reuse and review
+summary:
+  ru: Инженерные решения, которые используются за пределами одного приложения.
+  en: Engineering solutions used beyond a single application.
+stack: [Vue 3, TypeScript, Web Components, single-spa]
+brief:
+  problem:
+    ru: Одни и те же задачи — даты, общие элементы интерфейса, интеграция в платформу — решались в разных приложениях по-разному.
+    en: The same problems — dates, shared UI elements, platform integration — were solved differently across applications.
+  decision:
+    ru: Выносить повторяющееся поведение в переиспользуемые компоненты, composables и модули, распространять конвенции через ревью и стартовый шаблон.
+    en: Extract repeated behaviour into reusable components, composables and modules, and spread conventions through review and a starter template.
+  outcome:
+    ru: Модули используются приложениями нескольких команд, часть решений вошла в общий стартовый шаблон; регулярное кросс-командное ревью.
+    en: The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review.
+engineering:
+  context:
+    ru: Первоначальная версия модуля дат, framework-agnostic Web Component на Custom Elements и Shadow DOM, переиспользуемые UI-обёртки и typed URL-фильтры. Это совместная работа — платформу и финальный API части пакетов развивали коллеги.
+    en: The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters. This is shared work — colleagues built the platform and the final API of some packages.
+  tradeoffs:
+    ru:
+      - Часть решений распространялась копированием, а не общим пакетом, — это приводит к расхождению версий.
+      - Стратегия выделения общей библиотеки — предложение для песочницы, а не реализованный факт.
+    en:
+      - Some solutions spread by copying rather than a shared package, which leads to version drift.
+      - A strategy for extracting a shared library is a sandbox proposal, not an implemented fact.
+  claims:
+    - statement:
+        ru: Модули используются приложениями нескольких команд.
+        en: The modules are used by applications of several teams.
+      status: approved-public
+explore: { labIds: [L04, L05, L06, L08], sectorId: helix }
+competencyIds:
+  [engineering-standards, web-components-file-api, code-review-mentoring, ui-components]
+solutionIds: [S11, S12, S13, S14, S15, S22, S23]
+related: []
+publication: { status: approved-public, demo: none }

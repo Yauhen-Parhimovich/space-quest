@@ -1,0 +1,23 @@
+.contact-channel {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.contact-channel__value {
+  font-size: clamp(var(--dq-font-size-lg), 3vw, var(--dq-font-size-xl));
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-accent-base);
+  overflow-wrap: anywhere;
+}
+
+.contact-channel__note {
+  color: var(--dq-color-text-muted);
+}
+
+.contact-channel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+  margin-top: var(--dq-space-2);
+}

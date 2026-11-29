@@ -1,0 +1,167 @@
+# KB раздел D, обобщено по KB I.1: без кода, бизнес-правил, названий продуктов и метрик раздела F.
+- id: S01
+  title: { ru: Модели данных и адаптация API, en: Data models and API adaptation }
+  summary:
+    ru: Request/Response DTO отделены от доменных, form- и view-моделей; именованные мапперы преобразуют вложенные структуры, перечисления, даты и флаги. Контракт может меняться, пока модель потребителя остаётся стабильной.
+    en: Request/response DTOs are kept apart from domain, form and view models; named mappers convert nested structures, enums, dates and flags. The contract can change while the consumer model stays stable.
+  competencyIds: [data-modeling, api-contracts, typescript]
+  publication: { status: approved-public, demo: none }
+- id: S02
+  title:
+    { ru: Параллельная разработка до готовности API, en: Building the UI before the API is ready }
+  summary:
+    ru: Модель интерфейса строится по бизнес-требованиям, транспорт подключается позже через адаптер. Не защищает от смысловых изменений требований.
+    en: The UI model follows business requirements and the transport is plugged in later through an adapter. It does not protect against changes in the meaning of requirements.
+  competencyIds: [data-modeling, api-contracts]
+  publication: { status: approved-public, demo: none }
+- id: S03
+  title: { ru: Единый результат HTTP-запроса, en: Unified HTTP result }
+  summary:
+    ru: 'Клиент не бросает исключений и возвращает { success, data, error }; ошибки и истёкшая авторизация обрабатываются централизованно. Смена HTTP-библиотеки не затронула точки вызова.'
+    en: 'The client never throws and returns { success, data, error }; errors and expired sessions are handled in one place. Swapping the HTTP library did not touch call sites.'
+  competencyIds: [api-contracts, typescript, system-design]
+  publication: { status: approved-public, demo: none }
+- id: S04
+  title: { ru: Строгий TypeScript, en: Strict TypeScript }
+  summary:
+    ru: Strict-режим, generics, mapped и indexed types, type guards, exhaustive-проверки через never, минимум приведений типов. Компилятор — инструмент безопасных изменений, но не замена runtime-проверкам.
+    en: Strict mode, generics, mapped and indexed types, type guards, exhaustive checks with never, minimal casting. The compiler is a tool for safe change, not a substitute for runtime checks.
+  competencyIds: [typescript]
+  publication: { status: approved-public, demo: none }
+- id: S05
+  title: { ru: Многошаговая форма, en: Multi-step form }
+  summary:
+    ru: Шаги со своими валидаторами, контроль переходов, условные шаги и подтверждение ухода; сценарии создания, редактирования, копирования и значений по умолчанию.
+    en: Steps with their own validators, guarded navigation, conditional steps and leave confirmation; create, edit, copy and default-value scenarios.
+  competencyIds: [complex-rules, vue, pinia-vuex]
+  publication: { status: approved-public, demo: none }
+- id: S06
+  title: { ru: Интерфейс на серверных метаданных, en: Server-driven UI }
+  summary:
+    ru: Backend описывает типы полей, правила, варианты и зависимые значения; типизированный рендерер отображает поддерживаемые типы. Новый тип поля по-прежнему требует расширить механизм.
+    en: The backend describes field types, rules, options and dependent values; a typed renderer displays the supported types. A new field type still requires extending the mechanism.
+  competencyIds: [ui-components, typescript, complex-rules]
+  publication: { status: approved-public, demo: none }
+- id: S07
+  title: { ru: Динамическая валидация и инварианты, en: Dynamic validation and invariants }
+  summary:
+    ru: Правила вычисляются из состояния формы; межполевые и межстрочные проверки — уникальность порогов, min ≤ max, сумма весов. Серверная валидация остаётся обязательной.
+    en: Rules are derived from form state; cross-field and cross-row checks — unique thresholds, min ≤ max, weight totals. Server-side validation remains mandatory.
+  competencyIds: [complex-rules, typescript]
+  publication: { status: approved-public, demo: none }
+- id: S08
+  title: { ru: Наложение настроек и семантика копирования, en: Overrides and copy semantics }
+  summary:
+    ru: Базовая конфигурация плюс разрешённые переопределения для сегментов, явная очистка полей при копировании и предпросмотр итогового результата.
+    en: A base configuration plus allowed per-segment overrides, explicit field clearing on copy and a preview of the effective result.
+  competencyIds: [complex-rules, data-modeling]
+  publication: { status: approved-public, demo: none }
+- id: S09
+  title: { ru: Локальное состояние формы, en: Local form state }
+  summary:
+    ru: Composables со State / Getters / Actions на экземпляр формы вместо глобального стора и фабрики начального состояния — меньше зависимости от ручного сброса.
+    en: Per-instance composables with State / Getters / Actions instead of a global store, plus initial-state factories — less reliance on manual resets.
+  competencyIds: [pinia-vuex, vue]
+  publication: { status: approved-public, demo: none }
+- id: S10
+  title: { ru: Иерархический селектор, en: Hierarchical selector }
+  summary:
+    ru: Ленивая загрузка многоуровневого дерева, сброс потомков, блокировка конфликтующих выборов и фильтрация. Переиспользуется в нескольких продуктах; защита от гонок запросов — следующий шаг.
+    en: Lazy loading of a multi-level tree, resetting descendants, blocking conflicting selections and filtering. Reused across several products; guarding against request races is the next step.
+  competencyIds: [hierarchies-identity, ui-components, async-concurrency]
+  publication: { status: approved-public, demo: none }
+- id: S11
+  title: { ru: URL как источник состояния списков, en: URL as list state }
+  summary:
+    ru: Типизированный разбор и сериализация параметров запроса; фильтры и пагинация сохраняются в ссылке, смена сортировки сбрасывает страницу.
+    en: Typed parsing and serialization of query parameters; filters and pagination survive in the link, changing the sort resets the page.
+  competencyIds: [system-design, typescript]
+  publication: { status: approved-public, demo: none }
+- id: S12
+  title: { ru: Модульность и стандартизация, en: Modularity and conventions }
+  summary:
+    ru: Модули по сущностям со слоями api / store / components / views, единые правила именования и декомпозиции, применяемые в нескольких приложениях.
+    en: Entity modules with api / store / components / views layers and shared naming and decomposition rules applied across several applications.
+  competencyIds: [modularity, engineering-standards]
+  publication: { status: approved-public, demo: none }
+- id: S13
+  title: { ru: Переиспользуемые UI-блоки, en: Reusable UI building blocks }
+  summary:
+    ru: Обёртки над UI-библиотекой, поиск с debounce, пагинация, денежные поля, модальные и навигационные composables. Часть перенесена между продуктами копированием — честный компромисс вместо общего пакета.
+    en: Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — an honest trade-off versus a shared package.
+  competencyIds: [ui-components, vue]
+  publication: { status: approved-public, demo: none }
+- id: S14
+  title: { ru: Общая инфраструктура, en: Shared infrastructure }
+  summary:
+    ru: Первоначальная версия модуля работы с датами и framework-agnostic Web Component; оба используются приложениями нескольких команд. Дальнейший API модуля дат развивал коллега.
+    en: The initial version of a date utility module and a framework-agnostic Web Component, both used by applications of several teams. A colleague later evolved the date module API.
+  competencyIds: [web-components-file-api, engineering-standards]
+  publication: { status: approved-public, demo: none }
+- id: S15
+  title: { ru: Микрофронтенды, en: Microfrontends }
+  summary:
+    ru: Интеграция своих приложений в микрофронтенд-платформу на single-spa — автономный и встроенный режимы, жизненный цикл, небольшой вклад в навигацию оболочки. Сама платформа — не моя разработка.
+    en: Integrating my applications into a single-spa microfrontend platform — standalone and embedded modes, lifecycle, a small contribution to shell navigation. The platform itself is not mine.
+  competencyIds: [system-design, react]
+  publication: { status: approved-public, demo: none }
+- id: S16
+  title:
+    {
+      ru: Инкрементальная миграция Vue 2 → Vue 3 и TypeScript,
+      en: Incremental Vue 2 → Vue 3 and TypeScript migration,
+    }
+  summary:
+    ru: Постраничная миграция крупного продукта, временное сосуществование Vuex и Pinia, затем удаление Vuex; новые возможности развивались параллельно.
+    en: A page-by-page migration of a large product, Vuex and Pinia coexisting for a while before Vuex was removed; features kept shipping in parallel.
+  competencyIds: [legacy-modernization, vue, typescript, pinia-vuex]
+  publication: { status: approved-public, demo: none }
+- id: S17
+  title: { ru: Переход сборки на Vite, en: Moving the build to Vite }
+  summary:
+    ru: Миграция двух приложений с vue-cli / Webpack на Vite с адаптацией к существующей микрофронтенд-платформе и последующими обновлениями тулчейна.
+    en: Migrating two applications from vue-cli / Webpack to Vite, adapting to the existing microfrontend platform, followed by toolchain upgrades.
+  competencyIds: [vite-webpack, legacy-modernization]
+  publication: { status: approved-public, demo: none }
+- id: S18
+  title: { ru: Поэтапная миграция контракта, en: Staged contract migration }
+  summary:
+    ru: Runtime-переключатель между двумя форматами payload позволил проверять новую версию контракта до окончательного перехода. Цена — условные ветки в мапперах до удаления старого формата.
+    en: A runtime toggle between two payload formats let the new contract version be tested before the final switch. The cost is conditional branches in mappers until the old format is removed.
+  competencyIds: [api-contracts, legacy-modernization]
+  publication: { status: approved-public, demo: none }
+- id: S19
+  title: { ru: Runtime-валидация схем, en: Runtime schema validation }
+  summary:
+    ru: Schema-first подход на Zod в одном из приложений — типы выводятся из схем, подробная диагностика в разработке и структурированный лог в продакшене. Неблокирующая проверка не гарантирует корректность данных.
+    en: A schema-first Zod approach in one application — types inferred from schemas, detailed diagnostics in development and a structured log in production. A non-blocking check does not guarantee correct data.
+  competencyIds: [api-contracts, typescript, observability-performance-security]
+  publication: { status: approved-public, demo: none }
+- id: S20
+  title: { ru: Идентичность записей, en: Record identity }
+  summary:
+    ru: Записи по датам переиспользуются при изменении периода, массовое копирование сохраняет идентификаторы — настройки и семантика обновления не теряются.
+    en: Date-based records are reused when the period changes and bulk copy keeps identifiers — settings and update semantics are preserved.
+  competencyIds: [hierarchies-identity, data-modeling]
+  publication: { status: approved-public, demo: none }
+- id: S21
+  title: { ru: Инструменты поддержки и импорта, en: Support and import tools }
+  summary:
+    ru: Диагностические экраны для поддержки и импорт файлов XLSX с валидацией перед массовыми операциями.
+    en: Diagnostic screens for support and XLSX file import with validation before bulk operations.
+  competencyIds: [web-components-file-api, javascript]
+  publication: { status: approved-public, demo: none }
+- id: S22
+  title: { ru: Техническое лидерство и качество, en: Technical leadership and quality }
+  summary:
+    ru: Обязательное ревью, линтинг без предупреждений, проверка типов, pre-commit, проектные правила и регулярное кросс-командное ревью. Автотестов и формальных ADR пока не хватает.
+    en: Mandatory review, warning-free linting, type checks, pre-commit hooks, project rules and regular cross-team review. Automated tests and formal ADRs are still missing.
+  competencyIds: [code-review-mentoring, engineering-standards, ownership]
+  publication: { status: approved-public, demo: none }
+- id: S23
+  title: { ru: Разработка с ИИ, en: AI-assisted engineering }
+  summary:
+    ru: Проектные правила для ИИ-ассистентов, локальное AI-ревью и Claude Code в работе; результат всегда проверяет человек. Скорость не измерялась.
+    en: Project rules for AI assistants, local AI review and Claude Code in daily work; a human always verifies the result. Speed-up has not been measured.
+  competencyIds: [engineering-standards]
+  publication: { status: approved-public, demo: none }

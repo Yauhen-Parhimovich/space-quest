@@ -1,0 +1,88 @@
+<template>
+  <dialog
+    ref="dialog"
+    class="app-dialog"
+    :aria-labelledby="titleId"
+    :aria-describedby="describedBy"
+    @close="handleClose"
+    @click="handleBackdropClick"
+  >
+    <div class="app-dialog__surface">
+      <header class="app-dialog__header">
+        <h2 :id="titleId" class="dq-title">{{ title }}</h2>
+        <app-button
+          :variant="ButtonVariant.QUIET"
+          :size="ButtonSize.SM"
+          icon-only
+          :aria-label="closeLabel"
+          @click="close"
+        >
+          <span aria-hidden="true">✕</span>
+        </app-button>
+      </header>
+      <p v-if="description" :id="descriptionId" class="dq-body-sm app-dialog__description">
+        {{ description }}
+      </p>
+      <div class="app-dialog__body"><slot /></div>
+      <footer v-if="slots.footer" class="app-dialog__footer"><slot name="footer" /></footer>
+    </div>
+  </dialog>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, useId, useTemplateRef, watch } from 'vue';
+
+import { ButtonSize, ButtonVariant } from '@shared/ui/model';
+
+import AppButton from '../AppButton/AppButton.vue';
+import type { AppDialogProps, AppDialogSlots } from './AppDialog.types.ts';
+
+/**
+ * Модальное окно на нативном `<dialog>`: focus trap, Esc, top layer и возврат фокуса дают
+ * браузер. Клик по подложке тоже закрывает его.
+ */
+const { title, description, closeLabel = 'Закрыть' } = defineProps<AppDialogProps>();
+
+const slots = defineSlots<AppDialogSlots>();
+
+const open = defineModel<boolean>('open', { default: false });
+
+const dialog = useTemplateRef<HTMLDialogElement>('dialog');
+const baseId = useId();
+const titleId = `${baseId}-title`;
+const descriptionId = `${baseId}-description`;
+
+const describedBy = computed(() => (description ? descriptionId : undefined));
+
+function syncDialog(isOpen: boolean): void {
+  const element = dialog.value;
+  if (!element || element.open === isOpen) {
+    return;
+  }
+  if (isOpen) {
+    element.showModal();
+  } else {
+    element.close();
+  }
+}
+
+function close(): void {
+  open.value = false;
+}
+
+function handleClose(): void {
+  open.value = false;
+}
+
+function handleBackdropClick(event: MouseEvent): void {
+  if (event.target === dialog.value) {
+    close();
+  }
+}
+
+watch(open, syncDialog);
+
+onMounted(() => syncDialog(open.value));
+</script>
+
+<style scoped src="./AppDialog.css" />

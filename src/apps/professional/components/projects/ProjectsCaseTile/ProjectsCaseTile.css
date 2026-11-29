@@ -1,0 +1,12 @@
+.projects-case-tile__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.projects-case-tile__title {
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.projects-case-tile__summary {
+  color: var(--dq-color-text-muted);
+}

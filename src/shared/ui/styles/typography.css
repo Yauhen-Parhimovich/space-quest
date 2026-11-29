@@ -1,0 +1,103 @@
+/*
+ * Типографская шкала. Элементы остаются семантическими (h1–h6, p); визуальный размер задают эти
+ * классы, поэтому заголовок секции может быть h2 на одной странице и h3 на другой без смены вида.
+ */
+
+.dq-display {
+  font-size: var(--dq-font-size-display);
+  font-weight: var(--dq-font-weight-heavy);
+  line-height: var(--dq-font-leading-none);
+  letter-spacing: var(--dq-font-tracking-tighter);
+}
+
+.dq-heading-lg {
+  font-size: var(--dq-font-size-heading-lg);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-none);
+  letter-spacing: var(--dq-font-tracking-tighter);
+}
+
+.dq-heading-md {
+  font-size: var(--dq-font-size-heading-md);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-tight);
+  letter-spacing: var(--dq-font-tracking-tight);
+}
+
+.dq-heading-sm {
+  font-size: var(--dq-font-size-heading-sm);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-tight);
+  letter-spacing: var(--dq-font-tracking-tight);
+}
+
+.dq-title {
+  font-size: var(--dq-font-size-xl);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: var(--dq-font-leading-tight);
+  letter-spacing: var(--dq-font-tracking-tight);
+}
+
+.dq-subtitle {
+  font-size: var(--dq-font-size-lg);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: var(--dq-font-leading-tight);
+}
+
+.dq-lead {
+  font-size: var(--dq-font-size-base);
+  line-height: var(--dq-font-leading-loose);
+  color: var(--dq-color-text-muted);
+}
+
+.dq-body {
+  font-size: var(--dq-font-size-base);
+  line-height: var(--dq-font-leading-relaxed);
+}
+
+.dq-body-sm {
+  font-size: var(--dq-font-size-md);
+  line-height: var(--dq-font-leading-relaxed);
+}
+
+.dq-caption {
+  font-size: var(--dq-font-size-xs);
+  line-height: var(--dq-font-leading-normal);
+  color: var(--dq-color-text-muted);
+}
+
+.dq-eyebrow {
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-normal);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: var(--dq-font-tracking-widest);
+}
+
+.dq-meta {
+  font-size: var(--dq-font-size-2xs);
+  line-height: var(--dq-font-leading-normal);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--dq-font-tracking-wider);
+}
+
+.dq-mono {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+  line-height: var(--dq-font-leading-relaxed);
+}
+
+/* Скрыто визуально, но озвучивается скринридерами (skip-ссылки, подписи icon-кнопок). */
+.dq-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}

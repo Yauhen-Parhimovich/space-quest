@@ -1,0 +1,59 @@
+/* Вспомогательная раскладка только для stories Foundations; приложения её не импортируют. */
+
+.foundation {
+  display: grid;
+  gap: var(--dq-space-8);
+  max-width: 1100px;
+}
+
+.foundation__group {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.foundation__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--dq-space-3);
+}
+
+.foundation__swatch {
+  overflow: hidden;
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+}
+
+.foundation__chip {
+  height: 72px;
+  border-bottom: 1px solid var(--dq-color-line-soft);
+}
+
+.foundation__label {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding: var(--dq-space-3);
+}
+
+.foundation__row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--dq-space-6);
+  align-items: baseline;
+  padding-block: var(--dq-space-4);
+  border-bottom: 1px solid var(--dq-color-line-soft);
+}
+
+.foundation__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-4);
+  align-items: center;
+}
+
+.foundation__control {
+  padding: var(--dq-space-3) var(--dq-space-4);
+  background: var(--dq-color-surface-raised);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-sm);
+}

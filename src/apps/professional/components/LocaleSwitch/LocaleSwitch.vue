@@ -1,0 +1,42 @@
+<template>
+  <nav class="locale-switch" :aria-label="labels.label">
+    <template v-for="item in items" :key="item.code">
+      <span v-if="item.hasDivider" class="locale-switch__divider" aria-hidden="true">/</span>
+      <nuxt-link
+        class="locale-switch__link"
+        :to="item.path"
+        :lang="item.code"
+        :hreflang="item.code"
+        :aria-current="item.ariaCurrent"
+      >
+        {{ item.shortName }}
+        <span class="dq-visually-hidden">({{ item.name }})</span>
+      </nuxt-link>
+    </template>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+
+/** Переключатель RU / EN с сохранением страницы; активная локаль помечена `aria-current`. */
+const { t, locale, locales } = useI18n();
+const switchLocalePath = useSwitchLocalePath();
+
+const labels = computed(() => ({
+  label: t('locale.label'),
+}));
+
+const items = computed(() =>
+  locales.value.map(({ code, name }, index) => ({
+    code,
+    name: name ?? code,
+    shortName: code.toUpperCase(),
+    path: switchLocalePath(code),
+    ariaCurrent: code === locale.value ? ('true' as const) : undefined,
+    hasDivider: index > 0,
+  })),
+);
+</script>
+
+<style scoped src="./LocaleSwitch.css" />

@@ -1,0 +1,29 @@
+# KB раздел H. Статус, ссылки и стек H.1–H.3 не подтверждены (KB J.1 №2) — публикуются как planned.
+- id: barry
+  title: { ru: BARRY, en: BARRY }
+  summary:
+    ru: Персональный инструмент обучения и развития, созданный с помощью ИИ.
+    en: A personal learning and growth tool built with AI assistance.
+  links: []
+  publication: { status: planned, demo: none }
+- id: client-booking
+  title: { ru: Client Booking, en: Client Booking }
+  summary:
+    ru: Сайт и онлайн-запись для частного мастера, созданные с помощью ИИ.
+    en: A website and online booking for an independent beauty professional, built with AI assistance.
+  links: []
+  publication: { status: planned, demo: none }
+- id: family-screen-time
+  title: { ru: Family Screen Time, en: Family Screen Time }
+  summary:
+    ru: Прототип приложения для управления экранным временем детей.
+    en: A prototype app for managing children's screen time.
+  links: []
+  publication: { status: planned, demo: none }
+- id: dev-quest
+  title: { ru: Dev Quest 2.0, en: Dev Quest 2.0 }
+  summary:
+    ru: Профессиональное портфолио и отдельная интерактивная sci-fi вселенная на общих типизированных данных.
+    en: A professional portfolio and a separate interactive sci-fi universe built on shared typed data.
+  links: []
+  publication: { status: planned, demo: none }

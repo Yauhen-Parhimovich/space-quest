@@ -1,0 +1,31 @@
+id: H-02
+slug: client-booking
+kind: independent
+label: { ru: Client Booking, en: Client Booking }
+title: { ru: Сайт и онлайн-запись для мастера, en: Website and online booking for a professional }
+summary:
+  ru: Цифровой сервис для реального частного специалиста — услуги, портфолио и запись клиентов.
+  en: A digital service for a real independent professional — services, portfolio and client booking.
+stack: []
+brief:
+  problem:
+    ru: Частному специалисту нужен был сайт с демонстрацией услуг и онлайн-записью.
+    en: An independent professional needed a website showcasing services with online booking.
+  decision:
+    ru: Спроектировать пользовательский путь от выбора услуги до записи и реализовать его с помощью ИИ.
+    en: Design the user journey from choosing a service to booking and build it with AI assistance.
+  outcome:
+    ru: Сервис в стадии доработки. Статус запуска и работающие функции будут описаны после проверки.
+    en: The service is being finished. Launch status and working features will be described after verification.
+engineering:
+  context:
+    ru: Постановка задачи, разработка с ИИ, итерации дизайна и продукта.
+    en: Problem framing, AI-assisted development, design and product iterations.
+  tradeoffs: []
+  claims: []
+explore: { labIds: [], sectorId: forge }
+competencyIds: []
+solutionIds: []
+projectId: client-booking
+related: []
+publication: { status: planned, demo: none }

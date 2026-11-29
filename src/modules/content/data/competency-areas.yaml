@@ -1,0 +1,17 @@
+# Направления компетенций, KB раздел E.
+- { id: architecture, label: { ru: Архитектура, en: Architecture } }
+- { id: domain, label: { ru: Доменная логика, en: Domain logic } }
+- { id: api, label: { ru: API и интеграция, en: API and integration } }
+- { id: languages, label: { ru: Языки, en: Languages } }
+- { id: frameworks, label: { ru: Фреймворки, en: Frameworks } }
+- { id: state, label: { ru: Управление состоянием, en: State management } }
+- { id: ui, label: { ru: Интерфейсы, en: User interfaces } }
+- { id: browser, label: { ru: Браузерные API, en: Browser APIs } }
+- { id: tooling, label: { ru: Сборка и инструменты, en: Build tooling } }
+- { id: modernization, label: { ru: Модернизация, en: Modernization } }
+- { id: dx, label: { ru: Инженерные стандарты, en: Engineering standards } }
+- { id: leadership, label: { ru: Лидерство, en: Leadership } }
+- { id: delivery, label: { ru: Поставка, en: Delivery } }
+- { id: quality, label: { ru: Качество, en: Quality } }
+- { id: backend, label: { ru: Backend и инфраструктура, en: Backend and infrastructure } }
+- { id: graphics, label: { ru: 3D и графика, en: 3D and graphics } }

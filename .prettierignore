@@ -1,0 +1,10 @@
+docs/
+package-lock.json
+**/dist/
+**/.output/
+**/.nuxt/
+**/coverage/
+**/playwright-report/
+**/test-results/
+src/modules/content/generated/
+src/shared/tokens/tokens.css

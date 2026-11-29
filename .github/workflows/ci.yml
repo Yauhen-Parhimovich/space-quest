@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop, master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  workflow:
+    name: Git workflow
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate branch name
+        run: node scripts/check-branch.ts
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+
+      - name: Only release/* and hotfix/* may target master
+        if: github.base_ref == 'master'
+        run: |
+          case "$HEAD_REF" in
+            release/*|hotfix/*) ;;
+            *) echo "::error::$HEAD_REF cannot be merged into master"; exit 1 ;;
+          esac
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+
+      # Коммиты из develop уже прошли линт в своих PR, поэтому release/* проверяет только свои.
+      - name: Lint commit messages
+        run: |
+          from="$BASE_SHA"
+          case "$HEAD_REF" in release/*) from="origin/develop" ;; esac
+          npx commitlint --from "$from" --to "$HEAD_SHA" --verbose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generated tokens are up to date
+        run: npm run tokens:check
+
+      - name: Generated content is up to date
+        run: npm run content:check
+
+      - name: Content is ready for release
+        if: github.base_ref == 'master' || github.ref == 'refs/heads/master'
+        run: npm run content:release
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unused code and dependencies
+        run: npm run knip
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Vitest
+        run: npm run test:coverage
+
+  e2e:
+    name: Build and E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Bundle size budget
+        run: npm run size:check
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npm run test:e2e
+
+      # Эмуляция мобильного (по умолчанию в Lighthouse), 3 прогона на страницу — раннер шумный;
+      # пороги — в lighthouserc.json.
+      - name: Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          # `.lighthouseci` — скрытая папка, без флага upload-artifact её пропускает.
+          include-hidden-files: true
+          path: |
+            playwright-report/
+            .lighthouseci/
+          retention-days: 7
+
+  visual:
+    name: Storybook visual tests
+    runs-on: ubuntu-latest
+    # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:visual:docker`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build Storybook
+        run: npm run build:storybook
+
+      - name: Playwright visual
+        run: npm run test:visual
+
+      # Недостающие бейзлайны пишутся рядом со спекой: скачать отсюда и закоммитить.
+      - name: Upload report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/
+            e2e/storybook/__screenshots__/
+          retention-days: 7

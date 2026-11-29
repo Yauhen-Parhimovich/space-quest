@@ -1,0 +1,4 @@
+.home-section {
+  display: grid;
+  gap: var(--dq-space-6);
+}

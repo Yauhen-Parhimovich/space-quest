@@ -1,0 +1,72 @@
+# KB раздел B. Самообучение до ноября 2021 не считается коммерческим опытом и не указывается.
+- id: mindtech-development
+  organization: Mindtech Development
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2022-12 }
+  summary:
+    ru: Формальная должность без градации, фактически — автономный технический владелец frontend продуктового направления. Внутренние системы для настройки кампаний, бонусов и наград, критичные для коммерческих процессов.
+    en: A formal title without grades, in practice the autonomous technical owner of a product area's frontend. Internal systems for configuring campaigns, bonuses and rewards that commercial processes depend on.
+  responsibilities:
+    ru:
+      - Самостоятельно веду frontend нескольких внутренних продуктов — back-office для настройки сложных кампаний и соревнований.
+      - Проектирую модели данных, многошаговые конфигураторы и интеграционные слои на Vue 3 и TypeScript.
+      - Модернизировал действующие продукты — Vue 2 → Vue 3 и TypeScript, переход на Pinia и Vite.
+      - Создавал переиспользуемые модули и компоненты, которыми пользуются приложения нескольких команд.
+      - Регулярно ревьюю код смежных команд, помогаю коллегам с архитектурой и стандартами.
+    en:
+      - I own the frontend of several internal products — back-office tools for configuring complex campaigns and competitions.
+      - I design data models, multi-step configurators and integration layers with Vue 3 and TypeScript.
+      - Modernized live products — Vue 2 → Vue 3 and TypeScript, moving to Pinia and Vite.
+      - Built reusable modules and components used by applications of several teams.
+      - Regularly review code of neighbouring teams and help colleagues with architecture and standards.
+  # KB A.3: полномочия в рамках фронтенда;
+  # итоговые продуктовые и управленческие решения — за руководством.
+  authority:
+    ru:
+      - Самостоятельно определяю архитектуру и реализацию в пределах frontend.
+      - Оцениваю задачи, планирую релизы и инициирую технические активности, включая работу с долгом.
+      - Ревьюю требования и макеты, согласую API, взаимодействую с QA.
+      - Объясняю архитектуру и стандарты коллегам, сопровождаю адаптацию новых разработчиков.
+      - Могу аргументированно предложить изменить сроки, требования, API или дизайн; окончательные продуктовые и управленческие решения принимает руководство.
+    en:
+      - I define the architecture and implementation within the frontend on my own.
+      - I estimate tasks, plan releases and start technical initiatives, including work on tech debt.
+      - I review requirements and designs, agree APIs and work with QA.
+      - I explain architecture and standards to colleagues and support onboarding of new developers.
+      - I can argue for changing deadlines, requirements, APIs or designs; final product and management decisions stay with leadership.
+  caseIds: [G-01, G-02, G-03, G-04, G-05, G-06]
+  publication: { status: approved-public, demo: none }
+- id: webcost
+  organization: Webcost
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2022-05, end: 2022-12 }
+  summary:
+    ru: Работа с существующими приложениями команды — мобильная отчётность на Ionic и legacy-интерфейс.
+    en: Work on the team's existing applications — mobile reporting with Ionic and a legacy interface.
+  responsibilities:
+    ru:
+      - Доработка формы отчётности в мобильном приложении на Ionic.
+      - Две страницы legacy-приложения на jQuery.
+    en:
+      - Extended a reporting form in an Ionic mobile app.
+      - Built two pages of a legacy jQuery application.
+  caseIds: []
+  publication: { status: approved-public, demo: none }
+- id: success-craft
+  organization: Success Craft
+  role: { ru: Frontend-разработчик, en: Frontend Developer }
+  period: { start: 2021-11, end: 2022-05 }
+  summary:
+    ru: Первые коммерческие задачи — быстрая адаптация к незнакомому стеку, работа с API и существующим кодом.
+    en: First commercial tasks — quick adaptation to an unfamiliar stack, work with APIs and existing code.
+  responsibilities:
+    ru:
+      - Первая работа с Ionic и Angular — экран входа с проверкой, базовая навигация, начало личного кабинета.
+      - Временно поддерживал существующий Vue-сервис — новая страница, обновление header и footer.
+      - Небольшой интерфейс с таблицей данных из API и модальным окном деталей.
+    en:
+      - First work with Ionic and Angular — a validated sign-in screen, basic navigation, the start of a user account area.
+      - Temporarily maintained an existing Vue service — a new page and an updated header and footer.
+      - A small interface with an API-backed data table and a details modal.
+  caseIds: []
+  publication: { status: approved-public, demo: none }

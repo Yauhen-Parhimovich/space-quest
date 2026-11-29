@@ -1,0 +1,121 @@
+.about-page {
+  display: grid;
+  gap: clamp(var(--dq-space-10), 6vw, var(--dq-space-16));
+}
+
+.about-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-6);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.about-page__intro {
+  display: grid;
+  gap: var(--dq-space-4);
+}
+
+.about-page__accent {
+  color: var(--dq-color-accent-strong);
+}
+
+.about-page__lead {
+  max-width: 60ch;
+  color: var(--dq-color-text-muted);
+}
+
+.about-page__muted {
+  color: var(--dq-color-text-muted);
+}
+
+.about-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+}
+
+.about-page__profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  gap: var(--dq-space-8);
+}
+
+.about-page__bio {
+  display: grid;
+  gap: var(--dq-space-3);
+  align-content: start;
+}
+
+.about-page__role {
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+}
+
+.about-page__facts {
+  display: grid;
+  gap: var(--dq-space-4);
+  align-content: start;
+}
+
+.about-page__fact {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding-bottom: var(--dq-space-3);
+  border-bottom: 1px solid var(--dq-color-line-soft);
+}
+
+.about-page__fact-value {
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.about-page__section {
+  display: grid;
+  gap: var(--dq-space-6);
+  align-content: start;
+}
+
+.about-page__principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--dq-space-4);
+}
+
+.about-page__principle {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: var(--dq-space-5);
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+}
+
+.about-page__index {
+  color: var(--dq-color-accent-base);
+}
+
+.about-page__list {
+  display: grid;
+  gap: var(--dq-space-3);
+  max-width: 75ch;
+  padding-left: var(--dq-space-5);
+  list-style: disc;
+}
+
+.about-page__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--dq-space-10);
+}
+
+.about-page__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+}
+
+@media (width <= 780px) {
+  .about-page__profile {
+    grid-template-columns: 1fr;
+  }
+}

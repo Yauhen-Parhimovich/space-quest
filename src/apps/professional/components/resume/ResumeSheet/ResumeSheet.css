@@ -1,0 +1,104 @@
+.resume-sheet {
+  display: grid;
+  gap: var(--dq-space-8);
+  max-width: 920px;
+  padding: clamp(var(--dq-space-6), 5vw, var(--dq-space-10));
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-xl);
+}
+
+.resume-sheet__head {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+
+.resume-sheet__name {
+  font-size: var(--dq-font-size-heading-md);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-tight);
+}
+
+.resume-sheet__role {
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+}
+
+.resume-sheet__contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2) var(--dq-space-5);
+}
+
+.resume-sheet__link {
+  color: inherit;
+}
+
+.resume-sheet__section {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.resume-sheet__title {
+  padding-bottom: var(--dq-space-2);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: var(--dq-font-tracking-wider);
+  border-bottom: 1px solid var(--dq-color-line-base);
+}
+
+.resume-sheet__term {
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.resume-sheet__role-block {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+
+.resume-sheet__role-block + .resume-sheet__role-block {
+  margin-top: var(--dq-space-4);
+}
+
+.resume-sheet__org {
+  font-size: var(--dq-font-size-md);
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.resume-sheet__muted,
+.resume-sheet__period {
+  font-weight: var(--dq-font-weight-regular);
+  color: var(--dq-color-text-muted);
+}
+
+.resume-sheet__period {
+  font-size: var(--dq-font-size-sm);
+}
+
+.resume-sheet__list {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding-left: var(--dq-space-5);
+  list-style: disc;
+}
+
+@media print {
+  .resume-sheet {
+    gap: var(--dq-space-5);
+    max-width: none;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .resume-sheet__role,
+  .resume-sheet__title {
+    color: inherit;
+  }
+
+  .resume-sheet__role-block {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,35 @@
+.expertise-page {
+  display: grid;
+  gap: clamp(var(--dq-space-10), 6vw, var(--dq-space-16));
+}
+
+.expertise-page__head {
+  display: grid;
+  gap: var(--dq-space-4);
+}
+
+.expertise-page__accent {
+  color: var(--dq-color-accent-strong);
+}
+
+.expertise-page__lead {
+  max-width: 60ch;
+  color: var(--dq-color-text-muted);
+}
+
+.expertise-page__section {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.expertise-page__layout {
+  display: grid;
+  gap: var(--dq-space-5);
+  align-items: start;
+}
+
+@media (width >= 1180px) {
+  .expertise-page__layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.8fr);
+  }
+}

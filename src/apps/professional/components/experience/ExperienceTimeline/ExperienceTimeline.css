@@ -1,0 +1,30 @@
+.experience-timeline {
+  display: grid;
+  gap: var(--dq-space-6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.experience-timeline__item {
+  position: relative;
+}
+
+@media (width >= 780px) {
+  .experience-timeline {
+    padding-left: var(--dq-space-8);
+    border-left: 2px solid var(--dq-color-line-base);
+  }
+
+  .experience-timeline__item::before {
+    position: absolute;
+    top: var(--dq-space-8);
+    left: calc(-1 * var(--dq-space-8) - 7px);
+    width: 12px;
+    height: 12px;
+    content: '';
+    background: var(--dq-color-surface-base);
+    border: 2px solid var(--dq-color-accent-strong);
+    border-radius: 50%;
+  }
+}

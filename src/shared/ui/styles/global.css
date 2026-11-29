@@ -1,0 +1,8 @@
+/* Единая точка входа глобальных стилей для всех приложений и Storybook. Порядок важен. */
+
+@import '@fontsource-variable/inter/wght.css';
+@import '@shared/tokens/tokens.css';
+@import './reset.css';
+@import './base.css';
+@import './typography.css';
+@import './print.css';

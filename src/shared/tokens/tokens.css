@@ -1,0 +1,111 @@
+/* Сгенерировано `npm run tokens:generate`. Не править вручную. */
+
+:root {
+  --dq-color-bg-base: #0d0e11;
+  --dq-color-bg-deep: #08090b;
+  --dq-color-surface-base: #17191d;
+  --dq-color-surface-card: #1c1e23;
+  --dq-color-surface-elevated: #1f2126;
+  --dq-color-surface-raised: #27292f;
+  --dq-color-line-base: #34363c;
+  --dq-color-line-soft: #292b31;
+  --dq-color-text-base: #f3f0e9;
+  --dq-color-text-muted: #a4a4a8;
+  --dq-color-text-faint: #73757b;
+  --dq-color-text-on-accent: #08090b;
+  --dq-color-accent-base: #d8b476;
+  --dq-color-accent-strong: #a67d48;
+  --dq-color-accent-soft: #f8e2ba;
+  --dq-color-status-success: #a9cfb5;
+  --dq-color-status-danger: #e4a5a2;
+  --dq-color-focus-ring: #f8e2ba;
+  --dq-font-family-sans: 'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif;
+  --dq-font-family-mono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  --dq-font-size-3xs: 9px;
+  --dq-font-size-2xs: 10px;
+  --dq-font-size-xs: 11px;
+  --dq-font-size-sm: 12px;
+  --dq-font-size-md: 13px;
+  --dq-font-size-base: 15px;
+  --dq-font-size-lg: 20px;
+  --dq-font-size-xl: 24px;
+  --dq-font-size-2xl: 31px;
+  --dq-font-size-3xl: 42px;
+  --dq-font-size-heading-sm: clamp(24px, 3vw, 40px);
+  --dq-font-size-heading-md: clamp(32px, 4vw, 56px);
+  --dq-font-size-heading-lg: clamp(45px, 5vw, 78px);
+  --dq-font-size-display: clamp(50px, 6.5vw, 104px);
+  --dq-font-weight-regular: 400;
+  --dq-font-weight-medium: 600;
+  --dq-font-weight-semibold: 650;
+  --dq-font-weight-bold: 750;
+  --dq-font-weight-heavy: 800;
+  --dq-font-leading-none: 1;
+  --dq-font-leading-tight: 1.08;
+  --dq-font-leading-normal: 1.5;
+  --dq-font-leading-relaxed: 1.7;
+  --dq-font-leading-loose: 1.8;
+  --dq-font-tracking-tighter: -0.05em;
+  --dq-font-tracking-tight: -0.04em;
+  --dq-font-tracking-normal: 0;
+  --dq-font-tracking-wide: 0.08em;
+  --dq-font-tracking-wider: 0.12em;
+  --dq-font-tracking-widest: 0.2em;
+  --dq-space-0: 0;
+  --dq-space-1: 4px;
+  --dq-space-2: 8px;
+  --dq-space-3: 12px;
+  --dq-space-4: 16px;
+  --dq-space-5: 20px;
+  --dq-space-6: 24px;
+  --dq-space-8: 32px;
+  --dq-space-10: 40px;
+  --dq-space-12: 48px;
+  --dq-space-16: 64px;
+  --dq-radius-xs: 6px;
+  --dq-radius-sm: 8px;
+  --dq-radius-md: 10px;
+  --dq-radius-lg: 12px;
+  --dq-radius-xl: 14px;
+  --dq-radius-2xl: 16px;
+  --dq-radius-pill: 999px;
+  --dq-radius-circle: 50%;
+  --dq-shadow-sm: 0 6px 15px #0005;
+  --dq-shadow-md: 0 9px 30px #9b6a2929;
+  --dq-shadow-lg: 0 22px 65px #00000061;
+  --dq-shadow-glow: 0 0 48px #ba8b353f;
+  --dq-motion-duration-instant: 0ms;
+  --dq-motion-duration-fast: 150ms;
+  --dq-motion-duration-base: 200ms;
+  --dq-motion-duration-slow: 300ms;
+  --dq-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dq-motion-easing-emphasized: cubic-bezier(0.3, 0, 0, 1.3);
+  --dq-motion-easing-linear: linear;
+  --dq-breakpoint-sm: 430px;
+  --dq-breakpoint-md: 780px;
+  --dq-breakpoint-lg: 1180px;
+  --dq-z-base: 0;
+  --dq-z-raised: 2;
+  --dq-z-sticky: 10;
+  --dq-z-nav: 20;
+  --dq-z-overlay: 30;
+  --dq-z-dialog: 40;
+  --dq-z-toast: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dq-motion-duration-fast: 0ms;
+    --dq-motion-duration-base: 0ms;
+    --dq-motion-duration-slow: 0ms;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --dq-color-line-base: #8a8c92;
+    --dq-color-line-soft: #5c5e64;
+    --dq-color-text-muted: #d4d4d8;
+    --dq-color-text-faint: #b0b2b8;
+  }
+}

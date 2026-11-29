@@ -1,36 +1,47 @@
-# Dependencies
+# Зависимости
 node_modules/
 
-# Build output
-dist/
+# Результат сборки
+dist
 .output/
 .nuxt/
 .nitro/
 .cache/
 *.tsbuildinfo
 
-# Test & coverage
+# Тесты и покрытие
 coverage/
 playwright-report/
 test-results/
 blob-report/
 
-# Lint caches
+# Кеши линтеров
 .eslintcache
 .stylelintcache
 
-# Env
+# Окружение
 .env
 .env.*
 !.env.example
 
-# Logs
+# Логи
 *.log
 npm-debug.log*
 
-# OS / IDE
+# ОС / IDE
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Storybook
+*storybook.log
+storybook-static/
+
+# Визуальные эталоны коммитятся только для Linux (CI / test:visual:docker)
+e2e/**/__screenshots__/**/*-darwin.png
+e2e/**/__screenshots__/**/*-win32.png
+
+# Lighthouse CI
+.lighthouseci/

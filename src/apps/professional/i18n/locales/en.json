@@ -1,0 +1,359 @@
+{
+  "site": {
+    "brandSub": "Engineering portfolio",
+    "mode": "Professional",
+    "skipLink": "Skip to content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "projects": "Projects",
+    "expertise": "Expertise",
+    "experience": "Experience",
+    "lab": "Lab",
+    "about": "About",
+    "resume": "Resume",
+    "contact": "Contact"
+  },
+  "actions": {
+    "label": "Quick actions",
+    "universe": "Enter the universe",
+    "universeShort": "Universe",
+    "toHome": "Back to home"
+  },
+  "locale": {
+    "label": "Site language"
+  },
+  "footer": {
+    "copyright": "© {year} {name}",
+    "links": "Footer links"
+  },
+  "placeholder": {
+    "title": "Section in progress",
+    "description": "This section is coming in one of the next releases."
+  },
+  "error": {
+    "notFoundEyebrow": "404 / Signal lost",
+    "notFoundTitle": "This page does not exist",
+    "notFoundDescription": "The link may be outdated. Head back to the portfolio — everything important is there.",
+    "genericEyebrow": "Error",
+    "genericTitle": "Something went wrong",
+    "genericDescription": "Try reloading the page or go back to the home page."
+  },
+  "home": {
+    "stack": "Vue 3 / TypeScript / Domain engineering",
+    "actions": {
+      "projects": "Explore projects",
+      "resume": "Resume"
+    },
+    "highlights": {
+      "label": "At a glance",
+      "yearsCaption": "years of commercial frontend development",
+      "stackValue": "Vue + TS",
+      "stackCaption": "core specialization",
+      "casesCaption": "engineering cases with decision breakdowns"
+    },
+    "featured": {
+      "eyebrow": "01 / Selected cases",
+      "title": "Work where architecture matters",
+      "more": "All projects"
+    },
+    "principles": {
+      "eyebrow": "02 / Engineering approach",
+      "title": "Complexity is my working environment",
+      "more": "Expertise map"
+    },
+    "expertise": {
+      "eyebrow": "03 / Core expertise",
+      "title": "Backed by years of practice",
+      "lead": "No percentages or stars — only areas with years of confirmed practice.",
+      "more": "All competencies"
+    },
+    "career": {
+      "eyebrow": "04 / Professional journey",
+      "title": "From tasks to technical ownership",
+      "more": "Open the timeline",
+      "present": "now"
+    },
+    "portal": {
+      "eyebrow": "A different way to explore",
+      "title": "Discover my experience through an entire universe",
+      "text": "Planets, missions, labs and secrets. An optional mode for those who want to dig deeper.",
+      "cta": "Enter Dev Quest Universe"
+    }
+  },
+  "projects": {
+    "eyebrow": "Work / Proof / Delivery",
+    "title": "Solutions.",
+    "titleAccent": "Not slogans.",
+    "lead": "Engineering approaches proven in commercial work, and personal projects with an honest status.",
+    "featured": {
+      "eyebrow": "01 / Featured",
+      "title": "Three stories to start with"
+    },
+    "catalogue": {
+      "eyebrow": "02 / All projects",
+      "title": "Case library",
+      "count": "No entries | {count} entry | {count} entries",
+      "note": "Commercial names, internal configuration and source code are not reproduced. Personal projects are built with AI assistance and their status is marked separately."
+    },
+    "filters": {
+      "label": "Project type",
+      "all": "All",
+      "engineering": "Engineering cases",
+      "independent": "Personal projects"
+    },
+    "search": {
+      "label": "Search projects",
+      "placeholder": "Search: API, forms, Vue…"
+    },
+    "empty": {
+      "title": "Nothing found",
+      "description": "Change the query or pick another project type.",
+      "reset": "Reset filters"
+    },
+    "legend": {
+      "eyebrow": "03 / Legend",
+      "title": "What the statuses mean"
+    },
+    "kind": {
+      "engineering": "Engineering case",
+      "independent": "Personal project"
+    },
+    "status": {
+      "approved-public": {
+        "label": "Confirmed",
+        "description": "Proven in commercial work and cleared for publication in a generalized form."
+      },
+      "implemented-unverified": {
+        "label": "Status pending",
+        "description": "Implementation is claimed, real-world use is not verified yet."
+      },
+      "planned": {
+        "label": "In progress",
+        "description": "Planned or under way — not a finished product."
+      },
+      "illustrative": {
+        "label": "Illustration",
+        "description": "A neutral synthetic demonstration of an approach, not a real system."
+      },
+      "verified-private": {
+        "label": "Private",
+        "description": "Confirmed, but not cleared for publication."
+      }
+    },
+    "demo": {
+      "demo": {
+        "label": "DEMO",
+        "description": "An interactive demonstration of the approach."
+      },
+      "synthetic": {
+        "label": "SYNTHETIC",
+        "description": "Synthetic data, not the original production system."
+      }
+    }
+  },
+  "case": {
+    "back": "All projects",
+    "eyebrow": "Case / {id}",
+    "layers": {
+      "label": "Case layers",
+      "brief": "01 · Brief",
+      "engineering": "02 · Engineering",
+      "explore": "03 · Explore",
+      "next": {
+        "engineering": "Understand the engineering decision",
+        "explore": "Go to the interactive layer"
+      }
+    },
+    "brief": {
+      "problem": "Problem",
+      "decision": "My approach",
+      "outcome": "Outcome"
+    },
+    "engineering": {
+      "context": "Context",
+      "solutions": "Engineering solutions",
+      "tradeoffs": "Trade-offs and limits",
+      "evidence": "Evidence",
+      "evidenceLead": "Every statement is marked with its verification status.",
+      "competencies": "Competencies",
+      "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
+    },
+    "explore": {
+      "labs": "Lab experiments",
+      "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
+      "labsCta": "Open the lab",
+      "emptyTitle": "No sandbox approved yet",
+      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation.",
+      "sector": "Universe sector",
+      "missionCta": "Open as a mission"
+    },
+    "meta": {
+      "title": "Case navigation",
+      "kind": "Type",
+      "status": "Status",
+      "demo": "Demo",
+      "sector": "Sector",
+      "demoNone": "None",
+      "notice": {
+        "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
+        "independent": "Implementation status and personal technical contribution still need verification."
+      }
+    }
+  },
+  "expertise": {
+    "eyebrow": "Knowledge / evidence / practice",
+    "title": "Engineering",
+    "titleAccent": "map.",
+    "lead": "No technology percentages. Links between directions, skills and the projects that prove them.",
+    "map": {
+      "title": "Directions map",
+      "label": "Competency directions",
+      "center": "Frontend engineering",
+      "hint": "Pick a direction: the panel shows its skills, depth of experience and supporting cases. Keyboard: arrows, Home and End."
+    },
+    "proof": {
+      "eyebrow": "Selected direction",
+      "skills": "Skills and depth",
+      "cases": "Supporting cases",
+      "noCases": "No public cases in this direction yet.",
+      "note": "Depth is based on confirmed experience; the map assigns no percentages or ranks."
+    },
+    "index": {
+      "eyebrow": "Competency index",
+      "title": "All directions as a list",
+      "lead": "The same map without interaction: every skill, its depth and cases."
+    },
+    "depth": {
+      "title": "Depth levels",
+      "level": {
+        "core": "Core",
+        "working": "Working",
+        "additional": "Additional",
+        "growth": "Growth"
+      },
+      "description": {
+        "core": "Years of confirmed practice.",
+        "working": "Practice in specific tasks.",
+        "additional": "Limited use.",
+        "growth": "A gap or not enough evidence yet."
+      }
+    }
+  },
+  "experience": {
+    "eyebrow": "Career / ownership / growth",
+    "title": "The path into",
+    "titleAccent": "engineering.",
+    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the cases that grew out of it.",
+    "resume": "Full resume",
+    "timeline": {
+      "eyebrow": "01 / Timeline",
+      "title": "Commercial experience"
+    },
+    "card": {
+      "current": "Current",
+      "past": "Past",
+      "present": "present",
+      "contribution": "Contribution",
+      "authority": "Scope of authority",
+      "cases": "Linked cases"
+    },
+    "duration": {
+      "years": "{count} year | {count} years",
+      "months": "{count} month | {count} months"
+    },
+    "note": "Before November 2021 — self-study: layout, JavaScript, practice projects. It is not counted as commercial experience."
+  },
+  "about": {
+    "eyebrow": "Profile / approach / context",
+    "title": "My approach",
+    "titleAccent": "to engineering.",
+    "lead": "I am drawn to products where complex domain logic calls for precise models, clear architecture and independent decisions.",
+    "contact": "Get in touch",
+    "resume": "Resume",
+    "profile": {
+      "eyebrow": "About me",
+      "facts": "Key focus"
+    },
+    "facts": [
+      {
+        "term": "Priority",
+        "value": "Domain engineering"
+      },
+      {
+        "term": "Approach",
+        "value": "Pragmatic architecture"
+      },
+      {
+        "term": "Communication",
+        "value": "Cross-team work"
+      }
+    ],
+    "principles": {
+      "eyebrow": "01 / Principles",
+      "title": "How I make decisions"
+    },
+    "collaboration": {
+      "eyebrow": "02 / Collaboration",
+      "title": "Where I help most",
+      "items": [
+        "Senior Frontend in complex business applications with Vue and TypeScript: data models, multi-step workflows, API integration.",
+        "Technical ownership of a product area's frontend — from architecture and estimates to releases and tech debt. Hands-on Tech Lead is a target role, not a formal title.",
+        "Working alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs, cross-team code review."
+      ]
+    },
+    "beyond": {
+      "eyebrow": "03 / Beyond the core",
+      "title": "Additional experience",
+      "lead": "Limited practice outside the main stack — without overstating depth."
+    },
+    "growth": {
+      "eyebrow": "04 / Growth",
+      "title": "What I am working on",
+      "lead": "Honest about gaps: little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of them.",
+      "map": "Full competency map"
+    }
+  },
+  "resume": {
+    "eyebrow": "Resume / professional profile",
+    "title": "Resume.",
+    "lead": "Built for a quick scan. Download the PDF or print the page — the print version drops the navigation.",
+    "download": "Download PDF",
+    "print": "Print",
+    "sheet": {
+      "label": "Resume",
+      "contacts": "Contacts",
+      "profile": "Profile",
+      "skills": "Skills",
+      "additional": "Additional experience",
+      "experience": "Experience",
+      "education": "Education and languages",
+      "present": "present"
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact / reach out",
+    "title": "Let's discuss",
+    "titleAccent": "your project.",
+    "lead": "Senior Frontend, complex products, technical architecture or independent interface development.",
+    "email": {
+      "eyebrow": "Email / direct",
+      "title": "Email",
+      "note": "The preferred channel for professional matters.",
+      "action": "Write an email",
+      "copy": "Copy address"
+    },
+    "telegram": {
+      "eyebrow": "Messenger",
+      "title": "Telegram",
+      "note": "For quick questions and arranging a call.",
+      "action": "Open Telegram",
+      "copy": "Copy handle"
+    },
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "resume": "Open the resume",
+    "newTab": "(opens in a new tab)"
+  }
+}

@@ -1,0 +1,44 @@
+id: G-03
+slug: metadata-driven-ui
+kind: engineering
+label: { ru: Metadata-driven UI, en: Metadata-driven UI }
+title: { ru: Расширяемая конфигурация полей, en: Extensible field configuration }
+summary:
+  ru: Интерфейс, который интерпретирует серверные метаданные вместо жёстко заданных форм.
+  en: An interface that interprets server metadata instead of hard-coded forms.
+stack: [Vue 3, TypeScript]
+brief:
+  problem:
+    ru: У разных интеграций разные параметры, типы и ограничения — отдельный компонент под каждую не масштабируется.
+    en: Each integration has its own parameters, types and constraints — a component per integration does not scale.
+  decision:
+    ru: Backend описывает поля, варианты, валидаторы и зависимые значения, frontend отображает поддерживаемые типы и применяет правила.
+    en: The backend describes fields, options, validators and dependent values; the frontend renders supported types and applies the rules.
+  outcome:
+    ru: Новые конфигурации подключаются без изменения UI, если укладываются в поддерживаемый набор типов.
+    en: New configurations plug in without UI changes as long as they fit the supported set of types.
+engineering:
+  context:
+    ru: Сырые перечисления API превращаются в доменные, типизированные аксессоры работают поверх defineModel, правила применяются по динамическим путям, варианты зависят от выбранных значений.
+    en: Raw API enums become domain enums, typed accessors sit on top of defineModel, rules apply on dynamic paths and options depend on selected values.
+  tradeoffs:
+    ru:
+      - Новый тип поля всё равно требует расширить сам механизм.
+      - Exhaustive-проверка на этапе компиляции не равна runtime-проверке неизвестных значений.
+      - Есть риск гонок запросов и зависимость мапперов от глобального состояния.
+      - Альтернативы — JSON Schema, FormKit, registry-driven renderer.
+    en:
+      - A new field type still requires extending the mechanism itself.
+      - Compile-time exhaustiveness is not the same as runtime checking of unknown values.
+      - There is a risk of request races and mappers depend on global state.
+      - Alternatives — JSON Schema, FormKit, a registry-driven renderer.
+  claims:
+    - statement:
+        ru: Конфигурационный механизм без индивидуального hardcode для поддерживаемых типов полей.
+        en: A configuration mechanism with no per-integration hard-coding for supported field types.
+      status: approved-public
+explore: { labIds: [L01, L02], sectorId: forge }
+competencyIds: [ui-components, typescript, complex-rules]
+solutionIds: [S04, S06, S07]
+related: []
+publication: { status: approved-public, demo: none }
