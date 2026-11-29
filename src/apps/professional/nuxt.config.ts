@@ -56,6 +56,9 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // Без автоопределения хостинга (на Vercel был бы `vercel-static` с выводом в `.vercel/output`):
+    // сборка всегда в `.output/public`, его и раздаёт `vercel.json`.
+    preset: 'static',
     // Universe — отдельная сборка, которая деплоится рядом с этой.
     prerender: { ignore: ['/universe'] },
   },
