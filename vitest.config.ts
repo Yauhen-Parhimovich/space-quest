@@ -9,6 +9,9 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // Модули зависят друг от друга только через публичный index, который тянет и .vue —
+        // плагин нужен для импорта, компоненты в unit-тестах не монтируются.
+        plugins: [vue()],
         test: {
           name: 'unit',
           environment: 'node',
