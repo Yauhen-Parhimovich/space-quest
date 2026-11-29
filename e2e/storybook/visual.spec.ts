@@ -36,11 +36,17 @@ for (const id of getStoryIds()) {
 
   test(`a11y ${id}`, async ({ page }) => {
     await openStory(page, id);
-    const { violations } = await new AxeBuilder({ page })
-      .include('#storybook-root')
-      .withTags(wcagTags)
-      .analyze();
-    expect(violations.map(({ id: rule, nodes }) => `${rule}: ${nodes.length}`)).toEqual([]);
+    // Addon-a11y Storybook сам запускает axe после рендера; если story дорисовывается
+    // асинхронно, наш запуск может столкнуться с ним («Axe is already running») — повторяем.
+    let rules: string[] = [];
+    await expect(async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(wcagTags)
+        .analyze();
+      rules = violations.map(({ id: rule, nodes }) => `${rule}: ${nodes.length}`);
+    }).toPass({ timeout: 10_000 });
+    expect(rules).toEqual([]);
   });
 }
 

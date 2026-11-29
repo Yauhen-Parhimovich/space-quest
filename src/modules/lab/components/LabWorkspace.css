@@ -1,0 +1,107 @@
+.lab-workspace {
+  display: grid;
+  gap: var(--dq-space-6);
+  min-width: 0;
+}
+
+.lab-workspace__task {
+  padding: var(--dq-space-5);
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.lab-workspace__task-head,
+.lab-workspace__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab-workspace__task-text {
+  margin-top: var(--dq-space-3);
+}
+
+.lab-workspace__toolbar {
+  align-items: end;
+}
+
+.lab-workspace__demo,
+.lab-workspace__sources,
+.lab-workspace__story {
+  display: grid;
+  gap: var(--dq-space-5);
+}
+
+.lab-workspace__fixture {
+  display: grid;
+  gap: var(--dq-space-2);
+  min-inline-size: min(100%, 16rem);
+}
+
+.lab-workspace__fixture-label,
+.lab-workspace__hint {
+  color: var(--dq-color-text-muted);
+}
+
+.lab-workspace__hint {
+  margin: calc(-1 * var(--dq-space-3)) 0 0;
+}
+
+.lab-workspace__select {
+  padding: var(--dq-space-3);
+  font: inherit;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-base);
+  background: var(--dq-color-surface-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-xs);
+}
+
+.lab-workspace__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--dq-space-5);
+}
+
+.lab-workspace__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab-workspace__panel {
+  min-width: 0;
+  padding: var(--dq-space-5);
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.lab-workspace__panel-title {
+  margin-bottom: var(--dq-space-3);
+}
+
+.lab-workspace__source {
+  display: grid;
+  gap: var(--dq-space-2);
+  margin: 0;
+  color: var(--dq-color-text-muted);
+}
+
+.lab-workspace__code {
+  padding: var(--dq-space-4);
+  margin: 0;
+  overflow: auto;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-base);
+  background: var(--dq-color-bg-deep);
+  border-radius: var(--dq-radius-xs);
+}
+
+@media (width <= 780px) {
+  .lab-workspace__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

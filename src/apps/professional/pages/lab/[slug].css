@@ -1,0 +1,29 @@
+.lab-entry-page {
+  display: grid;
+  gap: clamp(var(--dq-space-8), 5vw, var(--dq-space-12));
+}
+
+.lab-entry-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-4);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.lab-entry-page__intro {
+  display: grid;
+  gap: var(--dq-space-4);
+}
+
+.lab-entry-page__lead {
+  max-width: 60ch;
+  color: var(--dq-color-text-muted);
+}
+
+.lab-entry-page__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+}

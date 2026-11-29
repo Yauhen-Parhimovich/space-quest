@@ -3,6 +3,7 @@ import type { CaseStudy } from '@modules/content';
 
 import { CASE_FILTERS, CATALOGUE_QUERY } from './projects.constants.ts';
 import { CaseFilter } from './projects.enums.ts';
+import { getFirstString } from './shell.utils.ts';
 import type { CatalogueState } from './projects.types.ts';
 
 /** Кейсы с заданными ID в порядке `ids`; неизвестные ID пропускаются. */
@@ -17,12 +18,6 @@ export function countEngineeringCases(cases: readonly CaseStudy[]): number {
 
 function checkCaseFilter(value: unknown): value is CaseFilter {
   return CASE_FILTERS.some((filter) => filter === value);
-}
-
-/** Первая строка значения query маршрута (`?q=a&q=b` → `a`). */
-function getFirstString(value: unknown): string {
-  const first: unknown = Array.isArray(value) ? value[0] : value;
-  return typeof first === 'string' ? first : '';
 }
 
 /** Состояние каталога из query маршрута; неизвестные или пропущенные значения — по умолчанию. */

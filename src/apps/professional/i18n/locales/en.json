@@ -28,10 +28,6 @@
     "copyright": "© {year} {name}",
     "links": "Footer links"
   },
-  "placeholder": {
-    "title": "Section in progress",
-    "description": "This section is coming in one of the next releases."
-  },
   "error": {
     "notFoundEyebrow": "404 / Signal lost",
     "notFoundTitle": "This page does not exist",
@@ -264,6 +260,67 @@
       "months": "{count} month | {count} months"
     },
     "note": "Before November 2021 — self-study: layout, JavaScript, practice projects. It is not counted as commercial experience."
+  },
+  "lab": {
+    "eyebrow": "Lab",
+    "title": "Approaches",
+    "titleAccent": "you can try.",
+    "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves. Planned experiments are marked honestly.",
+    "catalogue": {
+      "eyebrow": "01 / Experiments",
+      "title": "Experiment catalogue",
+      "count": "No entries | {count} entry | {count} entries",
+      "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
+    },
+    "filters": {
+      "label": "Experiment status",
+      "all": "All",
+      "demo": "Sandboxes",
+      "planned": "Planned"
+    },
+    "status": {
+      "demo": "Sandbox",
+      "planned": "Planned"
+    },
+    "empty": {
+      "title": "Nothing found",
+      "description": "No experiments with this status yet.",
+      "reset": "Show all"
+    },
+    "entry": {
+      "eyebrow": "Lab / {id}",
+      "back": "All experiments",
+      "plannedTitle": "Experiment planned",
+      "plannedDescription": "The sandbox will appear once it is built; until then this is only a description of the approach.",
+      "case": "Read the case"
+    },
+    "workspace": {
+      "tabs": {
+        "demo": "Sandbox",
+        "code": "Code",
+        "story": "Story"
+      },
+      "tabList": "Experiment views",
+      "task": "Current task",
+      "synthetic": "DEMO / SYNTHETIC",
+      "fixture": "Preset",
+      "reset": "Reset",
+      "controls": "Controls",
+      "visual": "Visualization",
+      "inspector": "State inspector",
+      "valid": "Valid",
+      "invalid": "Invariant violated",
+      "dirty": "Edited",
+      "state": "State",
+      "issues": "Issues",
+      "log": "Action log",
+      "emptyLog": "No actions yet.",
+      "actions": {
+        "control": "Control",
+        "fixture": "Preset",
+        "reset": "Reset"
+      }
+    }
   },
   "about": {
     "eyebrow": "Profile / approach / context",

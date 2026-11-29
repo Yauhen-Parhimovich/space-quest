@@ -1,14 +1,15 @@
-# KB G.7. Каждый эксперимент `planned`, пока не реализован
+# KB G.7. Каждый эксперимент `planned`, пока не реализован; реализованный — `implemented-unverified`
 # (затем фиксируются дата, стек, тесты, ограничения, доля AI).
 - id: L01
   slug: contract-drift
-  title: { ru: Contract Drift / Zod, en: Contract Drift / Zod }
+  title: { ru: Contract Drift, en: Contract Drift }
   summary:
-    ru: Валидный и повреждённый payload, режим диагностики против блокировки, типы из схем.
-    en: Valid and broken payloads, diagnostic vs blocking mode, types inferred from schemas.
+    ru: Валидный и повреждённый ответ API, режим диагностики против блокировки, типы из схем.
+    en: Valid and broken API responses, diagnostic vs blocking mode, types inferred from schemas.
   track: engineering
   competencyIds: [api-contracts, typescript]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: valibot + Vue, unit-тесты модуля и e2e, данные синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L02
   slug: async-race
   title: { ru: Async Race Lab, en: Async Race Lab }
@@ -17,7 +18,9 @@
     en: Artificial delays and stale responses; a baseline compared with latest-wins and AbortController.
   track: engineering
   competencyIds: [async-concurrency]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Vue + AbortController, unit-тесты модуля (fake timers) и e2e,
+  # данные и задержки синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L03
   slug: mapper-round-trip
   title: { ru: Mapper Round-trip Testing, en: Mapper Round-trip Testing }
@@ -26,7 +29,8 @@
     en: Pure mappers without a global store, fixtures and normalization tests with Vitest.
   track: engineering
   competencyIds: [data-modeling, testing]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Vue + Vitest, чистый маппер и проверки round-trip, данные синтетические.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L04
   slug: url-state
   title: { ru: URL State Explorer, en: URL State Explorer }
@@ -35,7 +39,8 @@
     en: Deep links, typed parse and serialize, page reset on sort, back and forward navigation.
   track: engineering
   competencyIds: [system-design, typescript]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: типизированный parse/serialize, история в песочнице, unit-тесты и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L05
   slug: temporal-identity
   title: { ru: Temporal Identity, en: Temporal Identity }
@@ -53,7 +58,8 @@
     en: One Custom Element in two host applications — Shadow DOM, typed events, cleanup on unmount.
   track: engineering
   competencyIds: [web-components-file-api, ui-components]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: Custom Element + Vue-хост и хост без фреймворка, unit-тесты и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L07
   slug: module-graph
   title: { ru: Module Dependency Graph, en: Module Dependency Graph }
@@ -80,7 +86,8 @@
     en: Unique thresholds, weight totals, min / max and row errors, with boundary-case tests.
   track: engineering
   competencyIds: [complex-rules, testing]
-  publication: { status: planned, demo: synthetic }
+  # Реализован 29.11.2026: инварианты матрицы с путями ошибок, тесты на границы и e2e.
+  publication: { status: implemented-unverified, demo: synthetic }
 - id: L10
   slug: form-state-scope
   title: { ru: Local vs Global Form State, en: Local vs Global Form State }

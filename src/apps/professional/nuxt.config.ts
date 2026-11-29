@@ -1,6 +1,7 @@
 import process from 'node:process';
 
 import { alias } from '../../../aliases.ts';
+import { vueCompilerOptions } from '../../../vueCompiler.ts';
 import { tokens } from '../../shared/tokens';
 
 const strictCompilerOptions = {
@@ -36,6 +37,7 @@ export default defineNuxtConfig({
   imports: { scan: false },
   devtools: { enabled: true },
   ssr: true,
+  vue: { compilerOptions: vueCompilerOptions },
   css: [`${alias['@shared']}/ui/styles/global.css`],
   app: {
     head: {

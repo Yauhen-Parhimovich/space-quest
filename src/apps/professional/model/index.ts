@@ -18,6 +18,17 @@ export {
   toCareerDuration,
 } from './experience.utils.ts';
 export type { CareerEntry } from './experience.types.ts';
+export { LAB_FILTERS, LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
+export { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
+export {
+  buildLabCatalogueQuery,
+  buildLabEntries,
+  filterLabEntries,
+  getLabEntryBySlug,
+  getLabPath,
+  toLabCatalogueState,
+} from './lab.utils.ts';
+export type { LabCatalogueState, LabEntry } from './lab.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
   CASE_FILTERS,

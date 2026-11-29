@@ -1,0 +1,101 @@
+.api-adapter-preview {
+  display: grid;
+  gap: var(--dq-space-4);
+  min-width: 0;
+}
+
+.api-adapter-preview__layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.api-adapter-preview__layer {
+  display: grid;
+  gap: var(--dq-space-2);
+  justify-items: start;
+  padding: var(--dq-space-3);
+  border: 1px solid var(--dq-color-line-soft);
+  border-block-start-width: 2px;
+  border-radius: var(--dq-radius-xs);
+}
+
+.api-adapter-preview__layer--changed {
+  border-block-start-color: var(--dq-color-accent-base);
+}
+
+.api-adapter-preview__layer--failed {
+  border-block-start-color: var(--dq-color-status-danger);
+}
+
+.api-adapter-preview__layer--revise {
+  border-block-start-color: var(--dq-color-status-danger);
+  border-block-start-style: dashed;
+}
+
+.api-adapter-preview__layer--skipped {
+  color: var(--dq-color-text-muted);
+}
+
+.api-adapter-preview__layer-name {
+  font-size: var(--dq-font-size-sm);
+}
+
+.api-adapter-preview__status,
+.api-adapter-preview__empty {
+  margin: 0;
+}
+
+.api-adapter-preview__empty {
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-muted);
+}
+
+.api-adapter-preview__panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--dq-space-3);
+}
+
+.api-adapter-preview__pane,
+.api-adapter-preview__table-wrap {
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.api-adapter-preview__title {
+  margin: 0;
+  color: var(--dq-color-text-muted);
+  text-align: start;
+}
+
+.api-adapter-preview__code {
+  padding: var(--dq-space-3);
+  margin: 0;
+  overflow: auto;
+  font-size: var(--dq-font-size-xs);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-xs);
+}
+
+.api-adapter-preview__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.api-adapter-preview__table th,
+.api-adapter-preview__table td {
+  padding: var(--dq-space-2);
+  font-size: var(--dq-font-size-sm);
+  text-align: start;
+  border-block-end: 1px solid var(--dq-color-line-soft);
+}
+
+.api-adapter-preview__row--edited {
+  background: var(--dq-color-surface-raised);
+}
