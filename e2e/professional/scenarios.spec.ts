@@ -63,7 +63,7 @@ test.describe('professional user journeys', () => {
     await catalogue.getByRole('link', { name: 'Client Booking' }).click();
 
     await expect(page).toHaveURL(/\/projects\/client-booking$/);
-    await expect(page.getByRole('main').getByText('Статус уточняется').first()).toBeVisible();
+    await expect(page.getByRole('main').getByText('В разработке').first()).toBeVisible();
 
     await page.getByRole('banner').getByRole('link', { name: 'Контакт' }).click();
     await expect(page).toHaveURL(/\/contact$/);
