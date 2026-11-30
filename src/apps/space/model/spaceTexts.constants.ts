@@ -224,7 +224,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'renderer-three': {
           name: 'Renderer Three',
           sub: '@modules/renderer-three',
-          text: '3D-реализация того же контракта — этап 6. Отдельный модуль, поэтому Professional не загружает Three.js.',
+          text: '3D-реализация того же контракта на Three.js. Экраны подключены через адаптивный хост: при сбое WebGL сцена сама уходит на 2D; 3D включится вместе с картой галактики. Загружается лениво, поэтому Professional и 2D не тянут Three.js.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -514,7 +514,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'renderer-three': {
           name: 'Renderer Three',
           sub: '@modules/renderer-three',
-          text: 'A 3D implementation of the same contract — stage 6. A separate module, so Professional never loads Three.js.',
+          text: 'A 3D implementation of the same contract on Three.js. Screens use it through an adaptive host: if WebGL fails, the scene falls back to 2D on its own; 3D turns on with the galaxy map. Loaded lazily, so Professional and 2D never pull in Three.js.',
         },
         ui: {
           name: 'UI Kit & Tokens',

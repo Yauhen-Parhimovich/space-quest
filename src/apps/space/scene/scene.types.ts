@@ -1,4 +1,4 @@
-import type { QualityPreset, SceneNodeKind } from '@modules/renderer';
+import type { QualityPreset, RenderMode, SceneNodeKind } from '@modules/renderer';
 
 /** Объект обзора сектора: узел сцены и карточка под ней. `label` — короткая подпись на сцене. */
 export type SectorObject = {
@@ -14,4 +14,4 @@ export type SectorObject = {
 export type StationTexts = { title: string; lead: string };
 
 /** Как рисовать сцену на этом устройстве. */
-export type RenderSettings = { quality: QualityPreset; reducedMotion: boolean };
+export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reducedMotion: boolean };

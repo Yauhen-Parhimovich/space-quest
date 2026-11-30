@@ -18,19 +18,20 @@ lives in a separate module so Professional never loads Three.js.
 
 ## Render host
 
-| Input     | Type              | Notes                                                      |
-| --------- | ----------------- | ---------------------------------------------------------- |
-| `scene`   | `SceneDescriptor` | kind (`galaxy` / `sector` / `station`), focus, nodes by ID |
-| `camera`  | `CameraRequest`   | target node and `flight` / `cut` transition                |
-| `label`   | `string`          | accessible name of the scene, localized by the app         |
-| `quality` | `QualityPreset`   | `high` / `medium` / `low`                                  |
+| Input     | Type              | Notes                                                                   |
+| --------- | ----------------- | ----------------------------------------------------------------------- |
+| `scene`   | `SceneDescriptor` | kind (`galaxy` / `sector` / `station`), focus, body colors, nodes by ID |
+| `camera`  | `CameraRequest`   | target node and `flight` / `cut` transition                             |
+| `label`   | `string`          | accessible name of the scene, localized by the app                      |
+| `quality` | `QualityPreset`   | `high` / `medium` / `low`                                               |
 
 Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTML overlay
 (HUD, labels, panels) is passed through slots. Node labels come localized from the app.
 
 ## Mode choice
 
-1. `detectCapabilities()` — WebGL, reduced motion, save-data, device memory and CPU cores;
+1. `detectCapabilities()` — WebGL (the probe context is released at once), reduced motion,
+   save-data, device memory and CPU cores;
    every probe is wrapped in `try/catch`, without a browser the answer is “no WebGL”.
 2. `resolveRenderMode({ preference, capabilities, failedModes })` — `auto` picks 3D, lite on a
    low-end device or save-data, 2D without WebGL. A manual preference wins over auto, but a WebGL

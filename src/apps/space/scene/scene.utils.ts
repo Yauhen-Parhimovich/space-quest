@@ -2,21 +2,35 @@ import {
   CameraTransition,
   detectCapabilities,
   getQualityPreset,
-  RenderMode,
+  resolveRenderMode,
   SceneKind,
   SceneNodeKind,
 } from '@modules/renderer';
-import type { ContentBundle, Sector } from '@modules/content';
-import type { CameraRequest, SceneDescriptor, ScenePoint } from '@modules/renderer';
+import type { ContentBundle, Sector, SectorId } from '@modules/content';
+import type {
+  CameraRequest,
+  RenderCapabilities,
+  RenderMode,
+  SceneDescriptor,
+  ScenePoint,
+} from '@modules/renderer';
 
 import {
   GALAXY_POSITIONS,
   ORBIT_RADIUS,
+  SECTOR_BODIES,
+  SPACE_RENDER_PREFERENCE,
   STATION_NODE_ID,
   STATION_PATH,
   STATION_SECTOR_ID,
 } from './scene.constants.ts';
 import type { RenderSettings, SectorObject, StationTexts } from './scene.types.ts';
+
+/**
+ * Режимы, которые упали в этой вкладке. Хранятся в памяти: следующий экран сразу берёт режим
+ * ниже по цепочке, а перезагрузка страницы даёт 3D ещё одну попытку.
+ */
+const failedRenderModes = new Set<RenderMode>();
 
 /** Точка на орбите вокруг центра сцены: первый объект сверху, дальше по часовой стрелке. */
 export function getOrbitPoint(
@@ -75,14 +89,18 @@ export function getSectorObjects(
   return [stationObject, ...missions];
 }
 
-/** Обзор сектора: тело в центре, объекты на орбите. Сектор станции рисуется как станция. */
+/**
+ * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
+ * станция.
+ */
 export function buildSectorScene(
-  sectorId: string,
+  sectorId: SectorId,
   objects: readonly SectorObject[],
 ): SceneDescriptor {
   return {
     kind: sectorId === STATION_SECTOR_ID ? SceneKind.STATION : SceneKind.SECTOR,
     focusId: sectorId,
+    body: SECTOR_BODIES[sectorId],
     nodes: objects.map((item, index) => ({
       id: item.id,
       kind: item.kind,
@@ -99,14 +117,31 @@ export function buildCameraRequest(targetId?: string): CameraRequest {
     : { targetId, transition: CameraTransition.FLIGHT };
 }
 
+/** Режим упал на экране (`error` render host): дальше в этой вкладке он не выбирается. */
+export function recordRenderFailure(mode: RenderMode): void {
+  failedRenderModes.add(mode);
+}
+
+export function resetRenderFailures(): void {
+  failedRenderModes.clear();
+}
+
 /**
- * Настройки отрисовки. Пока подключена только 2D-реализация (3D — этап 6), поэтому режим
- * фиксирован, а от устройства берётся reduced motion.
+ * Настройки отрисовки: режим по предпочтению Space, возможностям устройства и упавшим режимам,
+ * качество под режим, reduced motion от устройства. Сбой на текущем экране переводит сцену на
+ * 2D в `AdaptiveRenderHost`; следующие экраны учитывают его через `recordRenderFailure`.
  */
-export function getRenderSettings(): RenderSettings {
-  const capabilities = detectCapabilities();
+export function getRenderSettings(
+  capabilities: RenderCapabilities = detectCapabilities(),
+): RenderSettings {
+  const mode = resolveRenderMode({
+    preference: SPACE_RENDER_PREFERENCE,
+    capabilities,
+    failedModes: [...failedRenderModes],
+  });
   return {
-    quality: getQualityPreset(RenderMode.FLAT, capabilities),
+    mode,
+    quality: getQualityPreset(mode, capabilities),
     reducedMotion: capabilities.reducedMotion,
   };
 }

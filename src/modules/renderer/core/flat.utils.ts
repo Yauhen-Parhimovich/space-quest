@@ -20,7 +20,7 @@ export function toFlatPoint(position: ScenePoint): FlatPoint {
 }
 
 /** Детерминированный генератор (LCG): одинаковое зерно — одинаковое небо. */
-function createRandom(seed: number): () => number {
+export function createRandom(seed: number): () => number {
   let state = seed % 2147483647;
   if (state <= 0) {
     state += 2147483646;

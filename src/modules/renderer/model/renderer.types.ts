@@ -24,6 +24,16 @@ export type SceneNode = {
 };
 
 /**
+ * Цвета центрального тела сектора/станции (CSS-цвета `#rrggbb`): блик на освещённой стороне,
+ * основной тон и тень. Приложение задаёт их по своему контенту; 2D пока их не использует.
+ */
+export type SceneBody = {
+  light: string;
+  base: string;
+  shadow: string;
+};
+
+/**
  * Типизированное описание сцены: что показать, без деталей отрисовки. Одно и то же описание
  * получают 3D-, lite- и 2D-реализации.
  */
@@ -31,6 +41,8 @@ export type SceneDescriptor = {
   kind: SceneKind;
   /** ID сектора/станции для `sector` и `station`; для галактики не задаётся. */
   focusId?: string;
+  /** Вид центрального тела `sector`/`station`; без него — нейтральные цвета реализации. */
+  body?: SceneBody;
   nodes: readonly SceneNode[];
 };
 

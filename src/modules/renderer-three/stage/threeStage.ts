@@ -1,0 +1,430 @@
+import {
+  AdditiveBlending,
+  AmbientLight,
+  BackSide,
+  BufferGeometry,
+  CatmullRomCurve3,
+  DirectionalLight,
+  Float32BufferAttribute,
+  Group,
+  Line,
+  LineBasicMaterial,
+  Material,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  OctahedronGeometry,
+  PerspectiveCamera,
+  Points,
+  PointsMaterial,
+  Scene,
+  SphereGeometry,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import type { Object3D } from 'three';
+
+import { SceneKind, SceneNodeKind } from '@modules/renderer';
+import type { SceneDescriptor, SceneNode } from '@modules/renderer';
+
+import {
+  buildStarPositions,
+  checkSlowFrames,
+  getCameraPose,
+  getFlightArc,
+  interpolatePose,
+  toProjectedPercent,
+  toWorldPoint,
+} from '../core';
+import {
+  AMBIENT_INTENSITY,
+  CAMERA_FOV,
+  CONTEXT_RESTORE_TIMEOUT_MS,
+  HALO_OPACITY,
+  HALO_SCALE,
+  KEY_LIGHT,
+  NODE_RADIUS,
+  RESOURCE_CACHE_LIMIT,
+  RIM_LIGHT,
+  ROUTE_SEGMENT_POINTS,
+} from '../model';
+import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
+import { watchContextLoss } from './contextGuard.ts';
+import { createResourceCache } from './resourceCache.ts';
+import type {
+  CameraPose,
+  ProjectedNode,
+  ThreeLight,
+  ThreeStage,
+  ThreeStageOptions,
+} from '../model';
+
+type Flight = {
+  from: CameraPose;
+  to: CameraPose;
+  arc: number;
+  start: number;
+  duration: number;
+  finish: (arrived: boolean) => void;
+};
+
+type NodeMesh = {
+  node: SceneNode;
+  mesh: Mesh<BufferGeometry, Material>;
+};
+
+type MaterialKey = 'node' | 'target' | 'halo';
+
+function createLight({ position, color, intensity }: ThreeLight): DirectionalLight {
+  const light = new DirectionalLight(color, intensity);
+  light.position.set(position.x, position.y, position.z);
+  return light;
+}
+
+/** Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает). */
+function disposeObject(object: Object3D): void {
+  object.traverse((child) => {
+    if (child instanceof Mesh || child instanceof Line || child instanceof Points) {
+      // Three.js типизирует geometry/material шире (any): сужаем через instanceof.
+      const geometry: unknown = child.geometry;
+      const material: unknown = child.material;
+      if (geometry instanceof BufferGeometry) {
+        geometry.dispose();
+      }
+      const materials: unknown[] = Array.isArray(material) ? material : [material];
+      for (const item of materials) {
+        if (item instanceof Material) {
+          item.dispose();
+        }
+      }
+    }
+  });
+}
+
+/**
+ * Императивная Three.js-сцена для `ThreeRenderHost`. Рисует только по необходимости (смена
+ * сцены, размера, перелёт), а не каждый кадр. Геометрии и материалы объектов берутся из
+ * ограниченного кэша и переживают смену сцены; маршрут и звёзды принадлежат сцене. Потерянный
+ * контекст ждёт восстановления, `onContextLost` — только если он не вернулся. Бросает исключение,
+ * если WebGL недоступен, — компонент превращает его в `error`.
+ */
+export function createThreeStage(options: ThreeStageOptions): ThreeStage {
+  const { canvas, quality, palette, onFrame, onContextLost, onSlowFrames } = options;
+  const renderer = new WebGLRenderer({ canvas, antialias: quality.antialias });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.maxPixelRatio));
+  renderer.setClearColor(palette.background);
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 200);
+  scene.add(
+    new AmbientLight(0xffffff, AMBIENT_INTENSITY),
+    createLight(KEY_LIGHT),
+    createLight(RIM_LIGHT),
+  );
+
+  const starGeometry = new BufferGeometry();
+  starGeometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(buildStarPositions(quality.starCount), 3),
+  );
+  const stars = new Points(starGeometry, new PointsMaterial({ color: palette.star, size: 0.12 }));
+  scene.add(stars);
+
+  const content = new Group();
+  scene.add(content);
+
+  const geometries = createResourceCache<BufferGeometry>(RESOURCE_CACHE_LIMIT);
+  const materials = createResourceCache<Material>(RESOURCE_CACHE_LIMIT);
+  /** Ключи ресурсов текущей сцены: их кэш не вытесняет. */
+  let activeKeys = new Set<string>();
+  /** Объекты, которые сцена создала сама (маршрут) и освобождает при смене. */
+  let owned: Object3D[] = [];
+
+  let descriptor: SceneDescriptor = { kind: SceneKind.GALAXY, nodes: [] };
+  let nodeMeshes: NodeMesh[] = [];
+  let targetId: string | undefined;
+  let aspect = 1;
+  let pose = getCameraPose(descriptor, undefined, aspect);
+  let flight: Flight | undefined;
+  let dirty = true;
+  /** Время кадров текущего перелёта (между соседними отрисовками) и момент прошлой отрисовки. */
+  let frameSamples: number[] = [];
+  let lastFrameAt: number | undefined;
+
+  function getGeometry(octahedron: boolean, radius: number): BufferGeometry {
+    const key = octahedron ? `octahedron:${radius}` : `sphere:${radius}:${quality.segments}`;
+    activeKeys.add(key);
+    return geometries.acquire(key, () =>
+      octahedron
+        ? new OctahedronGeometry(radius)
+        : new SphereGeometry(radius, quality.segments, quality.segments / 2),
+    );
+  }
+
+  /** Обычный и выделенный объект — два общих материала; выделение меняет материал меша. */
+  function getMaterial(key: MaterialKey): Material {
+    activeKeys.add(key);
+    return materials.acquire(key, () => {
+      if (key === 'halo') {
+        // Ореол светится поверх фона: рисуется изнутри сферы и складывается с цветом под ним.
+        return new MeshBasicMaterial({
+          color: palette.route,
+          transparent: true,
+          opacity: HALO_OPACITY,
+          blending: AdditiveBlending,
+          side: BackSide,
+          depthWrite: false,
+        });
+      }
+      const material = new MeshStandardMaterial({
+        color: palette.node,
+        roughness: 0.6,
+        metalness: 0.1,
+      });
+      if (key === 'target') {
+        material.emissive.set(palette.target);
+        material.emissiveIntensity = 0.6;
+      }
+      return material;
+    });
+  }
+
+  function createNodeMesh(node: SceneNode): NodeMesh {
+    const geometry = getGeometry(node.kind === SceneNodeKind.STATION, NODE_RADIUS[node.kind]);
+    const mesh = new Mesh(geometry, getMaterial('node'));
+    const point = toWorldPoint(node.position);
+    mesh.position.set(point.x, point.y, point.z);
+    if (node.kind === SceneNodeKind.SECTOR) {
+      const radius = NODE_RADIUS[node.kind] * HALO_SCALE;
+      mesh.add(new Mesh(getGeometry(false, radius), getMaterial('halo')));
+    }
+    return { node, mesh };
+  }
+
+  /** Центральное тело сектора или станции и орбита объектов; принадлежат сцене. */
+  function createBody(next: SceneDescriptor): Object3D[] {
+    const body = next.body ?? palette.body;
+    const parts: Object3D[] = [
+      next.kind === SceneKind.STATION ? buildStation(body, quality) : buildPlanet(body, quality),
+    ];
+    const orbit = buildOrbit(next.nodes, palette.route);
+    if (orbit !== undefined) {
+      parts.push(orbit);
+    }
+    owned.push(...parts);
+    return parts;
+  }
+
+  /** Маршрут галактики: плавная кривая через системы в порядке контента. */
+  function createRoute(nodes: readonly SceneNode[]): Line {
+    const curve = new CatmullRomCurve3(
+      nodes.map((node) => {
+        const point = toWorldPoint(node.position);
+        return new Vector3(point.x, point.y, point.z);
+      }),
+    );
+    const points = curve.getPoints(ROUTE_SEGMENT_POINTS * (nodes.length - 1));
+    const material = new LineBasicMaterial({
+      color: palette.route,
+      transparent: true,
+      opacity: 0.6,
+    });
+    const route = new Line(new BufferGeometry().setFromPoints(points), material);
+    owned.push(route);
+    return route;
+  }
+
+  function highlightTarget(): void {
+    for (const { node, mesh } of nodeMeshes) {
+      mesh.material = getMaterial(node.id === targetId ? 'target' : 'node');
+    }
+  }
+
+  /** Убирает объекты сцены; кэшированные геометрии и материалы остаются для следующей. */
+  function clearContent(): void {
+    for (const object of owned) {
+      disposeObject(object);
+    }
+    owned = [];
+    content.clear();
+    nodeMeshes = [];
+    activeKeys = new Set();
+  }
+
+  function setScene(next: SceneDescriptor): void {
+    clearContent();
+    descriptor = next;
+    nodeMeshes = next.nodes.map(createNodeMesh);
+    content.add(...nodeMeshes.map((item) => item.mesh));
+    if (next.kind === SceneKind.GALAXY) {
+      if (next.nodes.length > 1) {
+        content.add(createRoute(next.nodes));
+      }
+    } else {
+      content.add(...createBody(next));
+    }
+    // Оба материала объектов нужны при смене цели, поэтому держим их активными.
+    getMaterial('target');
+    highlightTarget();
+    geometries.trim(activeKeys);
+    materials.trim(activeKeys);
+    dirty = true;
+  }
+
+  function focus(id: string | undefined, durationMs: number): Promise<boolean> {
+    targetId = id;
+    highlightTarget();
+    flight?.finish(false);
+    flight = undefined;
+    resetFrameSamples();
+    const to = getCameraPose(descriptor, id, aspect);
+    dirty = true;
+    if (durationMs <= 0) {
+      pose = to;
+      return Promise.resolve(true);
+    }
+    const arc = getFlightArc(pose, to);
+    return new Promise((resolve) => {
+      flight = {
+        from: pose,
+        to,
+        arc,
+        start: performance.now(),
+        duration: durationMs,
+        finish: resolve,
+      };
+    });
+  }
+
+  /** Пропуск перелёта: камера сразу в конечной точке, перелёт считается завершённым. */
+  function skipFlight(): boolean {
+    if (flight === undefined) {
+      return false;
+    }
+    const { to, finish } = flight;
+    flight = undefined;
+    pose = to;
+    dirty = true;
+    resetFrameSamples();
+    finish(true);
+    return true;
+  }
+
+  function project(): ProjectedNode[] {
+    return nodeMeshes.map(({ node, mesh }) => {
+      const point = mesh.position.clone().project(camera);
+      return {
+        id: node.id,
+        x: toProjectedPercent(point.x, false),
+        y: toProjectedPercent(point.y, true),
+      };
+    });
+  }
+
+  function advanceFlight(time: number): void {
+    if (flight === undefined) {
+      return;
+    }
+    const progress = (time - flight.start) / flight.duration;
+    pose = interpolatePose(flight.from, flight.to, progress, flight.arc);
+    dirty = true;
+    if (progress >= 1) {
+      const { finish } = flight;
+      flight = undefined;
+      finish(true);
+    }
+  }
+
+  function resetFrameSamples(): void {
+    frameSamples = [];
+    lastFrameAt = undefined;
+  }
+
+  /** Замер — промежуток между двумя отрисовками подряд: он включает стоимость прошлого кадра. */
+  function sampleFrame(time: number): void {
+    if (lastFrameAt !== undefined) {
+      frameSamples.push(time - lastFrameAt);
+    }
+    lastFrameAt = time;
+  }
+
+  /** Перелёт закончился: медленный — сигнал снизить качество; замеры начинаются заново. */
+  function reviewFrames(): void {
+    const slow = checkSlowFrames(frameSamples);
+    resetFrameSamples();
+    if (slow) {
+      onSlowFrames();
+    }
+  }
+
+  function renderFrame(time: number): void {
+    const flying = flight !== undefined;
+    advanceFlight(time);
+    if (!dirty) {
+      lastFrameAt = undefined;
+      return;
+    }
+    dirty = false;
+    camera.position.set(pose.position.x, pose.position.y, pose.position.z);
+    camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    camera.updateMatrixWorld();
+    renderer.render(scene, camera);
+    onFrame(project());
+    if (flying) {
+      sampleFrame(time);
+      if (flight === undefined) {
+        reviewFrames();
+      }
+    }
+  }
+
+  function resize(width: number, height: number): void {
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+    aspect = width / height;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    if (flight === undefined) {
+      pose = getCameraPose(descriptor, targetId, aspect);
+    }
+    dirty = true;
+  }
+
+  /** Пока контекста нет, цикл стоит; после восстановления Three.js заново загрузит ресурсы. */
+  function handleContextLost(): void {
+    renderer.setAnimationLoop(null);
+  }
+
+  function handleContextRestored(): void {
+    dirty = true;
+    renderer.setAnimationLoop(renderFrame);
+  }
+
+  const stopContextGuard = watchContextLoss(canvas, {
+    timeoutMs: CONTEXT_RESTORE_TIMEOUT_MS,
+    onLost: handleContextLost,
+    onRestored: handleContextRestored,
+    onGiveUp: onContextLost,
+  });
+
+  function dispose(): void {
+    renderer.setAnimationLoop(null);
+    stopContextGuard();
+    flight?.finish(false);
+    flight = undefined;
+    clearContent();
+    geometries.clear();
+    materials.clear();
+    disposeObject(stars);
+    renderer.dispose();
+    // Иначе контекст живёт до сборки мусора: при частой смене экранов браузер упрётся в лимит
+    // контекстов (около 16) и начнёт отнимать их у живых сцен.
+    renderer.forceContextLoss();
+  }
+
+  renderer.setAnimationLoop(renderFrame);
+
+  return { setScene, focus, skipFlight, resize, dispose };
+}

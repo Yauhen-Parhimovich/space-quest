@@ -1,14 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
-import { SceneKind, SceneNodeKind } from '@modules/renderer';
+import { QualityPreset, RenderMode, SceneKind, SceneNodeKind } from '@modules/renderer';
 
+import { SECTOR_BODIES } from './scene.constants.ts';
 import {
   buildCameraRequest,
   buildGalaxyScene,
   buildSectorScene,
   getOrbitPoint,
+  getRenderSettings,
   getSectorObjects,
+  recordRenderFailure,
+  resetRenderFailures,
 } from './scene.utils.ts';
 
 const station = { title: 'Station title', lead: 'Station lead' };
@@ -44,8 +48,8 @@ describe('buildGalaxyScene', () => {
       ['asterion', SceneNodeKind.SECTOR, 'ASTERION'],
       ['relay', SceneNodeKind.SECTOR, 'RELAY'],
     ]);
-    expect(scene.nodes[0]?.position).toEqual({ x: 0.27, y: 0.34, z: 0 });
-    expect(scene.nodes[2]?.position).toEqual({ x: 0.89, y: 0.79, z: 0 });
+    expect(scene.nodes[0]?.position).toEqual({ x: 0.27, y: 0.34, z: 0.2 });
+    expect(scene.nodes[2]?.position).toEqual({ x: 0.89, y: 0.79, z: -0.1 });
   });
 });
 
@@ -80,7 +84,11 @@ describe('buildSectorScene', () => {
   it('orbits the objects around the sector body', () => {
     const scene = buildSectorScene('forge', getSectorObjects(content, 'forge', station));
 
-    expect(scene).toMatchObject({ kind: SceneKind.SECTOR, focusId: 'forge' });
+    expect(scene).toMatchObject({
+      kind: SceneKind.SECTOR,
+      focusId: 'forge',
+      body: SECTOR_BODIES.forge,
+    });
     expect(scene.nodes.map((node) => node.position)).toEqual([
       getOrbitPoint(0, 2),
       getOrbitPoint(1, 2),
@@ -96,5 +104,32 @@ describe('buildCameraRequest', () => {
   it('asks for an overview without a target and a flight with it', () => {
     expect(buildCameraRequest()).toEqual({ transition: 'flight' });
     expect(buildCameraRequest('forge')).toEqual({ targetId: 'forge', transition: 'flight' });
+  });
+});
+
+describe('getRenderSettings', () => {
+  const desktop = { webgl: true, reducedMotion: false, saveData: false, deviceMemoryGb: 8 };
+
+  afterEach(() => {
+    resetRenderFailures();
+  });
+
+  it('picks 3D on a capable device and 2D without WebGL', () => {
+    expect(getRenderSettings(desktop)).toEqual({
+      mode: RenderMode.FULL,
+      quality: QualityPreset.HIGH,
+      reducedMotion: false,
+    });
+    expect(getRenderSettings({ ...desktop, webgl: false }).mode).toBe(RenderMode.FLAT);
+  });
+
+  it('skips modes that already failed in this tab', () => {
+    recordRenderFailure(RenderMode.FULL);
+    expect(getRenderSettings(desktop).mode).toBe(RenderMode.LITE);
+    recordRenderFailure(RenderMode.LITE);
+    expect(getRenderSettings(desktop)).toMatchObject({
+      mode: RenderMode.FLAT,
+      quality: QualityPreset.LOW,
+    });
   });
 });

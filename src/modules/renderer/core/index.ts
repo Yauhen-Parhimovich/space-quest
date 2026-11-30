@@ -2,6 +2,7 @@ export { detectCapabilities } from './capability.utils.ts';
 export {
   buildRouteSegments,
   buildStarfield,
+  createRandom,
   getNextNodeIndex,
   toFlatPoint,
   toMapPercent,

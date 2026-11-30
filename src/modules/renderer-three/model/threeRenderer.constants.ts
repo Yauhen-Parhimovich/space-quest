@@ -1,0 +1,139 @@
+import { tokens } from '@shared/tokens';
+import { QualityPreset, SceneNodeKind } from '@modules/renderer';
+
+import type { ThreeLight, ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
+
+/**
+ * Параметры 3D-сцены. Бюджеты — ориентиры для среднего ноутбука; на слабом железе качество
+ * снижается само по замерам кадров (`SLOW_FRAME_MS`).
+ */
+
+/** Размеры области, в которую отображаются нормализованные координаты сцены [0, 1]. */
+export const WORLD_WIDTH = 16;
+export const WORLD_HEIGHT = 9;
+export const WORLD_DEPTH = 4;
+
+/** Вертикальный угол обзора камеры в градусах. */
+export const CAMERA_FOV = 45;
+
+/** Общий план: запас вокруг сцены и наклон камеры (радианы) для ощущения глубины. */
+export const OVERVIEW_MARGIN = 1.15;
+export const OVERVIEW_TILT = 0.3;
+
+/** Смещение камеры от выбранного объекта при наведении. */
+export const FOCUS_OFFSET = { x: 0, y: -1.5, z: 4 } as const;
+
+/** Длительность перелёта камеры; `cut` — мгновенно. */
+export const FLIGHT_DURATION_MS = 1200;
+
+/**
+ * Дуга перелёта: в середине пути камера отходит назад на эту долю расстояния между точками
+ * обзора — общий план на миг открывается и снова сменяется крупным.
+ */
+export const FLIGHT_ARC_RATIO = 0.35;
+
+/** Экранные положения кнопок прижимаются к краям: объект вне кадра остаётся доступным. */
+export const PROJECTED_EDGE_PERCENT = 4;
+
+export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
+  [QualityPreset.HIGH]: { antialias: true, maxPixelRatio: 2, starCount: 1500, segments: 32 },
+  [QualityPreset.MEDIUM]: { antialias: true, maxPixelRatio: 1.5, starCount: 800, segments: 24 },
+  [QualityPreset.LOW]: { antialias: false, maxPixelRatio: 1, starCount: 300, segments: 12 },
+};
+
+/** Радиусы объектов по виду; центральное тело сектора/станции крупнее. */
+export const NODE_RADIUS: Readonly<Record<SceneNodeKind, number>> = {
+  [SceneNodeKind.SECTOR]: 0.45,
+  [SceneNodeKind.MISSION]: 0.28,
+  [SceneNodeKind.STATION]: 0.4,
+};
+export const BODY_RADIUS = 1.4;
+
+/** Ореол системы на карте галактики: во сколько раз он больше самой системы и его яркость. */
+export const HALO_SCALE = 1.9;
+export const HALO_OPACITY = 0.18;
+
+/** Маршрут галактики — сглаженная кривая: точек на каждый отрезок между системами. */
+export const ROUTE_SEGMENT_POINTS = 24;
+
+/** Звёзды фона: зерно генератора и объём, в котором они разбросаны (за плоскостью сцены). */
+export const THREE_STAR_SEED = 20261130;
+export const STAR_FIELD = { width: 60, height: 40, nearZ: -6, farZ: -30 } as const;
+
+export const THREE_PALETTE: Readonly<ThreePalette> = {
+  background: tokens.color.bg.deep,
+  node: tokens.color.accent.base,
+  target: tokens.color.accent.soft,
+  route: tokens.color.accent.strong,
+  star: tokens.color.text.faint,
+  body: {
+    light: tokens.color.accent.soft,
+    base: tokens.color.accent.strong,
+    shadow: tokens.color.surface.raised,
+  },
+};
+
+/**
+ * Освещение: тёплый основной свет сверху слева спереди (как блик на планетах макета), холодный
+ * контровой сзади — очерчивает край тела, слабый рассеянный — тень не уходит в чёрное.
+ */
+export const KEY_LIGHT: Readonly<ThreeLight> = {
+  position: { x: -7, y: 6, z: 9 },
+  color: '#fff1d6',
+  intensity: 2.4,
+};
+export const RIM_LIGHT: Readonly<ThreeLight> = {
+  position: { x: 5, y: -3, z: -8 },
+  color: '#9fb4d6',
+  intensity: 1.2,
+};
+export const AMBIENT_INTENSITY = 0.35;
+
+/** Атмосфера планеты: во сколько раз она больше тела и её яркость (цвет — блик тела). */
+export const ATMOSPHERE_SCALE = 1.1;
+export const ATMOSPHERE_OPACITY = 0.22;
+
+/**
+ * Станция: кольцо (толщина трубы), ступица (доля радиуса кольца), спицы, наклон (радианы) —
+ * кольцо видно эллипсом, как в макете.
+ */
+export const STATION_RING_TUBE = 0.14;
+export const STATION_HUB_RATIO = 0.3;
+export const STATION_SPOKES = 4;
+export const STATION_SPOKE_RADIUS = 0.04;
+export const STATION_TILT = { x: 0.9, z: -0.44 } as const;
+
+/** Орбита объектов сектора: точек на окружности и яркость линии. */
+export const ORBIT_SEGMENTS = 96;
+export const ORBIT_OPACITY = 0.35;
+
+/**
+ * Бюджет треугольников центрального тела по пресетам. Текстур нет: материалы процедурные, бюджет
+ * текстур — ноль. Проверяется тестом `bodies.test.ts`.
+ */
+export const BODY_TRIANGLE_BUDGET: Readonly<Record<QualityPreset, number>> = {
+  [QualityPreset.HIGH]: 2500,
+  [QualityPreset.MEDIUM]: 1500,
+  [QualityPreset.LOW]: 600,
+};
+
+/** Сколько разных геометрий/материалов держать в кэше сверх используемых текущей сценой. */
+export const RESOURCE_CACHE_LIMIT = 16;
+
+/** Сколько ждать восстановления потерянного WebGL-контекста, прежде чем уйти на 2D. */
+export const CONTEXT_RESTORE_TIMEOUT_MS = 3000;
+
+/**
+ * Бюджет кадра: цель — 60 FPS (`TARGET_FRAME_MS`). Время кадров копится только во время перелёта
+ * (в покое сцена не перерисовывается) и проверяется по его окончании: медиана выше
+ * `SLOW_FRAME_MS` (ниже ~45 FPS) при не менее `FRAME_SAMPLE_MIN` замерах — качество снижается
+ * на ступень (`QUALITY_ORDER`) до конца жизни вкладки.
+ */
+export const TARGET_FRAME_MS = 1000 / 60;
+export const SLOW_FRAME_MS = 1000 / 45;
+export const FRAME_SAMPLE_MIN = 20;
+export const QUALITY_ORDER: readonly QualityPreset[] = [
+  QualityPreset.HIGH,
+  QualityPreset.MEDIUM,
+  QualityPreset.LOW,
+];

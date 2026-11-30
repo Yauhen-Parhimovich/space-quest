@@ -1,0 +1,106 @@
+/* Пропорции сцены те же, что у 2D: переключение режима не сдвигает раскладку экрана. */
+.three-render-host {
+  position: relative;
+  min-height: 320px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--dq-color-bg-deep);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-xl);
+}
+
+.three-render-host__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.three-render-host__nodes {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Положение задаёт проекция объекта после каждого кадра; до первого кадра — центр. */
+.three-render-host__item {
+  position: absolute;
+  top: var(--three-y, 50%);
+  left: var(--three-x, 50%);
+  transform: translate(-50%, calc(-1 * var(--dq-space-4)));
+}
+
+.three-render-host__node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-1);
+  align-items: center;
+  max-width: 10rem;
+  padding: var(--dq-space-1) var(--dq-space-2);
+  font: inherit;
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--dq-radius-md);
+}
+
+/* Невидимая зона нажатия поверх 3D-объекта; при наведении и фокусе — кольцо. */
+.three-render-host__hit {
+  width: var(--dq-space-6);
+  height: var(--dq-space-6);
+  border-radius: var(--dq-radius-circle);
+  transition: box-shadow var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.three-render-host__node--target .three-render-host__hit {
+  box-shadow:
+    0 0 0 3px var(--dq-color-bg-deep),
+    0 0 0 5px var(--dq-color-accent-strong);
+}
+
+.three-render-host--reduced-motion .three-render-host__hit {
+  transition: none;
+}
+
+.three-render-host__node:hover .three-render-host__hit,
+.three-render-host__node:focus-visible .three-render-host__hit {
+  box-shadow: 0 0 0 2px var(--dq-color-accent-soft);
+}
+
+.three-render-host__label {
+  padding: 0 var(--dq-space-1);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: var(--dq-font-leading-tight);
+  text-align: center;
+  background: var(--dq-color-bg-deep);
+  border-radius: var(--dq-radius-xs);
+}
+
+.three-render-host__overlay {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+.three-render-host__overlay > :deep(*) {
+  pointer-events: auto;
+}
+
+@media (width <= 640px) {
+  .three-render-host {
+    aspect-ratio: 3 / 4;
+  }
+
+  .three-render-host__node {
+    max-width: 7rem;
+  }
+
+  .three-render-host__label {
+    font-size: var(--dq-font-size-xs);
+  }
+}
