@@ -41,9 +41,12 @@ test.describe('professional case study', () => {
       'aria-selected',
       'true',
     );
-    // Space ещё не готов: ссылки на миссию выключены флагом `spaceEnabled`.
-    await expect(page.getByRole('link', { name: /Открыть как миссию/u })).toHaveCount(0);
-    await expect(page.locator('a[href*="/space"]')).toHaveCount(0);
+    // Кейс открывается миссией в Space (флаг `spaceEnabled`).
+    const missionLinks = await page.getByRole('link', { name: /Открыть как миссию/u }).all();
+    expect(missionLinks.length).toBeGreaterThan(0);
+    await Promise.all(
+      missionLinks.map((link) => expect(link).toHaveAttribute('href', '/space/mission/G-02')),
+    );
   });
 
   test('says honestly when a case has no approved sandbox', async ({ page }) => {

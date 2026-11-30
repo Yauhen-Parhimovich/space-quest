@@ -49,10 +49,10 @@ export default defineNuxtConfig({
       /** Точка входа приложения Space; переопределяется `NUXT_PUBLIC_SPACE_URL`. */
       spaceUrl: '/space/',
       /**
-       * Показывать ли ссылки в Space; пока он не готов — выключено.
-       * Включается `NUXT_PUBLIC_SPACE_ENABLED=true` на этапе сборки.
+       * Показывать ли ссылки в Space (портал, шапка, футер, миссии кейсов). Включено с 0.3.0;
+       * выключается `NUXT_PUBLIC_SPACE_ENABLED=false` на этапе сборки.
        */
-      spaceEnabled: false,
+      spaceEnabled: true,
       /** Абсолютный origin для карточек шеринга; простой конфиг не тянет рантайм site-config в entry. */
       siteUrl,
     },
