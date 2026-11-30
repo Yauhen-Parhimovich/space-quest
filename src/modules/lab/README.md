@@ -1,7 +1,7 @@
 # Lab engine (`@modules/lab`)
 
 Shared contract and runtime for lab experiments, used by both apps (`/lab/:slug` in Professional,
-Research Station in Universe). All experiment data is synthetic.
+Research Station in Space). All experiment data is synthetic.
 
 ## Layers
 

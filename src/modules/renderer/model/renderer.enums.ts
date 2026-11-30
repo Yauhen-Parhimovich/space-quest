@@ -1,0 +1,63 @@
+/**
+ * Закрытые наборы значений renderer в виде const-object enum (`erasableSyntaxOnly` запрещает
+ * TypeScript `enum`). Каждый enum — и значение (`RenderMode.FLAT`), и union-тип.
+ */
+
+type ValueOf<TEnum> = TEnum[keyof TEnum];
+
+/** Режим отрисовки сцены (IA §4: 3D → lite → 2D без изменения остальной логики). */
+export const RenderMode = {
+  FULL: '3d',
+  LITE: 'lite',
+  FLAT: '2d',
+} as const;
+export type RenderMode = ValueOf<typeof RenderMode>;
+
+/** Выбор пользователя: автоматически по возможностям устройства или конкретный режим. */
+export const RenderPreference = {
+  AUTO: 'auto',
+  FULL: '3d',
+  LITE: 'lite',
+  FLAT: '2d',
+} as const;
+export type RenderPreference = ValueOf<typeof RenderPreference>;
+
+/** Пресет качества: реализация сама решает, что он значит (тени, частицы, разрешение). */
+export const QualityPreset = {
+  HIGH: 'high',
+  MEDIUM: 'medium',
+  LOW: 'low',
+} as const;
+export type QualityPreset = ValueOf<typeof QualityPreset>;
+
+/** Что показывает сцена — соответствует экранам Space (IA §3). */
+export const SceneKind = {
+  GALAXY: 'galaxy',
+  SECTOR: 'sector',
+  STATION: 'station',
+} as const;
+export type SceneKind = ValueOf<typeof SceneKind>;
+
+/** Вид выбираемого объекта сцены; `id` объекта — смысловой ID из контента. */
+export const SceneNodeKind = {
+  SECTOR: 'sector',
+  MISSION: 'mission',
+  STATION: 'station',
+} as const;
+export type SceneNodeKind = ValueOf<typeof SceneNodeKind>;
+
+/** `flight` — анимированный перелёт камеры, `cut` — мгновенная смена (reduced motion, 2D). */
+export const CameraTransition = {
+  FLIGHT: 'flight',
+  CUT: 'cut',
+} as const;
+export type CameraTransition = ValueOf<typeof CameraTransition>;
+
+/** Причина ошибки отрисовки; любая из них ведёт к fallback на 2D, контент не теряется. */
+export const RenderErrorCode = {
+  UNSUPPORTED: 'unsupported',
+  CONTEXT_LOST: 'context_lost',
+  LOAD_FAILED: 'load_failed',
+  UNKNOWN: 'unknown',
+} as const;
+export type RenderErrorCode = ValueOf<typeof RenderErrorCode>;

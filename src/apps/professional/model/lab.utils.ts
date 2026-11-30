@@ -1,10 +1,11 @@
+import { LAB_DEMO_SOURCES, LAB_DEMOS } from '@modules/lab-demos';
 import type { CaseStudy, LabExperiment } from '@modules/content';
+import type { LabDemo } from '@modules/lab-demos';
 
-import { LAB_DEMO_SOURCES, LAB_DEMOS, LAB_FILTERS, LAB_QUERY } from './lab.constants.ts';
+import { LAB_FILTERS, LAB_QUERY } from './lab.constants.ts';
 import { LabEntryStatus, LabFilter } from './lab.enums.ts';
 import { Section } from './shell.enums.ts';
 import { getFirstString, getSectionPath } from './shell.utils.ts';
-import type { LabDemo } from './lab.enums.ts';
 import type { LabCatalogueState, LabEntry } from './lab.types.ts';
 
 /** Путь записи лаборатории без префикса локали. */

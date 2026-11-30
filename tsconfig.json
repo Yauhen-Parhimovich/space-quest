@@ -10,6 +10,6 @@
     ".storybook/**/*.ts",
     "scripts/**/*.ts",
     "e2e/**/*.ts",
-    "src/apps/universe/vite.config.ts"
+    "src/apps/space/vite.config.ts"
   ]
 }

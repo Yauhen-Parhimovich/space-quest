@@ -77,10 +77,10 @@ describe('getNextLayer', () => {
 });
 
 describe('getMissionUrl', () => {
-  it('appends the mission route to the universe entry point', () => {
-    expect(getMissionUrl('/universe/', 'G-01')).toBe('/universe/mission/G-01');
-    expect(getMissionUrl('https://example.com/universe', 'H-02')).toBe(
-      'https://example.com/universe/mission/H-02',
+  it('appends the mission route to the space entry point', () => {
+    expect(getMissionUrl('/space/', 'G-01')).toBe('/space/mission/G-01');
+    expect(getMissionUrl('https://example.com/space', 'H-02')).toBe(
+      'https://example.com/space/mission/H-02',
     );
   });
 });

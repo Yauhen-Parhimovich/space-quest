@@ -1,0 +1,44 @@
+.galaxy-screen,
+.galaxy-screen__systems {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.galaxy-screen {
+  gap: var(--dq-space-10);
+}
+
+.galaxy-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Ссылка растягивается на всю карточку, чтобы по ней можно было кликнуть целиком. */
+.galaxy-screen__link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.galaxy-screen__summary {
+  color: var(--dq-color-text-muted);
+}
+
+/* HUD поверх сцены: счётчик посещённых систем. */
+.galaxy-screen__hud {
+  justify-self: start;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  margin: var(--dq-space-4);
+  color: var(--dq-color-text-muted);
+  background: var(--dq-color-bg-deep);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.galaxy-screen__hud strong {
+  color: var(--dq-color-accent-strong);
+}

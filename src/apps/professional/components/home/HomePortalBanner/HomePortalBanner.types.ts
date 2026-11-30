@@ -1,1 +1,1 @@
-export type HomePortalBannerProps = { universeUrl: string };
+export type HomePortalBannerProps = { spaceUrl: string };

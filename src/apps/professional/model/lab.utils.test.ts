@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { createCaseStudy, createLabExperiment } from '@modules/content/testing';
+import { LabDemo } from '@modules/lab-demos';
 
-import { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
+import { LabEntryStatus, LabFilter } from './lab.enums.ts';
 import {
   buildLabCatalogueQuery,
   buildLabEntries,

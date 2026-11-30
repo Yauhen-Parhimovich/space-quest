@@ -1,0 +1,34 @@
+.sector-screen,
+.sector-screen__objects {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.sector-screen {
+  gap: var(--dq-space-8);
+}
+
+.sector-screen__note {
+  max-width: 760px;
+  color: var(--dq-color-text-muted);
+}
+
+.sector-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Ссылка растягивается на всю карточку, чтобы по ней можно было кликнуть целиком. */
+.sector-screen__link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.sector-screen__summary {
+  color: var(--dq-color-text-muted);
+}

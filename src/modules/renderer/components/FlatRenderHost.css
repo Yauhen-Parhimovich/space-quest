@@ -1,0 +1,179 @@
+/* Сцена занимает фиксированную пропорцию: SVG-фон растягивается без сохранения пропорций, а
+   объекты позиционируются в процентах — так фон и кнопки всегда совпадают. */
+.flat-render-host {
+  position: relative;
+  min-height: 320px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 40%,
+    var(--dq-color-surface-base),
+    var(--dq-color-bg-deep)
+  );
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-xl);
+}
+
+.flat-render-host__scene,
+.flat-render-host__sky,
+.flat-render-host__nodes {
+  position: absolute;
+  inset: 0;
+}
+
+.flat-render-host__sky {
+  width: 100%;
+  height: 100%;
+}
+
+.flat-render-host__star {
+  opacity: 0.6;
+  fill: var(--dq-color-text-faint);
+}
+
+.flat-render-host__route {
+  stroke: var(--dq-color-accent-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Центральное тело обзора сектора/станции — декорация, объекты располагаются вокруг. */
+.flat-render-host__body {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--dq-color-accent-base),
+    var(--dq-color-surface-raised) 70%
+  );
+  border-radius: var(--dq-radius-circle);
+  box-shadow: var(--dq-shadow-glow);
+  opacity: 0.55;
+  transform: translate(-50%, -50%);
+}
+
+.flat-render-host__scene--station .flat-render-host__body {
+  border-radius: var(--dq-radius-xl);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.flat-render-host__nodes {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Центр маркера совпадает с точкой объекта; подпись — под маркером. */
+.flat-render-host__item {
+  position: absolute;
+  top: var(--flat-y);
+  left: var(--flat-x);
+  transform: translate(-50%, calc(-1 * var(--dq-space-4)));
+}
+
+.flat-render-host__node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-1);
+  align-items: center;
+  max-width: 10rem;
+  padding: var(--dq-space-1) var(--dq-space-2);
+  font: inherit;
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--dq-radius-md);
+}
+
+.flat-render-host__marker {
+  width: var(--dq-space-6);
+  height: var(--dq-space-6);
+  background: var(--dq-color-accent-base);
+  border: 2px solid var(--dq-color-bg-deep);
+  border-radius: var(--dq-radius-circle);
+  box-shadow: 0 0 0 1px var(--dq-color-accent-soft);
+  transition:
+    transform var(--dq-motion-duration-fast) var(--dq-motion-easing-standard),
+    box-shadow var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.flat-render-host__node--mission .flat-render-host__marker {
+  width: var(--dq-space-4);
+  height: var(--dq-space-4);
+  margin-block: var(--dq-space-1);
+}
+
+.flat-render-host__node--station .flat-render-host__marker {
+  border-radius: var(--dq-radius-xs);
+  transform: rotate(45deg);
+}
+
+.flat-render-host__label {
+  padding: 0 var(--dq-space-1);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: var(--dq-font-leading-tight);
+  text-align: center;
+  background: var(--dq-color-bg-deep);
+  border-radius: var(--dq-radius-xs);
+}
+
+/* Цель камеры: в 2D камера не летит, объект выделяется кольцом. */
+.flat-render-host__node--target .flat-render-host__marker {
+  box-shadow:
+    0 0 0 3px var(--dq-color-bg-deep),
+    0 0 0 5px var(--dq-color-accent-strong);
+}
+
+.flat-render-host--reduced-motion .flat-render-host__marker {
+  transition: none;
+}
+
+.flat-render-host__node:hover .flat-render-host__marker,
+.flat-render-host__node:focus-visible .flat-render-host__marker {
+  transform: scale(1.2);
+}
+
+.flat-render-host__node--station:hover .flat-render-host__marker,
+.flat-render-host__node--station:focus-visible .flat-render-host__marker {
+  transform: rotate(45deg) scale(1.2);
+}
+
+.flat-render-host__overlay {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+.flat-render-host__overlay > :deep(*) {
+  pointer-events: auto;
+}
+
+.flat-render-host-scene-enter-active,
+.flat-render-host-scene-leave-active {
+  transition: opacity var(--dq-motion-duration-base) var(--dq-motion-easing-standard);
+}
+
+.flat-render-host-scene-enter-from,
+.flat-render-host-scene-leave-to {
+  opacity: 0;
+}
+
+@media (width <= 640px) {
+  .flat-render-host {
+    aspect-ratio: 3 / 4;
+  }
+
+  .flat-render-host__node {
+    max-width: 7rem;
+  }
+
+  .flat-render-host__label {
+    font-size: var(--dq-font-size-xs);
+  }
+}

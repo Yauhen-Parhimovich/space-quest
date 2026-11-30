@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+
+import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+
+import { SPACE_TEXTS } from '../model';
+import { ProgressEventType } from '../progress';
+import { TRAVEL_SECTORS } from './terminal.constants.ts';
+import { TerminalCommandType } from './terminal.enums.ts';
+import { buildReply } from './terminalReply.utils.ts';
+import type { TerminalEnv } from './terminal.types.ts';
+
+function createEnv(visited: readonly string[] = []): TerminalEnv {
+  const content = createContentBundle({
+    sectors: [
+      ...TRAVEL_SECTORS.map((id) => createSector({ id, name: id.toUpperCase() })),
+      createSector({ id: 'echo', name: 'ECHO' }),
+    ],
+    caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' })],
+  });
+  return {
+    texts: SPACE_TEXTS.ru.terminal,
+    content,
+    progress: {
+      checkRecorded: (type, id) => type === ProgressEventType.SECTOR_VISIT && visited.includes(id),
+      countEvents: () => 0,
+    },
+  };
+}
+
+describe('buildReply', () => {
+  it('help lists every command', () => {
+    const reply = buildReply({ type: TerminalCommandType.HELP }, createEnv());
+    expect(reply.path).toBe('');
+    expect(reply.lines.length).toBe(9);
+  });
+
+  it('map, journal and ship navigate', () => {
+    const env = createEnv();
+    expect(buildReply({ type: TerminalCommandType.MAP }, env).path).toBe('/');
+    expect(buildReply({ type: TerminalCommandType.JOURNAL }, env).path).toBe('/journal');
+    expect(buildReply({ type: TerminalCommandType.SHIP }, env).path).toBe('/ship');
+  });
+
+  it('travel opens the sector', () => {
+    const reply = buildReply({ type: TerminalCommandType.TRAVEL, sectorId: 'forge' }, createEnv());
+    expect(reply.path).toBe('/sector/forge');
+  });
+
+  it('scan marks visited systems and hides the secret one', () => {
+    const reply = buildReply({ type: TerminalCommandType.SCAN }, createEnv(['forge']));
+    expect(reply.lines.length).toBe(7);
+    expect(reply.lines.join('\n')).not.toMatch(/echo/iu);
+    expect(reply.lines[1]).toContain(SPACE_TEXTS.ru.terminal.scan.visited);
+  });
+
+  it('inspect finds a case by lower-case ID and rejects unknown ones', () => {
+    const env = createEnv();
+    const found = buildReply({ type: TerminalCommandType.INSPECT, target: 'g-01' }, env);
+    expect(found.path).toBe('/mission/G-01');
+    const missing = buildReply({ type: TerminalCommandType.INSPECT, target: 'nope' }, env);
+    expect(missing).toEqual({ lines: [env.texts.inspectMissing], path: '' });
+  });
+
+  it('empty prints nothing, unknown does not echo the input', () => {
+    const env = createEnv();
+    expect(buildReply({ type: TerminalCommandType.EMPTY }, env).lines).toEqual([]);
+    expect(buildReply({ type: TerminalCommandType.UNKNOWN }, env).lines).toEqual([
+      env.texts.unknown,
+    ]);
+  });
+
+  it('status reports progress counters', () => {
+    const reply = buildReply({ type: TerminalCommandType.STATUS }, createEnv(['forge']));
+    expect(reply.lines[0]).toMatch(/^Системы: 1\//u);
+  });
+});

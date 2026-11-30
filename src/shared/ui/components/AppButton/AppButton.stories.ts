@@ -24,7 +24,7 @@ export const Playground: Story = {
   render: (args) => ({
     components: { AppButton },
     setup: () => ({ args }),
-    template: '<app-button v-bind="args">Войти во вселенную</app-button>',
+    template: '<app-button v-bind="args">Войти в космос</app-button>',
   }),
 };
 

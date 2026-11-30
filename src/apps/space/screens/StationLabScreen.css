@@ -1,0 +1,21 @@
+.station-lab,
+.station-lab__sandbox {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.station-lab {
+  gap: var(--dq-space-8);
+}
+
+.station-lab__planned {
+  padding: var(--dq-space-4) var(--dq-space-5);
+  border: 1px dashed var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.station-lab__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-5);
+}

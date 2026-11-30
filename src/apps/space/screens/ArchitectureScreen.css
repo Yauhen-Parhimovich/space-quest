@@ -1,0 +1,166 @@
+.architecture-screen,
+.architecture-screen__schema,
+.architecture-screen__detail,
+.architecture-screen__renderer {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.architecture-screen {
+  gap: var(--dq-space-8);
+}
+
+.architecture-screen__note,
+.architecture-screen__text,
+.architecture-screen__notice,
+.architecture-screen__sub {
+  max-width: 760px;
+  color: var(--dq-color-text-muted);
+}
+
+.architecture-screen__label {
+  font-size: var(--dq-font-size-lg);
+  font-weight: var(--dq-font-weight-bold);
+  line-height: var(--dq-font-leading-tight);
+  letter-spacing: var(--dq-font-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.architecture-screen__layer {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.architecture-screen__nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--dq-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.architecture-screen__node {
+  display: grid;
+  gap: var(--dq-space-2);
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  padding: var(--dq-space-4);
+  color: var(--dq-color-text-base);
+  text-align: left;
+  cursor: pointer;
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-lg);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.architecture-screen__node:hover {
+  border-color: var(--dq-color-line-base);
+}
+
+.architecture-screen__node--selected {
+  background: var(--dq-color-surface-elevated);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.architecture-screen__node--linked {
+  border-color: var(--dq-color-accent-base);
+}
+
+/* Несвязанные узлы теряют фон, а не контраст текста (WCAG AA). */
+.architecture-screen__node--dimmed {
+  background: transparent;
+}
+
+.architecture-screen__facts {
+  display: grid;
+  gap: var(--dq-space-4);
+  margin: 0;
+}
+
+.architecture-screen__fact {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+
+.architecture-screen__paths,
+.architecture-screen__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  align-items: center;
+  margin: 0;
+}
+
+.architecture-screen__paths code {
+  padding: var(--dq-space-1) var(--dq-space-2);
+  overflow-wrap: anywhere;
+  background: var(--dq-color-surface-card);
+  border-radius: var(--dq-radius-sm);
+}
+
+.architecture-screen__flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-4);
+  align-items: stretch;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.architecture-screen__step {
+  position: relative;
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: center;
+  padding: var(--dq-space-4);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-lg);
+}
+
+/* Стрелка между шагами — декоративная, порядок передаёт нумерованный список. */
+.architecture-screen__step:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--dq-space-4));
+  width: var(--dq-space-4);
+  color: var(--dq-color-text-faint);
+  text-align: center;
+  content: '→' / '';
+  transform: translateY(-50%);
+}
+
+.architecture-screen__modes {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.architecture-screen__mode {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* На узком экране поток идёт сверху вниз, стрелка — под шагом. */
+@media (width <= 640px) {
+  .architecture-screen__flow {
+    flex-direction: column;
+  }
+
+  .architecture-screen__step:not(:last-child)::after {
+    top: auto;
+    right: 50%;
+    bottom: calc(-1 * var(--dq-space-4));
+    content: '↓' / '';
+    transform: translateX(50%);
+  }
+}

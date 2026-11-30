@@ -1,0 +1,112 @@
+import {
+  CameraTransition,
+  detectCapabilities,
+  getQualityPreset,
+  RenderMode,
+  SceneKind,
+  SceneNodeKind,
+} from '@modules/renderer';
+import type { ContentBundle, Sector } from '@modules/content';
+import type { CameraRequest, SceneDescriptor, ScenePoint } from '@modules/renderer';
+
+import {
+  GALAXY_POSITIONS,
+  ORBIT_RADIUS,
+  STATION_NODE_ID,
+  STATION_PATH,
+  STATION_SECTOR_ID,
+} from './scene.constants.ts';
+import type { RenderSettings, SectorObject, StationTexts } from './scene.types.ts';
+
+/** Точка на орбите вокруг центра сцены: первый объект сверху, дальше по часовой стрелке. */
+export function getOrbitPoint(
+  index: number,
+  count: number,
+  radius: number = ORBIT_RADIUS,
+): ScenePoint {
+  const angle = -Math.PI / 2 + (2 * Math.PI * index) / Math.max(count, 1);
+  return { x: 0.5 + radius * Math.cos(angle), y: 0.5 + radius * Math.sin(angle), z: 0 };
+}
+
+export function getSectorPath(sectorId: string): string {
+  return `/sector/${sectorId}`;
+}
+
+/** Карта галактики: системы в порядке контента, положение — по раскладке макета. */
+export function buildGalaxyScene(sectors: readonly Sector[]): SceneDescriptor {
+  return {
+    kind: SceneKind.GALAXY,
+    nodes: sectors.map((sector) => ({
+      id: sector.id,
+      kind: SceneNodeKind.SECTOR,
+      label: sector.name,
+      position: GALAXY_POSITIONS[sector.id],
+    })),
+  };
+}
+
+/** Объекты сектора: миссии его кейсов и, для ASTERION, исследовательская станция. */
+export function getSectorObjects(
+  content: ContentBundle,
+  sectorId: string,
+  station: StationTexts,
+): SectorObject[] {
+  const missions = content.caseStudies
+    .filter((item) => item.explore.sectorId === sectorId)
+    .map((item) => ({
+      id: item.id,
+      kind: SceneNodeKind.MISSION,
+      label: item.label,
+      title: item.title,
+      summary: item.summary,
+      path: `/mission/${item.id}`,
+    }));
+  if (sectorId !== STATION_SECTOR_ID) {
+    return missions;
+  }
+  const stationObject: SectorObject = {
+    id: STATION_NODE_ID,
+    kind: SceneNodeKind.STATION,
+    label: station.title,
+    title: station.title,
+    summary: station.lead,
+    path: STATION_PATH,
+  };
+  return [stationObject, ...missions];
+}
+
+/** Обзор сектора: тело в центре, объекты на орбите. Сектор станции рисуется как станция. */
+export function buildSectorScene(
+  sectorId: string,
+  objects: readonly SectorObject[],
+): SceneDescriptor {
+  return {
+    kind: sectorId === STATION_SECTOR_ID ? SceneKind.STATION : SceneKind.SECTOR,
+    focusId: sectorId,
+    nodes: objects.map((item, index) => ({
+      id: item.id,
+      kind: item.kind,
+      label: item.label,
+      position: getOrbitPoint(index, objects.length),
+    })),
+  };
+}
+
+/** Камера: без цели — общий план; выбор объекта — перелёт к нему (2D заменит его на `cut`). */
+export function buildCameraRequest(targetId?: string): CameraRequest {
+  return targetId === undefined
+    ? { transition: CameraTransition.FLIGHT }
+    : { targetId, transition: CameraTransition.FLIGHT };
+}
+
+/**
+ * Настройки отрисовки. Пока подключена только 2D-реализация (3D — этап 6), поэтому режим
+ * фиксирован, а от устройства берётся reduced motion.
+ */
+export function getRenderSettings(): RenderSettings {
+  const capabilities = detectCapabilities();
+  return {
+    quality: getQualityPreset(RenderMode.FLAT, capabilities),
+    reducedMotion: capabilities.reducedMotion,
+  };
+}

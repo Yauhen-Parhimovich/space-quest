@@ -27,13 +27,16 @@ test.describe('professional home', () => {
     );
   });
 
-  test('hides the universe portal until the universe is ready', async ({ page }) => {
+  test('shows the space portal', async ({ page }) => {
     await page.goto('/');
 
     await expect(
       page.getByRole('heading', { name: 'Узнай мой опыт через целую вселенную' }),
-    ).toHaveCount(0);
-    await expect(page.locator('a[href*="/universe"]')).toHaveCount(0);
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Войти в Dev Quest Space' })).toHaveAttribute(
+      'href',
+      '/space/',
+    );
   });
 
   test('featured cases come from content in editorial order', async ({ page }) => {

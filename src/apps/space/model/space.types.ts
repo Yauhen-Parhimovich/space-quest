@@ -1,0 +1,161 @@
+import type { ComputedRef } from 'vue';
+
+import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
+import type { LabLabels } from '@modules/lab';
+import type { RenderMode, SceneNodeKind } from '@modules/renderer';
+
+import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
+import type { ExplorerRank, MilestoneId } from '../journal';
+import type { TerminalTexts } from '../terminal';
+import type { RouteName } from './space.enums.ts';
+
+/** Экраны, которые в каркасе показываются заглушкой и наполняются в шагах 5.5–5.10. */
+export type PlannedRouteName =
+  | typeof RouteName.STATION
+  | typeof RouteName.STATION_ENGINEERING
+  | typeof RouteName.STATION_CREATIVE
+  | typeof RouteName.TERMINAL
+  | typeof RouteName.JOURNAL
+  | typeof RouteName.SHIP
+  | typeof RouteName.ARCHITECTURE;
+
+/** Пункты глобальной навигации. */
+export type NavRouteName =
+  | typeof RouteName.GALAXY
+  | typeof RouteName.STATION
+  | typeof RouteName.TERMINAL
+  | typeof RouteName.JOURNAL
+  | typeof RouteName.SHIP
+  | typeof RouteName.ARCHITECTURE;
+
+export type NavRoute = { name: NavRouteName; path: string; glyph: string };
+
+export type PlannedRoute = { name: PlannedRouteName; path: string };
+
+/** Где находится посетитель: имя маршрута и смысловой ID (сектор или кейс), если он есть. */
+export type SpaceLocation = { name: RouteName; id: string };
+
+type ScreenTexts = { eyebrow: string; title: string; lead: string };
+
+export type SpaceTexts = {
+  skipLink: string;
+  brandName: string;
+  brandSub: string;
+  navLabel: string;
+  mode: string;
+  professional: string;
+  nav: Record<NavRouteName, string>;
+  /** Короткие подписи экранов для верхней панели. */
+  trail: Record<RouteName, string>;
+  galaxy: ScreenTexts & {
+    sectorsTitle: string;
+    sectorEyebrow: string;
+    /** Доступное имя сцены карты. */
+    sceneLabel: string;
+    /** Подпись счётчика посещённых систем в HUD. */
+    visited: string;
+  };
+  sector: {
+    eyebrow: string;
+    toProfessional: string;
+    gameOnly: string;
+    /** Начало доступного имени сцены, к нему добавляется название сектора. */
+    sceneLabel: string;
+    objectsTitle: string;
+    objectEyebrow: Record<SceneNodeKind, string>;
+  };
+  mission: {
+    eyebrow: string;
+    toProfessional: string;
+    /** Три слоя кейса: сводка за 30 секунд, инженерная глубина, исследование. */
+    layers: { brief: string; engineering: string; explore: string };
+    problem: string;
+    decision: string;
+    outcome: string;
+    context: string;
+    stack: string;
+    tradeoffs: string;
+    claims: string;
+    sector: string;
+    labs: string;
+    /** Необязательный челлендж «выбери компромисс». */
+    challenge: { title: string; lead: string; wrongMark: string; retry: string; passed: string };
+    /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
+    status: Record<PublicationStatus, string>;
+  };
+  /** Заголовки экранов; у станции и её отсеков они же служат шапкой готовых экранов. */
+  planned: Record<PlannedRouteName, ScreenTexts>;
+  station: {
+    baysTitle: string;
+    openBay: string;
+    /** Подпись счётчика экспериментов отсека. */
+    experiments: string;
+    experimentsTitle: string;
+    /** Отсек без экспериментов в контенте. */
+    empty: string;
+    /** Пояснение под шапкой отсека: песочницы запускаются на станции. */
+    sandboxNote: string;
+    openExperiment: string;
+    /** Эксперимент без песочницы. */
+    plannedExperiment: string;
+    toBay: string;
+    toStation: string;
+    toProfessional: string;
+    /** Экран эксперимента. */
+    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string };
+    /** Подписи воркспейса песочниц. */
+    workspace: LabLabels;
+  };
+  /** Журнал исследователя; названия рангов и вех рабочие до GDD. */
+  journal: {
+    rankLabel: string;
+    ranks: Record<ExplorerRank, string>;
+    note: string;
+    percentLabel: string;
+    stats: { sectors: string; cases: string; experiments: string; milestones: string };
+    milestonesTitle: string;
+    opened: string;
+    locked: string;
+    milestones: Record<MilestoneId, { title: string; description: string }>;
+    reset: string;
+    resetDone: string;
+  };
+  /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
+  architecture: {
+    note: string;
+    schemaLabel: string;
+    layers: Record<ArchLayer, string>;
+    nodes: Record<ArchNodeId, { name: string; sub: string; text: string }>;
+    status: Record<ArchStatus, string>;
+    selected: string;
+    path: string;
+    dependsOn: string;
+    usedBy: string;
+    none: string;
+    rendererTitle: string;
+    rendererLead: string;
+    contract: string;
+    modes: Record<RenderMode, string>;
+    notice: string;
+  };
+  terminal: TerminalTexts;
+  plannedStatus: string;
+  backToGalaxy: string;
+  notFound: ScreenTexts & { toProfessional: string };
+};
+
+/** Всё, что приложение получает при старте: локаль, публичный контент и тексты интерфейса. */
+export type SpaceContext = {
+  locale: Locale;
+  content: ContentBundle;
+  texts: SpaceTexts;
+  /** Точка входа Professional, к ней добавляется путь раздела. */
+  professionalUrl: string;
+};
+
+/** Текущее положение в Space; `currentNav` — пустая строка, если пункт навигации не выбран. */
+export type SpaceNav = {
+  location: ComputedRef<SpaceLocation>;
+  currentNav: ComputedRef<string>;
+  professionalHref: ComputedRef<string>;
+};

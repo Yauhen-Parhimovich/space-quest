@@ -20,7 +20,7 @@
     <home-section v-bind="sections.career">
       <home-career-teaser :experiences="content.experiences" />
     </home-section>
-    <home-portal-banner v-if="universeEnabled" :universe-url="universeUrl" />
+    <home-portal-banner v-if="spaceEnabled" :space-url="spaceUrl" />
   </div>
 </template>
 
@@ -48,7 +48,7 @@ import { computed } from 'vue';
 
 const { t } = useI18n();
 const { getLocalizedPath } = useShellNav();
-const { universeUrl, universeEnabled } = useRuntimeConfig().public;
+const { spaceUrl, spaceEnabled } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
 const paths = computed(() => ({

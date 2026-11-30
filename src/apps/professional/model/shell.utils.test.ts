@@ -21,7 +21,7 @@ describe('getSectionFromRouteName', () => {
   });
 
   it('returns undefined for unknown or missing routes', () => {
-    expect(getSectionFromRouteName('universe')).toBeUndefined();
+    expect(getSectionFromRouteName('space')).toBeUndefined();
     expect(getSectionFromRouteName()).toBeUndefined();
   });
 });

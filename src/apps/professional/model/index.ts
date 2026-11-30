@@ -19,7 +19,7 @@ export {
 } from './experience.utils.ts';
 export type { CareerEntry } from './experience.types.ts';
 export { LAB_FILTERS, LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
-export { LabDemo, LabEntryStatus, LabFilter } from './lab.enums.ts';
+export { LabEntryStatus, LabFilter } from './lab.enums.ts';
 export {
   buildLabCatalogueQuery,
   buildLabEntries,

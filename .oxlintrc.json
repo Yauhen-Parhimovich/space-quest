@@ -280,9 +280,9 @@
                   "@modules/renderer-three",
                   "@modules/*/**",
                   "!@modules/*/testing",
-                  "**/apps/universe/**"
+                  "**/apps/space/**"
                 ],
-                "message": "Professional must not load Three.js or the universe app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
+                "message": "Professional must not load Three.js or the space app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               },
               {
                 "group": [
@@ -305,7 +305,7 @@
       }
     },
     {
-      "files": ["src/apps/universe/**"],
+      "files": ["src/apps/space/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -313,7 +313,7 @@
             "patterns": [
               {
                 "group": ["@modules/*/**", "!@modules/*/testing", "**/apps/professional/**"],
-                "message": "Universe must not import the professional app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
+                "message": "Space must not import the professional app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               },
               {
                 "group": [

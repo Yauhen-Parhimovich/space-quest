@@ -10,7 +10,7 @@ type ValueOf<TEnum> = TEnum[keyof TEnum];
 export const Locale = { RU: 'ru', EN: 'en' } as const;
 export type Locale = ValueOf<typeof Locale>;
 
-/** Секторы Universe (планеты и станция). */
+/** Секторы Space (планеты и станция). */
 export const SectorId = {
   FORGE: 'forge',
   HELIX: 'helix',
@@ -88,7 +88,7 @@ export type CaseKind = ValueOf<typeof CaseKind>;
 export const LabTrack = { ENGINEERING: 'engineering', CREATIVE: 'creative' } as const;
 export type LabTrack = ValueOf<typeof LabTrack>;
 
-/** Разделы Professional, которым соответствует сектор Universe. */
+/** Разделы Professional, которым соответствует сектор Space. */
 export const ProfessionalSection = {
   HOME: 'home',
   PROJECTS: 'projects',

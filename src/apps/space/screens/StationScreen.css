@@ -1,0 +1,30 @@
+.station-screen,
+.station-screen__bays {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.station-screen {
+  gap: var(--dq-space-8);
+}
+
+.station-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Ссылка растягивается на всю карточку. */
+.station-screen__link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.station-screen__summary,
+.station-screen__count {
+  color: var(--dq-color-text-muted);
+}

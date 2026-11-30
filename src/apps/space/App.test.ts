@@ -1,0 +1,262 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory } from 'vue-router';
+
+import {
+  createCaseStudy,
+  createContentBundle,
+  createLabExperiment,
+  createSector,
+} from '@modules/content/testing';
+import type { Sector } from '@modules/content';
+
+import App from './App.vue';
+import { spaceContextKey } from './composables';
+import { SPACE_TEXTS } from './model';
+import { ProgressEventType, useProgressStore } from './progress';
+import { createSpaceRouter } from './router';
+
+// У игрового сектора нет раздела в Professional.
+const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+
+const content = createContentBundle({
+  labs: [
+    createLabExperiment({
+      id: 'L01',
+      slug: 'plan-form',
+      track: 'engineering',
+      title: 'Fixture lab',
+    }),
+    createLabExperiment({ id: 'L05', slug: 'planned-lab', track: 'engineering' }),
+  ],
+  caseStudies: [
+    createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
+    createCaseStudy({
+      id: 'G-02',
+      slug: 'other-case',
+      engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
+    }),
+  ],
+  sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
+});
+
+async function mountAt(path: string) {
+  const router = createSpaceRouter(createMemoryHistory());
+  await router.push(path);
+  const wrapper = mount(App, {
+    global: {
+      plugins: [createPinia(), router],
+      provide: {
+        [spaceContextKey]: {
+          locale: 'ru',
+          content,
+          texts: SPACE_TEXTS.ru,
+          professionalUrl: '/',
+        },
+      },
+    },
+  });
+  await flushPromises();
+  return wrapper;
+}
+
+function getProfessionalHrefs(wrapper: Awaited<ReturnType<typeof mountAt>>): string[] {
+  return wrapper
+    .findAll('a')
+    .filter((link) => link.text().includes('Professional'))
+    .map((link) => link.attributes('href') ?? '');
+}
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('lists sectors on the galaxy map', async () => {
+    const wrapper = await mountAt('/');
+
+    expect(wrapper.get('h1').text()).toBe('Карта галактики');
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['FORGE', 'ECHO']);
+  });
+
+  it('opens a sector selected on the galaxy scene', async () => {
+    const wrapper = await mountAt('/');
+
+    expect(wrapper.get('[aria-label="Карта галактики"]').text()).toContain('FORGE');
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+  });
+
+  it('shows the sector missions on the scene and as cards', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('[aria-label="Обзор системы FORGE"]').text()).toContain('Fixture case');
+    expect(wrapper.get('a[href="/mission/G-01"]').text()).toBe('Complex forms');
+
+    await wrapper.get('.flat-render-host__node').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+  });
+
+  it('links a sector to its professional section', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('h1').text()).toBe('FORGE');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Галактика');
+  });
+
+  it('counts a sector visit once and ignores unknown sectors', async () => {
+    await mountAt('/sector/forge');
+    await mountAt('/sector/pluto');
+
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.SECTOR_VISIT)).toBe(1);
+    expect(progress.checkRecorded(ProgressEventType.SECTOR_VISIT, 'forge')).toBe(true);
+  });
+
+  it('links a mission to its case page by the case ID', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
+  });
+
+  it('shows the three layers of a case and counts the inspection once', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+
+    const layers = wrapper.findAll('h2').map((heading) => heading.text());
+    expect(layers).toEqual([
+      'Слой 1 · Сводка',
+      'Слой 2 · Инженерная глубина',
+      'Слой 3 · Исследование',
+      'Челлендж · Выбери компромисс',
+    ]);
+    expect(wrapper.text()).toContain('Fixture problem');
+    expect(wrapper.text()).toContain('Fixture trade-off');
+    expect(wrapper.text()).toContain('Иллюстративно');
+    expect(wrapper.get('a[href="/sector/forge"]').text()).toBe('FORGE');
+
+    await mountAt('/mission/G-01');
+    await mountAt('/mission/G-99');
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.CASE_INSPECTED)).toBe(1);
+  });
+
+  it('counts the challenge once after the right trade-off, wrong picks do not block', async () => {
+    const wrapper = await mountAt('/mission/G-01');
+    const progress = useProgressStore();
+    const buttons = wrapper.findAll('.mission-challenge button');
+
+    const wrong = buttons.find((button) => button.text() === 'Other trade-off');
+    await wrong?.trigger('click');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+    expect(wrapper.get('[role="status"]').text()).toContain('попробуйте');
+
+    const right = buttons.find((button) => button.text() === 'Fixture trade-off');
+    await right?.trigger('click');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    expect(wrapper.get('[role="status"]').text()).toContain('Челлендж пройден');
+  });
+
+  it('shows the station hub with both wings', async () => {
+    const wrapper = await mountAt('/station');
+
+    expect(wrapper.get('h1').text()).toBe('Исследовательская станция');
+    expect(wrapper.text()).toContain('Инженерная лаборатория');
+    expect(wrapper.text()).toContain('Творческая площадка');
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it('lists lab experiments of the wing with links to the station sandbox', async () => {
+    const wrapper = await mountAt('/station/engineering');
+
+    expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
+    expect(wrapper.get('a[href="/station/lab/L01"]').text()).toBe('Запустить песочницу');
+    expect(wrapper.text()).toContain('Песочница запланирована');
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
+  });
+
+  it('runs the sandbox on the station and counts the launch once', async () => {
+    const wrapper = await mountAt('/station/lab/L01');
+    // Песочница грузится лениво: ждём её вкладки.
+    await vi.waitFor(() => expect(wrapper.find('[role="tablist"]').exists()).toBe(true));
+
+    expect(wrapper.get('h1').text()).toBe('Fixture lab');
+    expect(wrapper.get('a[href="/station/engineering"]').text()).toBe('К отсеку');
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab/plan-form');
+
+    await mountAt('/station/lab/L01');
+    await mountAt('/station/lab/L05');
+    const progress = useProgressStore();
+    expect(progress.countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(1);
+    expect(progress.checkRecorded(ProgressEventType.LAB_EXPERIMENT, 'L01')).toBe(true);
+  });
+
+  it('shows a planned experiment without a sandbox and does not count it', async () => {
+    const wrapper = await mountAt('/station/lab/L05');
+
+    expect(wrapper.text()).toContain('Песочницы для этого эксперимента пока нет');
+    expect(useProgressStore().countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(0);
+  });
+
+  it('shows an empty state for a wing without experiments', async () => {
+    const wrapper = await mountAt('/station/creative');
+
+    expect(wrapper.get('h1').text()).toBe('Творческая площадка');
+    expect(wrapper.text()).toContain('пока запланированы');
+  });
+
+  it('runs terminal commands: navigation, status and unknown input', async () => {
+    const wrapper = await mountAt('/terminal');
+
+    expect(wrapper.get('h1').text()).toBe('Терминал');
+    await wrapper.get('input').setValue('status');
+    await wrapper.get('form').trigger('submit');
+    expect(wrapper.get('[role="log"]').text()).toContain('Системы: 0/2');
+
+    await wrapper.get('input').setValue('rm -rf /');
+    await wrapper.get('form').trigger('submit');
+    expect(wrapper.get('[role="log"]').text()).toContain('Неизвестная команда');
+    expect(wrapper.get('h1').text()).toBe('Терминал');
+
+    await wrapper.get('input').setValue('inspect g-01');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Complex forms');
+  });
+
+  it('completes a command with Tab and recalls history with the arrow keys', async () => {
+    const wrapper = await mountAt('/terminal');
+    const input = wrapper.get('input');
+
+    await input.setValue('sta');
+    await input.trigger('keydown', { key: 'Tab' });
+    expect(input.element.value).toBe('status');
+
+    await wrapper.get('form').trigger('submit');
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    expect(input.element.value).toBe('status');
+  });
+
+  it('runs a command from its button', async () => {
+    const wrapper = await mountAt('/terminal');
+
+    const help = wrapper.findAll('button').find((button) => button.text() === 'help');
+    await help?.trigger('click');
+    expect(wrapper.get('[role="log"]').text()).toContain('Доступные команды');
+  });
+
+  it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99', '/station/lab/L99'])(
+    'falls back safely for %s',
+    async (path) => {
+      const wrapper = await mountAt(path);
+
+      expect(wrapper.get('h1').text()).toBe('Здесь пусто');
+      expect(wrapper.text()).toContain('К карте галактики');
+    },
+  );
+});

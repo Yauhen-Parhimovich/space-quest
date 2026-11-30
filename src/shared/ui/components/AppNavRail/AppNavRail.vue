@@ -35,7 +35,7 @@ import type { NavItem } from '@shared/ui/model';
 import type { AppNavRailProps, AppNavRailSlots } from './AppNavRail.types.ts';
 
 /**
- * Вертикальная основная навигация. `compact` оставляет только глифы (Universe). Приложения
+ * Вертикальная основная навигация. `compact` оставляет только глифы (Space). Приложения
  * рендерят router-ссылки через слот `link`, сами применяя `linkClass` и `aria-current`.
  */
 const {

@@ -16,7 +16,7 @@
     ]
   },
   "vite": {
-    "config": ["src/apps/universe/vite.config.ts"]
+    "config": ["src/apps/space/vite.config.ts"]
   },
   "ignoreDependencies": ["@fontsource-variable/inter"]
 }

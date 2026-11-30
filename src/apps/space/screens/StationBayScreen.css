@@ -1,0 +1,30 @@
+.station-bay,
+.station-bay__experiments {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.station-bay {
+  gap: var(--dq-space-8);
+}
+
+.station-bay__note,
+.station-bay__summary {
+  max-width: 760px;
+  color: var(--dq-color-text-muted);
+}
+
+.station-bay__empty {
+  padding: var(--dq-space-4) var(--dq-space-5);
+  border: 1px dashed var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.station-bay__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}

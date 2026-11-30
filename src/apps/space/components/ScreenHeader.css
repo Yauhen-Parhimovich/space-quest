@@ -1,0 +1,9 @@
+.screen-header {
+  display: grid;
+  gap: var(--dq-space-3);
+  max-width: 760px;
+}
+
+.screen-header__lead {
+  color: var(--dq-color-text-muted);
+}

@@ -24,7 +24,7 @@ export function pickByIds<T extends { id: string }>(
   return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
-/** Решения, компетенции, лаборатории и сектор вселенной, на которые ссылается кейс. */
+/** Решения, компетенции, лаборатории и сектор Space, на которые ссылается кейс. */
 export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRelations {
   return {
     solutions: pickByIds(bundle.solutions, item.solutionIds),
@@ -39,8 +39,8 @@ export function getNextLayer(layer: CaseLayer): CaseLayer | undefined {
   return CASE_LAYERS[CASE_LAYERS.indexOf(layer) + 1];
 }
 
-/** Миссия вселенной для кейса (`/universe/mission/:caseId` в IA). */
-export function getMissionUrl(universeUrl: string, caseId: string): string {
-  const base = universeUrl.endsWith('/') ? universeUrl : `${universeUrl}/`;
+/** Миссия Space для кейса (`/space/mission/:caseId` в IA). */
+export function getMissionUrl(spaceUrl: string, caseId: string): string {
+  const base = spaceUrl.endsWith('/') ? spaceUrl : `${spaceUrl}/`;
   return `${base}mission/${encodeURIComponent(caseId)}`;
 }
