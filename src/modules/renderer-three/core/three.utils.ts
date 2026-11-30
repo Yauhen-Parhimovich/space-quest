@@ -3,6 +3,7 @@ import type { QualityPreset, SceneDescriptor, ScenePoint } from '@modules/render
 
 import {
   CAMERA_FOV,
+  FLIGHT_ARC_RATIO,
   FLIGHT_DURATION_MS,
   FOCUS_OFFSET,
   OVERVIEW_MARGIN,
@@ -84,11 +85,29 @@ function lerpPoint(from: WorldPoint, to: WorldPoint, t: number): WorldPoint {
   };
 }
 
-/** Промежуточная поза перелёта; `progress` в [0, 1], движение с плавным разгоном и торможением. */
-export function interpolatePose(from: CameraPose, to: CameraPose, progress: number): CameraPose {
+function getDistance(from: WorldPoint, to: WorldPoint): number {
+  return Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+}
+
+/** Высота дуги перелёта: чем дальше друг от друга точки обзора, тем дальше камера отходит. */
+export function getFlightArc(from: CameraPose, to: CameraPose): number {
+  return getDistance(from.target, to.target) * FLIGHT_ARC_RATIO;
+}
+
+/**
+ * Промежуточная поза перелёта; `progress` в [0, 1], движение с плавным разгоном и торможением.
+ * `arc` — насколько камера отходит назад (по оси z) в середине пути; на концах дуги нет.
+ */
+export function interpolatePose(
+  from: CameraPose,
+  to: CameraPose,
+  progress: number,
+  arc: number = 0,
+): CameraPose {
   const t = easeInOutCubic(clampUnit(progress));
+  const position = lerpPoint(from.position, to.position, t);
   return {
-    position: lerpPoint(from.position, to.position, t),
+    position: { ...position, z: position.z + arc * Math.sin(Math.PI * t) },
     target: lerpPoint(from.target, to.target, t),
   };
 }

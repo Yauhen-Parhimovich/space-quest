@@ -7,7 +7,13 @@ import {
   SceneNodeKind,
 } from '@modules/renderer';
 import type { ContentBundle, Sector } from '@modules/content';
-import type { CameraRequest, SceneDescriptor, ScenePoint } from '@modules/renderer';
+import type {
+  CameraRequest,
+  RenderCapabilities,
+  RenderMode,
+  SceneDescriptor,
+  ScenePoint,
+} from '@modules/renderer';
 
 import {
   GALAXY_POSITIONS,
@@ -18,6 +24,12 @@ import {
   STATION_SECTOR_ID,
 } from './scene.constants.ts';
 import type { RenderSettings, SectorObject, StationTexts } from './scene.types.ts';
+
+/**
+ * Режимы, которые упали в этой вкладке. Хранятся в памяти: следующий экран сразу берёт режим
+ * ниже по цепочке, а перезагрузка страницы даёт 3D ещё одну попытку.
+ */
+const failedRenderModes = new Set<RenderMode>();
 
 /** Точка на орбите вокруг центра сцены: первый объект сверху, дальше по часовой стрелке. */
 export function getOrbitPoint(
@@ -100,13 +112,28 @@ export function buildCameraRequest(targetId?: string): CameraRequest {
     : { targetId, transition: CameraTransition.FLIGHT };
 }
 
+/** Режим упал на экране (`error` render host): дальше в этой вкладке он не выбирается. */
+export function recordRenderFailure(mode: RenderMode): void {
+  failedRenderModes.add(mode);
+}
+
+export function resetRenderFailures(): void {
+  failedRenderModes.clear();
+}
+
 /**
- * Настройки отрисовки: режим по предпочтению Space и возможностям устройства, качество под
- * режим, reduced motion от устройства. Сбой 3D переводит сцену на 2D в `AdaptiveRenderHost`.
+ * Настройки отрисовки: режим по предпочтению Space, возможностям устройства и упавшим режимам,
+ * качество под режим, reduced motion от устройства. Сбой на текущем экране переводит сцену на
+ * 2D в `AdaptiveRenderHost`; следующие экраны учитывают его через `recordRenderFailure`.
  */
-export function getRenderSettings(): RenderSettings {
-  const capabilities = detectCapabilities();
-  const mode = resolveRenderMode({ preference: SPACE_RENDER_PREFERENCE, capabilities });
+export function getRenderSettings(
+  capabilities: RenderCapabilities = detectCapabilities(),
+): RenderSettings {
+  const mode = resolveRenderMode({
+    preference: SPACE_RENDER_PREFERENCE,
+    capabilities,
+    failedModes: [...failedRenderModes],
+  });
   return {
     mode,
     quality: getQualityPreset(mode, capabilities),

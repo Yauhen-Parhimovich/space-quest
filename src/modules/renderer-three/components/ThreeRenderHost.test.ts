@@ -23,6 +23,7 @@ function createFakeStage() {
   const stage = {
     setScene: vi.fn<ThreeStage['setScene']>(),
     focus: vi.fn<ThreeStage['focus']>(async () => true),
+    skipFlight: vi.fn<ThreeStage['skipFlight']>(() => true),
     resize: vi.fn<ThreeStage['resize']>(),
     dispose: vi.fn<ThreeStage['dispose']>(),
   };
@@ -125,6 +126,19 @@ describe('ThreeRenderHost', () => {
     await wrapper.setProps({ camera: createCameraRequest('gamma') });
     await flushPromises();
     expect(wrapper.emitted('flight-done')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('skips the flight on Escape and on a click on the empty scene, not on a node', async () => {
+    const { stage } = createFakeStage();
+    const wrapper = mountHost();
+    await flushPromises();
+    await wrapper.find('button').trigger('keydown', { key: 'Escape' });
+    expect(stage.skipFlight).toHaveBeenCalledOnce();
+    await wrapper.find('ul').trigger('pointerdown');
+    expect(stage.skipFlight).toHaveBeenCalledTimes(2);
+    await wrapper.find('button').trigger('pointerdown');
+    expect(stage.skipFlight).toHaveBeenCalledTimes(2);
     wrapper.unmount();
   });
 

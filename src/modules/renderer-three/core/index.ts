@@ -1,6 +1,7 @@
 export {
   buildStarPositions,
   getCameraPose,
+  getFlightArc,
   getFlightDuration,
   getOverviewDistance,
   getThreeQuality,

@@ -5,4 +5,5 @@ export {
   getRenderSettings,
   getSectorObjects,
   getSectorPath,
+  recordRenderFailure,
 } from './scene.utils.ts';

@@ -26,6 +26,12 @@ export const FOCUS_OFFSET = { x: 0, y: -1.5, z: 4 } as const;
 /** Длительность перелёта камеры; `cut` — мгновенно. */
 export const FLIGHT_DURATION_MS = 1200;
 
+/**
+ * Дуга перелёта: в середине пути камера отходит назад на эту долю расстояния между точками
+ * обзора — общий план на миг открывается и снова сменяется крупным.
+ */
+export const FLIGHT_ARC_RATIO = 0.35;
+
 /** Экранные положения кнопок прижимаются к краям: объект вне кадра остаётся доступным. */
 export const PROJECTED_EDGE_PERCENT = 4;
 
@@ -42,6 +48,13 @@ export const NODE_RADIUS: Readonly<Record<SceneNodeKind, number>> = {
   [SceneNodeKind.STATION]: 0.4,
 };
 export const BODY_RADIUS = 1.4;
+
+/** Ореол системы на карте галактики: во сколько раз он больше самой системы и его яркость. */
+export const HALO_SCALE = 1.9;
+export const HALO_OPACITY = 0.18;
+
+/** Маршрут галактики — сглаженная кривая: точек на каждый отрезок между системами. */
+export const ROUTE_SEGMENT_POINTS = 24;
 
 /** Звёзды фона: зерно генератора и объём, в котором они разбросаны (за плоскостью сцены). */
 export const THREE_STAR_SEED = 20261130;

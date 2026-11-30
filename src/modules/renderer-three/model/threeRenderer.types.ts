@@ -53,6 +53,8 @@ export type ThreeStage = {
   setScene: (scene: SceneDescriptor) => void;
   /** Навести камеру; `true` — камера пришла, `false` — перелёт прерван новым запросом. */
   focus: (targetId: string | undefined, durationMs: number) => Promise<boolean>;
+  /** Пропустить идущий перелёт: камера сразу у цели; `false` — перелёта не было. */
+  skipFlight: () => boolean;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 };

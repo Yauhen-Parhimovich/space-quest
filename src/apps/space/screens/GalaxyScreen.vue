@@ -1,7 +1,12 @@
 <template>
   <div class="galaxy-screen">
     <screen-header v-bind="header" />
-    <adaptive-render-host v-bind="host" @select="handleSelect" @flight-done="handleFlightDone">
+    <adaptive-render-host
+      v-bind="host"
+      @select="handleSelect"
+      @flight-done="handleFlightDone"
+      @error="handleRenderError"
+    >
       <p class="galaxy-screen__hud dq-mono">
         {{ labels.visited }} <strong>{{ visitedCount }}</strong>
       </p>
@@ -34,10 +39,16 @@ import type { CameraRequest } from '@modules/renderer';
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { buildCameraRequest, buildGalaxyScene, getRenderSettings, getSectorPath } from '../scene';
+import {
+  buildCameraRequest,
+  buildGalaxyScene,
+  getRenderSettings,
+  getSectorPath,
+  recordRenderFailure,
+} from '../scene';
 
 /**
- * Карта галактики: 2D-сцена систем и тот же список карточками ниже. Выбор системы на сцене
+ * Карта галактики: сцена систем (3D или 2D по устройству) и тот же список карточками ниже. Выбор системы на сцене
  * наводит камеру, по прибытии открывается обзор сектора.
  */
 const { content, texts } = useSpaceContext();
@@ -81,6 +92,11 @@ const sectors = computed(() =>
     path: getSectorPath(sector.id),
   })),
 );
+
+/** 3D упал: эта сцена уже ушла на 2D, следующие экраны не будут пробовать упавший режим. */
+function handleRenderError(): void {
+  recordRenderFailure(settings.mode);
+}
 
 function handleSelect(id: string): void {
   targetId.value = id;

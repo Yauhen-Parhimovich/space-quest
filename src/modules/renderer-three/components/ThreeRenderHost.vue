@@ -1,7 +1,13 @@
 <template>
-  <div ref="root" :class="rootClasses">
+  <div ref="root" :class="rootClasses" @keydown.esc="handleSkip">
     <canvas ref="canvas" class="three-render-host__canvas" aria-hidden="true" />
-    <ul ref="list" class="three-render-host__nodes" :aria-label="label" @keydown="handleKeydown">
+    <ul
+      ref="list"
+      class="three-render-host__nodes"
+      :aria-label="label"
+      @keydown="handleKeydown"
+      @pointerdown.self="handleSkip"
+    >
       <li
         v-for="(node, index) in nodes"
         :key="node.id"
@@ -54,7 +60,8 @@ import type {
  * 3D-реализация render host на Three.js. Холст — только картинка (`aria-hidden`): каждый объект
  * сцены — настоящая HTML-кнопка поверх холста, её положение обновляется проекцией после каждого
  * кадра, поэтому клавиатура, скринридер и клики работают так же, как в 2D. Без WebGL сцена не
- * создаётся и испускается `error` — приложение переключается на следующий режим.
+ * создаётся и испускается `error` — приложение переключается на следующий режим. Перелёт
+ * камеры можно пропустить: Escape или нажатие на пустое место сцены — камера сразу у цели.
  */
 const { scene, label, camera, quality, reducedMotion } = defineProps<ThreeRenderHostProps>();
 
@@ -106,6 +113,11 @@ function handleFocus(index: number): void {
 
 function handleSelect(id: string): void {
   emit('select', id);
+}
+
+/** Пропуск перелёта; `flight-done` придёт из `focusCamera`, как после обычного прибытия. */
+function handleSkip(): void {
+  stage?.skipFlight();
 }
 
 function handleKeydown(event: KeyboardEvent): void {

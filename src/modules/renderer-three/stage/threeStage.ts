@@ -1,6 +1,9 @@
 import {
+  AdditiveBlending,
   AmbientLight,
+  BackSide,
   BufferGeometry,
+  CatmullRomCurve3,
   DirectionalLight,
   Float32BufferAttribute,
   Group,
@@ -8,6 +11,7 @@ import {
   LineBasicMaterial,
   Material,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   OctahedronGeometry,
   PerspectiveCamera,
@@ -26,6 +30,7 @@ import type { SceneDescriptor, SceneNode } from '@modules/renderer';
 import {
   buildStarPositions,
   getCameraPose,
+  getFlightArc,
   interpolatePose,
   toProjectedPercent,
   toWorldPoint,
@@ -34,8 +39,11 @@ import {
   BODY_RADIUS,
   CAMERA_FOV,
   CONTEXT_RESTORE_TIMEOUT_MS,
+  HALO_OPACITY,
+  HALO_SCALE,
   NODE_RADIUS,
   RESOURCE_CACHE_LIMIT,
+  ROUTE_SEGMENT_POINTS,
 } from '../model';
 import { watchContextLoss } from './contextGuard.ts';
 import { createResourceCache } from './resourceCache.ts';
@@ -44,6 +52,7 @@ import type { CameraPose, ProjectedNode, ThreeStage, ThreeStageOptions } from '.
 type Flight = {
   from: CameraPose;
   to: CameraPose;
+  arc: number;
   start: number;
   duration: number;
   finish: (arrived: boolean) => void;
@@ -51,8 +60,10 @@ type Flight = {
 
 type NodeMesh = {
   node: SceneNode;
-  mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  mesh: Mesh<BufferGeometry, Material>;
 };
+
+type MaterialKey = 'node' | 'target' | 'body' | 'halo';
 
 /** Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает). */
 function disposeObject(object: Object3D): void {
@@ -105,7 +116,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   scene.add(content);
 
   const geometries = createResourceCache<BufferGeometry>(RESOURCE_CACHE_LIMIT);
-  const materials = createResourceCache<MeshStandardMaterial>(RESOURCE_CACHE_LIMIT);
+  const materials = createResourceCache<Material>(RESOURCE_CACHE_LIMIT);
   /** Ключи ресурсов текущей сцены: их кэш не вытесняет. */
   let activeKeys = new Set<string>();
   /** Объекты, которые сцена создала сама (маршрут) и освобождает при смене. */
@@ -130,9 +141,20 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   }
 
   /** Обычный и выделенный объект — два общих материала; выделение меняет материал меша. */
-  function getMaterial(key: 'node' | 'target' | 'body'): MeshStandardMaterial {
+  function getMaterial(key: MaterialKey): Material {
     activeKeys.add(key);
     return materials.acquire(key, () => {
+      if (key === 'halo') {
+        // Ореол светится поверх фона: рисуется изнутри сферы и складывается с цветом под ним.
+        return new MeshBasicMaterial({
+          color: palette.route,
+          transparent: true,
+          opacity: HALO_OPACITY,
+          blending: AdditiveBlending,
+          side: BackSide,
+          depthWrite: false,
+        });
+      }
       if (key === 'body') {
         return new MeshStandardMaterial({
           color: palette.body,
@@ -158,6 +180,10 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     const mesh = new Mesh(geometry, getMaterial('node'));
     const point = toWorldPoint(node.position);
     mesh.position.set(point.x, point.y, point.z);
+    if (node.kind === SceneNodeKind.SECTOR) {
+      const radius = NODE_RADIUS[node.kind] * HALO_SCALE;
+      mesh.add(new Mesh(getGeometry(false, radius), getMaterial('halo')));
+    }
     return { node, mesh };
   }
 
@@ -165,12 +191,15 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     return new Mesh(getGeometry(kind === SceneKind.STATION, BODY_RADIUS), getMaterial('body'));
   }
 
-  /** Маршрут галактики: соседние по порядку системы соединены линией. */
+  /** Маршрут галактики: плавная кривая через системы в порядке контента. */
   function createRoute(nodes: readonly SceneNode[]): Line {
-    const points = nodes.map((node) => {
-      const point = toWorldPoint(node.position);
-      return new Vector3(point.x, point.y, point.z);
-    });
+    const curve = new CatmullRomCurve3(
+      nodes.map((node) => {
+        const point = toWorldPoint(node.position);
+        return new Vector3(point.x, point.y, point.z);
+      }),
+    );
+    const points = curve.getPoints(ROUTE_SEGMENT_POINTS * (nodes.length - 1));
     const material = new LineBasicMaterial({
       color: palette.route,
       transparent: true,
@@ -229,9 +258,30 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
       pose = to;
       return Promise.resolve(true);
     }
+    const arc = getFlightArc(pose, to);
     return new Promise((resolve) => {
-      flight = { from: pose, to, start: performance.now(), duration: durationMs, finish: resolve };
+      flight = {
+        from: pose,
+        to,
+        arc,
+        start: performance.now(),
+        duration: durationMs,
+        finish: resolve,
+      };
     });
+  }
+
+  /** Пропуск перелёта: камера сразу в конечной точке, перелёт считается завершённым. */
+  function skipFlight(): boolean {
+    if (flight === undefined) {
+      return false;
+    }
+    const { to, finish } = flight;
+    flight = undefined;
+    pose = to;
+    dirty = true;
+    finish(true);
+    return true;
   }
 
   function project(): ProjectedNode[] {
@@ -250,7 +300,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
       return;
     }
     const progress = (time - flight.start) / flight.duration;
-    pose = interpolatePose(flight.from, flight.to, progress);
+    pose = interpolatePose(flight.from, flight.to, progress, flight.arc);
     dirty = true;
     if (progress >= 1) {
       const { finish } = flight;
@@ -317,5 +367,5 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
 
   renderer.setAnimationLoop(renderFrame);
 
-  return { setScene, focus, resize, dispose };
+  return { setScene, focus, skipFlight, resize, dispose };
 }

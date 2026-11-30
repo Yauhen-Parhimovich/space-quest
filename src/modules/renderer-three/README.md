@@ -33,8 +33,12 @@ app can remember the failed mode. Camera and selection live in props and survive
   moved to the node's projected position after each frame (clamped to the edges, so an
   off-screen node stays reachable). Keyboard model is the same as in 2D.
 - **Camera.** The first render and a scene change are a `cut`; a new target is a `flight`
-  (`FLIGHT_DURATION_MS`), or a `cut` with reduced motion. `flight-done` fires on arrival; an
-  interrupted flight does not report.
+  (`FLIGHT_DURATION_MS`) along an arc — mid-way the camera pulls back by `FLIGHT_ARC_RATIO` of
+  the distance — or a `cut` with reduced motion. Escape or a press on the empty scene skips the
+  flight: the camera jumps to the target and `flight-done` fires as on arrival. An interrupted
+  flight does not report.
+- **Galaxy.** Systems get an additive halo (`HALO_SCALE`, `HALO_OPACITY`); the route is a smooth
+  Catmull-Rom curve through them; node depth comes from the scene's `z`.
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and
   sphere segments (`THREE_QUALITY`). A quality change recreates the WebGL context.
 - **Rendering.** Frames are drawn only when something changes (scene, size, flight).

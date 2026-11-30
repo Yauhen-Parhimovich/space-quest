@@ -5,6 +5,7 @@
       v-bind="view.host"
       @select="handleSelect"
       @flight-done="handleFlightDone"
+      @error="handleRenderError"
     />
     <p v-if="gameOnly" class="sector-screen__note dq-body-sm">{{ labels.gameOnly }}</p>
     <section
@@ -46,6 +47,7 @@ import {
   buildSectorScene,
   getRenderSettings,
   getSectorObjects,
+  recordRenderFailure,
 } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { SectorScreenProps } from './SectorScreen.types.ts';
@@ -96,6 +98,11 @@ function buildView({ id: sectorId, name, topic, summary }: Sector) {
       eyebrow: `${texts.sector.objectEyebrow[item.kind]} / ${item.label}`,
     })),
   };
+}
+
+/** 3D упал: эта сцена уже ушла на 2D, следующие экраны не будут пробовать упавший режим. */
+function handleRenderError(): void {
+  recordRenderFailure(settings.mode);
 }
 
 function handleSelect(objectId: string): void {

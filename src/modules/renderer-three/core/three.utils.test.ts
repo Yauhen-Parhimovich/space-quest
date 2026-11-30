@@ -3,10 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { CameraTransition, QualityPreset } from '@modules/renderer';
 import { createGalaxyScene } from '@modules/renderer/testing';
 
-import { FLIGHT_DURATION_MS, PROJECTED_EDGE_PERCENT, STAR_FIELD, WORLD_WIDTH } from '../model';
+import {
+  FLIGHT_ARC_RATIO,
+  FLIGHT_DURATION_MS,
+  PROJECTED_EDGE_PERCENT,
+  STAR_FIELD,
+  WORLD_WIDTH,
+} from '../model';
 import {
   buildStarPositions,
   getCameraPose,
+  getFlightArc,
   getFlightDuration,
   getOverviewDistance,
   getThreeQuality,
@@ -70,6 +77,22 @@ describe('interpolatePose', () => {
 
   it('passes the middle halfway through', () => {
     expect(interpolatePose(from, to, 0.5).position).toEqual({ x: 2, y: 1, z: 7 });
+  });
+
+  it('pulls the camera back mid-flight along the arc, not at the ends', () => {
+    expect(interpolatePose(from, to, 0.5, 3).position.z).toBe(10);
+    expect(interpolatePose(from, to, 0, 3)).toEqual(from);
+    expect(interpolatePose(from, to, 1, 3).position.z).toBeCloseTo(to.position.z);
+    expect(interpolatePose(from, to, 0.5, 3).target).toEqual(interpolatePose(from, to, 0.5).target);
+  });
+});
+
+describe('getFlightArc', () => {
+  it('grows with the distance between the viewed points', () => {
+    const from = { position: { x: 0, y: 0, z: 10 }, target: { x: 0, y: 0, z: 0 } };
+    const to = { position: { x: 3, y: 4, z: 4 }, target: { x: 3, y: 4, z: 0 } };
+    expect(getFlightArc(from, to)).toBeCloseTo(5 * FLIGHT_ARC_RATIO);
+    expect(getFlightArc(from, from)).toBe(0);
   });
 });
 
