@@ -1,4 +1,5 @@
 import { SectorId } from '@modules/content';
+import { RenderPreference } from '@modules/renderer';
 import type { ScenePoint } from '@modules/renderer';
 
 /**
@@ -25,3 +26,9 @@ export const STATION_SECTOR_ID: SectorId = SectorId.ASTERION;
 export const STATION_NODE_ID = 'station';
 
 export const STATION_PATH = '/station';
+
+/**
+ * Режим сцен Space. Пока 2D: 3D-сцена ещё без визуала карты (шаг 6.2) — там значение станет
+ * `AUTO`, и устройство с WebGL получит 3D с откатом на 2D при сбое.
+ */
+export const SPACE_RENDER_PREFERENCE: RenderPreference = RenderPreference.FLAT;

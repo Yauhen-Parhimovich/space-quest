@@ -1,7 +1,11 @@
 <template>
   <div v-if="view" class="sector-screen">
     <screen-header v-bind="view.header" />
-    <flat-render-host v-bind="view.host" @select="handleSelect" @flight-done="handleFlightDone" />
+    <adaptive-render-host
+      v-bind="view.host"
+      @select="handleSelect"
+      @flight-done="handleFlightDone"
+    />
     <p v-if="gameOnly" class="sector-screen__note dq-body-sm">{{ labels.gameOnly }}</p>
     <section
       v-if="hasObjects"
@@ -29,7 +33,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AppCard } from '@shared/ui';
-import { FlatRenderHost } from '@modules/renderer';
+import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { Sector } from '@modules/content';
 import type { CameraRequest } from '@modules/renderer';
 

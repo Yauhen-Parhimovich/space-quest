@@ -55,3 +55,9 @@ export const THREE_PALETTE: Readonly<ThreePalette> = {
   star: tokens.color.text.faint,
   body: tokens.color.surface.raised,
 };
+
+/** Сколько разных геометрий/материалов держать в кэше сверх используемых текущей сценой. */
+export const RESOURCE_CACHE_LIMIT = 16;
+
+/** Сколько ждать восстановления потерянного WebGL-контекста, прежде чем уйти на 2D. */
+export const CONTEXT_RESTORE_TIMEOUT_MS = 3000;

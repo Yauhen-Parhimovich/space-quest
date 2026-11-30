@@ -131,7 +131,7 @@ function handleFrame(projected: readonly ProjectedNode[]): void {
 }
 
 function handleContextLost(): void {
-  emit('error', { code: RenderErrorCode.CONTEXT_LOST, message: 'WebGL context lost' });
+  emit('error', { code: RenderErrorCode.CONTEXT_LOST, message: 'WebGL context was not restored' });
 }
 
 function handleResize(): void {

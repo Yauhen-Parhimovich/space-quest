@@ -46,6 +46,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
       ArchNodeId.CONTENT,
       ArchNodeId.LABS,
       ArchNodeId.RENDERER,
+      ArchNodeId.RENDERER_THREE,
       ArchNodeId.UI,
     ],
   },
@@ -107,7 +108,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
   },
 ];
 
-/** Режимы в приложении: 2D работает; 3D-модуль готов, экраны переходят на него в этапе 6. */
+/** Режимы в приложении: 2D работает; экраны готовы к 3D с откатом на 2D, включение — в 6.2. */
 export const RENDER_MODE_STATUSES: readonly RenderModeStatus[] = [
   { mode: RenderMode.FULL, status: ArchStatus.PLANNED },
   { mode: RenderMode.LITE, status: ArchStatus.PLANNED },

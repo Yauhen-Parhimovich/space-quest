@@ -1,11 +1,11 @@
 <template>
   <div class="galaxy-screen">
     <screen-header v-bind="header" />
-    <flat-render-host v-bind="host" @select="handleSelect" @flight-done="handleFlightDone">
+    <adaptive-render-host v-bind="host" @select="handleSelect" @flight-done="handleFlightDone">
       <p class="galaxy-screen__hud dq-mono">
         {{ labels.visited }} <strong>{{ visitedCount }}</strong>
       </p>
-    </flat-render-host>
+    </adaptive-render-host>
     <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="dq-heading-md">{{ labels.sectorsTitle }}</h2>
       <ul class="galaxy-screen__grid">
@@ -28,7 +28,7 @@ import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AppCard } from '@shared/ui';
-import { FlatRenderHost } from '@modules/renderer';
+import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { CameraRequest } from '@modules/renderer';
 
 import { ScreenHeader } from '../components';

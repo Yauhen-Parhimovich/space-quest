@@ -30,7 +30,15 @@ import {
   toProjectedPercent,
   toWorldPoint,
 } from '../core';
-import { BODY_RADIUS, CAMERA_FOV, NODE_RADIUS } from '../model';
+import {
+  BODY_RADIUS,
+  CAMERA_FOV,
+  CONTEXT_RESTORE_TIMEOUT_MS,
+  NODE_RADIUS,
+  RESOURCE_CACHE_LIMIT,
+} from '../model';
+import { watchContextLoss } from './contextGuard.ts';
+import { createResourceCache } from './resourceCache.ts';
 import type { CameraPose, ProjectedNode, ThreeStage, ThreeStageOptions } from '../model';
 
 type Flight = {
@@ -68,8 +76,10 @@ function disposeObject(object: Object3D): void {
 
 /**
  * Императивная Three.js-сцена для `ThreeRenderHost`. Рисует только по необходимости (смена
- * сцены, размера, перелёт), а не каждый кадр. Бросает исключение, если WebGL недоступен, —
- * компонент превращает его в `error`.
+ * сцены, размера, перелёт), а не каждый кадр. Геометрии и материалы объектов берутся из
+ * ограниченного кэша и переживают смену сцены; маршрут и звёзды принадлежат сцене. Потерянный
+ * контекст ждёт восстановления, `onContextLost` — только если он не вернулся. Бросает исключение,
+ * если WebGL недоступен, — компонент превращает его в `error`.
  */
 export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   const { canvas, quality, palette, onFrame, onContextLost } = options;
@@ -94,6 +104,13 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   const content = new Group();
   scene.add(content);
 
+  const geometries = createResourceCache<BufferGeometry>(RESOURCE_CACHE_LIMIT);
+  const materials = createResourceCache<MeshStandardMaterial>(RESOURCE_CACHE_LIMIT);
+  /** Ключи ресурсов текущей сцены: их кэш не вытесняет. */
+  let activeKeys = new Set<string>();
+  /** Объекты, которые сцена создала сама (маршрут) и освобождает при смене. */
+  let owned: Object3D[] = [];
+
   let descriptor: SceneDescriptor = { kind: SceneKind.GALAXY, nodes: [] };
   let nodeMeshes: NodeMesh[] = [];
   let targetId: string | undefined;
@@ -102,34 +119,50 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   let flight: Flight | undefined;
   let dirty = true;
 
-  function createNodeMesh(node: SceneNode): NodeMesh {
-    const radius = NODE_RADIUS[node.kind];
-    const geometry =
-      node.kind === SceneNodeKind.STATION
+  function getGeometry(octahedron: boolean, radius: number): BufferGeometry {
+    const key = octahedron ? `octahedron:${radius}` : `sphere:${radius}:${quality.segments}`;
+    activeKeys.add(key);
+    return geometries.acquire(key, () =>
+      octahedron
         ? new OctahedronGeometry(radius)
-        : new SphereGeometry(radius, quality.segments, quality.segments / 2);
-    const mesh = new Mesh(
-      geometry,
-      new MeshStandardMaterial({ color: palette.node, roughness: 0.6, metalness: 0.1 }),
+        : new SphereGeometry(radius, quality.segments, quality.segments / 2),
     );
+  }
+
+  /** Обычный и выделенный объект — два общих материала; выделение меняет материал меша. */
+  function getMaterial(key: 'node' | 'target' | 'body'): MeshStandardMaterial {
+    activeKeys.add(key);
+    return materials.acquire(key, () => {
+      if (key === 'body') {
+        return new MeshStandardMaterial({
+          color: palette.body,
+          emissive: palette.node,
+          emissiveIntensity: 0.08,
+        });
+      }
+      const material = new MeshStandardMaterial({
+        color: palette.node,
+        roughness: 0.6,
+        metalness: 0.1,
+      });
+      if (key === 'target') {
+        material.emissive.set(palette.target);
+        material.emissiveIntensity = 0.6;
+      }
+      return material;
+    });
+  }
+
+  function createNodeMesh(node: SceneNode): NodeMesh {
+    const geometry = getGeometry(node.kind === SceneNodeKind.STATION, NODE_RADIUS[node.kind]);
+    const mesh = new Mesh(geometry, getMaterial('node'));
     const point = toWorldPoint(node.position);
     mesh.position.set(point.x, point.y, point.z);
     return { node, mesh };
   }
 
   function createBody(kind: SceneKind): Mesh {
-    const geometry =
-      kind === SceneKind.STATION
-        ? new OctahedronGeometry(BODY_RADIUS)
-        : new SphereGeometry(BODY_RADIUS, quality.segments, quality.segments / 2);
-    return new Mesh(
-      geometry,
-      new MeshStandardMaterial({
-        color: palette.body,
-        emissive: palette.node,
-        emissiveIntensity: 0.08,
-      }),
-    );
+    return new Mesh(getGeometry(kind === SceneKind.STATION, BODY_RADIUS), getMaterial('body'));
   }
 
   /** Маршрут галактики: соседние по порядку системы соединены линией. */
@@ -143,21 +176,26 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
       transparent: true,
       opacity: 0.6,
     });
-    return new Line(new BufferGeometry().setFromPoints(points), material);
+    const route = new Line(new BufferGeometry().setFromPoints(points), material);
+    owned.push(route);
+    return route;
   }
 
   function highlightTarget(): void {
     for (const { node, mesh } of nodeMeshes) {
-      const isTarget = node.id === targetId;
-      mesh.material.emissive.set(isTarget ? palette.target : palette.background);
-      mesh.material.emissiveIntensity = isTarget ? 0.6 : 0;
+      mesh.material = getMaterial(node.id === targetId ? 'target' : 'node');
     }
   }
 
+  /** Убирает объекты сцены; кэшированные геометрии и материалы остаются для следующей. */
   function clearContent(): void {
-    disposeObject(content);
+    for (const object of owned) {
+      disposeObject(object);
+    }
+    owned = [];
     content.clear();
     nodeMeshes = [];
+    activeKeys = new Set();
   }
 
   function setScene(next: SceneDescriptor): void {
@@ -172,7 +210,11 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     } else {
       content.add(createBody(next.kind));
     }
+    // Оба материала объектов нужны при смене цели, поэтому держим их активными.
+    getMaterial('target');
     highlightTarget();
+    geometries.trim(activeKeys);
+    materials.trim(activeKeys);
     dirty = true;
   }
 
@@ -244,23 +286,35 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     dirty = true;
   }
 
-  /** Без `preventDefault` браузер не попытается восстановить контекст; восстановление — 6.1b. */
-  function handleContextLost(event: Event): void {
-    event.preventDefault();
-    onContextLost();
+  /** Пока контекста нет, цикл стоит; после восстановления Three.js заново загрузит ресурсы. */
+  function handleContextLost(): void {
+    renderer.setAnimationLoop(null);
   }
+
+  function handleContextRestored(): void {
+    dirty = true;
+    renderer.setAnimationLoop(renderFrame);
+  }
+
+  const stopContextGuard = watchContextLoss(canvas, {
+    timeoutMs: CONTEXT_RESTORE_TIMEOUT_MS,
+    onLost: handleContextLost,
+    onRestored: handleContextRestored,
+    onGiveUp: onContextLost,
+  });
 
   function dispose(): void {
     renderer.setAnimationLoop(null);
-    canvas.removeEventListener('webglcontextlost', handleContextLost);
+    stopContextGuard();
     flight?.finish(false);
     flight = undefined;
     clearContent();
+    geometries.clear();
+    materials.clear();
     disposeObject(stars);
     renderer.dispose();
   }
 
-  canvas.addEventListener('webglcontextlost', handleContextLost);
   renderer.setAnimationLoop(renderFrame);
 
   return { setScene, focus, resize, dispose };

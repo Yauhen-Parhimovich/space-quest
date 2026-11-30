@@ -2,7 +2,7 @@ import {
   CameraTransition,
   detectCapabilities,
   getQualityPreset,
-  RenderMode,
+  resolveRenderMode,
   SceneKind,
   SceneNodeKind,
 } from '@modules/renderer';
@@ -12,6 +12,7 @@ import type { CameraRequest, SceneDescriptor, ScenePoint } from '@modules/render
 import {
   GALAXY_POSITIONS,
   ORBIT_RADIUS,
+  SPACE_RENDER_PREFERENCE,
   STATION_NODE_ID,
   STATION_PATH,
   STATION_SECTOR_ID,
@@ -100,13 +101,15 @@ export function buildCameraRequest(targetId?: string): CameraRequest {
 }
 
 /**
- * Настройки отрисовки. Пока подключена только 2D-реализация (3D — этап 6), поэтому режим
- * фиксирован, а от устройства берётся reduced motion.
+ * Настройки отрисовки: режим по предпочтению Space и возможностям устройства, качество под
+ * режим, reduced motion от устройства. Сбой 3D переводит сцену на 2D в `AdaptiveRenderHost`.
  */
 export function getRenderSettings(): RenderSettings {
   const capabilities = detectCapabilities();
+  const mode = resolveRenderMode({ preference: SPACE_RENDER_PREFERENCE, capabilities });
   return {
-    quality: getQualityPreset(RenderMode.FLAT, capabilities),
+    mode,
+    quality: getQualityPreset(mode, capabilities),
     reducedMotion: capabilities.reducedMotion,
   };
 }

@@ -174,7 +174,7 @@ describe('ThreeRenderHost', () => {
     await flushPromises();
     calls.options?.onContextLost();
     expect(wrapper.emitted('error')).toEqual([
-      [{ code: RenderErrorCode.CONTEXT_LOST, message: 'WebGL context lost' }],
+      [{ code: RenderErrorCode.CONTEXT_LOST, message: 'WebGL context was not restored' }],
     ]);
     await wrapper.setProps({ quality: QualityPreset.HIGH });
     expect(stage.dispose).toHaveBeenCalledOnce();

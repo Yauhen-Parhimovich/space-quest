@@ -9,8 +9,8 @@ takes the same `RenderHostProps` and emits the same events as the 2D `FlatRender
 | ------------- | ------------------------------------------------------------------------ | -------------------------- |
 | `model/`      | world size, camera, flight, quality budgets, palette from design tokens  | `@modules/renderer`        |
 | `core/`       | pure math: world mapping, camera poses, flight easing, projection, stars | `model/`                   |
-| `stage/`      | imperative Three.js scene: meshes, route, render-on-demand loop, dispose | `core/`, `model/`, `three` |
-| `components/` | `ThreeRenderHost` and its lazy loader                                    | everything above           |
+| `stage/`      | imperative Three.js scene, resource cache, context-loss guard, dispose   | `core/`, `model/`, `three` |
+| `components/` | `AdaptiveRenderHost`, `ThreeRenderHost` and its lazy loader              | everything above           |
 
 ## Lazy loading
 
@@ -18,6 +18,14 @@ The module index does not import `three`: only `ThreeRenderHost.vue` reaches `st
 component is exported through `loadThreeRenderHost()` (a dynamic import). Three.js lands in a
 separate chunk that is fetched only when the app picks the 3D mode; Professional and the 2D
 mode never load it.
+
+## Adaptive host
+
+Apps use `AdaptiveRenderHost`: the same props plus `mode` (from `resolveRenderMode`). In `2d` it
+renders `FlatRenderHost` and never loads Three.js. Otherwise it shows 2D while the 3D chunk loads,
+then switches to `ThreeRenderHost`. Any 3D error (chunk load failed, no WebGL, context not
+restored) switches the scene to 2D for the rest of the component's life and is re-emitted, so the
+app can remember the failed mode. Camera and selection live in props and survive the switch.
 
 ## Render host
 
@@ -30,5 +38,10 @@ mode never load it.
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and
   sphere segments (`THREE_QUALITY`). A quality change recreates the WebGL context.
 - **Rendering.** Frames are drawn only when something changes (scene, size, flight).
-- **Errors.** No WebGL → `error('unsupported')` and no `ready`; a lost context →
-  `error('context_lost')`. Recovery and the fallback to 2D are the next step (6.1b).
+- **Resources.** Geometries and materials come from a bounded LRU cache
+  (`RESOURCE_CACHE_LIMIT`) keyed by shape and size, so scene changes reuse them; the current
+  scene's resources are never evicted. Highlighting swaps between two shared materials. The route
+  and stars belong to the scene and are disposed with it.
+- **Errors.** No WebGL → `error('unsupported')` and no `ready`. A lost context stops the loop and
+  waits `CONTEXT_RESTORE_TIMEOUT_MS` for the browser to restore it (Three.js re-uploads resources);
+  only if it does not come back → `error('context_lost')`.

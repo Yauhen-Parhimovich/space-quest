@@ -44,6 +44,7 @@ export type ThreeStageOptions = {
   palette: ThreePalette;
   /** Кадр отрисован: экранные положения объектов для HTML-кнопок поверх холста. */
   onFrame: (nodes: readonly ProjectedNode[]) => void;
+  /** Контекст потерян и не восстановился за `CONTEXT_RESTORE_TIMEOUT_MS`. */
   onContextLost: () => void;
 };
 
@@ -54,4 +55,25 @@ export type ThreeStage = {
   focus: (targetId: string | undefined, durationMs: number) => Promise<boolean>;
   resize: (width: number, height: number) => void;
   dispose: () => void;
+};
+
+/** Кэш ресурсов с вытеснением давно не использованных сверх лимита. */
+export type ResourceCache<T> = {
+  /** Ресурс по ключу: из кэша или созданный `create`. */
+  acquire: (key: string, create: () => T) => T;
+  /** Освободить лишнее сверх лимита, не трогая ключи текущей сцены. */
+  trim: (active: ReadonlySet<string>) => void;
+  /** Освободить всё. */
+  clear: () => void;
+  getSize: () => number;
+};
+
+export type ContextGuardOptions = {
+  timeoutMs: number;
+  /** Контекст потерян: остановить отрисовку и ждать восстановления. */
+  onLost: () => void;
+  /** Контекст вернулся вовремя: перерисовать сцену. */
+  onRestored: () => void;
+  /** Контекст не вернулся за `timeoutMs`: сцену считаем упавшей. */
+  onGiveUp: () => void;
 };
