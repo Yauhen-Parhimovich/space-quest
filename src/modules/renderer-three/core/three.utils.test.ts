@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CameraTransition, QualityPreset } from '@modules/renderer';
+import { CameraTransition, QualityPreset, SceneNodeKind } from '@modules/renderer';
 import { createGalaxyScene } from '@modules/renderer/testing';
 
 import {
@@ -11,10 +11,12 @@ import {
   WORLD_WIDTH,
 } from '../model';
 import {
+  buildOrbitPoints,
   buildStarPositions,
   getCameraPose,
   getFlightArc,
   getFlightDuration,
+  getOrbitRadius,
   getOverviewDistance,
   getThreeQuality,
   interpolatePose,
@@ -132,5 +134,27 @@ describe('quality and stars', () => {
     const depths = stars.filter((_, index) => index % 3 === 2);
     expect(Math.max(...depths)).toBeLessThanOrEqual(STAR_FIELD.nearZ);
     expect(Math.min(...depths)).toBeGreaterThanOrEqual(STAR_FIELD.farZ);
+  });
+});
+
+describe('orbit', () => {
+  it('averages the distance of the objects from the scene center', () => {
+    const nodes = [0.1, 0.2, 0.3].map((offset) => ({
+      id: `node-${offset}`,
+      kind: SceneNodeKind.MISSION,
+      label: 'Node',
+      position: { x: 0.5 + offset, y: 0.5, z: 0 },
+    }));
+
+    expect(getOrbitRadius(nodes)).toBeCloseTo(0.2);
+    expect(getOrbitRadius([])).toBe(0);
+  });
+
+  it('builds a closed ellipse stretched to the world proportions', () => {
+    const points = buildOrbitPoints(0.25, 4);
+
+    expect(points).toHaveLength(4);
+    expect(points[0]).toEqual(toWorldPoint({ x: 0.75, y: 0.5, z: 0 }));
+    expect(points[1]?.y).toBeCloseTo(toWorldPoint({ x: 0.5, y: 0.75, z: 0 }).y);
   });
 });

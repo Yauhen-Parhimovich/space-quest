@@ -39,13 +39,20 @@ app can remember the failed mode. Camera and selection live in props and survive
   flight does not report.
 - **Galaxy.** Systems get an additive halo (`HALO_SCALE`, `HALO_OPACITY`); the route is a smooth
   Catmull-Rom curve through them; node depth comes from the scene's `z`.
+- **Sector and station.** The central body is built from primitives in the scene's `body` colors
+  (`light`, `base`, `shadow`; palette defaults without them): a planet is a matte sphere with an
+  additive atmosphere, the station is a tilted metal ring with spokes to a glowing hub. A thin
+  orbit loop runs through the objects. No textures — the texture budget is zero; the triangle
+  budget per preset is `BODY_TRIANGLE_BUDGET` (checked by `bodies.test.ts`).
+- **Lighting.** A warm key light from the upper left front (the highlight of the mock-up planets),
+  a cool rim light from behind and a weak ambient light (`KEY_LIGHT`, `RIM_LIGHT`).
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and
   sphere segments (`THREE_QUALITY`). A quality change recreates the WebGL context.
 - **Rendering.** Frames are drawn only when something changes (scene, size, flight).
 - **Resources.** Geometries and materials come from a bounded LRU cache
   (`RESOURCE_CACHE_LIMIT`) keyed by shape and size, so scene changes reuse them; the current
-  scene's resources are never evicted. Highlighting swaps between two shared materials. The route
-  and stars belong to the scene and are disposed with it.
+  scene's resources are never evicted. Highlighting swaps between two shared materials. The route,
+  the central body, the orbit and the stars belong to the scene and are disposed with it.
 - **Errors.** No WebGL → `error('unsupported')` and no `ready`. A lost context stops the loop and
   waits `CONTEXT_RESTORE_TIMEOUT_MS` for the browser to restore it (Three.js re-uploads resources);
   only if it does not come back → `error('context_lost')`.

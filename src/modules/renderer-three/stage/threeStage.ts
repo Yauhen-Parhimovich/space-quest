@@ -36,18 +36,27 @@ import {
   toWorldPoint,
 } from '../core';
 import {
-  BODY_RADIUS,
+  AMBIENT_INTENSITY,
   CAMERA_FOV,
   CONTEXT_RESTORE_TIMEOUT_MS,
   HALO_OPACITY,
   HALO_SCALE,
+  KEY_LIGHT,
   NODE_RADIUS,
   RESOURCE_CACHE_LIMIT,
+  RIM_LIGHT,
   ROUTE_SEGMENT_POINTS,
 } from '../model';
+import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
 import { createResourceCache } from './resourceCache.ts';
-import type { CameraPose, ProjectedNode, ThreeStage, ThreeStageOptions } from '../model';
+import type {
+  CameraPose,
+  ProjectedNode,
+  ThreeLight,
+  ThreeStage,
+  ThreeStageOptions,
+} from '../model';
 
 type Flight = {
   from: CameraPose;
@@ -63,7 +72,13 @@ type NodeMesh = {
   mesh: Mesh<BufferGeometry, Material>;
 };
 
-type MaterialKey = 'node' | 'target' | 'body' | 'halo';
+type MaterialKey = 'node' | 'target' | 'halo';
+
+function createLight({ position, color, intensity }: ThreeLight): DirectionalLight {
+  const light = new DirectionalLight(color, intensity);
+  light.position.set(position.x, position.y, position.z);
+  return light;
+}
 
 /** Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает). */
 function disposeObject(object: Object3D): void {
@@ -100,9 +115,11 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 200);
-  const sun = new DirectionalLight(0xffffff, 2);
-  sun.position.set(6, 8, 10);
-  scene.add(new AmbientLight(0xffffff, 0.5), sun);
+  scene.add(
+    new AmbientLight(0xffffff, AMBIENT_INTENSITY),
+    createLight(KEY_LIGHT),
+    createLight(RIM_LIGHT),
+  );
 
   const starGeometry = new BufferGeometry();
   starGeometry.setAttribute(
@@ -155,13 +172,6 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
           depthWrite: false,
         });
       }
-      if (key === 'body') {
-        return new MeshStandardMaterial({
-          color: palette.body,
-          emissive: palette.node,
-          emissiveIntensity: 0.08,
-        });
-      }
       const material = new MeshStandardMaterial({
         color: palette.node,
         roughness: 0.6,
@@ -187,8 +197,18 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     return { node, mesh };
   }
 
-  function createBody(kind: SceneKind): Mesh {
-    return new Mesh(getGeometry(kind === SceneKind.STATION, BODY_RADIUS), getMaterial('body'));
+  /** Центральное тело сектора или станции и орбита объектов; принадлежат сцене. */
+  function createBody(next: SceneDescriptor): Object3D[] {
+    const body = next.body ?? palette.body;
+    const parts: Object3D[] = [
+      next.kind === SceneKind.STATION ? buildStation(body, quality) : buildPlanet(body, quality),
+    ];
+    const orbit = buildOrbit(next.nodes, palette.route);
+    if (orbit !== undefined) {
+      parts.push(orbit);
+    }
+    owned.push(...parts);
+    return parts;
   }
 
   /** Маршрут галактики: плавная кривая через системы в порядке контента. */
@@ -237,7 +257,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
         content.add(createRoute(next.nodes));
       }
     } else {
-      content.add(createBody(next.kind));
+      content.add(...createBody(next));
     }
     // Оба материала объектов нужны при смене цели, поэтому держим их активными.
     getMaterial('target');

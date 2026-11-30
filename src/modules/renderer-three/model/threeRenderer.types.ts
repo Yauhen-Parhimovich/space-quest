@@ -1,4 +1,4 @@
-import type { SceneDescriptor } from '@modules/renderer';
+import type { SceneBody, SceneDescriptor } from '@modules/renderer';
 
 /** Точка в мировых координатах Three.js. */
 export type WorldPoint = {
@@ -28,7 +28,15 @@ export type ThreePalette = {
   target: string;
   route: string;
   star: string;
-  body: string;
+  /** Центральное тело, если сцена не задала своё (`SceneDescriptor.body`). */
+  body: SceneBody;
+};
+
+/** Направленный свет: откуда светит (мировые координаты), цвет и сила. */
+export type ThreeLight = {
+  position: WorldPoint;
+  color: string;
+  intensity: number;
 };
 
 /** Объект сцены на экране: проценты от размеров холста, уже прижатые к краям. */

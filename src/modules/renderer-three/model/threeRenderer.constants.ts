@@ -1,7 +1,7 @@
 import { tokens } from '@shared/tokens';
 import { QualityPreset, SceneNodeKind } from '@modules/renderer';
 
-import type { ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
+import type { ThreeLight, ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
 
 /**
  * Параметры 3D-сцены. Бюджеты ориентировочные: уточняются замерами на шаге 6.4
@@ -66,7 +66,55 @@ export const THREE_PALETTE: Readonly<ThreePalette> = {
   target: tokens.color.accent.soft,
   route: tokens.color.accent.strong,
   star: tokens.color.text.faint,
-  body: tokens.color.surface.raised,
+  body: {
+    light: tokens.color.accent.soft,
+    base: tokens.color.accent.strong,
+    shadow: tokens.color.surface.raised,
+  },
+};
+
+/**
+ * Освещение: тёплый основной свет сверху слева спереди (как блик на планетах макета), холодный
+ * контровой сзади — очерчивает край тела, слабый рассеянный — тень не уходит в чёрное.
+ */
+export const KEY_LIGHT: Readonly<ThreeLight> = {
+  position: { x: -7, y: 6, z: 9 },
+  color: '#fff1d6',
+  intensity: 2.4,
+};
+export const RIM_LIGHT: Readonly<ThreeLight> = {
+  position: { x: 5, y: -3, z: -8 },
+  color: '#9fb4d6',
+  intensity: 1.2,
+};
+export const AMBIENT_INTENSITY = 0.35;
+
+/** Атмосфера планеты: во сколько раз она больше тела и её яркость (цвет — блик тела). */
+export const ATMOSPHERE_SCALE = 1.1;
+export const ATMOSPHERE_OPACITY = 0.22;
+
+/**
+ * Станция: кольцо (толщина трубы), ступица (доля радиуса кольца), спицы, наклон (радианы) —
+ * кольцо видно эллипсом, как в макете.
+ */
+export const STATION_RING_TUBE = 0.14;
+export const STATION_HUB_RATIO = 0.3;
+export const STATION_SPOKES = 4;
+export const STATION_SPOKE_RADIUS = 0.04;
+export const STATION_TILT = { x: 0.9, z: -0.44 } as const;
+
+/** Орбита объектов сектора: точек на окружности и яркость линии. */
+export const ORBIT_SEGMENTS = 96;
+export const ORBIT_OPACITY = 0.35;
+
+/**
+ * Бюджет треугольников центрального тела по пресетам. Текстур нет: материалы процедурные, бюджет
+ * текстур — ноль. Проверяется тестом `bodies.test.ts`.
+ */
+export const BODY_TRIANGLE_BUDGET: Readonly<Record<QualityPreset, number>> = {
+  [QualityPreset.HIGH]: 2500,
+  [QualityPreset.MEDIUM]: 1500,
+  [QualityPreset.LOW]: 600,
 };
 
 /** Сколько разных геометрий/материалов держать в кэше сверх используемых текущей сценой. */

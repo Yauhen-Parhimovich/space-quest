@@ -6,7 +6,7 @@ import {
   SceneKind,
   SceneNodeKind,
 } from '@modules/renderer';
-import type { ContentBundle, Sector } from '@modules/content';
+import type { ContentBundle, Sector, SectorId } from '@modules/content';
 import type {
   CameraRequest,
   RenderCapabilities,
@@ -18,6 +18,7 @@ import type {
 import {
   GALAXY_POSITIONS,
   ORBIT_RADIUS,
+  SECTOR_BODIES,
   SPACE_RENDER_PREFERENCE,
   STATION_NODE_ID,
   STATION_PATH,
@@ -88,14 +89,18 @@ export function getSectorObjects(
   return [stationObject, ...missions];
 }
 
-/** Обзор сектора: тело в центре, объекты на орбите. Сектор станции рисуется как станция. */
+/**
+ * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
+ * станция.
+ */
 export function buildSectorScene(
-  sectorId: string,
+  sectorId: SectorId,
   objects: readonly SectorObject[],
 ): SceneDescriptor {
   return {
     kind: sectorId === STATION_SECTOR_ID ? SceneKind.STATION : SceneKind.SECTOR,
     focusId: sectorId,
+    body: SECTOR_BODIES[sectorId],
     nodes: objects.map((item, index) => ({
       id: item.id,
       kind: item.kind,

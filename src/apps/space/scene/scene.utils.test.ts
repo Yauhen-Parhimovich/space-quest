@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
 import { QualityPreset, RenderMode, SceneKind, SceneNodeKind } from '@modules/renderer';
 
+import { SECTOR_BODIES } from './scene.constants.ts';
 import {
   buildCameraRequest,
   buildGalaxyScene,
@@ -83,7 +84,11 @@ describe('buildSectorScene', () => {
   it('orbits the objects around the sector body', () => {
     const scene = buildSectorScene('forge', getSectorObjects(content, 'forge', station));
 
-    expect(scene).toMatchObject({ kind: SceneKind.SECTOR, focusId: 'forge' });
+    expect(scene).toMatchObject({
+      kind: SceneKind.SECTOR,
+      focusId: 'forge',
+      body: SECTOR_BODIES.forge,
+    });
     expect(scene.nodes.map((node) => node.position)).toEqual([
       getOrbitPoint(0, 2),
       getOrbitPoint(1, 2),

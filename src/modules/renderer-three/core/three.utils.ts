@@ -1,11 +1,12 @@
 import { CameraTransition, createRandom } from '@modules/renderer';
-import type { QualityPreset, SceneDescriptor, ScenePoint } from '@modules/renderer';
+import type { QualityPreset, SceneDescriptor, SceneNode, ScenePoint } from '@modules/renderer';
 
 import {
   CAMERA_FOV,
   FLIGHT_ARC_RATIO,
   FLIGHT_DURATION_MS,
   FOCUS_OFFSET,
+  ORBIT_SEGMENTS,
   OVERVIEW_MARGIN,
   OVERVIEW_TILT,
   PROJECTED_EDGE_PERCENT,
@@ -130,4 +131,28 @@ export function buildStarPositions(count: number, seed: number = THREE_STAR_SEED
     (random() - 0.5) * STAR_FIELD.height,
     STAR_FIELD.nearZ + random() * (STAR_FIELD.farZ - STAR_FIELD.nearZ),
   ]).flat();
+}
+
+/** Радиус орбиты объектов сектора в нормализованных координатах: среднее удаление от центра. */
+export function getOrbitRadius(nodes: readonly SceneNode[]): number {
+  if (nodes.length === 0) {
+    return 0;
+  }
+  const total = nodes.reduce(
+    (sum, node) => sum + Math.hypot(node.position.x - 0.5, node.position.y - 0.5),
+    0,
+  );
+  return total / nodes.length;
+}
+
+/** Точки замкнутой орбиты в мире: окружность сцены становится эллипсом по пропорции мира. */
+export function buildOrbitPoints(radius: number, count: number = ORBIT_SEGMENTS): WorldPoint[] {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (2 * Math.PI * index) / count;
+    return toWorldPoint({
+      x: 0.5 + radius * Math.cos(angle),
+      y: 0.5 + radius * Math.sin(angle),
+      z: 0,
+    });
+  });
 }

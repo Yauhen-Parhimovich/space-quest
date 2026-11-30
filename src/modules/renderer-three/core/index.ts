@@ -1,8 +1,10 @@
 export {
+  buildOrbitPoints,
   buildStarPositions,
   getCameraPose,
   getFlightArc,
   getFlightDuration,
+  getOrbitRadius,
   getOverviewDistance,
   getThreeQuality,
   interpolatePose,

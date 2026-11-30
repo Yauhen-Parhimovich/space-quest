@@ -1,6 +1,6 @@
 import { SectorId } from '@modules/content';
 import { RenderPreference } from '@modules/renderer';
-import type { ScenePoint } from '@modules/renderer';
+import type { SceneBody, ScenePoint } from '@modules/renderer';
 
 /**
  * Положение систем на карте галактики (нормализованные координаты сцены). Раскладка x/y взята
@@ -16,6 +16,20 @@ export const GALAXY_POSITIONS: Readonly<Record<SectorId, ScenePoint>> = {
   [SectorId.NEXUS]: { x: 0.56, y: 0.8, z: 0.25 },
   [SectorId.RELAY]: { x: 0.89, y: 0.79, z: -0.1 },
   [SectorId.ECHO]: { x: 0.98, y: 0.98, z: -0.5 },
+};
+
+/**
+ * Цвета планет секторов в 3D: блик, основной тон и тень радиальных градиентов планет макета.
+ * У ECHO в макете планеты нет: холодный приглушённый тон «сигнала» подобран отдельно.
+ */
+export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
+  [SectorId.FORGE]: { light: '#e6c799', base: '#9b6537', shadow: '#342014' },
+  [SectorId.HELIX]: { light: '#d6d6c1', base: '#7a898c', shadow: '#2b3539' },
+  [SectorId.CHRONOS]: { light: '#f0ddad', base: '#7f735e', shadow: '#33302a' },
+  [SectorId.ASTERION]: { light: '#e8cca0', base: '#ba8867', shadow: '#3c2730' },
+  [SectorId.NEXUS]: { light: '#dfd7a1', base: '#63796f', shadow: '#1a2527' },
+  [SectorId.RELAY]: { light: '#f8e1a3', base: '#aa9b68', shadow: '#493a24' },
+  [SectorId.ECHO]: { light: '#c9c4d6', base: '#5a5670', shadow: '#16151d' },
 };
 
 /** Радиус орбиты (доля сцены), по которой расставляются объекты вокруг тела сектора. */

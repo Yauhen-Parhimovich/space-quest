@@ -38,6 +38,7 @@ export function createSectorScene(): SceneDescriptor {
   return {
     kind: SceneKind.SECTOR,
     focusId: 'beta',
+    body: { light: '#e6c799', base: '#9b6537', shadow: '#342014' },
     nodes: [
       {
         id: 'mission-1',
