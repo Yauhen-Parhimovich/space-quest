@@ -4,8 +4,8 @@ import { QualityPreset, SceneNodeKind } from '@modules/renderer';
 import type { ThreeLight, ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
 
 /**
- * Параметры 3D-сцены. Бюджеты ориентировочные: уточняются замерами на шаге 6.4
- * (`perf/three-budgets`).
+ * Параметры 3D-сцены. Бюджеты — ориентиры для среднего ноутбука; на слабом железе качество
+ * снижается само по замерам кадров (`SLOW_FRAME_MS`).
  */
 
 /** Размеры области, в которую отображаются нормализованные координаты сцены [0, 1]. */
@@ -122,3 +122,18 @@ export const RESOURCE_CACHE_LIMIT = 16;
 
 /** Сколько ждать восстановления потерянного WebGL-контекста, прежде чем уйти на 2D. */
 export const CONTEXT_RESTORE_TIMEOUT_MS = 3000;
+
+/**
+ * Бюджет кадра: цель — 60 FPS (`TARGET_FRAME_MS`). Время кадров копится только во время перелёта
+ * (в покое сцена не перерисовывается) и проверяется по его окончании: медиана выше
+ * `SLOW_FRAME_MS` (ниже ~45 FPS) при не менее `FRAME_SAMPLE_MIN` замерах — качество снижается
+ * на ступень (`QUALITY_ORDER`) до конца жизни вкладки.
+ */
+export const TARGET_FRAME_MS = 1000 / 60;
+export const SLOW_FRAME_MS = 1000 / 45;
+export const FRAME_SAMPLE_MIN = 20;
+export const QUALITY_ORDER: readonly QualityPreset[] = [
+  QualityPreset.HIGH,
+  QualityPreset.MEDIUM,
+  QualityPreset.LOW,
+];

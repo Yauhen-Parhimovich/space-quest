@@ -30,7 +30,8 @@ Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTM
 
 ## Mode choice
 
-1. `detectCapabilities()` — WebGL, reduced motion, save-data, device memory and CPU cores;
+1. `detectCapabilities()` — WebGL (the probe context is released at once), reduced motion,
+   save-data, device memory and CPU cores;
    every probe is wrapped in `try/catch`, without a browser the answer is “no WebGL”.
 2. `resolveRenderMode({ preference, capabilities, failedModes })` — `auto` picks 3D, lite on a
    low-end device or save-data, 2D without WebGL. A manual preference wins over auto, but a WebGL

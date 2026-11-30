@@ -2,6 +2,17 @@ import type { CapabilityEnvironment, RenderCapabilities } from '../model';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
+/**
+ * Проба нужна только чтобы узнать, есть ли WebGL: контекст сразу освобождается, иначе каждый
+ * экран оставлял бы живой контекст до сборки мусора и браузер упёрся бы в их лимит.
+ */
+function releaseProbe(context: RenderingContext | null): RenderingContext | null {
+  if (context !== null && 'getExtension' in context) {
+    context.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return context;
+}
+
 function getBrowserEnvironment(): CapabilityEnvironment {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return {};
@@ -11,7 +22,7 @@ function getBrowserEnvironment(): CapabilityEnvironment {
     navigator: window.navigator,
     createCanvas: () => {
       const canvas = document.createElement('canvas');
-      return { getContext: (contextId) => canvas.getContext(contextId) };
+      return { getContext: (contextId) => releaseProbe(canvas.getContext(contextId)) };
     },
   };
 }

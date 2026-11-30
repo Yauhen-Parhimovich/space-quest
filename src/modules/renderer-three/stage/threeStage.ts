@@ -29,6 +29,7 @@ import type { SceneDescriptor, SceneNode } from '@modules/renderer';
 
 import {
   buildStarPositions,
+  checkSlowFrames,
   getCameraPose,
   getFlightArc,
   interpolatePose,
@@ -108,7 +109,7 @@ function disposeObject(object: Object3D): void {
  * если WebGL недоступен, — компонент превращает его в `error`.
  */
 export function createThreeStage(options: ThreeStageOptions): ThreeStage {
-  const { canvas, quality, palette, onFrame, onContextLost } = options;
+  const { canvas, quality, palette, onFrame, onContextLost, onSlowFrames } = options;
   const renderer = new WebGLRenderer({ canvas, antialias: quality.antialias });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.maxPixelRatio));
   renderer.setClearColor(palette.background);
@@ -146,6 +147,9 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   let pose = getCameraPose(descriptor, undefined, aspect);
   let flight: Flight | undefined;
   let dirty = true;
+  /** Время кадров текущего перелёта (между соседними отрисовками) и момент прошлой отрисовки. */
+  let frameSamples: number[] = [];
+  let lastFrameAt: number | undefined;
 
   function getGeometry(octahedron: boolean, radius: number): BufferGeometry {
     const key = octahedron ? `octahedron:${radius}` : `sphere:${radius}:${quality.segments}`;
@@ -272,6 +276,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     highlightTarget();
     flight?.finish(false);
     flight = undefined;
+    resetFrameSamples();
     const to = getCameraPose(descriptor, id, aspect);
     dirty = true;
     if (durationMs <= 0) {
@@ -300,6 +305,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     flight = undefined;
     pose = to;
     dirty = true;
+    resetFrameSamples();
     finish(true);
     return true;
   }
@@ -329,9 +335,33 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     }
   }
 
+  function resetFrameSamples(): void {
+    frameSamples = [];
+    lastFrameAt = undefined;
+  }
+
+  /** Замер — промежуток между двумя отрисовками подряд: он включает стоимость прошлого кадра. */
+  function sampleFrame(time: number): void {
+    if (lastFrameAt !== undefined) {
+      frameSamples.push(time - lastFrameAt);
+    }
+    lastFrameAt = time;
+  }
+
+  /** Перелёт закончился: медленный — сигнал снизить качество; замеры начинаются заново. */
+  function reviewFrames(): void {
+    const slow = checkSlowFrames(frameSamples);
+    resetFrameSamples();
+    if (slow) {
+      onSlowFrames();
+    }
+  }
+
   function renderFrame(time: number): void {
+    const flying = flight !== undefined;
     advanceFlight(time);
     if (!dirty) {
+      lastFrameAt = undefined;
       return;
     }
     dirty = false;
@@ -340,6 +370,12 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     camera.updateMatrixWorld();
     renderer.render(scene, camera);
     onFrame(project());
+    if (flying) {
+      sampleFrame(time);
+      if (flight === undefined) {
+        reviewFrames();
+      }
+    }
   }
 
   function resize(width: number, height: number): void {
@@ -383,6 +419,9 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     materials.clear();
     disposeObject(stars);
     renderer.dispose();
+    // Иначе контекст живёт до сборки мусора: при частой смене экранов браузер упрётся в лимит
+    // контекстов (около 16) и начнёт отнимать их у живых сцен.
+    renderer.forceContextLoss();
   }
 
   renderer.setAnimationLoop(renderFrame);

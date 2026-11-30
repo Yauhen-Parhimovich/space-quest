@@ -10,6 +10,7 @@ import {
 
 import { FLIGHT_DURATION_MS } from '../model';
 import { createThreeStage } from '../stage';
+import { getQualityLimit, setQualityLimit } from './qualityLimit.ts';
 import { loadThreeRenderHost } from './threeRenderHost.loader.ts';
 import ThreeRenderHost from './ThreeRenderHost.vue';
 import type { ThreeStage, ThreeStageOptions } from '../model';
@@ -52,6 +53,7 @@ function mountHost(props: Partial<ThreeRenderHostProps> = {}) {
 describe('ThreeRenderHost', () => {
   beforeEach(() => {
     vi.mocked(createThreeStage).mockReset();
+    setQualityLimit(undefined);
   });
 
   afterEach(() => {
@@ -196,6 +198,34 @@ describe('ThreeRenderHost', () => {
     expect(calls.options?.quality.antialias).toBe(true);
     wrapper.unmount();
     expect(stage.dispose).toHaveBeenCalledTimes(2);
+  });
+
+  it('steps the quality down after a slow flight without reporting a new arrival', async () => {
+    const { stage, calls } = createFakeStage();
+    const wrapper = mountHost({ quality: QualityPreset.HIGH });
+    await flushPromises();
+    expect(wrapper.emitted('flight-done')).toHaveLength(1);
+    calls.options?.onSlowFrames();
+    await flushPromises();
+    expect(stage.dispose).toHaveBeenCalledOnce();
+    expect(calls.options?.quality.maxPixelRatio).toBe(1.5);
+    expect(getQualityLimit()).toBe(QualityPreset.MEDIUM);
+    expect(wrapper.emitted('flight-done')).toHaveLength(1);
+    calls.options?.onSlowFrames();
+    calls.options?.onSlowFrames();
+    await flushPromises();
+    expect(getQualityLimit()).toBe(QualityPreset.LOW);
+    expect(createThreeStage).toHaveBeenCalledTimes(3);
+    wrapper.unmount();
+  });
+
+  it('starts the next scene at the quality limit of the tab', async () => {
+    const { calls } = createFakeStage();
+    setQualityLimit(QualityPreset.LOW);
+    const wrapper = mountHost({ quality: QualityPreset.HIGH });
+    await flushPromises();
+    expect(calls.options?.quality.antialias).toBe(false);
+    wrapper.unmount();
   });
 
   it('loads lazily as a separate component', async () => {

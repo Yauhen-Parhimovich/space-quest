@@ -11,3 +11,9 @@ export {
   toProjectedPercent,
   toWorldPoint,
 } from './three.utils.ts';
+export {
+  checkSlowFrames,
+  getEffectiveQuality,
+  getLowerQuality,
+  getMedianFrameMs,
+} from './performance.utils.ts';

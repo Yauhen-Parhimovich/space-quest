@@ -44,11 +44,12 @@ import {
   RenderMode,
   toRenderError,
 } from '@modules/renderer';
-import type { CameraRequest } from '@modules/renderer';
+import type { CameraRequest, QualityPreset } from '@modules/renderer';
 
-import { getFlightDuration, getThreeQuality } from '../core';
+import { getEffectiveQuality, getFlightDuration, getLowerQuality, getThreeQuality } from '../core';
 import { THREE_PALETTE } from '../model';
 import { createThreeStage } from '../stage';
+import { getQualityLimit, setQualityLimit } from './qualityLimit.ts';
 import type { ProjectedNode, ThreeStage } from '../model';
 import type {
   ThreeRenderHostEmits,
@@ -62,6 +63,7 @@ import type {
  * кадра, поэтому клавиатура, скринридер и клики работают так же, как в 2D. Без WebGL сцена не
  * создаётся и испускается `error` — приложение переключается на следующий режим. Перелёт
  * камеры можно пропустить: Escape или нажатие на пустое место сцены — камера сразу у цели.
+ * Медленный перелёт снижает качество на ступень — для этой сцены и следующих во вкладке.
  */
 const { scene, label, camera, quality, reducedMotion } = defineProps<ThreeRenderHostProps>();
 
@@ -73,9 +75,12 @@ const root = useTemplateRef<HTMLElement>('root');
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const list = useTemplateRef<HTMLElement>('list');
 const focusIndex = shallowRef<number | undefined>();
+const qualityLimit = shallowRef<QualityPreset | undefined>(getQualityLimit());
 
 let stage: ThreeStage | undefined;
 let resizeObserver: ResizeObserver | undefined;
+
+const effectiveQuality = computed(() => getEffectiveQuality(quality, qualityLimit.value));
 
 const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}`);
 
@@ -146,6 +151,15 @@ function handleContextLost(): void {
   emit('error', { code: RenderErrorCode.CONTEXT_LOST, message: 'WebGL context was not restored' });
 }
 
+/** Ступень ниже уже нет — остаёмся на `low`: 3D всё ещё работает, просто медленнее цели. */
+function handleSlowFrames(): void {
+  const lower = getLowerQuality(effectiveQuality.value);
+  if (lower !== undefined) {
+    setQualityLimit(lower);
+    qualityLimit.value = lower;
+  }
+}
+
 function handleResize(): void {
   const element = root.value;
   if (element) {
@@ -153,8 +167,11 @@ function handleResize(): void {
   }
 }
 
-/** Новая сцена и первый показ — без перелёта; дальше камера летит, если разрешено. */
-async function focusCamera(instant: boolean): Promise<void> {
+/**
+ * Новая сцена и первый показ — без перелёта; дальше камера летит, если разрешено. `report` —
+ * сообщать ли о прибытии: пересоздание сцены ради качества камеру не двигает.
+ */
+async function focusCamera(instant: boolean, report = true): Promise<void> {
   if (stage === undefined) {
     return;
   }
@@ -163,22 +180,23 @@ async function focusCamera(instant: boolean): Promise<void> {
     : getCameraTransition(camera, RenderMode.FULL, reducedMotion);
   const request: CameraRequest = { ...camera, transition };
   const arrived = await stage.focus(camera.targetId, getFlightDuration(transition));
-  if (arrived) {
+  if (arrived && report) {
     emit('flight-done', request);
   }
 }
 
-function startStage(): void {
+function startStage(report = true): void {
   if (canvas.value === null) {
     return;
   }
   try {
     stage = createThreeStage({
       canvas: canvas.value,
-      quality: getThreeQuality(quality),
+      quality: getThreeQuality(effectiveQuality.value),
       palette: THREE_PALETTE,
       onFrame: handleFrame,
       onContextLost: handleContextLost,
+      onSlowFrames: handleSlowFrames,
     });
   } catch (cause) {
     emit('error', toRenderError(cause, RenderErrorCode.UNSUPPORTED));
@@ -187,7 +205,7 @@ function startStage(): void {
   stage.setScene(scene);
   handleResize();
   emit('ready', RenderMode.FULL);
-  void focusCamera(true);
+  void focusCamera(true, report);
 }
 
 function stopStage(): void {
@@ -208,12 +226,12 @@ function handleTargetChange(): void {
 /** Сглаживание задаётся при создании WebGL-контекста, поэтому смена качества пересоздаёт сцену. */
 function handleQualityChange(): void {
   stopStage();
-  startStage();
+  startStage(false);
 }
 
 watch(sceneKey, handleSceneChange);
 watch(() => camera.targetId, handleTargetChange);
-watch(() => quality, handleQualityChange);
+watch(effectiveQuality, handleQualityChange);
 
 onMounted(() => {
   startStage();

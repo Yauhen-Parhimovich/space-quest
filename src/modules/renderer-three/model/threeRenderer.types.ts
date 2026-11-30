@@ -54,6 +54,8 @@ export type ThreeStageOptions = {
   onFrame: (nodes: readonly ProjectedNode[]) => void;
   /** Контекст потерян и не восстановился за `CONTEXT_RESTORE_TIMEOUT_MS`. */
   onContextLost: () => void;
+  /** Перелёт шёл медленнее бюджета кадра (`SLOW_FRAME_MS`): пора снизить качество. */
+  onSlowFrames: () => void;
 };
 
 /** Императивная 3D-сцена; компонент управляет ею, Vue-реактивность внутрь не проникает. */

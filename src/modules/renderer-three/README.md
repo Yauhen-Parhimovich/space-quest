@@ -48,11 +48,20 @@ app can remember the failed mode. Camera and selection live in props and survive
   a cool rim light from behind and a weak ambient light (`KEY_LIGHT`, `RIM_LIGHT`).
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and
   sphere segments (`THREE_QUALITY`). A quality change recreates the WebGL context.
+- **Frame budget.** The target is 60 FPS (`TARGET_FRAME_MS`). Frame times are sampled only during
+  a flight (the idle scene does not redraw) and reviewed when it ends: with at least
+  `FRAME_SAMPLE_MIN` samples and a median above `SLOW_FRAME_MS` (~45 FPS) the host steps the
+  preset down (`high` → `medium` → `low`) and recreates the scene without a new `flight-done`.
+  The limit lives in tab memory (`qualityLimit.ts`), so the next screens start at it; a reload
+  resets it. Below `low` the scene stays in 3D.
 - **Rendering.** Frames are drawn only when something changes (scene, size, flight).
 - **Resources.** Geometries and materials come from a bounded LRU cache
   (`RESOURCE_CACHE_LIMIT`) keyed by shape and size, so scene changes reuse them; the current
   scene's resources are never evicted. Highlighting swaps between two shared materials. The route,
-  the central body, the orbit and the stars belong to the scene and are disposed with it.
+  the central body, the orbit and the stars belong to the scene and are disposed with it. On
+  dispose the WebGL context is released at once (`forceContextLoss`): every Space screen creates
+  its own scene, and contexts waiting for garbage collection would hit the browser limit (~16).
+  `e2e/space/performance.spec.ts` checks that only the current scene keeps a context.
 - **Errors.** No WebGL → `error('unsupported')` and no `ready`. A lost context stops the loop and
   waits `CONTEXT_RESTORE_TIMEOUT_MS` for the browser to restore it (Three.js re-uploads resources);
   only if it does not come back → `error('context_lost')`.
