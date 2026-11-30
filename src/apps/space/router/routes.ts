@@ -5,6 +5,7 @@ import { LabTrack } from '@modules/content';
 import { PLANNED_ROUTES, RouteName } from '../model';
 import {
   GalaxyScreen,
+  JournalScreen,
   MissionScreen,
   NotFoundScreen,
   PlannedScreen,
@@ -40,6 +41,7 @@ export const routes: RouteRecordRaw[] = [
     props: true,
   },
   { path: '/terminal', name: RouteName.TERMINAL, component: TerminalScreen },
+  { path: '/journal', name: RouteName.JOURNAL, component: JournalScreen },
   ...PLANNED_ROUTES.map(({ name, path }) => ({
     path,
     name,

@@ -1,0 +1,70 @@
+.journal-screen,
+.journal-screen__milestones,
+.journal-screen__summary,
+.journal-screen__reset {
+  display: grid;
+  gap: var(--dq-space-6);
+}
+
+.journal-screen {
+  gap: var(--dq-space-8);
+}
+
+.journal-screen__note,
+.journal-screen__description {
+  max-width: 760px;
+  color: var(--dq-color-text-muted);
+}
+
+.journal-screen__progress {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+
+.journal-screen__bar {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.journal-screen__bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+.journal-screen__bar::-webkit-progress-value {
+  background: var(--dq-color-accent-strong);
+}
+
+.journal-screen__bar::-moz-progress-bar {
+  background: var(--dq-color-accent-strong);
+}
+
+.journal-screen__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-8);
+  margin: 0;
+}
+
+/* dd идёт первым — число над подписью; порядок в DOM «термин → значение» сохранён стилем. */
+.journal-screen__stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.journal-screen__stat dd {
+  margin: 0;
+}
+
+.journal-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--dq-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}

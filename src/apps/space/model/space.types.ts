@@ -4,6 +4,7 @@ import type { ContentBundle, Locale, PublicationStatus } from '@modules/content'
 import type { LabLabels } from '@modules/lab';
 import type { SceneNodeKind } from '@modules/renderer';
 
+import type { ExplorerRank, MilestoneId } from '../journal';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
@@ -103,6 +104,20 @@ export type SpaceTexts = {
     lab: { eyebrow: string; plannedLead: string; sandboxLabel: string };
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
+  };
+  /** Журнал исследователя; названия рангов и вех рабочие до GDD. */
+  journal: {
+    rankLabel: string;
+    ranks: Record<ExplorerRank, string>;
+    note: string;
+    percentLabel: string;
+    stats: { sectors: string; cases: string; experiments: string; milestones: string };
+    milestonesTitle: string;
+    opened: string;
+    locked: string;
+    milestones: Record<MilestoneId, { title: string; description: string }>;
+    reset: string;
+    resetDone: string;
   };
   terminal: TerminalTexts;
   plannedStatus: string;

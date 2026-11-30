@@ -14,6 +14,7 @@ const routes = [
   'station/creative',
   'station/lab/L01',
   'terminal',
+  'journal',
   'lost/signal',
 ];
 
