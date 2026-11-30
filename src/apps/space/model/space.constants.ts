@@ -15,10 +15,7 @@ export const NAV_ROUTES: readonly NavRoute[] = [
   { name: RouteName.ARCHITECTURE, path: '/architecture', glyph: '◈' },
 ];
 
-export const PLANNED_ROUTES: readonly PlannedRoute[] = [
-  { name: RouteName.SHIP, path: '/ship' },
-  { name: RouteName.ARCHITECTURE, path: '/architecture' },
-];
+export const PLANNED_ROUTES: readonly PlannedRoute[] = [{ name: RouteName.SHIP, path: '/ship' }];
 
 /** Пункт навигации, к которому относится экран: сектор и миссия — часть карты галактики. */
 export const NAV_BY_ROUTE: Record<RouteName, NavRouteName | undefined> = {

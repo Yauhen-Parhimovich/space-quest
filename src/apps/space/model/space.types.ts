@@ -2,8 +2,9 @@ import type { ComputedRef } from 'vue';
 
 import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
 import type { LabLabels } from '@modules/lab';
-import type { SceneNodeKind } from '@modules/renderer';
+import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
+import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { ExplorerRank, MilestoneId } from '../journal';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
@@ -118,6 +119,24 @@ export type SpaceTexts = {
     milestones: Record<MilestoneId, { title: string; description: string }>;
     reset: string;
     resetDone: string;
+  };
+  /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
+  architecture: {
+    note: string;
+    schemaLabel: string;
+    layers: Record<ArchLayer, string>;
+    nodes: Record<ArchNodeId, { name: string; sub: string; text: string }>;
+    status: Record<ArchStatus, string>;
+    selected: string;
+    path: string;
+    dependsOn: string;
+    usedBy: string;
+    none: string;
+    rendererTitle: string;
+    rendererLead: string;
+    contract: string;
+    modes: Record<RenderMode, string>;
+    notice: string;
   };
   terminal: TerminalTexts;
   plannedStatus: string;

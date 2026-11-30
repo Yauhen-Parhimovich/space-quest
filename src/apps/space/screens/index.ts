@@ -1,3 +1,4 @@
+export { default as ArchitectureScreen } from './ArchitectureScreen.vue';
 export { default as GalaxyScreen } from './GalaxyScreen.vue';
 export { default as JournalScreen } from './JournalScreen.vue';
 export { default as MissionScreen } from './MissionScreen.vue';

@@ -186,6 +186,66 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       reset: 'Сбросить только игровой прогресс',
       resetDone: 'Игровой прогресс сброшен. Контент и настройки не затронуты.',
     },
+    architecture: {
+      note: 'Схема собрана из реальных границ репозитория; тест сверяет связи с импортами кода. Узлы с меткой «План» ещё не реализованы.',
+      schemaLabel: 'Модули Dev Quest',
+      layers: { app: 'Приложения', module: 'Модули', shared: 'Общий UI' },
+      nodes: {
+        professional: {
+          name: 'Professional',
+          sub: 'Nuxt-приложение',
+          text: 'Портфолио для рекрутеров и техлидов. Не зависит от рендерера и не загружает 3D.',
+        },
+        space: {
+          name: 'Space',
+          sub: 'Vue-приложение',
+          text: 'Игровой слой: карта, миссии, станция, терминал, журнал. Сцену получает через контракт рендерера.',
+        },
+        progress: {
+          name: 'Local Progress',
+          sub: 'Внутри Space',
+          text: 'Прогресс посетителя в localStorage: версия схемы, без регистрации и облака. Сбрасывается из журнала.',
+        },
+        content: {
+          name: 'Public Content',
+          sub: '@modules/content',
+          text: 'Единая модель публичного контента для обоих приложений: схемы Valibot, стабильные ID, статусы публикации.',
+        },
+        labs: {
+          name: 'Research Labs',
+          sub: '@modules/lab · lab-demos',
+          text: 'Каркас воркспейса, восемь модулей экспериментов и готовые песочницы для обоих приложений. Данные синтетические.',
+        },
+        renderer: {
+          name: 'Renderer API',
+          sub: '@modules/renderer',
+          text: 'Типизированный контракт сцены: приложение описывает, что показать, реализация решает как. Внутри — 2D-реализация.',
+        },
+        'renderer-three': {
+          name: 'Renderer Three',
+          sub: '@modules/renderer-three',
+          text: '3D-реализация того же контракта — этап 6. Отдельный модуль, поэтому Professional не загружает Three.js.',
+        },
+        ui: {
+          name: 'UI Kit & Tokens',
+          sub: '@shared/ui · tokens',
+          text: 'Общие компоненты App*, типографика и дизайн-токены обоих приложений.',
+        },
+      },
+      status: { live: 'В коде', planned: 'План' },
+      selected: 'Выбранный модуль',
+      path: 'Папки',
+      dependsOn: 'Зависит от',
+      usedBy: 'Используется в',
+      none: 'нет',
+      rendererTitle: 'Сменный рендерер',
+      rendererLead:
+        'Space описывает сцену, реализации её рисуют. Смена режима не меняет остальную логику.',
+      contract: 'Контракт сцены',
+      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      notice:
+        'Three.js и TresJS — детали реализации сменного модуля, а не заявленная специализация.',
+    },
     terminal: {
       inputLabel: 'Команда',
       logLabel: 'Журнал терминала',
@@ -415,6 +475,66 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       },
       reset: 'Reset game progress only',
       resetDone: 'Game progress was reset. Content and settings are untouched.',
+    },
+    architecture: {
+      note: 'The map is built from the real repository boundaries; a test checks the links against code imports. Nodes marked “Planned” are not built yet.',
+      schemaLabel: 'Dev Quest modules',
+      layers: { app: 'Apps', module: 'Modules', shared: 'Shared UI' },
+      nodes: {
+        professional: {
+          name: 'Professional',
+          sub: 'Nuxt app',
+          text: 'Portfolio for recruiters and tech leads. Has no renderer dependency and loads no 3D.',
+        },
+        space: {
+          name: 'Space',
+          sub: 'Vue app',
+          text: 'The game layer: map, missions, station, terminal, journal. Gets its scene through the renderer contract.',
+        },
+        progress: {
+          name: 'Local Progress',
+          sub: 'Inside Space',
+          text: 'Visitor progress in localStorage: versioned schema, no sign-up and no cloud. Reset from the journal.',
+        },
+        content: {
+          name: 'Public Content',
+          sub: '@modules/content',
+          text: 'One public content model for both apps: Valibot schemas, stable IDs, publication statuses.',
+        },
+        labs: {
+          name: 'Research Labs',
+          sub: '@modules/lab · lab-demos',
+          text: 'Workspace shell, eight experiment modules and ready sandboxes for both apps. Data is synthetic.',
+        },
+        renderer: {
+          name: 'Renderer API',
+          sub: '@modules/renderer',
+          text: 'Typed scene contract: the app says what to show, an implementation decides how. Ships the 2D implementation.',
+        },
+        'renderer-three': {
+          name: 'Renderer Three',
+          sub: '@modules/renderer-three',
+          text: 'A 3D implementation of the same contract — stage 6. A separate module, so Professional never loads Three.js.',
+        },
+        ui: {
+          name: 'UI Kit & Tokens',
+          sub: '@shared/ui · tokens',
+          text: 'Shared App* components, typography and design tokens for both apps.',
+        },
+      },
+      status: { live: 'In code', planned: 'Planned' },
+      selected: 'Selected module',
+      path: 'Folders',
+      dependsOn: 'Depends on',
+      usedBy: 'Used by',
+      none: 'none',
+      rendererTitle: 'Swappable renderer',
+      rendererLead:
+        'Space describes the scene, implementations draw it. Switching the mode changes nothing else.',
+      contract: 'Scene contract',
+      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      notice:
+        'Three.js and TresJS are implementation details of a swappable module, not a claimed specialization.',
     },
     terminal: {
       inputLabel: 'Command',
