@@ -1,10 +1,13 @@
 name: CI
 
+# Изменения только в markdown не запускают CI — экономия минут Actions.
 on:
   pull_request:
     branches: [develop, master]
+    paths-ignore: ['**/*.md']
   push:
     branches: [develop, master]
+    paths-ignore: ['**/*.md']
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -18,6 +21,7 @@ jobs:
     name: Git workflow
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +63,7 @@ jobs:
   quality:
     name: Quality
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -94,6 +99,7 @@ jobs:
   unit:
     name: Unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -109,7 +115,10 @@ jobs:
 
   e2e:
     name: Build and E2E
+    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -151,7 +160,10 @@ jobs:
 
   visual:
     name: Storybook visual tests
+    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:visual:docker`).
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
