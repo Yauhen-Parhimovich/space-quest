@@ -1,0 +1,34 @@
+# Renderer Three (`@modules/renderer-three`)
+
+The 3D implementation of the renderer contract (`@modules/renderer`) on plain Three.js. It
+takes the same `RenderHostProps` and emits the same events as the 2D `FlatRenderHost`.
+
+## Layers
+
+| Folder        | What                                                                     | Depends on                 |
+| ------------- | ------------------------------------------------------------------------ | -------------------------- |
+| `model/`      | world size, camera, flight, quality budgets, palette from design tokens  | `@modules/renderer`        |
+| `core/`       | pure math: world mapping, camera poses, flight easing, projection, stars | `model/`                   |
+| `stage/`      | imperative Three.js scene: meshes, route, render-on-demand loop, dispose | `core/`, `model/`, `three` |
+| `components/` | `ThreeRenderHost` and its lazy loader                                    | everything above           |
+
+## Lazy loading
+
+The module index does not import `three`: only `ThreeRenderHost.vue` reaches `stage/`, and the
+component is exported through `loadThreeRenderHost()` (a dynamic import). Three.js lands in a
+separate chunk that is fetched only when the app picks the 3D mode; Professional and the 2D
+mode never load it.
+
+## Render host
+
+- **Accessibility.** The canvas is `aria-hidden`; every node is a real HTML button over it,
+  moved to the node's projected position after each frame (clamped to the edges, so an
+  off-screen node stays reachable). Keyboard model is the same as in 2D.
+- **Camera.** The first render and a scene change are a `cut`; a new target is a `flight`
+  (`FLIGHT_DURATION_MS`), or a `cut` with reduced motion. `flight-done` fires on arrival; an
+  interrupted flight does not report.
+- **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and
+  sphere segments (`THREE_QUALITY`). A quality change recreates the WebGL context.
+- **Rendering.** Frames are drawn only when something changes (scene, size, flight).
+- **Errors.** No WebGL → `error('unsupported')` and no `ready`; a lost context →
+  `error('context_lost')`. Recovery and the fallback to 2D are the next step (6.1b).

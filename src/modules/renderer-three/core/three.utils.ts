@@ -1,0 +1,114 @@
+import { CameraTransition, createRandom } from '@modules/renderer';
+import type { QualityPreset, SceneDescriptor, ScenePoint } from '@modules/renderer';
+
+import {
+  CAMERA_FOV,
+  FLIGHT_DURATION_MS,
+  FOCUS_OFFSET,
+  OVERVIEW_MARGIN,
+  OVERVIEW_TILT,
+  PROJECTED_EDGE_PERCENT,
+  STAR_FIELD,
+  THREE_QUALITY,
+  THREE_STAR_SEED,
+  WORLD_DEPTH,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from '../model';
+import type { CameraPose, ThreeQuality, WorldPoint } from '../model';
+
+function clampUnit(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+export function getThreeQuality(preset: QualityPreset): ThreeQuality {
+  return THREE_QUALITY[preset];
+}
+
+/** Нормализованная точка сцены → мир: центр в нуле, ось y вверх (на экране — вниз). */
+export function toWorldPoint(point: ScenePoint): WorldPoint {
+  return {
+    x: (clampUnit(point.x) - 0.5) * WORLD_WIDTH,
+    y: (0.5 - clampUnit(point.y)) * WORLD_HEIGHT,
+    z: point.z * WORLD_DEPTH,
+  };
+}
+
+/** Дистанция общего плана, при которой вся сцена с запасом помещается в кадр данной пропорции. */
+export function getOverviewDistance(aspect: number, fov: number = CAMERA_FOV): number {
+  const halfTan = Math.tan((fov * Math.PI) / 360);
+  const safeAspect = aspect > 0 ? aspect : 1;
+  const byHeight = WORLD_HEIGHT / 2 / halfTan;
+  const byWidth = WORLD_WIDTH / 2 / (halfTan * safeAspect);
+  return Math.max(byHeight, byWidth) * OVERVIEW_MARGIN;
+}
+
+/** Без цели или с неизвестной целью — общий план с наклоном; иначе камера рядом с объектом. */
+export function getCameraPose(
+  scene: SceneDescriptor,
+  targetId: string | undefined,
+  aspect: number,
+): CameraPose {
+  const node = scene.nodes.find((item) => item.id === targetId);
+  if (node === undefined) {
+    const distance = getOverviewDistance(aspect);
+    return {
+      position: {
+        x: 0,
+        y: -distance * Math.sin(OVERVIEW_TILT),
+        z: distance * Math.cos(OVERVIEW_TILT),
+      },
+      target: { x: 0, y: 0, z: 0 },
+    };
+  }
+  const target = toWorldPoint(node.position);
+  return {
+    position: {
+      x: target.x + FOCUS_OFFSET.x,
+      y: target.y + FOCUS_OFFSET.y,
+      z: target.z + FOCUS_OFFSET.z,
+    },
+    target,
+  };
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+function lerpPoint(from: WorldPoint, to: WorldPoint, t: number): WorldPoint {
+  return {
+    x: from.x + (to.x - from.x) * t,
+    y: from.y + (to.y - from.y) * t,
+    z: from.z + (to.z - from.z) * t,
+  };
+}
+
+/** Промежуточная поза перелёта; `progress` в [0, 1], движение с плавным разгоном и торможением. */
+export function interpolatePose(from: CameraPose, to: CameraPose, progress: number): CameraPose {
+  const t = easeInOutCubic(clampUnit(progress));
+  return {
+    position: lerpPoint(from.position, to.position, t),
+    target: lerpPoint(from.target, to.target, t),
+  };
+}
+
+export function getFlightDuration(transition: CameraTransition): number {
+  return transition === CameraTransition.FLIGHT ? FLIGHT_DURATION_MS : 0;
+}
+
+/** Экранная координата NDC [-1, 1] → проценты холста, прижатые к краям. */
+export function toProjectedPercent(ndc: number, invert: boolean): number {
+  const percent = ((invert ? 1 - ndc : ndc + 1) / 2) * 100;
+  return Math.min(100 - PROJECTED_EDGE_PERCENT, Math.max(PROJECTED_EDGE_PERCENT, percent));
+}
+
+/** Тройки x, y, z звёзд фона; одинаковое зерно — одинаковое небо. */
+export function buildStarPositions(count: number, seed: number = THREE_STAR_SEED): number[] {
+  const random = createRandom(seed);
+  return Array.from({ length: count }, () => [
+    (random() - 0.5) * STAR_FIELD.width,
+    (random() - 0.5) * STAR_FIELD.height,
+    STAR_FIELD.nearZ + random() * (STAR_FIELD.farZ - STAR_FIELD.nearZ),
+  ]).flat();
+}

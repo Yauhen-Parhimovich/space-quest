@@ -92,10 +92,10 @@ export const ARCH_NODES: readonly ArchNode[] = [
   {
     id: ArchNodeId.RENDERER_THREE,
     layer: ArchLayer.MODULE,
-    status: ArchStatus.PLANNED,
+    status: ArchStatus.LIVE,
     paths: ['src/modules/renderer-three'],
     aliases: ['@modules/renderer-three'],
-    dependsOn: [ArchNodeId.RENDERER],
+    dependsOn: [ArchNodeId.RENDERER, ArchNodeId.UI],
   },
   {
     id: ArchNodeId.UI,
@@ -107,7 +107,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
   },
 ];
 
-/** Реализации контракта рендерера: 2D готова, 3D и lite — этап 6. */
+/** Режимы в приложении: 2D работает; 3D-модуль готов, экраны переходят на него в этапе 6. */
 export const RENDER_MODE_STATUSES: readonly RenderModeStatus[] = [
   { mode: RenderMode.FULL, status: ArchStatus.PLANNED },
   { mode: RenderMode.LITE, status: ArchStatus.PLANNED },
