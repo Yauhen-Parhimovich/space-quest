@@ -42,6 +42,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       meta: [{ name: 'theme-color', content: tokens.color.bg.base }],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },
   runtimeConfig: {

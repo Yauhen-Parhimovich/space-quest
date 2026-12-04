@@ -129,8 +129,9 @@ jobs:
 
       - run: npm ci
 
+      # build:deploy кладёт Space в `.output/public/space` — Lighthouse проверяет и `/space/`.
       - name: Build
-        run: npm run build
+        run: npm run build:deploy
 
       - name: Bundle size budget
         run: npm run size:check
