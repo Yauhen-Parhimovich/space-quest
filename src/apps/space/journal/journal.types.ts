@@ -1,22 +1,33 @@
-import type { ExplorerRank, MilestoneId } from './journal.enums.ts';
+import type { AchievementId, ExplorerRank, JournalMetric } from './journal.enums.ts';
 
-/** Счётчики прогресса и размеры контента, из которых считаются ранг, процент и вехи. */
-export type JournalStats = {
-  visitedSectors: number;
-  totalSectors: number;
-  inspectedCases: number;
-  totalCases: number;
-  experiments: number;
-  totalExperiments: number;
-  scans: number;
-  secrets: number;
+/** Сколько сделано и сколько всего; `total` 0 — у счётчика нет верхней границы (сканы, вылеты). */
+export type MetricCount = { done: number; total: number };
+
+/** Счётчики прогресса по всем метрикам журнала. */
+export type JournalStats = Record<JournalMetric, MetricCount>;
+
+/** Порог условия: число или «всё» (только для метрик с `total` > 0). */
+type MetricThreshold = number | 'all';
+
+export type AchievementCondition = { metric: JournalMetric; min: MetricThreshold };
+
+/** Строка таблицы достижений: все условия должны выполниться. */
+export type AchievementRule = {
+  id: AchievementId;
+  requires: AchievementCondition[];
+  /** Скрытое показывается как «???» до открытия. */
+  hidden: boolean;
 };
 
-export type JournalMilestone = { id: MilestoneId; done: boolean };
+export type RankThreshold = { rank: ExplorerRank; from: number };
+
+export type ProgressWeight = { metric: JournalMetric; weight: number };
+
+export type JournalAchievement = { id: AchievementId; done: boolean; hidden: boolean };
 
 export type JournalSummary = {
-  /** Процент исследования, целое от 0 до 100. */
+  /** Процент исследования, целое 0…100; 100 — только при полном прохождении. */
   percent: number;
   rank: ExplorerRank;
-  milestones: JournalMilestone[];
+  achievements: JournalAchievement[];
 };

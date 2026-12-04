@@ -5,7 +5,7 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
-import type { ExplorerRank, MilestoneId } from '../journal';
+import type { AchievementId, ExplorerRank } from '../journal';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
@@ -106,17 +106,19 @@ export type SpaceTexts = {
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };
-  /** Журнал исследователя; названия рангов и вех рабочие до GDD. */
+  /** Журнал исследователя: ранги и достижения по GDD §4–5, тексты — игровой вымысел. */
   journal: {
     rankLabel: string;
     ranks: Record<ExplorerRank, string>;
     note: string;
     percentLabel: string;
-    stats: { sectors: string; cases: string; experiments: string; milestones: string };
-    milestonesTitle: string;
+    stats: { sectors: string; cases: string; experiments: string; achievements: string };
+    achievementsTitle: string;
     opened: string;
     locked: string;
-    milestones: Record<MilestoneId, { title: string; description: string }>;
+    achievements: Record<AchievementId, { title: string; description: string }>;
+    /** Скрытое достижение до открытия. */
+    hiddenAchievement: { title: string; description: string };
     reset: string;
     resetDone: string;
   };

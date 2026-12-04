@@ -10,5 +10,7 @@ export const ProgressEventType = {
   LAB_EXPERIMENT: 'lab_experiment',
   SCAN: 'scan',
   SECRET_FOUND: 'secret_found',
+  /** Вылет в свободный полёт с возвратом (GDD §5, «Первый вылет»); пишет экран `/ship`. */
+  FLIGHT_COMPLETED: 'flight_completed',
 } as const;
 export type ProgressEventType = ValueOf<typeof ProgressEventType>;

@@ -16,10 +16,10 @@
         </div>
       </dl>
     </app-card>
-    <section class="journal-screen__milestones" aria-labelledby="journal-milestones-title">
-      <h2 id="journal-milestones-title" class="dq-heading-md">{{ labels.milestonesTitle }}</h2>
+    <section class="journal-screen__achievements" aria-labelledby="journal-achievements-title">
+      <h2 id="journal-achievements-title" class="dq-heading-md">{{ labels.achievementsTitle }}</h2>
       <ul class="journal-screen__grid">
-        <app-card v-for="item in milestones" :key="item.id" tag="li">
+        <app-card v-for="item in achievements" :key="item.id" tag="li">
           <h3 class="dq-heading-sm">{{ item.title }}</h3>
           <p class="journal-screen__description dq-body-sm">{{ item.description }}</p>
           <p class="dq-eyebrow">{{ item.state }}</p>
@@ -42,42 +42,25 @@ import { computed, ref } from 'vue';
 import { AppButton, AppCard, ButtonVariant } from '@shared/ui';
 
 import { ScreenActions, ScreenHeader } from '../components';
-import { useSpaceContext } from '../composables';
+import { useJournalStats, useSpaceContext } from '../composables';
 import { buildJournalSummary } from '../journal';
-import { findLabDemo } from '../model';
-import { ProgressEventType, useProgressStore } from '../progress';
-import type { JournalStats } from '../journal';
+import { useProgressStore } from '../progress';
+import type { JournalAchievement, MetricCount } from '../journal';
 
 /**
- * Журнал исследователя: ранг, процент исследования и вехи по локальному прогрессу. Сброс
- * чистит только игровые данные этого браузера.
+ * Журнал исследователя: ранг, процент исследования и достижения по локальному прогрессу.
+ * Скрытые достижения до открытия показываются без названия. Сброс чистит только игровые данные
+ * этого браузера.
  */
-const { content, texts } = useSpaceContext();
+const { texts } = useSpaceContext();
 const progress = useProgressStore();
+const journalStats = useJournalStats();
 
 const wasReset = ref(false);
 
 const header = computed(() => texts.planned.journal);
 
 const labels = computed(() => ({ ...texts.journal, professional: texts.professional }));
-
-/** Эксперименты, которые можно запустить, — только они засчитываются в прогресс. */
-const totalExperiments = computed(
-  () => content.labs.filter((lab) => findLabDemo(lab.id) !== undefined).length,
-);
-
-const journalStats = computed<JournalStats>(() => ({
-  visitedSectors: content.sectors.filter((sector) =>
-    progress.checkRecorded(ProgressEventType.SECTOR_VISIT, sector.id),
-  ).length,
-  totalSectors: content.sectors.length,
-  inspectedCases: progress.countEvents(ProgressEventType.CASE_INSPECTED),
-  totalCases: content.caseStudies.length,
-  experiments: progress.countEvents(ProgressEventType.LAB_EXPERIMENT),
-  totalExperiments: totalExperiments.value,
-  scans: progress.countEvents(ProgressEventType.SCAN),
-  secrets: progress.countEvents(ProgressEventType.SECRET_FOUND),
-}));
 
 const summary = computed(() => buildJournalSummary(journalStats.value));
 
@@ -87,35 +70,39 @@ const percentText = computed(() => `${summary.value.percent}%`);
 
 const stats = computed(() => {
   const value = journalStats.value;
-  const opened = summary.value.milestones.filter((item) => item.done).length;
+  const opened = summary.value.achievements.filter((item) => item.done).length;
   const names = texts.journal.stats;
   return [
-    { id: 'sectors', label: names.sectors, value: `${value.visitedSectors}/${value.totalSectors}` },
-    { id: 'cases', label: names.cases, value: `${value.inspectedCases}/${value.totalCases}` },
+    { id: 'sectors', label: names.sectors, value: toRatio(value.sectors) },
+    { id: 'cases', label: names.cases, value: toRatio(value.cases) },
+    { id: 'experiments', label: names.experiments, value: toRatio(value.experiments) },
     {
-      id: 'experiments',
-      label: names.experiments,
-      value: `${value.experiments}/${value.totalExperiments}`,
-    },
-    {
-      id: 'milestones',
-      label: names.milestones,
-      value: `${opened}/${summary.value.milestones.length}`,
+      id: 'achievements',
+      label: names.achievements,
+      value: `${opened}/${summary.value.achievements.length}`,
     },
   ];
 });
 
-const milestones = computed(() =>
-  summary.value.milestones.map((item) => {
-    const { title, description } = texts.journal.milestones[item.id];
-    return {
-      id: item.id,
-      title,
-      description,
-      state: item.done ? texts.journal.opened : texts.journal.locked,
-    };
-  }),
-);
+const achievements = computed(() => summary.value.achievements.map(toAchievementCard));
+
+function toRatio(count: MetricCount): string {
+  return `${count.done}/${count.total}`;
+}
+
+function toAchievementCard(item: JournalAchievement): {
+  id: string;
+  title: string;
+  description: string;
+  state: string;
+} {
+  const journal = texts.journal;
+  if (item.hidden && !item.done) {
+    return { id: item.id, ...journal.hiddenAchievement, state: journal.locked };
+  }
+  const { title, description } = journal.achievements[item.id];
+  return { id: item.id, title, description, state: item.done ? journal.opened : journal.locked };
+}
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));
 

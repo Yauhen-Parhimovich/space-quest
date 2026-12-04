@@ -1,40 +1,66 @@
-import { EXPLORER_SECTORS, PROGRESS_WEIGHTS, RANK_THRESHOLDS } from './journal.constants.ts';
-import { ExplorerRank, MilestoneId } from './journal.enums.ts';
-import type { JournalMilestone, JournalStats, JournalSummary } from './journal.types.ts';
-
-const milestoneChecks: Record<MilestoneId, (stats: JournalStats) => boolean> = {
-  [MilestoneId.FIRST_CONTACT]: (stats) => stats.visitedSectors > 0,
-  [MilestoneId.ENGINEERING_EYE]: (stats) => stats.inspectedCases > 0,
-  [MilestoneId.EXPERIMENTER]: (stats) => stats.experiments > 0,
-  [MilestoneId.EXPLORER]: (stats) => stats.visitedSectors >= EXPLORER_SECTORS,
-  [MilestoneId.SCANNER]: (stats) => stats.scans > 0,
-  [MilestoneId.ECHO_IN_VOID]: (stats) => stats.secrets > 0,
-};
+import {
+  ACHIEVEMENT_RULES,
+  ALL,
+  INCOMPLETE_PERCENT_CAP,
+  PROGRESS_WEIGHTS,
+  RANK_THRESHOLDS,
+} from './journal.constants.ts';
+import { ExplorerRank } from './journal.enums.ts';
+import type {
+  AchievementCondition,
+  JournalAchievement,
+  JournalStats,
+  JournalSummary,
+  MetricCount,
+} from './journal.types.ts';
 
 /** Доля выполненного в диапазоне 0…1; пустой контент даёт 0, избыток обрезается. */
-function toShare(done: number, total: number): number {
-  return total > 0 ? Math.min(1, done / total) : 0;
+function toShare(count: MetricCount): number {
+  return count.total > 0 ? Math.min(1, count.done / count.total) : 0;
 }
 
-/** Процент исследования: взвешенная сумма направлений, целое 0…100. */
+function checkMetricComplete(count: MetricCount): boolean {
+  return count.total > 0 && count.done >= count.total;
+}
+
+/** Полное прохождение: каждое направление процента выполнено целиком. */
+export function checkExplorationComplete(stats: JournalStats): boolean {
+  return PROGRESS_WEIGHTS.every((item) => checkMetricComplete(stats[item.metric]));
+}
+
+/**
+ * Процент исследования: взвешенная сумма направлений, целое 0…100. Без полного прохождения не
+ * выше `INCOMPLETE_PERCENT_CAP`, чтобы округление не давало 100% раньше времени.
+ */
 export function getExplorationPercent(stats: JournalStats): number {
-  const sum =
-    toShare(stats.visitedSectors, stats.totalSectors) * PROGRESS_WEIGHTS.sectors +
-    toShare(stats.inspectedCases, stats.totalCases) * PROGRESS_WEIGHTS.cases +
-    toShare(stats.experiments, stats.totalExperiments) * PROGRESS_WEIGHTS.experiments +
-    (stats.secrets > 0 ? PROGRESS_WEIGHTS.secret : 0);
-  return Math.min(100, Math.round(sum));
+  if (checkExplorationComplete(stats)) {
+    return 100;
+  }
+  const sum = PROGRESS_WEIGHTS.reduce(
+    (total, item) => total + toShare(stats[item.metric]) * item.weight,
+    0,
+  );
+  return Math.min(INCOMPLETE_PERCENT_CAP, Math.round(sum));
 }
 
 export function getExplorerRank(percent: number): ExplorerRank {
-  return RANK_THRESHOLDS.find((item) => percent >= item.from)?.rank ?? ExplorerRank.I;
+  return RANK_THRESHOLDS.find((item) => percent >= item.from)?.rank ?? ExplorerRank.FIRST;
 }
 
-function getMilestones(stats: JournalStats): JournalMilestone[] {
-  return Object.values(MilestoneId).map((id) => ({ id, done: milestoneChecks[id](stats) }));
+function checkCondition(stats: JournalStats, condition: AchievementCondition): boolean {
+  const count = stats[condition.metric];
+  return condition.min === ALL ? checkMetricComplete(count) : count.done >= condition.min;
+}
+
+function getAchievements(stats: JournalStats): JournalAchievement[] {
+  return ACHIEVEMENT_RULES.map((rule) => ({
+    id: rule.id,
+    done: rule.requires.every((condition) => checkCondition(stats, condition)),
+    hidden: rule.hidden,
+  }));
 }
 
 export function buildJournalSummary(stats: JournalStats): JournalSummary {
   const percent = getExplorationPercent(stats);
-  return { percent, rank: getExplorerRank(percent), milestones: getMilestones(stats) };
+  return { percent, rank: getExplorerRank(percent), achievements: getAchievements(stats) };
 }
