@@ -63,6 +63,22 @@ test.describe('space user journeys', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
   });
 
+  test('on a slow device the visitor switches the scenes to 2d by hand', async ({ page }) => {
+    await page.goto('journal');
+    const graphics = page.getByRole('group', { name: 'Графика' });
+    await graphics.getByRole('radio', { name: /^2D/ }).check({ force: true });
+    await expect(graphics.getByRole('status')).toHaveText('Сейчас на сценах: 2D');
+
+    await page.goto('./');
+    await expect(page.locator('.flat-render-host')).toBeVisible();
+    await expect(page.locator('.three-render-host')).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator('.flat-render-host')).toBeVisible();
+    await page.goto('journal');
+    await expect(graphics.getByRole('radio', { name: /^2D/ })).toBeChecked();
+  });
+
   test('keyboard with reduced motion opens a system without the pointer', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');

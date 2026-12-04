@@ -53,6 +53,7 @@ import {
   getRenderSettings,
   getSectorPath,
   recordRenderFailure,
+  useRenderPreferenceStore,
 } from '../scene';
 
 /**
@@ -68,7 +69,7 @@ const sound = useSoundStore();
 
 const grid = useTemplateRef<HTMLElement>('grid');
 
-const settings = getRenderSettings();
+const settings = getRenderSettings(useRenderPreferenceStore().preference);
 const targetId = shallowRef<string | undefined>();
 
 const header = computed(() => ({

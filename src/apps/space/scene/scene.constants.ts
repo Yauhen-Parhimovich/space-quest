@@ -44,10 +44,13 @@ export const STATION_NODE_ID = 'station';
 export const STATION_PATH = '/station';
 
 /**
- * Режим сцен Space: автоматически по устройству — с WebGL 3D (слабое устройство — lite), без
- * него 2D. Ручного выбора пока нет: он появится вместе с переключателем режимов.
+ * Режим сцен Space по умолчанию: автоматически по устройству — с WebGL 3D (слабое устройство —
+ * lite), без него 2D. Ручной выбор посетителя хранится под `RENDER_PREFERENCE_STORAGE_KEY`.
  */
-export const SPACE_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO;
+export const DEFAULT_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO;
+
+/** Ключ ручного выбора режима графики; не сбрасывается вместе с прогрессом. */
+export const RENDER_PREFERENCE_STORAGE_KEY = 'dev-quest:space:render';
 
 /** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
 export const GALAXY_SYSTEM_QUERY = 'system';

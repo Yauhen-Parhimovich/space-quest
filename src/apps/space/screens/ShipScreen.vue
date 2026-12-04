@@ -88,6 +88,7 @@ import {
   GALAXY_SYSTEM_QUERY,
   getRenderSettings,
   recordRenderFailure,
+  useRenderPreferenceStore,
 } from '../scene';
 import type { FlightSystem, ScanTarget } from '../flight';
 
@@ -104,7 +105,7 @@ const progress = useProgressStore();
 const sound = useSoundStore();
 const { shipLook } = useShipCosmetics();
 
-const settings = getRenderSettings();
+const settings = getRenderSettings(useRenderPreferenceStore().preference);
 const scene = buildFlightScene(content.sectors);
 const flightSystems: FlightSystem[] = scene.nodes.map((node) => ({
   id: node.id,

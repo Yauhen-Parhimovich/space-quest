@@ -9,3 +9,4 @@ export {
   recordRenderFailure,
 } from './scene.utils.ts';
 export { GALAXY_SYSTEM_QUERY } from './scene.constants.ts';
+export { useRenderPreferenceStore } from './useRenderPreferenceStore.ts';

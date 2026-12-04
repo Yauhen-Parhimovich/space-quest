@@ -226,6 +226,19 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       lead: 'Звук выключен по умолчанию и включается переключателем в верхней панели. Он синтезируется в браузере и не сбрасывается вместе с прогрессом.',
       channels: { fx: 'Сигналы', music: 'Эмбиент' },
     },
+    graphics: {
+      title: 'Графика',
+      lead: 'Режим сцен на карте, в секторах и в полёте. «Авто» выбирает по устройству; на слабом устройстве можно включить Lite или 2D вручную. Выбор хранится в этом браузере и применяется при открытии экрана.',
+      options: {
+        auto: { name: 'Авто', hint: 'По возможностям устройства' },
+        '3d': { name: '3D', hint: 'Полная сцена' },
+        lite: { name: 'Lite', hint: 'Облегчённое 3D' },
+        '2d': { name: '2D', hint: 'Без WebGL, быстрее всего' },
+      },
+      unavailable: 'Нет WebGL',
+      current: 'Сейчас на сценах',
+      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+    },
     architecture: {
       note: 'Схема собрана из реальных границ репозитория; тест сверяет связи с импортами кода. Узлы с меткой «План» ещё не реализованы.',
       schemaLabel: 'Модули Dev Quest',
@@ -616,6 +629,19 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       title: 'Sound settings',
       lead: 'Sound is off by default and turns on with the switch in the top bar. It is synthesized in the browser and is not reset with the progress.',
       channels: { fx: 'Signals', music: 'Ambient' },
+    },
+    graphics: {
+      title: 'Graphics',
+      lead: 'Scene mode on the map, in sectors and in flight. “Auto” picks by device; on a slow device switch to Lite or 2D by hand. The choice is kept in this browser and applies when a screen opens.',
+      options: {
+        auto: { name: 'Auto', hint: 'By device capabilities' },
+        '3d': { name: '3D', hint: 'Full scene' },
+        lite: { name: 'Lite', hint: 'Lighter 3D' },
+        '2d': { name: '2D', hint: 'No WebGL, fastest' },
+      },
+      unavailable: 'No WebGL',
+      current: 'Scenes now use',
+      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
     },
     architecture: {
       note: 'The map is built from the real repository boundaries; a test checks the links against code imports. Nodes marked “Planned” are not built yet.',

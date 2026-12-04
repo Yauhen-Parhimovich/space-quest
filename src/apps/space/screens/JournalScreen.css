@@ -2,6 +2,7 @@
 .journal-screen__achievements,
 .journal-screen__paints,
 .journal-screen__sound,
+.journal-screen__graphics,
 .journal-screen__summary,
 .journal-screen__reset {
   display: grid;
@@ -76,7 +77,8 @@
 }
 
 .journal-screen__paints,
-.journal-screen__sound {
+.journal-screen__sound,
+.journal-screen__graphics {
   min-width: 0;
   padding: 0;
   margin: 0;
@@ -95,7 +97,8 @@
   gap: var(--dq-space-4);
 }
 
-.journal-screen__paint {
+.journal-screen__paint,
+.journal-screen__option {
   display: grid;
   grid-template-columns: auto auto;
   gap: var(--dq-space-1) var(--dq-space-3);
@@ -107,16 +110,23 @@
   border-radius: var(--dq-radius-md);
 }
 
-.journal-screen__paint:has(:checked) {
+.journal-screen__option {
+  grid-template-columns: auto;
+}
+
+.journal-screen__paint:has(:checked),
+.journal-screen__option:has(:checked) {
   border-color: var(--dq-color-accent-strong);
 }
 
-.journal-screen__paint:has(:focus-visible) {
+.journal-screen__paint:has(:focus-visible),
+.journal-screen__option:has(:focus-visible) {
   outline: 2px solid var(--dq-color-focus-ring);
   outline-offset: 2px;
 }
 
-.journal-screen__paint--locked {
+.journal-screen__paint--locked,
+.journal-screen__option--locked {
   cursor: not-allowed;
   opacity: 0.6;
 }
