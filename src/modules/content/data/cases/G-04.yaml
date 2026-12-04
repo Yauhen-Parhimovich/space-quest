@@ -17,8 +17,8 @@ brief:
     ru: Мигрировать постранично — Vue 3, TypeScript, Pinia, затем Vite — с переходными адаптерами и временным сосуществованием старого и нового.
     en: Migrate page by page — Vue 3, TypeScript, Pinia, then Vite — with transitional adapters and old and new code coexisting for a while.
   outcome:
-    ru: Продукт переведён на Vue 3 и TypeScript, Vuex удалён; ещё в двух приложениях сборка перешла на Vite.
-    en: The product moved to Vue 3 and TypeScript and Vuex was removed; two more applications moved their build to Vite.
+    ru: Продукт переведён на Vue 3 и TypeScript, Vuex удалён; сборка других приложений тоже перешла на Vite.
+    en: The product moved to Vue 3 and TypeScript and Vuex was removed; other applications moved their build to Vite as well.
 engineering:
   context:
     ru: Миграция шла параллельно с развитием модулей и проверялась type-check, линтингом и ручным QA. Отдельный пример — runtime-переключатель форматов контракта для ранней проверки новой версии.
