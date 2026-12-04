@@ -1,11 +1,13 @@
 import {
   ACHIEVEMENT_RULES,
   ALL,
+  ECHO_FRAGMENT_RULES,
   INCOMPLETE_PERCENT_CAP,
   PROGRESS_WEIGHTS,
   RANK_THRESHOLDS,
 } from './journal.constants.ts';
 import { ExplorerRank } from './journal.enums.ts';
+import type { EchoFragment } from './journal.enums.ts';
 import type {
   AchievementCondition,
   JournalAchievement,
@@ -63,4 +65,11 @@ function getAchievements(stats: JournalStats): JournalAchievement[] {
 export function buildJournalSummary(stats: JournalStats): JournalSummary {
   const percent = getExplorationPercent(stats);
   return { percent, rank: getExplorerRank(percent), achievements: getAchievements(stats) };
+}
+
+/** Фрагменты ECHO, условия которых уже выполнены, — записанные или ещё нет. */
+export function getEarnedFragments(stats: JournalStats): EchoFragment[] {
+  return ECHO_FRAGMENT_RULES.filter((rule) =>
+    rule.requires.every((condition) => checkCondition(stats, condition)),
+  ).map((rule) => rule.fragment);
 }

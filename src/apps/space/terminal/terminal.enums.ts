@@ -12,6 +12,8 @@ export const TerminalCommandType = {
   JOURNAL: 'journal',
   INSPECT: 'inspect',
   SHIP: 'ship',
+  /** Скрытая команда сюжета ECHO (GDD §6): нет в справке, кнопках и дополнении. */
+  LISTEN: 'listen',
   EASTER_EGG: 'easter-egg',
   /** Пустая строка: ничего не делаем и не пишем в историю. */
   EMPTY: 'empty',

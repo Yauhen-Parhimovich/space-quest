@@ -59,6 +59,12 @@ describe('parseCommand', () => {
     });
   });
 
+  it('recognises the hidden listen command but does not complete it', () => {
+    expect(parseCommand('  LISTEN ')).toEqual({ type: TerminalCommandType.LISTEN });
+    expect(parseCommand('listen now')).toEqual({ type: TerminalCommandType.UNKNOWN });
+    expect(completeInput('lis')).toBe('lis');
+  });
+
   it('treats empty input as empty', () => {
     expect(parseCommand('')).toEqual({ type: TerminalCommandType.EMPTY });
     expect(parseCommand('   ')).toEqual({ type: TerminalCommandType.EMPTY });

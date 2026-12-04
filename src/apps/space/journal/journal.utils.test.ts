@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { AchievementId, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
 import {
   buildJournalSummary,
   checkExplorationComplete,
+  getEarnedFragments,
   getExplorationPercent,
   getExplorerRank,
 } from './journal.utils.ts';
@@ -11,12 +12,14 @@ import type { JournalStats } from './journal.types.ts';
 
 const empty: JournalStats = {
   [JournalMetric.SECTORS]: { done: 0, total: 6 },
+  [JournalMetric.SYSTEMS]: { done: 0, total: 6 },
   [JournalMetric.CASES]: { done: 0, total: 6 },
   [JournalMetric.CHALLENGES]: { done: 0, total: 4 },
   [JournalMetric.EXPERIMENTS]: { done: 0, total: 8 },
   [JournalMetric.ENGINEERING_EXPERIMENTS]: { done: 0, total: 5 },
   [JournalMetric.CREATIVE_EXPERIMENTS]: { done: 0, total: 3 },
   [JournalMetric.SCANS]: { done: 0, total: 0 },
+  [JournalMetric.DEEP_SPACE_SCANS]: { done: 0, total: 1 },
   [JournalMetric.FLIGHTS]: { done: 0, total: 0 },
   [JournalMetric.ECHO]: { done: 0, total: 5 },
 };
@@ -157,5 +160,32 @@ describe('buildJournalSummary', () => {
       .achievements.filter((item) => item.hidden)
       .map((item) => item.id);
     expect(hidden).toEqual([AchievementId.ECHO_IN_VOID, AchievementId.ECHO_COMPLETE]);
+  });
+});
+
+describe('getEarnedFragments', () => {
+  it('выдаёт фрагменты по событиям, но не пятый — его даёт listen', () => {
+    expect(getEarnedFragments(empty)).toEqual([]);
+    const stats = withDone({
+      [JournalMetric.DEEP_SPACE_SCANS]: 1,
+      [JournalMetric.SYSTEMS]: 6,
+      [JournalMetric.CHALLENGES]: 1,
+      [JournalMetric.ENGINEERING_EXPERIMENTS]: 1,
+      [JournalMetric.CREATIVE_EXPERIMENTS]: 1,
+    });
+    expect(getEarnedFragments(stats)).toEqual([
+      EchoFragment.FIRST,
+      EchoFragment.SECOND,
+      EchoFragment.THIRD,
+      EchoFragment.FOURTH,
+    ]);
+  });
+
+  it('требует все системы маршрута и оба отсека станции', () => {
+    const stats = withDone({
+      [JournalMetric.SYSTEMS]: 5,
+      [JournalMetric.ENGINEERING_EXPERIMENTS]: 3,
+    });
+    expect(getEarnedFragments(stats)).toEqual([]);
   });
 });

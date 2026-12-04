@@ -319,7 +319,47 @@ describe('App', () => {
     await scanButton.trigger('click');
     expect(progress.checkRecorded(ProgressEventType.SCAN, 'deep-space')).toBe(true);
     expect(wrapper.get('.ship-screen__readout').text()).toContain('Глубокий космос');
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
     wrapper.unmount();
     vi.useRealTimers();
+  });
+
+  it('reveals the ECHO signal fragment by fragment and decodes it with listen', async () => {
+    const wrapper = await mountAt('/sector/echo');
+    const progress = useProgressStore();
+    function signal() {
+      return wrapper.get('.echo-signal');
+    }
+
+    expect(signal().text()).toContain('сканируйте край карты');
+    expect(signal().find('ol').exists()).toBe(false);
+
+    progress.recordEvent(ProgressEventType.SCAN, 'deep-space');
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
+    expect(signal().text()).toContain('Фрагменты сигнала 1/5');
+    expect(signal().text()).toContain('Говорит зонд');
+
+    const router = wrapper.vm.$router;
+    async function listen(): Promise<string> {
+      await router.push('/terminal');
+      await flushPromises();
+      await wrapper.get('input').setValue('listen');
+      await wrapper.get('form').trigger('submit');
+      return wrapper.get('[role="log"]').text();
+    }
+    expect(await listen()).toContain('Сигнал слишком слаб');
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-5')).toBe(false);
+
+    for (const fragment of ['echo-2', 'echo-3', 'echo-4']) {
+      progress.recordEvent(ProgressEventType.SECRET_FOUND, fragment);
+    }
+    expect(await listen()).toContain('Сигнал расшифрован');
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-5')).toBe(true);
+
+    await router.push('/sector/echo');
+    await flushPromises();
+    expect(signal().get('h3').text()).toBe('Сигнал расшифрован');
   });
 });

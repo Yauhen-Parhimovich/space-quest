@@ -8,6 +8,7 @@
       @error="handleRenderError"
     />
     <p v-if="gameOnly" class="sector-screen__note dq-body-sm">{{ labels.gameOnly }}</p>
+    <echo-signal v-if="isEcho" />
     <section
       v-if="hasObjects"
       class="sector-screen__objects"
@@ -34,11 +35,12 @@ import { computed, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AppCard } from '@shared/ui';
+import { SectorId } from '@modules/content';
 import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { Sector } from '@modules/content';
 import type { CameraRequest } from '@modules/renderer';
 
-import { ScreenActions, ScreenHeader } from '../components';
+import { EchoSignal, ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { findSector } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
@@ -71,6 +73,8 @@ const sector = computed(() => findSector(content, id));
 const view = computed(() => sector.value && buildView(sector.value));
 
 const hasObjects = computed(() => (view.value?.objects.length ?? 0) > 0);
+
+const isEcho = computed(() => sector.value?.id === SectorId.ECHO);
 
 const gameOnly = computed(() => sector.value?.professionalSection === undefined);
 

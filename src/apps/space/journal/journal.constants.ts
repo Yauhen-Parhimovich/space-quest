@@ -1,5 +1,10 @@
-import { AchievementId, ExplorerRank, JournalMetric } from './journal.enums.ts';
-import type { AchievementRule, ProgressWeight, RankThreshold } from './journal.types.ts';
+import { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import type {
+  AchievementRule,
+  EchoFragmentRule,
+  ProgressWeight,
+  RankThreshold,
+} from './journal.types.ts';
 
 /** Порог «всё»: метрика выполнена полностью. */
 export const ALL = 'all';
@@ -86,5 +91,22 @@ export const ACHIEVEMENT_RULES: readonly AchievementRule[] = [
     id: AchievementId.ECHO_COMPLETE,
     requires: [{ metric: JournalMetric.ECHO, min: ALL }],
     hidden: true,
+  },
+];
+
+/**
+ * Фрагменты ECHO, которые выдаются по событиям (GDD §6). Пятый сюда не входит: его выдаёт
+ * команда терминала `listen` после четырёх фрагментов.
+ */
+export const ECHO_FRAGMENT_RULES: readonly EchoFragmentRule[] = [
+  { fragment: EchoFragment.FIRST, requires: [{ metric: JournalMetric.DEEP_SPACE_SCANS, min: 1 }] },
+  { fragment: EchoFragment.SECOND, requires: [{ metric: JournalMetric.SYSTEMS, min: ALL }] },
+  { fragment: EchoFragment.THIRD, requires: [{ metric: JournalMetric.CHALLENGES, min: 1 }] },
+  {
+    fragment: EchoFragment.FOURTH,
+    requires: [
+      { metric: JournalMetric.ENGINEERING_EXPERIMENTS, min: 1 },
+      { metric: JournalMetric.CREATIVE_EXPERIMENTS, min: 1 },
+    ],
   },
 ];

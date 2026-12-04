@@ -1,4 +1,4 @@
-import type { AchievementId, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import type { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
 
 /** Сколько сделано и сколько всего; `total` 0 — у счётчика нет верхней границы (сканы, вылеты). */
 export type MetricCount = { done: number; total: number };
@@ -18,6 +18,9 @@ export type AchievementRule = {
   /** Скрытое показывается как «???» до открытия. */
   hidden: boolean;
 };
+
+/** Фрагмент ECHO, который выдаётся сам, как только выполнены все условия. */
+export type EchoFragmentRule = { fragment: EchoFragment; requires: AchievementCondition[] };
 
 export type RankThreshold = { rank: ExplorerRank; from: number };
 

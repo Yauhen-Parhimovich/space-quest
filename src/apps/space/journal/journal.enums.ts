@@ -35,12 +35,16 @@ export type AchievementId = ValueOf<typeof AchievementId>;
 /** Счётчики, из которых считаются процент, ранг и условия достижений. */
 export const JournalMetric = {
   SECTORS: 'sectors',
+  /** Системы маршрута — все секторы, кроме ECHO (GDD §6, фрагмент echo-2). */
+  SYSTEMS: 'systems',
   CASES: 'cases',
   CHALLENGES: 'challenges',
   EXPERIMENTS: 'experiments',
   ENGINEERING_EXPERIMENTS: 'engineeringExperiments',
   CREATIVE_EXPERIMENTS: 'creativeExperiments',
   SCANS: 'scans',
+  /** Скан глубокого космоса у края карты (GDD §6, фрагмент echo-1). */
+  DEEP_SPACE_SCANS: 'deepSpaceScans',
   FLIGHTS: 'flights',
   ECHO: 'echo',
 } as const;

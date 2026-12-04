@@ -260,6 +260,45 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       notice:
         'Three.js и TresJS — детали реализации сменного модуля, а не заявленная специализация.',
     },
+    echo: {
+      title: 'Сигнал ECHO',
+      counter: 'Фрагменты сигнала',
+      fragment: 'Фрагмент',
+      noise: '░▒▓ шум ▓▒░',
+      status: {
+        noise: 'На всех частотах только шум. Подсказка: сканируйте край карты в свободном полёте.',
+        partial: 'Сигнал собирается по частям: фрагменты приходят, пока вы исследуете галактику.',
+        ready: 'Сигнал почти собран. Прислушайтесь к нему в терминале станции.',
+        decoded: 'Все фрагменты собраны.',
+      },
+      fragments: {
+        'echo-1': [
+          '…повтор… повтор… Говорит зонд «Эхо». Картографирование галактики завершено.',
+          'Записи оставлены в каждой системе. Повторяю: записи оставлены.',
+        ],
+        'echo-2': [
+          'Шесть систем — шесть записей. Вы прошли тот же маршрут, что и я.',
+          'Значит, карта была верной.',
+        ],
+        'echo-3': [
+          'У каждого решения здесь есть цена.',
+          'Я записывал не только ответы, но и то, чем за них платили.',
+        ],
+        'echo-4': [
+          'В лаборатории станции остались мои опыты — точные и просто красивые.',
+          'Сигнал почти собран. Остальное слышно только в тишине терминала.',
+        ],
+        'echo-5': [
+          'Я не потерялся. Я ждал, пока кто-то пройдёт этот путь и услышит.',
+          'Теперь маршрут ваш.',
+        ],
+      },
+      finalTitle: 'Сигнал расшифрован',
+      final: [
+        'Зонд передал последний пакет: карту, все записи и координаты маяка на станции Asterion.',
+        'Экспедиция завершена — и начинается заново, уже с вами.',
+      ],
+    },
     terminal: {
       inputLabel: 'Команда',
       logLabel: 'Журнал терминала',
@@ -295,6 +334,11 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       eggs: {
         coffee: 'Кофе-автомат станции пуст, но запах бодрит. Продолжайте исследование.',
         '42': 'Ответ принят. Вопрос уточняется.',
+      },
+      listen: {
+        weak: 'Сигнал слишком слаб. Соберите больше фрагментов и попробуйте снова.',
+        decoded: 'Сигнал расшифрован. Последний фрагмент — в секторе ECHO.',
+        repeat: 'Сигнал уже расшифрован. Запись ждёт в секторе ECHO.',
       },
       buttonsTitle: 'Команды кнопками',
     },
@@ -581,6 +625,45 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       notice:
         'Three.js and TresJS are implementation details of a swappable module, not a claimed specialization.',
     },
+    echo: {
+      title: 'ECHO signal',
+      counter: 'Signal fragments',
+      fragment: 'Fragment',
+      noise: '░▒▓ noise ▓▒░',
+      status: {
+        noise: 'Only noise on every frequency. Hint: scan the edge of the map in free flight.',
+        partial: 'The signal comes together piece by piece as you explore the galaxy.',
+        ready: 'The signal is almost complete. Listen for it in the station terminal.',
+        decoded: 'Every fragment is collected.',
+      },
+      fragments: {
+        'echo-1': [
+          '…repeat… repeat… This is the ECHO probe. Mapping of the galaxy is complete.',
+          'Records were left in every system. Repeat: records were left.',
+        ],
+        'echo-2': [
+          'Six systems, six records. You took the same route I did.',
+          'So the map was right.',
+        ],
+        'echo-3': [
+          'Every decision here has a price.',
+          'I recorded not only the answers but what was paid for them.',
+        ],
+        'echo-4': [
+          'My experiments are still in the station lab — precise ones and merely beautiful ones.',
+          'The signal is almost complete. The rest is heard only in the quiet of the terminal.',
+        ],
+        'echo-5': [
+          'I was never lost. I was waiting for someone to travel this route and hear me.',
+          'The route is yours now.',
+        ],
+      },
+      finalTitle: 'Signal decoded',
+      final: [
+        'The probe sent its last packet: the map, every record and the beacon on Asterion station.',
+        'The expedition is over, and it starts again, this time with you.',
+      ],
+    },
     terminal: {
       inputLabel: 'Command',
       logLabel: 'Terminal log',
@@ -610,6 +693,11 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       eggs: {
         coffee: 'The station coffee machine is empty, but the smell is bracing. Keep exploring.',
         '42': 'Answer accepted. The question is being clarified.',
+      },
+      listen: {
+        weak: 'The signal is too weak. Collect more fragments and try again.',
+        decoded: 'Signal decoded. The last fragment is waiting in the ECHO sector.',
+        repeat: 'The signal is already decoded. The record is waiting in the ECHO sector.',
       },
       buttonsTitle: 'Commands as buttons',
     },

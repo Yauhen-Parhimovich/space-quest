@@ -5,6 +5,7 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
+import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { TerminalTexts } from '../terminal';
@@ -139,6 +140,7 @@ export type SpaceTexts = {
     modes: Record<RenderMode, string>;
     notice: string;
   };
+  echo: EchoTexts;
   terminal: TerminalTexts;
   /** Свободный полёт `/ship` (GDD §7); шапка экрана — в `planned.ship`. */
   ship: {
