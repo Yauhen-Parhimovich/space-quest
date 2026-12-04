@@ -1,14 +1,18 @@
 import {
   AdditiveBlending,
   BackSide,
+  BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
   CylinderGeometry,
+  DoubleSide,
   Group,
   LineBasicMaterial,
   LineLoop,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  RingGeometry,
   SphereGeometry,
   TorusGeometry,
   Vector3,
@@ -26,14 +30,24 @@ import {
   BEACON_MAST_HEIGHT,
   BEACON_RADIUS,
   BODY_RADIUS,
+  CLOUD_OPACITY,
+  CLOUD_SCALE,
+  LAYER_SEGMENT_RATIO,
   LIGHT_HALO_SCALE,
   ORBIT_OPACITY,
+  RING_RADIUS,
+  RING_TILT,
   STATION_HUB_RATIO,
+  STATION_MODULE,
+  STATION_PANEL,
   STATION_RING_TUBE,
+  STATION_SPINE,
   STATION_SPOKE_RADIUS,
   STATION_SPOKES,
   STATION_TILT,
+  SurfacePattern,
 } from '../model';
+import { createSurfaceMaterial } from './surfaces.ts';
 import type { ThreeQuality } from '../model';
 
 /**
@@ -43,7 +57,7 @@ import type { ThreeQuality } from '../model';
  */
 
 /** Ореол поверх фона: рисуется изнутри сферы и складывается с цветом под ним. */
-function createGlowMaterial(color: string, opacity: number): MeshBasicMaterial {
+export function createGlowMaterial(color: string, opacity: number): MeshBasicMaterial {
   return new MeshBasicMaterial({
     color,
     transparent: true,
@@ -55,27 +69,67 @@ function createGlowMaterial(color: string, opacity: number): MeshBasicMaterial {
 }
 
 /**
- * Планета: матовая сфера основного тона, тень подсвечена собственным свечением (тёмная сторона
- * не уходит в чёрное), вокруг — атмосфера цвета блика.
+ * Сфера слоя над поверхностью (атмосфера, облака): доля сегментов поверхности
+ * (`LAYER_SEGMENT_RATIO`), не меньше шести по долготе.
+ */
+function createLayerGeometry(radius: number, segments: number): SphereGeometry {
+  const width = Math.max(6, Math.round(segments * LAYER_SEGMENT_RATIO));
+  return new SphereGeometry(radius, width, Math.max(3, Math.round(width / 2)));
+}
+
+/**
+ * Планета: сфера основного тона с узором поверхности `body.surface` (без него — ровная), тень
+ * подсвечена собственным свечением (тёмная сторона не уходит в чёрное); по желанию — облака и
+ * наклонные кольца; снаружи — атмосфера цвета блика.
  */
 export function buildPlanet(body: SceneBody, quality: ThreeQuality): Group {
   const { segments } = quality;
-  const surface = new MeshStandardMaterial({
+  const parameters = {
     color: body.base,
     emissive: body.shadow,
-    emissiveIntensity: 0.6,
+    emissiveIntensity: 0.4,
     roughness: 0.9,
     metalness: 0,
-  });
-  const atmosphere = new Mesh(
-    new SphereGeometry(BODY_RADIUS * ATMOSPHERE_SCALE, segments, segments / 2),
-    createGlowMaterial(body.light, ATMOSPHERE_OPACITY),
-  );
+  };
+  const surface =
+    body.surface === undefined
+      ? new MeshStandardMaterial(parameters)
+      : createSurfaceMaterial(body.surface, body, quality, parameters);
   const planet = new Group();
   planet.add(
     new Mesh(new SphereGeometry(BODY_RADIUS, segments, segments / 2), surface),
-    atmosphere,
+    new Mesh(
+      createLayerGeometry(BODY_RADIUS * ATMOSPHERE_SCALE, segments),
+      createGlowMaterial(body.light, ATMOSPHERE_OPACITY),
+    ),
   );
+  if (body.clouds === true) {
+    const clouds = createSurfaceMaterial(SurfacePattern.CLOUDS, body, quality, {
+      color: body.light,
+      transparent: true,
+      opacity: CLOUD_OPACITY,
+      depthWrite: false,
+      roughness: 1,
+      metalness: 0,
+    });
+    planet.add(new Mesh(createLayerGeometry(BODY_RADIUS * CLOUD_SCALE, segments), clouds));
+  }
+  if (body.rings === true) {
+    const range = {
+      inner: BODY_RADIUS * RING_RADIUS.inner,
+      outer: BODY_RADIUS * RING_RADIUS.outer,
+    };
+    const material = createSurfaceMaterial(
+      SurfacePattern.RINGS,
+      body,
+      quality,
+      { color: body.light, transparent: true, depthWrite: false, side: DoubleSide, roughness: 0.8 },
+      range,
+    );
+    const rings = new Mesh(new RingGeometry(range.inner, range.outer, segments * 2, 1), material);
+    rings.rotation.set(RING_TILT.x, RING_TILT.y, 0);
+    planet.add(rings);
+  }
   return planet;
 }
 
@@ -124,9 +178,52 @@ function buildStationLights(lights: SceneStationLights, segments: number): Objec
 }
 
 /**
- * Станция: металлическое кольцо со спицами к светящейся ступице, наклонена — кольцо видно
- * эллипсом. Детализация кольца и ступицы следует сегментам пресета качества; огни отсеков и
- * маяк наклоняются вместе с кольцом.
+ * Детали станции в плоскости кольца (до наклона): ось через ступицу перпендикулярно кольцу,
+ * солнечные панели на её концах и модуль на кольце у каждой спицы (вдоль кольца).
+ */
+function buildStationDetails(metal: MeshStandardMaterial): Mesh[] {
+  const spineLength = BODY_RADIUS * STATION_SPINE.length;
+  const spine = new Mesh(
+    new CylinderGeometry(STATION_SPINE.radius, STATION_SPINE.radius, spineLength, 8),
+    metal,
+  );
+  spine.rotation.x = Math.PI / 2;
+  const panelGeometry = new BoxGeometry(
+    STATION_PANEL.width,
+    STATION_PANEL.height,
+    STATION_PANEL.depth,
+  );
+  const panelMaterial = new MeshStandardMaterial({
+    color: STATION_PANEL.color,
+    emissive: STATION_PANEL.color,
+    emissiveIntensity: 0.25,
+    roughness: 0.3,
+    metalness: 0.5,
+  });
+  const panels = [-1, 1].map((side) => {
+    const panel = new Mesh(panelGeometry, panelMaterial);
+    panel.position.z = (side * spineLength) / 2;
+    return panel;
+  });
+  const moduleGeometry = new BoxGeometry(
+    STATION_MODULE.length,
+    STATION_MODULE.size,
+    STATION_MODULE.size,
+  );
+  const modules = Array.from({ length: STATION_SPOKES }, (_, index) => {
+    const angle = (2 * Math.PI * index) / STATION_SPOKES;
+    const pod = new Mesh(moduleGeometry, metal);
+    pod.position.set(-Math.sin(angle) * BODY_RADIUS, Math.cos(angle) * BODY_RADIUS, 0);
+    pod.rotation.z = angle;
+    return pod;
+  });
+  return [spine, ...panels, ...modules];
+}
+
+/**
+ * Станция: металлическое кольцо со спицами к светящейся ступице, ось с солнечными панелями и
+ * модули на кольце (кроме слабого пресета); наклонена — кольцо видно эллипсом. Детализация кольца и ступицы следует
+ * сегментам пресета качества; огни отсеков и маяк наклоняются вместе с кольцом.
  */
 export function buildStation(
   body: SceneBody,
@@ -172,8 +269,13 @@ export function buildStation(
 
   const station = new Group();
   station.add(ring, hub, ...spokes);
-  if (lights !== undefined) {
-    station.add(...buildStationLights(lights, segments));
+  if (quality.stationDetails) {
+    station.add(...buildStationDetails(metal));
+  }
+  const lamps = lights === undefined ? [] : buildStationLights(lights, segments);
+  // Пустой `add()` Three.js считает ошибкой и пишет предупреждение в консоль.
+  if (lamps.length > 0) {
+    station.add(...lamps);
   }
   station.rotation.set(STATION_TILT.x, 0, STATION_TILT.z);
   return station;
@@ -196,11 +298,13 @@ export function countTriangles(object: Object3D): number {
   let total = 0;
   object.traverse((child) => {
     if (child instanceof Mesh) {
-      // Three.js типизирует geometry шире (any): сужаем через instanceof. Все примитивы тел
-      // индексированные: треугольник — три индекса.
+      // Three.js типизирует geometry шире (any): сужаем через instanceof. У индексированной
+      // геометрии треугольник — три индекса, у неиндексированной (выдавливание) — три вершины.
       const geometry: unknown = child.geometry;
-      if (geometry instanceof BufferGeometry && geometry.index !== null) {
-        total += geometry.index.count / 3;
+      if (geometry instanceof BufferGeometry) {
+        const position: unknown = geometry.getAttribute('position');
+        const vertices = position instanceof BufferAttribute ? position.count : 0;
+        total += (geometry.index?.count ?? vertices) / 3;
       }
     }
   });

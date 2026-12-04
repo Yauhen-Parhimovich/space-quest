@@ -1,7 +1,10 @@
+import * as v from 'valibot';
+
 import {
   CameraTransition,
   detectCapabilities,
   getQualityPreset,
+  RenderPreference,
   resolveRenderMode,
   SceneKind,
   SceneNodeKind,
@@ -18,10 +21,10 @@ import type {
 } from '@modules/renderer';
 
 import {
+  DEFAULT_RENDER_PREFERENCE,
   GALAXY_POSITIONS,
   ORBIT_RADIUS,
   SECTOR_BODIES,
-  SPACE_RENDER_PREFERENCE,
   STATION_NODE_ID,
   STATION_PATH,
   STATION_SECTOR_ID,
@@ -136,16 +139,23 @@ export function resetRenderFailures(): void {
   failedRenderModes.clear();
 }
 
+/** Сохранённый выбор режима: неизвестное или испорченное значение — автоматика. */
+export function parseRenderPreference(raw: string | null): RenderPreference {
+  const result = v.safeParse(v.enum(RenderPreference), raw);
+  return result.success ? result.output : DEFAULT_RENDER_PREFERENCE;
+}
+
 /**
- * Настройки отрисовки: режим по предпочтению Space, возможностям устройства и упавшим режимам,
+ * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика), возможностям устройства и упавшим режимам,
  * качество под режим, reduced motion от устройства. Сбой на текущем экране переводит сцену на
  * 2D в `AdaptiveRenderHost`; следующие экраны учитывают его через `recordRenderFailure`.
  */
 export function getRenderSettings(
+  preference: RenderPreference = DEFAULT_RENDER_PREFERENCE,
   capabilities: RenderCapabilities = detectCapabilities(),
 ): RenderSettings {
   const mode = resolveRenderMode({
-    preference: SPACE_RENDER_PREFERENCE,
+    preference,
     capabilities,
     failedModes: [...failedRenderModes],
   });

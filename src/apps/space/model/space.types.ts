@@ -2,7 +2,7 @@ import type { ComputedRef } from 'vue';
 
 import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
 import type { LabLabels } from '@modules/lab';
-import type { RenderMode, SceneNodeKind } from '@modules/renderer';
+import type { RenderMode, RenderPreference, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
@@ -148,6 +148,17 @@ export type SpaceTexts = {
     title: string;
     lead: string;
     channels: Record<SoundChannel, string>;
+  };
+  /** Ручной выбор режима графики в журнале (IA §4, manual override). */
+  graphics: {
+    title: string;
+    lead: string;
+    options: Record<RenderPreference, { name: string; hint: string }>;
+    /** Подпись у WebGL-режимов на устройстве без WebGL. */
+    unavailable: string;
+    /** «Сейчас на сценах: 3D» — режим, который выберут экраны. */
+    current: string;
+    modes: Record<RenderMode, string>;
   };
   /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
   architecture: {

@@ -4,8 +4,8 @@
   role: { ru: Frontend-разработчик, en: Frontend Developer }
   period: { start: 2022-12 }
   summary:
-    ru: Формальная должность без градации, фактически — автономный технический владелец frontend продуктового направления. Внутренние системы для настройки кампаний, бонусов и наград, критичные для коммерческих процессов.
-    en: A formal title without grades, in practice the autonomous technical owner of a product area's frontend. Internal systems for configuring campaigns, bonuses and rewards that commercial processes depend on.
+    ru: Формальная должность без градации, фактически — автономный технический владелец frontend продуктового направления. Внутренние back-office системы для настройки сложных кампаний и соревнований, критичные для коммерческих процессов.
+    en: A formal title without grades, in practice the autonomous technical owner of a product area's frontend. Internal back-office systems for configuring complex campaigns and competitions that commercial processes depend on.
   responsibilities:
     ru:
       - Самостоятельно веду frontend нескольких внутренних продуктов — back-office для настройки сложных кампаний и соревнований.

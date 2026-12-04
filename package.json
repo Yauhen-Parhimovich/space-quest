@@ -1,6 +1,6 @@
 {
   "name": "dev-quest",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "author": "Yauhen Parkhimovich",
@@ -46,6 +46,9 @@
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
     "test:visual:docker": "docker run --rm --ipc=host -v \\\"$PWD\\\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.1-noble sh -c \\\"npm ci --ignore-scripts && npx playwright test --config playwright.visual.config.ts\\\"",
+    "test:screens": "playwright test --config playwright.screens.config.ts",
+    "test:screens:update": "playwright test --config playwright.screens.config.ts --update-snapshots",
+    "test:screens:docker": "docker run --rm --ipc=host -v \\\"$PWD\\\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.1-noble sh -c \\\"npm ci --ignore-scripts && npm run build && npx playwright test --config playwright.screens.config.ts\\\"",
     "og:generate": "tsx scripts/generate-og-images.ts",
     "size:check": "tsx scripts/check-bundle-size.ts",
     "lighthouse": "lhci autorun"

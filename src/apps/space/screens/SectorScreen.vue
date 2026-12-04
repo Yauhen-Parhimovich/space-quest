@@ -51,6 +51,7 @@ import {
   getRenderSettings,
   getSectorObjects,
   recordRenderFailure,
+  useRenderPreferenceStore,
 } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { SectorScreenProps } from './SectorScreen.types.ts';
@@ -67,7 +68,7 @@ const router = useRouter();
 const progress = useProgressStore();
 const { stationLights } = useShipCosmetics();
 
-const settings = getRenderSettings();
+const settings = getRenderSettings(useRenderPreferenceStore().preference);
 const targetId = shallowRef<string | undefined>();
 
 const sector = computed(() => findSector(content, id));

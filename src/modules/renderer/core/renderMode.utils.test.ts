@@ -6,6 +6,7 @@ import type { RenderCapabilities } from '../model';
 
 const strongDevice: RenderCapabilities = {
   webgl: true,
+  softwareRendering: false,
   reducedMotion: false,
   saveData: false,
   deviceMemoryGb: 8,
@@ -19,9 +20,14 @@ describe('getAutoRenderMode', () => {
   });
 
   it('picks 3d when the browser hides device hints', () => {
-    expect(getAutoRenderMode({ webgl: true, reducedMotion: false, saveData: false })).toBe(
-      RenderMode.FULL,
-    );
+    expect(
+      getAutoRenderMode({
+        webgl: true,
+        softwareRendering: false,
+        reducedMotion: false,
+        saveData: false,
+      }),
+    ).toBe(RenderMode.FULL);
   });
 
   it.each([
@@ -34,6 +40,10 @@ describe('getAutoRenderMode', () => {
 
   it('picks 2d without webgl', () => {
     expect(getAutoRenderMode(noWebgl)).toBe(RenderMode.FLAT);
+  });
+
+  it('picks 2d when webgl runs without hardware acceleration', () => {
+    expect(getAutoRenderMode({ ...strongDevice, softwareRendering: true })).toBe(RenderMode.FLAT);
   });
 
   it('does not downgrade for reduced motion alone', () => {

@@ -10,7 +10,8 @@
         "/experience/",
         "/resume/",
         "/contact/",
-        "/en/"
+        "/en/",
+        "/space/"
       ],
       "numberOfRuns": 3
     },

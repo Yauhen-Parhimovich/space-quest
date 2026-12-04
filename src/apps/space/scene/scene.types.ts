@@ -15,3 +15,6 @@ export type StationTexts = { title: string; lead: string };
 
 /** Как рисовать сцену на этом устройстве. */
 export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reducedMotion: boolean };
+
+/** Подмножество `Storage`, которое нужно выбору режима графики; в тестах подменяется. */
+export type RenderStorage = Pick<Storage, 'getItem' | 'setItem'>;

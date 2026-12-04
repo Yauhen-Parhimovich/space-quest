@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
-import { QualityPreset, RenderMode, SceneKind, SceneNodeKind } from '@modules/renderer';
+import {
+  QualityPreset,
+  RenderMode,
+  RenderPreference,
+  SceneKind,
+  SceneNodeKind,
+} from '@modules/renderer';
 
-import { SECTOR_BODIES } from './scene.constants.ts';
+import { SECTOR_BODIES, STATION_SECTOR_ID } from './scene.constants.ts';
 import {
   buildCameraRequest,
   buildGalaxyScene,
@@ -11,6 +17,7 @@ import {
   getOrbitPoint,
   getRenderSettings,
   getSectorObjects,
+  parseRenderPreference,
   recordRenderFailure,
   resetRenderFailures,
 } from './scene.utils.ts';
@@ -80,6 +87,21 @@ describe('getSectorObjects', () => {
   });
 });
 
+describe('SECTOR_BODIES', () => {
+  it('gives every planet its own character', () => {
+    const planets = Object.entries(SECTOR_BODIES)
+      .filter(([id]) => id !== STATION_SECTOR_ID)
+      .map(([, body]) => body);
+    const looks = planets.map(
+      (body) => `${body.surface ?? ''}:${String(body.clouds)}:${String(body.rings)}`,
+    );
+
+    expect(planets.every((body) => body.surface !== undefined)).toBe(true);
+    expect(new Set(planets.map((body) => body.seed)).size).toBe(planets.length);
+    expect(new Set(looks).size).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe('buildSectorScene', () => {
   it('orbits the objects around the sector body', () => {
     const scene = buildSectorScene('forge', getSectorObjects(content, 'forge', station));
@@ -114,28 +136,55 @@ describe('buildCameraRequest', () => {
 });
 
 describe('getRenderSettings', () => {
-  const desktop = { webgl: true, reducedMotion: false, saveData: false, deviceMemoryGb: 8 };
+  const desktop = {
+    webgl: true,
+    softwareRendering: false,
+    reducedMotion: false,
+    saveData: false,
+    deviceMemoryGb: 8,
+  };
 
   afterEach(() => {
     resetRenderFailures();
   });
 
   it('picks 3D on a capable device and 2D without WebGL', () => {
-    expect(getRenderSettings(desktop)).toEqual({
+    expect(getRenderSettings(RenderPreference.AUTO, desktop)).toEqual({
       mode: RenderMode.FULL,
       quality: QualityPreset.HIGH,
       reducedMotion: false,
     });
-    expect(getRenderSettings({ ...desktop, webgl: false }).mode).toBe(RenderMode.FLAT);
+    expect(getRenderSettings(RenderPreference.AUTO, { ...desktop, webgl: false }).mode).toBe(
+      RenderMode.FLAT,
+    );
+  });
+
+  it('follows a manual choice but never turns on WebGL without it', () => {
+    expect(getRenderSettings(RenderPreference.FLAT, desktop).mode).toBe(RenderMode.FLAT);
+    expect(getRenderSettings(RenderPreference.LITE, desktop)).toMatchObject({
+      mode: RenderMode.LITE,
+      quality: QualityPreset.LOW,
+    });
+    expect(getRenderSettings(RenderPreference.FULL, { ...desktop, webgl: false }).mode).toBe(
+      RenderMode.FLAT,
+    );
   });
 
   it('skips modes that already failed in this tab', () => {
     recordRenderFailure(RenderMode.FULL);
-    expect(getRenderSettings(desktop).mode).toBe(RenderMode.LITE);
+    expect(getRenderSettings(RenderPreference.AUTO, desktop).mode).toBe(RenderMode.LITE);
     recordRenderFailure(RenderMode.LITE);
-    expect(getRenderSettings(desktop)).toMatchObject({
+    expect(getRenderSettings(RenderPreference.AUTO, desktop)).toMatchObject({
       mode: RenderMode.FLAT,
       quality: QualityPreset.LOW,
     });
+  });
+});
+
+describe('parseRenderPreference', () => {
+  it('reads a stored mode and falls back to auto', () => {
+    expect(parseRenderPreference('lite')).toBe(RenderPreference.LITE);
+    expect(parseRenderPreference(null)).toBe(RenderPreference.AUTO);
+    expect(parseRenderPreference('vr')).toBe(RenderPreference.AUTO);
   });
 });

@@ -1,5 +1,5 @@
 import { SectorId } from '@modules/content';
-import { RenderPreference } from '@modules/renderer';
+import { BodySurface, RenderPreference } from '@modules/renderer';
 import type { SceneBody, ScenePoint } from '@modules/renderer';
 
 /**
@@ -19,17 +19,60 @@ export const GALAXY_POSITIONS: Readonly<Record<SectorId, ScenePoint>> = {
 };
 
 /**
- * Цвета планет секторов в 3D: блик, основной тон и тень радиальных градиентов планет макета.
- * У ECHO в макете планеты нет: холодный приглушённый тон «сигнала» подобран отдельно.
+ * Планеты секторов в 3D: блик, основной тон и тень — из радиальных градиентов планет макета; у
+ * ECHO в макете планеты нет: холодный приглушённый тон «сигнала» подобран отдельно. Поверхность,
+ * облака, кольца и зерно узора дают каждой системе свой характер: два каменистых мира, два с
+ * материками и облаками, два газовых гиганта, у двух — кольца. ASTERION рисуется станцией и берёт
+ * только цвета.
  */
 export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
-  [SectorId.FORGE]: { light: '#e6c799', base: '#9b6537', shadow: '#342014' },
-  [SectorId.HELIX]: { light: '#d6d6c1', base: '#7a898c', shadow: '#2b3539' },
-  [SectorId.CHRONOS]: { light: '#f0ddad', base: '#7f735e', shadow: '#33302a' },
+  [SectorId.FORGE]: {
+    light: '#e6c799',
+    base: '#9b6537',
+    shadow: '#342014',
+    surface: BodySurface.BARREN,
+    seed: 3,
+  },
+  [SectorId.HELIX]: {
+    light: '#d6d6c1',
+    base: '#7a898c',
+    shadow: '#2b3539',
+    surface: BodySurface.TERRESTRIAL,
+    clouds: true,
+    seed: 7,
+  },
+  [SectorId.CHRONOS]: {
+    light: '#f0ddad',
+    base: '#7f735e',
+    shadow: '#33302a',
+    surface: BodySurface.GAS,
+    rings: true,
+    seed: 11,
+  },
   [SectorId.ASTERION]: { light: '#e8cca0', base: '#ba8867', shadow: '#3c2730' },
-  [SectorId.NEXUS]: { light: '#dfd7a1', base: '#63796f', shadow: '#1a2527' },
-  [SectorId.RELAY]: { light: '#f8e1a3', base: '#aa9b68', shadow: '#493a24' },
-  [SectorId.ECHO]: { light: '#c9c4d6', base: '#5a5670', shadow: '#16151d' },
+  [SectorId.NEXUS]: {
+    light: '#dfd7a1',
+    base: '#63796f',
+    shadow: '#1a2527',
+    surface: BodySurface.TERRESTRIAL,
+    clouds: true,
+    seed: 13,
+  },
+  [SectorId.RELAY]: {
+    light: '#f8e1a3',
+    base: '#aa9b68',
+    shadow: '#493a24',
+    surface: BodySurface.GAS,
+    seed: 17,
+  },
+  [SectorId.ECHO]: {
+    light: '#c9c4d6',
+    base: '#5a5670',
+    shadow: '#16151d',
+    surface: BodySurface.BARREN,
+    rings: true,
+    seed: 19,
+  },
 };
 
 /** Радиус орбиты (доля сцены), по которой расставляются объекты вокруг тела сектора. */
@@ -44,10 +87,13 @@ export const STATION_NODE_ID = 'station';
 export const STATION_PATH = '/station';
 
 /**
- * Режим сцен Space: автоматически по устройству — с WebGL 3D (слабое устройство — lite), без
- * него 2D. Ручного выбора пока нет: он появится вместе с переключателем режимов.
+ * Режим сцен Space по умолчанию: автоматически по устройству — с WebGL 3D (слабое устройство —
+ * lite), без него 2D. Ручной выбор посетителя хранится под `RENDER_PREFERENCE_STORAGE_KEY`.
  */
-export const SPACE_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO;
+export const DEFAULT_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO;
+
+/** Ключ ручного выбора режима графики; не сбрасывается вместе с прогрессом. */
+export const RENDER_PREFERENCE_STORAGE_KEY = 'dev-quest:space:render';
 
 /** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
 export const GALAXY_SYSTEM_QUERY = 'system';

@@ -65,6 +65,26 @@
         <span class="dq-body-sm" aria-hidden="true">{{ channel.text }}</span>
       </label>
     </fieldset>
+    <fieldset class="journal-screen__graphics">
+      <legend class="journal-screen__legend dq-heading-md">{{ labels.graphics.title }}</legend>
+      <p class="journal-screen__description dq-body-sm">{{ labels.graphics.lead }}</p>
+      <div class="journal-screen__paint-list">
+        <label v-for="option in renderOptions" :key="option.id" :class="option.classes">
+          <input
+            class="dq-visually-hidden"
+            type="radio"
+            name="render-preference"
+            :value="option.id"
+            :checked="option.selected"
+            :disabled="option.locked"
+            @change="handleRenderChange(option.id)"
+          />
+          <span class="dq-body-sm">{{ option.name }}</span>
+          <span class="dq-eyebrow">{{ option.hint }}</span>
+        </label>
+      </div>
+      <p class="dq-body-sm" role="status">{{ renderStatus }}</p>
+    </fieldset>
     <div class="journal-screen__reset">
       <app-button :variant="ButtonVariant.QUIET" @click="handleReset">
         {{ labels.reset }}
@@ -79,6 +99,7 @@
 import { computed, ref } from 'vue';
 
 import { AppButton, AppCard, ButtonVariant } from '@shared/ui';
+import { detectCapabilities, RenderMode, RenderPreference } from '@modules/renderer';
 
 import { SoundChannel, useSoundStore } from '../audio';
 import { ScreenActions, ScreenHeader } from '../components';
@@ -86,6 +107,7 @@ import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { buildJournalSummary } from '../journal';
 import { useProgressStore } from '../progress';
+import { getRenderSettings, useRenderPreferenceStore } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
 import type { JournalAchievement, MetricCount } from '../journal';
 
@@ -100,6 +122,7 @@ const progress = useProgressStore();
 const journalStats = useJournalStats();
 const { paints: paintOptions, selectPaint } = useShipCosmetics();
 const sound = useSoundStore();
+const render = useRenderPreferenceStore();
 
 const wasReset = ref(false);
 
@@ -108,6 +131,7 @@ const header = computed(() => texts.planned.journal);
 const labels = computed(() => ({
   ...texts.journal,
   sound: texts.sound,
+  graphics: texts.graphics,
   professional: texts.professional,
 }));
 
@@ -213,6 +237,38 @@ function handleVolumeInput(channel: SoundChannel, event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     sound.setVolume(channel, event.target.valueAsNumber);
   }
+}
+
+/** WebGL проверяется один раз: без него 3D и Lite недоступны, экраны всё равно возьмут 2D. */
+const webgl = detectCapabilities().webgl;
+
+const renderOptions = computed(() =>
+  Object.values(RenderPreference).map((preference) => {
+    const locked = !webgl && checkWebglMode(preference);
+    const option = texts.graphics.options[preference];
+    return {
+      id: preference,
+      name: option.name,
+      hint: locked ? texts.graphics.unavailable : option.hint,
+      selected: render.preference === preference,
+      locked,
+      classes: ['journal-screen__option', { 'journal-screen__option--locked': locked }],
+    };
+  }),
+);
+
+/** Режим, который выберут экраны при открытии, с учётом устройства и упавших режимов. */
+const renderStatus = computed(() => {
+  const { mode } = getRenderSettings(render.preference);
+  return `${texts.graphics.current}: ${texts.graphics.modes[mode]}`;
+});
+
+function checkWebglMode(preference: RenderPreference): boolean {
+  return preference === RenderMode.FULL || preference === RenderMode.LITE;
+}
+
+function handleRenderChange(preference: RenderPreference): void {
+  render.select(preference);
 }
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));

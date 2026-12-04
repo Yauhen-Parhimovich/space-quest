@@ -38,7 +38,7 @@
       "period": {
         "start": "2022-12"
       },
-      "summary": "A formal title without grades, in practice the autonomous technical owner of a product area's frontend. Internal systems for configuring campaigns, bonuses and rewards that commercial processes depend on.",
+      "summary": "A formal title without grades, in practice the autonomous technical owner of a product area's frontend. Internal back-office systems for configuring complex campaigns and competitions that commercial processes depend on.",
       "responsibilities": [
         "I own the frontend of several internal products — back-office tools for configuring complex campaigns and competitions.",
         "I design data models, multi-step configurators and integration layers with Vue 3 and TypeScript.",
@@ -305,7 +305,7 @@
       "brief": {
         "problem": "A large Vue 2 and JavaScript product had to be modernized without stopping feature work.",
         "decision": "Migrate page by page — Vue 3, TypeScript, Pinia, then Vite — with transitional adapters and old and new code coexisting for a while.",
-        "outcome": "The product moved to Vue 3 and TypeScript and Vuex was removed; two more applications moved their build to Vite."
+        "outcome": "The product moved to Vue 3 and TypeScript and Vuex was removed; other applications moved their build to Vite as well."
       },
       "engineering": {
         "context": "The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.",

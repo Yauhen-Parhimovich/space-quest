@@ -1,4 +1,5 @@
 import type {
+  BodySurface,
   CameraTransition,
   QualityPreset,
   RenderErrorCode,
@@ -25,13 +26,23 @@ export type SceneNode = {
 };
 
 /**
- * Цвета центрального тела сектора/станции (CSS-цвета `#rrggbb`): блик на освещённой стороне,
- * основной тон и тень. Приложение задаёт их по своему контенту; 2D пока их не использует.
+ * Вид центрального тела сектора/станции. Цвета (CSS `#rrggbb`): блик на освещённой стороне,
+ * основной тон и тень. Остальное задаёт характер планеты: поверхность, облака, кольца и зерно
+ * узора — у каждой системы свой. Приложение задаёт их по своему контенту; 2D пока их не
+ * использует, станция берёт только цвета.
  */
 export type SceneBody = {
   light: string;
   base: string;
   shadow: string;
+  /** Узор поверхности; без него — ровная матовая сфера. */
+  surface?: BodySurface;
+  /** Слой облаков над поверхностью. */
+  clouds?: boolean;
+  /** Кольца вокруг планеты. */
+  rings?: boolean;
+  /** Зерно узора (целое): одна поверхность с разным зерном выглядит по-разному. */
+  seed?: number;
 };
 
 /**
@@ -90,6 +101,8 @@ export type RenderError = {
 /** Что известно об устройстве; отсутствующее значение — браузер не сообщает. */
 export type RenderCapabilities = {
   webgl: boolean;
+  /** WebGL есть, но без аппаратного ускорения (SwiftShader и т. п.): 3D идёт на процессоре. */
+  softwareRendering: boolean;
   reducedMotion: boolean;
   saveData: boolean;
   deviceMemoryGb?: number;
@@ -104,8 +117,11 @@ export type CapabilityEnvironment = {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
   };
-  createCanvas?: () => { getContext: (contextId: string) => unknown };
+  createCanvas?: () => { getContext: (contextId: string) => WebglProbe | null | undefined };
 };
+
+/** Итог пробы WebGL-контекста: имя рендерера (пустое, если браузер его скрывает). */
+export type WebglProbe = { renderer?: string };
 
 export type RenderModeRequest = {
   preference: RenderPreference;
