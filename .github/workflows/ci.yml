@@ -195,3 +195,41 @@ jobs:
             test-results/
             e2e/storybook/__screenshots__/
           retention-days: 7
+
+  screens:
+    name: Screen visual tests
+    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:screens:docker`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Playwright screens
+        run: npm run test:screens
+
+      # Недостающие бейзлайны пишутся рядом со спекой: скачать отсюда и закоммитить.
+      - name: Upload report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens-report
+          path: |
+            playwright-report/
+            test-results/
+            e2e/screens/__screenshots__/
+          retention-days: 7

@@ -84,28 +84,35 @@ committed for Linux only, rendered in the official Playwright image:
 - add `-- --update-snapshots` to the Playwright command (or download the `visual-report` artifact
   of a failed CI run) to refresh them, then review the diff before committing.
 
-Local macOS/Windows baselines (`npm run test:visual:update`) are git-ignored and only for quick checks.
+Key screens of both built apps (`e2e/screens`, desktop and mobile) follow the same rules:
+`npm run test:screens:docker` builds and compares, the CI artifact is `screens-report`. Space is shot
+in 2D (WebGL is off: GPU output is not pixel-stable); text that depends on the build date (years of
+experience, durations, copyright year) is replaced with a constant before the shot.
+
+Local macOS/Windows baselines (`npm run test:visual:update`, `npm run test:screens:update`) are
+git-ignored and only for quick checks.
 
 ## Tooling
 
-| Command               | What it does                                                     |
-| --------------------- | ---------------------------------------------------------------- |
-| `npm run lint`        | oxlint (type-aware) → ESLint (Vue templates, naming) → Stylelint |
-| `npm run lint:fix`    | Autofix for all linters                                          |
-| `npm run format`      | Prettier                                                         |
-| `npm run typecheck`   | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
-| `npm run test`        | Vitest unit and component tests                                  |
-| `npm run test:e2e`    | Playwright end-to-end tests (run `npm run build` first)          |
-| `npm run build`       | Build both apps (`build:professional`, `build:space`)            |
-| `npm run size:check`  | Gzip budget of the Professional build (after `build`)            |
-| `npm run lighthouse`  | Lighthouse CI, mobile; thresholds in `lighthouserc.json`         |
-| `npm run og:generate` | Re-render the share cards `public/og/<locale>.png` from content  |
-| `npm run storybook`   | Storybook dev server (http://localhost:6006)                     |
-| `npm run test:visual` | Storybook visual tests (run `npm run build:storybook` first)     |
-| `npm run dev:*`       | Dev server for `professional` or `space`                         |
-| `npm run tokens:*`    | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
-| `npm run knip`        | Unused files, exports and dependencies                           |
-| `npm run check`       | Static checks and unit tests — must pass before a merge request  |
+| Command                | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run lint`         | oxlint (type-aware) → ESLint (Vue templates, naming) → Stylelint |
+| `npm run lint:fix`     | Autofix for all linters                                          |
+| `npm run format`       | Prettier                                                         |
+| `npm run typecheck`    | `tsc` (scripts, configs) + `vue-tsc` (src) + `nuxt typecheck`    |
+| `npm run test`         | Vitest unit and component tests                                  |
+| `npm run test:e2e`     | Playwright end-to-end tests (run `npm run build` first)          |
+| `npm run build`        | Build both apps (`build:professional`, `build:space`)            |
+| `npm run size:check`   | Gzip budget of the Professional build (after `build`)            |
+| `npm run lighthouse`   | Lighthouse CI, mobile; thresholds in `lighthouserc.json`         |
+| `npm run og:generate`  | Re-render the share cards `public/og/<locale>.png` from content  |
+| `npm run storybook`    | Storybook dev server (http://localhost:6006)                     |
+| `npm run test:visual`  | Storybook visual tests (run `npm run build:storybook` first)     |
+| `npm run test:screens` | Visual tests of key app screens (run `npm run build` first)      |
+| `npm run dev:*`        | Dev server for `professional` or `space`                         |
+| `npm run tokens:*`     | Regenerate (`generate`) or verify (`check`) `tokens.css`         |
+| `npm run knip`         | Unused files, exports and dependencies                           |
+| `npm run check`        | Static checks and unit tests — must pass before a merge request  |
 
 Linting is split deliberately: **oxlint** owns script/TS rules (including type-aware ones via tsgolint),
 **ESLint** runs `eslint-plugin-vue` for templates and `naming-convention` for TS, overlapping rules disabled,
