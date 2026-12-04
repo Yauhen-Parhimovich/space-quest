@@ -15,13 +15,18 @@ import {
 } from 'three';
 import type { Object3D } from 'three';
 
-import type { SceneBody, SceneNode } from '@modules/renderer';
+import type { SceneBody, SceneNode, SceneStationLights } from '@modules/renderer';
 
 import { buildOrbitPoints, getOrbitRadius } from '../core';
 import {
   ATMOSPHERE_OPACITY,
   ATMOSPHERE_SCALE,
+  BAY_LIGHT_RADIUS,
+  BAY_LIGHT_START_ANGLE,
+  BEACON_MAST_HEIGHT,
+  BEACON_RADIUS,
   BODY_RADIUS,
+  LIGHT_HALO_SCALE,
   ORBIT_OPACITY,
   STATION_HUB_RATIO,
   STATION_RING_TUBE,
@@ -75,10 +80,59 @@ export function buildPlanet(body: SceneBody, quality: ThreeQuality): Group {
 }
 
 /**
- * Станция: металлическое кольцо со спицами к светящейся ступице, наклонена — кольцо видно
- * эллипсом. Детализация кольца и ступицы следует сегментам пресета качества.
+ * Огни станции в плоскости кольца (до наклона): отсеки — светящиеся шары с ореолом на кольце
+ * равномерно от угла первого отсека, маяк — мачта наружу от верхней точки кольца (после наклона
+ * она смотрит вверх по экрану) с огнём и ореолом на конце.
  */
-export function buildStation(body: SceneBody, quality: ThreeQuality): Group {
+function buildStationLights(lights: SceneStationLights, segments: number): Object3D[] {
+  const width = Math.max(6, segments / 4);
+  const height = Math.max(3, segments / 8);
+
+  function createLamp(color: string, radius: number): Mesh {
+    const lamp = new Mesh(
+      new SphereGeometry(radius, width, height),
+      new MeshBasicMaterial({ color }),
+    );
+    lamp.add(
+      new Mesh(
+        new SphereGeometry(radius * LIGHT_HALO_SCALE, width, height),
+        createGlowMaterial(color, ATMOSPHERE_OPACITY),
+      ),
+    );
+    return lamp;
+  }
+
+  const parts: Object3D[] = lights.bays.map((color, index) => {
+    const angle = BAY_LIGHT_START_ANGLE + (2 * Math.PI * index) / lights.bays.length;
+    const bay = createLamp(color, BAY_LIGHT_RADIUS);
+    bay.position.set(Math.cos(angle) * BODY_RADIUS, Math.sin(angle) * BODY_RADIUS, 0);
+    return bay;
+  });
+  if (lights.beacon === undefined) {
+    return parts;
+  }
+  // Цилиндр стоит вдоль y — это и есть направление наружу от верхней точки кольца.
+  const mast = new Mesh(
+    new CylinderGeometry(STATION_SPOKE_RADIUS, STATION_SPOKE_RADIUS, BEACON_MAST_HEIGHT, 6),
+    new MeshBasicMaterial({ color: lights.beacon }),
+  );
+  mast.position.y = BODY_RADIUS + BEACON_MAST_HEIGHT / 2;
+  const lamp = createLamp(lights.beacon, BEACON_RADIUS);
+  lamp.position.y = BODY_RADIUS + BEACON_MAST_HEIGHT;
+  parts.push(mast, lamp);
+  return parts;
+}
+
+/**
+ * Станция: металлическое кольцо со спицами к светящейся ступице, наклонена — кольцо видно
+ * эллипсом. Детализация кольца и ступицы следует сегментам пресета качества; огни отсеков и
+ * маяк наклоняются вместе с кольцом.
+ */
+export function buildStation(
+  body: SceneBody,
+  quality: ThreeQuality,
+  lights?: SceneStationLights,
+): Group {
   const { segments } = quality;
   const metal = new MeshStandardMaterial({
     color: body.base,
@@ -118,6 +172,9 @@ export function buildStation(body: SceneBody, quality: ThreeQuality): Group {
 
   const station = new Group();
   station.add(ring, hub, ...spokes);
+  if (lights !== undefined) {
+    station.add(...buildStationLights(lights, segments));
+  }
   station.rotation.set(STATION_TILT.x, 0, STATION_TILT.z);
   return station;
 }

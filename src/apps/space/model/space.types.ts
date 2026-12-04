@@ -5,12 +5,16 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
-import type { ExplorerRank, MilestoneId } from '../journal';
+import type { SoundChannel } from '../audio';
+import type { ShipPaint } from '../cosmetics';
+import type { EchoTexts } from '../echo';
+import type { FlightDirection } from '../flight';
+import type { AchievementId, ExplorerRank } from '../journal';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
-/** Экраны, которые в каркасе показываются заглушкой и наполняются в шагах 5.5–5.10. */
-export type PlannedRouteName =
+/** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
+type PlannedRouteName =
   | typeof RouteName.STATION
   | typeof RouteName.STATION_ENGINEERING
   | typeof RouteName.STATION_CREATIVE
@@ -29,8 +33,6 @@ export type NavRouteName =
   | typeof RouteName.ARCHITECTURE;
 
 export type NavRoute = { name: NavRouteName; path: string; glyph: string };
-
-export type PlannedRoute = { name: PlannedRouteName; path: string };
 
 /** Где находится посетитель: имя маршрута и смысловой ID (сектор или кейс), если он есть. */
 export type SpaceLocation = { name: RouteName; id: string };
@@ -106,19 +108,46 @@ export type SpaceTexts = {
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };
-  /** Журнал исследователя; названия рангов и вех рабочие до GDD. */
+  /** Журнал исследователя: ранги и достижения по GDD §4–5, тексты — игровой вымысел. */
   journal: {
     rankLabel: string;
     ranks: Record<ExplorerRank, string>;
     note: string;
     percentLabel: string;
-    stats: { sectors: string; cases: string; experiments: string; milestones: string };
-    milestonesTitle: string;
+    stats: { sectors: string; cases: string; experiments: string; achievements: string };
+    achievementsTitle: string;
     opened: string;
     locked: string;
-    milestones: Record<MilestoneId, { title: string; description: string }>;
+    achievements: Record<AchievementId, { title: string; description: string }>;
+    /** Скрытое достижение до открытия. */
+    hiddenAchievement: { title: string; description: string };
+    /** Подпись и текст косметической награды (GDD §5); у достижений без награды её нет. */
+    rewardLabel: string;
+    rewards: Partial<Record<AchievementId, string>>;
+    /** Выбор окраски корабля из открытых. */
+    paints: {
+      title: string;
+      lead: string;
+      names: Record<ShipPaint, string>;
+      selected: string;
+      available: string;
+      /** Перед названием достижения: «Откроется за «Полная карта»». */
+      lockedBy: string;
+      /** Окраска за скрытое достижение — без его названия. */
+      lockedHidden: string;
+    };
     reset: string;
     resetDone: string;
+  };
+  /** Звук (GDD §8): переключатель в HUD и громкость в журнале. */
+  sound: {
+    /** Постоянное имя переключателя; состояние передаёт `aria-pressed`. */
+    toggle: string;
+    on: string;
+    off: string;
+    title: string;
+    lead: string;
+    channels: Record<SoundChannel, string>;
   };
   /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
   architecture: {
@@ -138,8 +167,33 @@ export type SpaceTexts = {
     modes: Record<RenderMode, string>;
     notice: string;
   };
+  echo: EchoTexts;
   terminal: TerminalTexts;
-  plannedStatus: string;
+  /** Свободный полёт `/ship` (GDD §7); шапка экрана — в `planned.ship`. */
+  ship: {
+    sceneLabel: string;
+    hint: string;
+    padLabel: string;
+    pad: Record<FlightDirection, string>;
+    toMap: string;
+    courseTitle: string;
+    courseLead: string;
+    /** Начало строки статуса, к нему добавляется название системы. */
+    courseActive: string;
+    arrived: string;
+    /** Сканер: кнопка, её подпись на перезарядке и сводки находок (GDD §7). */
+    scan: {
+      button: string;
+      charging: string;
+      title: string;
+      /** Начало заголовка сводки системы, к нему добавляются название и тема сектора. */
+      system: string;
+      deepSpaceTitle: string;
+      deepSpaceText: string;
+      emptyTitle: string;
+      emptyText: string;
+    };
+  };
   backToGalaxy: string;
   notFound: ScreenTexts & { toProfessional: string };
 };

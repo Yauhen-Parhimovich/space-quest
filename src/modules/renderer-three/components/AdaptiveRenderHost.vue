@@ -31,7 +31,7 @@ import type {
  * потерян и не вернулся — переводит сцену на 2D до конца жизни компонента; ошибка передаётся
  * приложению. Камера и выбор живут в props, поэтому смена реализации их не теряет.
  */
-const { mode, scene, label, camera, quality, reducedMotion } =
+const { mode, scene, label, camera, quality, reducedMotion, ship } =
   defineProps<AdaptiveRenderHostProps>();
 
 const emit = defineEmits<AdaptiveRenderHostEmits>();
@@ -47,7 +47,7 @@ const host = computed(() =>
   useThree.value ? (threeHost.value ?? FlatRenderHost) : FlatRenderHost,
 );
 
-const hostProps = computed(() => ({ scene, label, camera, quality, reducedMotion }));
+const hostProps = computed(() => ({ scene, label, camera, quality, reducedMotion, ship }));
 
 function handleSelect(id: string): void {
   emit('select', id);

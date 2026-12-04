@@ -24,6 +24,8 @@ function getMaterials(object: Object3D): unknown[] {
   return materials;
 }
 
+const lights = { bays: ['#ffcc66', '#66ccff'], beacon: '#ffeeaa' };
+
 describe('central bodies', () => {
   it.each(presets)('keep the planet and the station within the %s triangle budget', (preset) => {
     const quality = THREE_QUALITY[preset];
@@ -31,9 +33,24 @@ describe('central bodies', () => {
     expect(countTriangles(buildPlanet(body, quality))).toBeLessThanOrEqual(
       BODY_TRIANGLE_BUDGET[preset],
     );
-    expect(countTriangles(buildStation(body, quality))).toBeLessThanOrEqual(
+    expect(countTriangles(buildStation(body, quality, lights))).toBeLessThanOrEqual(
       BODY_TRIANGLE_BUDGET[preset],
     );
+  });
+
+  it('lights the station bays and the beacon only when asked', () => {
+    const quality = THREE_QUALITY[QualityPreset.MEDIUM];
+    const dark = buildStation(body, quality);
+    const lit = buildStation(body, quality, lights);
+    const oneBay = buildStation(body, quality, { bays: ['#ffffff'] });
+
+    // Два отсека + мачта и огонь маяка (ореол — потомок огня).
+    expect(lit.children.length - dark.children.length).toBe(4);
+    expect(oneBay.children.length - dark.children.length).toBe(1);
+    const colors = getMaterials(lit)
+      .filter((material) => material instanceof MeshBasicMaterial)
+      .map((material) => material.color.getHexString());
+    expect(colors).toEqual(expect.arrayContaining(['ffcc66', '66ccff', 'ffeeaa']));
   });
 
   it('gets more detailed with a higher preset', () => {

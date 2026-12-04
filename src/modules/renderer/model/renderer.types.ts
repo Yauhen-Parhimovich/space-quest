@@ -6,6 +6,7 @@ import type {
   RenderPreference,
   SceneKind,
   SceneNodeKind,
+  SceneView,
 } from './renderer.enums.ts';
 
 /** Положение в нормализованных координатах сцены: x, y в [0, 1]; z — глубина, 2D её игнорирует. */
@@ -34,16 +35,44 @@ export type SceneBody = {
 };
 
 /**
+ * Декоративные огни станции (CSS-цвета `#rrggbb`): по цвету на каждый освещённый отсек и маяк.
+ * Что зажигать, решает приложение; renderer только рисует.
+ */
+export type SceneStationLights = {
+  /** Освещённые отсеки по порядку; пустой список — все отсеки тёмные. */
+  bays: readonly string[];
+  /** Маяк над станцией; без него маяка нет. */
+  beacon?: string;
+};
+
+/**
  * Типизированное описание сцены: что показать, без деталей отрисовки. Одно и то же описание
  * получают 3D-, lite- и 2D-реализации.
  */
 export type SceneDescriptor = {
   kind: SceneKind;
+  /** Ракурс общего плана; без него — `overview`. */
+  view?: SceneView;
   /** ID сектора/станции для `sector` и `station`; для галактики не задаётся. */
   focusId?: string;
   /** Вид центрального тела `sector`/`station`; без него — нейтральные цвета реализации. */
   body?: SceneBody;
+  /** Огни станции (только `station`); без них станция тёмная. */
+  lights?: SceneStationLights;
   nodes: readonly SceneNode[];
+};
+
+/**
+ * Корабль свободного полёта: положение в координатах сцены и курс в радианах (0 — вверх по
+ * экрану, по часовой стрелке). Невыбираемый объект: управляет им приложение.
+ */
+export type SceneShip = {
+  position: ScenePoint;
+  heading: number;
+  /** Окраска корпуса (CSS-цвет `#rrggbb`); без неё — базовый цвет реализации. */
+  hull?: string;
+  /** След двигателя за кораблём. */
+  trail?: boolean;
 };
 
 /** Запрос камеры: на какой объект навести; без `targetId` — общий план сцены. */
@@ -96,6 +125,8 @@ export type RenderHostProps = {
   camera: CameraRequest;
   quality: QualityPreset;
   reducedMotion: boolean;
+  /** Корабль поверх сцены; меняется каждый кадр, поэтому сцену не пересоздаёт. */
+  ship?: SceneShip;
 };
 
 /** События render host (kebab-case для `defineEmits`). */

@@ -41,10 +41,11 @@ const content = createContentBundle({
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
 });
 
-async function mountAt(path: string) {
+async function mountAt(path: string, attached = false) {
   const router = createSpaceRouter(createMemoryHistory());
   await router.push(path);
   const wrapper = mount(App, {
+    ...(attached ? { attachTo: document.body } : {}),
     global: {
       plugins: [createPinia(), router],
       provide: {
@@ -259,4 +260,164 @@ describe('App', () => {
       expect(wrapper.text()).toContain('К карте галактики');
     },
   );
+
+  it('plots a course in free flight and returns to the nearest system on Escape', async () => {
+    const wrapper = await mountAt('/ship', true);
+
+    expect(wrapper.get('h1').text()).toBe('Свободный полёт');
+    expect(wrapper.get('[aria-label="Карта полёта"]').text()).toContain('FORGE');
+    expect(wrapper.find('.flat-render-host__ship').exists()).toBe(true);
+
+    const echoCourse = wrapper
+      .findAll('.ship-screen__systems button')
+      .find((button) => button.text() === 'ECHO');
+    await echoCourse?.trigger('click');
+    expect(echoCourse?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('.ship-screen__status').text()).toBe('Курс на ECHO');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe('Карта галактики');
+    expect(useProgressStore().checkRecorded(ProgressEventType.FLIGHT_COMPLETED, 'ship')).toBe(true);
+    expect(document.activeElement?.textContent).toBe('FORGE');
+    wrapper.unmount();
+  });
+
+  it('picks an unlocked ship paint in the journal and flies with it and the trail', async () => {
+    // Прогресс схемы v1: обе системы фикстуры и вылет — «Полная карта» и «Первый вылет».
+    const at = '2026-12-01T10:00:00.000Z';
+    localStorage.setItem(
+      'dev-quest:space:progress',
+      JSON.stringify({
+        schemaVersion: 1,
+        events: [
+          { type: 'sector_visit', id: 'forge', at },
+          { type: 'sector_visit', id: 'echo', at },
+          { type: 'flight_completed', id: 'ship', at },
+        ],
+      }),
+    );
+    const journal = await mountAt('/journal');
+
+    const paints = journal.findAll('.journal-screen__paint');
+    expect(paints.map((paint) => paint.text())).toEqual([
+      'СтальВыбрана',
+      'ЛатуньОткрыта',
+      'Слоновая костьОткроется за «Архивариус»',
+      'ЗолотоОткроется за скрытое достижение',
+    ]);
+    expect(paints[2]?.get('input').attributes('disabled')).toBeDefined();
+    expect(journal.text()).toContain('Награда: окраска «Латунь»');
+
+    await paints[1]?.get('input').setValue(true);
+    expect(useProgressStore().shipPaint).toBe('brass');
+    journal.unmount();
+
+    const flight = await mountAt('/ship');
+    const ship = flight.get<HTMLElement>('.flat-render-host__ship');
+    expect(ship.element.style.getPropertyValue('--flat-hull')).toBe('#a67d48');
+    expect(flight.find('.flat-render-host__trail').exists()).toBe(true);
+    flight.unmount();
+  });
+
+  it('scans a system and deep space in free flight, one scan per recharge', async () => {
+    const wrapper = await mountAt('/ship', true);
+    // Перезарядка сканера — таймер, автопилот — кадры; setImmediate для flushPromises настоящий.
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    });
+    const progress = useProgressStore();
+    const scanButton = wrapper.get('.ship-screen__scan-button');
+
+    await scanButton.trigger('click');
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
+    expect(scanButton.text()).toBe('Перезарядка');
+    await scanButton.trigger('click');
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
+
+    async function courseTo(name: string): Promise<void> {
+      await wrapper
+        .findAll('.ship-screen__systems button')
+        .find((button) => button.text() === name)
+        ?.trigger('click');
+      // Автопилот долетает до любой системы карты меньше чем за 4 с.
+      vi.advanceTimersByTime(4000);
+      await flushPromises();
+    }
+    await courseTo('FORGE');
+    expect(scanButton.text()).toBe('Скан');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SCAN, 'forge')).toBe(true);
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('Система FORGE');
+
+    await courseTo('ECHO');
+    await scanButton.trigger('click');
+    expect(progress.checkRecorded(ProgressEventType.SCAN, 'deep-space')).toBe(true);
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('Глубокий космос');
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
+    wrapper.unmount();
+    vi.useRealTimers();
+  });
+
+  it('reveals the ECHO signal fragment by fragment and decodes it with listen', async () => {
+    const wrapper = await mountAt('/sector/echo');
+    const progress = useProgressStore();
+    function signal() {
+      return wrapper.get('.echo-signal');
+    }
+
+    expect(signal().text()).toContain('сканируйте край карты');
+    expect(signal().find('ol').exists()).toBe(false);
+
+    progress.recordEvent(ProgressEventType.SCAN, 'deep-space');
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
+    expect(signal().text()).toContain('Фрагменты сигнала 1/5');
+    expect(signal().text()).toContain('Говорит зонд');
+
+    const router = wrapper.vm.$router;
+    async function listen(): Promise<string> {
+      await router.push('/terminal');
+      await flushPromises();
+      await wrapper.get('input').setValue('listen');
+      await wrapper.get('form').trigger('submit');
+      return wrapper.get('[role="log"]').text();
+    }
+    expect(await listen()).toContain('Сигнал слишком слаб');
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-5')).toBe(false);
+
+    for (const fragment of ['echo-2', 'echo-3', 'echo-4']) {
+      progress.recordEvent(ProgressEventType.SECRET_FOUND, fragment);
+    }
+    expect(await listen()).toContain('Сигнал расшифрован');
+    expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-5')).toBe(true);
+
+    await router.push('/sector/echo');
+    await flushPromises();
+    expect(signal().get('h3').text()).toBe('Сигнал расшифрован');
+  });
+
+  it('keeps sound off until the switch and its volumes apart from the progress', async () => {
+    const wrapper = await mountAt('/journal');
+    const toggle = wrapper.get('.space-shell__sound');
+    expect(toggle.attributes('aria-pressed')).toBe('false');
+
+    await toggle.trigger('click');
+    await flushPromises();
+    expect(toggle.attributes('aria-pressed')).toBe('true');
+
+    const ranges = wrapper.findAll<HTMLInputElement>('input[type="range"]');
+    expect(ranges).toHaveLength(2);
+    await ranges[0]?.setValue('25');
+    expect(JSON.parse(localStorage.getItem('dev-quest:space:sound') ?? '{}')).toMatchObject({
+      enabled: true,
+      fx: 25,
+    });
+
+    await wrapper.get('.journal-screen__reset button').trigger('click');
+    expect(localStorage.getItem('dev-quest:space:sound')).not.toBeNull();
+  });
 });

@@ -57,7 +57,7 @@ import { AppButton, ButtonVariant } from '@shared/ui';
 
 import { ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
-import { useProgressStore } from '../progress';
+import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildReply,
   BUTTON_COMMANDS,
@@ -136,6 +136,9 @@ function runCommand(raw: string): void {
   pushHistory(raw);
   appendEntry(`> ${raw.trim()}`, true);
   const reply = buildReply(command, env.value);
+  if (reply.secret !== undefined) {
+    progress.recordEvent(ProgressEventType.SECRET_FOUND, reply.secret);
+  }
   for (const line of reply.lines) {
     appendEntry(line, false);
   }

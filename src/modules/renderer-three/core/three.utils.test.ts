@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CameraTransition, QualityPreset, SceneNodeKind } from '@modules/renderer';
+import { CameraTransition, QualityPreset, SceneNodeKind, SceneView } from '@modules/renderer';
 import { createGalaxyScene } from '@modules/renderer/testing';
 
 import {
@@ -54,6 +54,13 @@ describe('getCameraPose', () => {
     expect(pose.target).toEqual({ x: 0, y: 0, z: 0 });
     expect(pose.position.z).toBeGreaterThan(0);
     expect(pose.position.y).toBeLessThan(0);
+  });
+
+  it('looks straight down in the top view', () => {
+    const pose = getCameraPose({ ...scene, view: SceneView.TOP }, undefined, 16 / 9);
+    expect(pose.position.x).toBe(0);
+    expect(pose.position.y).toBeCloseTo(0);
+    expect(pose.position.z).toBeGreaterThan(0);
   });
 
   it('falls back to the overview for an unknown target', () => {

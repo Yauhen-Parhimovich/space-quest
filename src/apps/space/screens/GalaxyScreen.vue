@@ -13,8 +13,14 @@
     </adaptive-render-host>
     <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="dq-heading-md">{{ labels.sectorsTitle }}</h2>
-      <ul class="galaxy-screen__grid">
-        <app-card v-for="sector in sectors" :key="sector.id" tag="li" interactive>
+      <ul ref="grid" class="galaxy-screen__grid">
+        <app-card
+          v-for="sector in sectors"
+          :key="sector.id"
+          tag="li"
+          interactive
+          :data-sector-id="sector.id"
+        >
           <p class="dq-eyebrow">{{ sector.eyebrow }}</p>
           <h3 class="dq-heading-sm">
             <router-link class="galaxy-screen__link" :to="sector.path">{{
@@ -29,19 +35,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { AppCard } from '@shared/ui';
 import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { CameraRequest } from '@modules/renderer';
 
+import { SoundCue, useSoundStore } from '../audio';
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildCameraRequest,
   buildGalaxyScene,
+  GALAXY_SYSTEM_QUERY,
   getRenderSettings,
   getSectorPath,
   recordRenderFailure,
@@ -49,11 +57,16 @@ import {
 
 /**
  * Карта галактики: сцена систем (3D или 2D по устройству) и тот же список карточками ниже. Выбор системы на сцене
- * наводит камеру, по прибытии открывается обзор сектора.
+ * наводит камеру, по прибытии открывается обзор сектора. После свободного полёта в адресе приходит
+ * ближайшая к кораблю система — фокус встаёт на её карточку.
  */
 const { content, texts } = useSpaceContext();
+const route = useRoute();
 const router = useRouter();
 const progress = useProgressStore();
+const sound = useSoundStore();
+
+const grid = useTemplateRef<HTMLElement>('grid');
 
 const settings = getRenderSettings();
 const targetId = shallowRef<string | undefined>();
@@ -100,6 +113,19 @@ function handleRenderError(): void {
 
 function handleSelect(id: string): void {
   targetId.value = id;
+  sound.play(SoundCue.SELECT);
+}
+
+/** Возврат из свободного полёта: ссылка ближайшей системы получает фокус. */
+function focusReturnedSystem(): void {
+  const id = route.query[GALAXY_SYSTEM_QUERY];
+  if (typeof id !== 'string') {
+    return;
+  }
+  const card = [...(grid.value?.querySelectorAll<HTMLElement>('[data-sector-id]') ?? [])].find(
+    (item) => item.dataset['sectorId'] === id,
+  );
+  card?.querySelector('a')?.focus();
 }
 
 /** Камера долетела до выбранной системы — открываем её обзор. */
@@ -108,6 +134,8 @@ function handleFlightDone(request: CameraRequest): void {
     void router.push(getSectorPath(request.targetId));
   }
 }
+
+onMounted(focusReturnedSystem);
 </script>
 
 <style scoped src="./GalaxyScreen.css" />

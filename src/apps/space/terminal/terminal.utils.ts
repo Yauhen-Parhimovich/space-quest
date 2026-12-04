@@ -47,6 +47,9 @@ export function parseCommand(raw: string): TerminalCommand {
     if (simple !== undefined) {
       return { type: simple };
     }
+    if (word === TerminalCommandType.LISTEN) {
+      return { type: TerminalCommandType.LISTEN };
+    }
     const egg = findKnown(EASTER_EGGS, word);
     if (egg !== undefined) {
       return { type: TerminalCommandType.EASTER_EGG, egg };

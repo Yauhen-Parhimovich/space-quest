@@ -1,5 +1,7 @@
 .journal-screen,
-.journal-screen__milestones,
+.journal-screen__achievements,
+.journal-screen__paints,
+.journal-screen__sound,
 .journal-screen__summary,
 .journal-screen__reset {
   display: grid;
@@ -67,4 +69,75 @@
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.journal-screen__reward {
+  color: var(--dq-color-accent-base);
+}
+
+.journal-screen__paints,
+.journal-screen__sound {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* legend не участвует в сетке fieldset: отступ до описания задаём сами. */
+.journal-screen__legend {
+  padding: 0;
+  margin-bottom: var(--dq-space-6);
+}
+
+.journal-screen__paint-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-4);
+}
+
+.journal-screen__paint {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--dq-space-1) var(--dq-space-3);
+  align-items: center;
+  padding: var(--dq-space-3) var(--dq-space-4);
+  cursor: pointer;
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.journal-screen__paint:has(:checked) {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.journal-screen__paint:has(:focus-visible) {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.journal-screen__paint--locked {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.journal-screen__swatch {
+  grid-row: span 2;
+  width: var(--dq-space-6);
+  aspect-ratio: 1;
+  background: var(--paint-color);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-circle);
+}
+
+.journal-screen__volume {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) minmax(0, 20rem) 3.5rem;
+  gap: var(--dq-space-4);
+  align-items: center;
+}
+
+.journal-screen__range {
+  width: 100%;
+  accent-color: var(--dq-color-accent-base);
 }

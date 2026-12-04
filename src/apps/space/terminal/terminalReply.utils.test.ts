@@ -9,7 +9,7 @@ import { TerminalCommandType } from './terminal.enums.ts';
 import { buildReply } from './terminalReply.utils.ts';
 import type { TerminalEnv } from './terminal.types.ts';
 
-function createEnv(visited: readonly string[] = []): TerminalEnv {
+function createEnv(visited: readonly string[] = [], secrets: readonly string[] = []): TerminalEnv {
   const content = createContentBundle({
     sectors: [
       ...TRAVEL_SECTORS.map((id) => createSector({ id, name: id.toUpperCase() })),
@@ -21,7 +21,9 @@ function createEnv(visited: readonly string[] = []): TerminalEnv {
     texts: SPACE_TEXTS.ru.terminal,
     content,
     progress: {
-      checkRecorded: (type, id) => type === ProgressEventType.SECTOR_VISIT && visited.includes(id),
+      checkRecorded: (type, id) =>
+        (type === ProgressEventType.SECTOR_VISIT && visited.includes(id)) ||
+        (type === ProgressEventType.SECRET_FOUND && secrets.includes(id)),
       countEvents: () => 0,
     },
   };
@@ -72,5 +74,17 @@ describe('buildReply', () => {
   it('status reports progress counters', () => {
     const reply = buildReply({ type: TerminalCommandType.STATUS }, createEnv(['forge']));
     expect(reply.lines[0]).toMatch(/^Системы: 1\//u);
+  });
+
+  it('listen decodes the signal only after four fragments and only once', () => {
+    const listen = { type: TerminalCommandType.LISTEN } as const;
+    const four = ['echo-1', 'echo-2', 'echo-3', 'echo-4'];
+    const weak = buildReply(listen, createEnv([], four.slice(0, 3)));
+    expect(weak).toEqual({ lines: [SPACE_TEXTS.ru.terminal.listen.weak], path: '' });
+    const decoded = buildReply(listen, createEnv([], four));
+    expect(decoded.secret).toBe('echo-5');
+    const repeat = buildReply(listen, createEnv([], [...four, 'echo-5']));
+    expect(repeat.secret).toBeUndefined();
+    expect(repeat.lines).toEqual([SPACE_TEXTS.ru.terminal.listen.repeat]);
   });
 });

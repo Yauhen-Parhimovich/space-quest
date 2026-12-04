@@ -1,5 +1,7 @@
 import type { ContentBundle, SectorId } from '@modules/content';
 
+import type { ListenResult } from '../echo';
+import type { EchoFragment } from '../journal';
 import type { ProgressEventType } from '../progress';
 import type { EasterEggId, TerminalCommandType } from './terminal.enums.ts';
 
@@ -23,6 +25,7 @@ export type TerminalCommand =
   | { type: typeof TerminalCommandType.TRAVEL; sectorId: SectorId }
   /** `target` — slug или ID кейса, прошедший проверку формата; существование проверяет вызывающий. */
   | { type: typeof TerminalCommandType.INSPECT; target: string }
+  | { type: typeof TerminalCommandType.LISTEN }
   | { type: typeof TerminalCommandType.EASTER_EGG; egg: EasterEggId }
   | { type: typeof TerminalCommandType.EMPTY }
   | { type: typeof TerminalCommandType.USAGE; command: UsageCommandType }
@@ -56,6 +59,8 @@ export type TerminalTexts = {
   status: { sectors: string; cases: string; experiments: string };
   scan: { title: string; visited: string; unvisited: string };
   eggs: Record<EasterEggId, string>;
+  /** Ответы скрытой команды `listen`. */
+  listen: Record<ListenResult, string>;
   buttonsTitle: string;
 };
 
@@ -72,5 +77,8 @@ export type TerminalEnv = {
   progress: TerminalProgress;
 };
 
-/** Ответ на команду: строки для вывода и путь перехода (пустая строка — остаёмся на экране). */
-export type TerminalReply = { lines: string[]; path: string };
+/**
+ * Ответ на команду: строки для вывода, путь перехода (пустая строка — остаёмся на экране) и
+ * фрагмент ECHO, который экран должен записать в прогресс.
+ */
+export type TerminalReply = { lines: string[]; path: string; secret?: EchoFragment };

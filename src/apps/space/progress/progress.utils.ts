@@ -29,6 +29,11 @@ export function addProgressEvent(state: ProgressState, event: ProgressEvent): Pr
   return { ...state, events: [...state.events, event] };
 }
 
+/** Запоминает выбранную окраску; та же окраска — то же состояние. */
+export function setShipPaint(state: ProgressState, paint: string): ProgressState {
+  return state.shipPaint === paint ? state : { ...state, shipPaint: paint };
+}
+
 /** Оставляет первое срабатывание каждой пары «тип + ID» (защита от правки хранилища руками). */
 function toUniqueEvents(events: ProgressEvent[]): ProgressEvent[] {
   const seen = new Set<string>();
@@ -67,7 +72,11 @@ export function migrateProgress(
   if (!state.success) {
     return createEmptyProgress();
   }
-  return { schemaVersion: targetVersion, events: toUniqueEvents(state.output.events) };
+  return {
+    ...state.output,
+    schemaVersion: targetVersion,
+    events: toUniqueEvents(state.output.events),
+  };
 }
 
 /** Разбирает строку из хранилища; `null` (ничего не сохранено) и невалидный JSON — чистый прогресс. */

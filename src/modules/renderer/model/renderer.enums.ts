@@ -38,6 +38,16 @@ export const SceneKind = {
 } as const;
 export type SceneKind = ValueOf<typeof SceneKind>;
 
+/**
+ * Ракурс общего плана: `overview` — с наклоном (карта), `top` — строго сверху (свободный полёт,
+ * GDD §7). 2D рисует оба одинаково.
+ */
+export const SceneView = {
+  OVERVIEW: 'overview',
+  TOP: 'top',
+} as const;
+export type SceneView = ValueOf<typeof SceneView>;
+
 /** Вид выбираемого объекта сцены; `id` объекта — смысловой ID из контента. */
 export const SceneNodeKind = {
   SECTOR: 'sector',

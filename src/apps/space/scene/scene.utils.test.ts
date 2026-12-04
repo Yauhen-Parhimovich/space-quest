@@ -95,8 +95,14 @@ describe('buildSectorScene', () => {
     ]);
   });
 
-  it('draws the station sector as a station', () => {
-    expect(buildSectorScene('asterion', []).kind).toBe(SceneKind.STATION);
+  it('draws the station sector as a station with its lights', () => {
+    const lights = { bays: ['#9fb4d6'], beacon: '#c9c4d6' };
+
+    expect(buildSectorScene('asterion', [], lights)).toMatchObject({
+      kind: SceneKind.STATION,
+      lights,
+    });
+    expect(buildSectorScene('forge', [], lights)).not.toHaveProperty('lights');
   });
 });
 

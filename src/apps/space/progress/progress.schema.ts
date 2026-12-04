@@ -14,6 +14,11 @@ export const ProgressEventSchema = v.object({
 export const ProgressStateSchema = v.object({
   schemaVersion: v.pipe(v.number(), v.integer(), v.minValue(1)),
   events: v.array(ProgressEventSchema),
+  /**
+   * Выбранная окраска корабля (v2). Прогресс хранит выбор как есть; открыта ли окраска и
+   * существует ли она ещё, решает приложение — иначе базовая.
+   */
+  shipPaint: v.optional(v.pipe(v.string(), v.nonEmpty())),
 });
 
 /** Минимум, который нужен, чтобы понять версию сохранённых данных до миграций. */

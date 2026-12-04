@@ -44,3 +44,25 @@ test('galaxy scene leads to a sector and on to a mission', async ({ page }) => {
     .click();
   await expect(page).toHaveURL(/\/space\/mission\/G-01$/);
 });
+
+test('free flight plots a course and returns to the nearest system', async ({ page }) => {
+  await page.goto('ship');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свободный полёт');
+
+  await page.keyboard.down('KeyD');
+  await page.waitForTimeout(300);
+  await page.keyboard.up('KeyD');
+
+  await page
+    .getByRole('region', { name: 'Проложить курс' })
+    .getByRole('button', { name: 'RELAY' })
+    .click();
+  await expect(page.getByText('Корабль у системы RELAY')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Скан' }).click();
+  await expect(page.getByText('Система RELAY · Communication Array')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/space\/\?system=relay$/);
+  await expect(page.getByRole('link', { name: 'RELAY' })).toBeFocused();
+});

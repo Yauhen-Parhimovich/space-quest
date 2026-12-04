@@ -1,5 +1,6 @@
 import type { ContentBundle } from '@modules/content';
 
+import { getListenResult, LISTEN_FRAGMENT, ListenResult } from '../echo';
 import { NAV_ROUTES, RouteName } from '../model';
 import { ProgressEventType } from '../progress';
 import { getSectorPath } from '../scene';
@@ -80,6 +81,15 @@ function buildTravel(env: TerminalEnv, sectorId: string): TerminalReply {
     : goTo(getSectorPath(sector.id), `${env.texts.opening} ${sector.name}`);
 }
 
+/** Скрытая команда ECHO: после четырёх фрагментов расшифровывает сигнал и выдаёт пятый. */
+function buildListen({ texts, progress }: TerminalEnv): TerminalReply {
+  const result = getListenResult((fragment) =>
+    progress.checkRecorded(ProgressEventType.SECRET_FOUND, fragment),
+  );
+  const reply = say(texts.listen[result]);
+  return result === ListenResult.DECODED ? { ...reply, secret: LISTEN_FRAGMENT } : reply;
+}
+
 function buildHelp({ texts }: TerminalEnv): TerminalReply {
   return say(texts.helpTitle, ...HELP_ORDER.map((name) => `${name} — ${texts.commands[name]}`));
 }
@@ -107,6 +117,8 @@ export function buildReply(command: TerminalCommand, env: TerminalEnv): Terminal
       return buildScan(env);
     case TerminalCommandType.INSPECT:
       return buildInspect(env, command.target);
+    case TerminalCommandType.LISTEN:
+      return buildListen(env);
     case TerminalCommandType.EASTER_EGG:
       return say(env.texts.eggs[command.egg]);
     case TerminalCommandType.USAGE:

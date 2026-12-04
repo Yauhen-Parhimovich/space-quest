@@ -37,6 +37,19 @@
           />
         </svg>
         <span v-if="hasBody" class="flat-render-host__body" aria-hidden="true" />
+        <span
+          v-for="light in bayLights"
+          :key="light.id"
+          :class="light.classes"
+          :style="light.style"
+          aria-hidden="true"
+        />
+        <span
+          v-if="hasBeacon"
+          class="flat-render-host__beacon"
+          :style="beaconStyle"
+          aria-hidden="true"
+        />
         <ul ref="list" class="flat-render-host__nodes" :aria-label="label" @keydown="handleKeydown">
           <li
             v-for="(node, index) in nodes"
@@ -57,6 +70,13 @@
             </button>
           </li>
         </ul>
+        <span
+          v-if="hasTrail"
+          class="flat-render-host__trail"
+          :style="shipStyle"
+          aria-hidden="true"
+        />
+        <span v-if="hasShip" class="flat-render-host__ship" :style="shipStyle" aria-hidden="true" />
       </div>
     </transition>
     <div class="flat-render-host__overlay">
@@ -86,9 +106,11 @@ import type {
  * 2D-реализация render host — эталон и финальный fallback: SVG-фон (звёзды, маршруты) и HTML-кнопки
  * объектов поверх него, поэтому сцена доступна с клавиатуры и скринридеру без WebGL. Камера в 2D
  * не летает: цель подсвечивается мгновенно (`cut`), смена сцены — короткое затухание, которое
- * отключается при reduced motion. Ошибок отрисовки у 2D нет — `error` не испускается.
+ * отключается при reduced motion. Корабль свободного полёта — декоративный треугольник поверх
+ * объектов, его положение, окраску и след задаёт приложение. Огни станции — точки по бокам тела
+ * (отсеки чередуются слева и справа) и маяк в центре. Ошибок отрисовки у 2D нет — `error` не испускается.
  */
-const { scene, label, camera, quality, reducedMotion } = defineProps<FlatRenderHostProps>();
+const { scene, label, camera, quality, reducedMotion, ship } = defineProps<FlatRenderHostProps>();
 
 const emit = defineEmits<FlatRenderHostEmits>();
 
@@ -99,7 +121,7 @@ const focusIndex = shallowRef<number | undefined>();
 
 const animated = computed(() => !reducedMotion);
 
-const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}`);
+const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}:${scene.view ?? ''}`);
 
 const rootClasses = computed(() => [
   'flat-render-host',
@@ -120,6 +142,45 @@ const routes = computed(() =>
 );
 
 const hasRoutes = computed(() => routes.value.length > 0);
+
+const hasShip = computed(() => ship !== undefined);
+
+const hasTrail = computed(() => ship?.trail === true);
+
+/** Корабль — точка карты, как объекты, поворот по курсу и окраска корпуса, если задана. */
+const shipStyle = computed(() => {
+  if (ship === undefined) {
+    return {};
+  }
+  const point = toFlatPoint(ship.position);
+  const style: Record<string, string> = {
+    '--flat-x': `${point.x}%`,
+    '--flat-y': `${point.y}%`,
+    '--flat-heading': `${ship.heading}rad`,
+  };
+  if (ship.hull !== undefined) {
+    style['--flat-hull'] = ship.hull;
+  }
+  return style;
+});
+
+/** Огни есть только у станции: другие сцены их не рисуют, даже если описание их несёт. */
+const stationLights = computed(() => (scene.kind === SceneKind.STATION ? scene.lights : undefined));
+
+const bayLights = computed(() =>
+  (stationLights.value?.bays ?? []).map((color, index) => ({
+    id: index,
+    classes: [
+      'flat-render-host__bay',
+      index % 2 === 0 ? 'flat-render-host__bay--left' : 'flat-render-host__bay--right',
+    ],
+    style: { '--flat-light': color },
+  })),
+);
+
+const hasBeacon = computed(() => stationLights.value?.beacon !== undefined);
+
+const beaconStyle = computed(() => ({ '--flat-light': stationLights.value?.beacon ?? '' }));
 
 /** Tab stop сцены: последний сфокусированный объект, иначе цель камеры, иначе первый. */
 const activeIndex = computed(() => {

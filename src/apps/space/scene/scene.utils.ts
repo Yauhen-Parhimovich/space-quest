@@ -5,6 +5,7 @@ import {
   resolveRenderMode,
   SceneKind,
   SceneNodeKind,
+  SceneView,
 } from '@modules/renderer';
 import type { ContentBundle, Sector, SectorId } from '@modules/content';
 import type {
@@ -13,6 +14,7 @@ import type {
   RenderMode,
   SceneDescriptor,
   ScenePoint,
+  SceneStationLights,
 } from '@modules/renderer';
 
 import {
@@ -59,6 +61,11 @@ export function buildGalaxyScene(sectors: readonly Sector[]): SceneDescriptor {
   };
 }
 
+/** Свободный полёт: та же карта галактики, камера строго сверху (GDD §7). */
+export function buildFlightScene(sectors: readonly Sector[]): SceneDescriptor {
+  return { ...buildGalaxyScene(sectors), view: SceneView.TOP };
+}
+
 /** Объекты сектора: миссии его кейсов и, для ASTERION, исследовательская станция. */
 export function getSectorObjects(
   content: ContentBundle,
@@ -91,14 +98,17 @@ export function getSectorObjects(
 
 /**
  * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
- * станция.
+ * станция, с огнями наград (`lights`); у других секторов огней нет.
  */
 export function buildSectorScene(
   sectorId: SectorId,
   objects: readonly SectorObject[],
+  lights?: SceneStationLights,
 ): SceneDescriptor {
+  const isStation = sectorId === STATION_SECTOR_ID;
   return {
-    kind: sectorId === STATION_SECTOR_ID ? SceneKind.STATION : SceneKind.SECTOR,
+    kind: isStation ? SceneKind.STATION : SceneKind.SECTOR,
+    ...(isStation && lights !== undefined ? { lights } : {}),
     focusId: sectorId,
     body: SECTOR_BODIES[sectorId],
     nodes: objects.map((item, index) => ({

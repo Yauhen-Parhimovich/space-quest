@@ -8,7 +8,7 @@ import {
   createSectorScene,
 } from '@modules/renderer/testing';
 
-import { CameraTransition, QualityPreset, RenderMode } from '../model';
+import { CameraTransition, QualityPreset, RenderMode, SceneKind } from '../model';
 import FlatRenderHost from './FlatRenderHost.vue';
 import type { FlatRenderHostProps } from './FlatRenderHost.types.ts';
 
@@ -90,6 +90,49 @@ describe('FlatRenderHost', () => {
     expect(wrapper.find('.flat-render-host__body').exists()).toBe(true);
     await flushPromises();
     expect(wrapper.emitted('flight-done')).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it('draws the ship at its map point turned by the heading, without a new scene', async () => {
+    const wrapper = mountHost();
+    expect(wrapper.find('.flat-render-host__ship').exists()).toBe(false);
+
+    await wrapper.setProps({ ship: { position: { x: 0.5, y: 0.5, z: 0 }, heading: Math.PI } });
+    const ship = wrapper.get<HTMLElement>('.flat-render-host__ship');
+    expect(ship.attributes('aria-hidden')).toBe('true');
+    expect(ship.element.style.getPropertyValue('--flat-x')).toBe('50%');
+    expect(ship.element.style.getPropertyValue('--flat-heading')).toBe(`${Math.PI}rad`);
+    await flushPromises();
+    expect(wrapper.emitted('flight-done')).toHaveLength(1);
+    expect(ship.element.style.getPropertyValue('--flat-hull')).toBe('');
+    expect(wrapper.find('.flat-render-host__trail').exists()).toBe(false);
+
+    await wrapper.setProps({
+      ship: { position: { x: 0.5, y: 0.5, z: 0 }, heading: 0, hull: '#c9a35c', trail: true },
+    });
+    expect(ship.element.style.getPropertyValue('--flat-hull')).toBe('#c9a35c');
+    expect(wrapper.get('.flat-render-host__trail').attributes('aria-hidden')).toBe('true');
+    wrapper.unmount();
+  });
+
+  it('lights station bays and the beacon only on a station scene', async () => {
+    const lights = { bays: ['#ffcc66', '#66ccff'], beacon: '#ffeeaa' };
+    const wrapper = mountHost({ scene: { ...createSectorScene(), lights } });
+    expect(wrapper.find('.flat-render-host__bay').exists()).toBe(false);
+
+    await wrapper.setProps({ scene: { ...createSectorScene(), kind: SceneKind.STATION, lights } });
+    const bays = wrapper.findAll<HTMLElement>('.flat-render-host__bay');
+    expect(bays.map((bay) => bay.element.style.getPropertyValue('--flat-light'))).toEqual(
+      lights.bays,
+    );
+    expect(bays[1]?.classes()).toContain('flat-render-host__bay--right');
+    expect(wrapper.find('.flat-render-host__beacon').exists()).toBe(true);
+
+    await wrapper.setProps({
+      scene: { ...createSectorScene(), kind: SceneKind.STATION, lights: { bays: [] } },
+    });
+    expect(wrapper.find('.flat-render-host__bay').exists()).toBe(false);
+    expect(wrapper.find('.flat-render-host__beacon').exists()).toBe(false);
     wrapper.unmount();
   });
 });
