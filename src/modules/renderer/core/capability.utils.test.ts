@@ -16,6 +16,7 @@ describe('detectCapabilities', () => {
   it('reports webgl, motion and device hints from the environment', () => {
     expect(detectCapabilities(createEnvironment())).toEqual({
       webgl: true,
+      softwareRendering: false,
       reducedMotion: false,
       saveData: false,
       deviceMemoryGb: 8,
@@ -30,6 +31,29 @@ describe('detectCapabilities', () => {
     expect(detectCapabilities(environment).webgl).toBe(true);
   });
 
+  it('keeps a hardware renderer in 3d', () => {
+    const environment = createEnvironment({
+      createCanvas: () => ({
+        getContext: () => ({ renderer: 'ANGLE (Apple, ANGLE Metal Renderer)' }),
+      }),
+    });
+    expect(detectCapabilities(environment).softwareRendering).toBe(false);
+  });
+
+  it('detects webgl without hardware acceleration', () => {
+    const environment = createEnvironment({
+      createCanvas: () => ({
+        getContext: () => ({
+          renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)',
+        }),
+      }),
+    });
+    expect(detectCapabilities(environment)).toMatchObject({
+      webgl: true,
+      softwareRendering: true,
+    });
+  });
+
   it('treats a throwing canvas or media query as unsupported', () => {
     const environment = createEnvironment({
       createCanvas: () => {
@@ -41,6 +65,7 @@ describe('detectCapabilities', () => {
     });
     const capabilities = detectCapabilities(environment);
     expect(capabilities.webgl).toBe(false);
+    expect(capabilities.softwareRendering).toBe(false);
     expect(capabilities.reducedMotion).toBe(false);
   });
 
@@ -51,6 +76,7 @@ describe('detectCapabilities', () => {
     });
     expect(detectCapabilities(environment)).toEqual({
       webgl: true,
+      softwareRendering: false,
       reducedMotion: true,
       saveData: true,
     });
@@ -68,6 +94,7 @@ describe('detectCapabilities', () => {
   it('is conservative without an environment', () => {
     expect(detectCapabilities({})).toEqual({
       webgl: false,
+      softwareRendering: false,
       reducedMotion: false,
       saveData: false,
     });

@@ -136,7 +136,13 @@ describe('buildCameraRequest', () => {
 });
 
 describe('getRenderSettings', () => {
-  const desktop = { webgl: true, reducedMotion: false, saveData: false, deviceMemoryGb: 8 };
+  const desktop = {
+    webgl: true,
+    softwareRendering: false,
+    reducedMotion: false,
+    saveData: false,
+    deviceMemoryGb: 8,
+  };
 
   afterEach(() => {
     resetRenderFailures();

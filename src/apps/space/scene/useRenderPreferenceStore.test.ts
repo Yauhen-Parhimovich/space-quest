@@ -7,7 +7,13 @@ import { RENDER_PREFERENCE_STORAGE_KEY } from './scene.constants.ts';
 import { getRenderSettings, recordRenderFailure } from './scene.utils.ts';
 import { useRenderPreferenceStore } from './useRenderPreferenceStore.ts';
 
-const desktop = { webgl: true, reducedMotion: false, saveData: false, deviceMemoryGb: 8 };
+const desktop = {
+  webgl: true,
+  softwareRendering: false,
+  reducedMotion: false,
+  saveData: false,
+  deviceMemoryGb: 8,
+};
 
 describe('useRenderPreferenceStore', () => {
   beforeEach(() => {

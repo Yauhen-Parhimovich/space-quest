@@ -11,6 +11,9 @@ export const LOW_DEVICE_MEMORY_GB = 2;
 /** `navigator.hardwareConcurrency`: при числе ядер не выше порога — lite. */
 export const LOW_CPU_CORES = 2;
 
+/** Имена программных WebGL-рендереров: 3D на них идёт на процессоре, автовыбор даёт 2D. */
+export const SOFTWARE_RENDERER_PATTERN = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 /** При памяти не выше порога полный 3D идёт со средним качеством вместо высокого. */
 export const MEDIUM_QUALITY_MEMORY_GB = 4;
 

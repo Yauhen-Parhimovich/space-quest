@@ -1,16 +1,33 @@
-import type { CapabilityEnvironment, RenderCapabilities } from '../model';
+import { SOFTWARE_RENDERER_PATTERN } from '../model';
+import type { CapabilityEnvironment, RenderCapabilities, WebglProbe } from '../model';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
+/** Имя рендерера: настоящее через `WEBGL_debug_renderer_info`, иначе — то, что отдаёт браузер. */
+function getRendererName(context: WebGLRenderingContext | WebGL2RenderingContext): string {
+  const info = context.getExtension('WEBGL_debug_renderer_info');
+  const name: unknown = context.getParameter(
+    info === null ? context.RENDERER : info.UNMASKED_RENDERER_WEBGL,
+  );
+  return typeof name === 'string' ? name : '';
+}
+
 /**
- * Проба нужна только чтобы узнать, есть ли WebGL: контекст сразу освобождается, иначе каждый
- * экран оставлял бы живой контекст до сборки мусора и браузер упёрся бы в их лимит.
+ * Проба нужна только чтобы узнать, есть ли WebGL и чем он рисует: имя рендерера читается до
+ * освобождения контекста, а контекст отдаётся сразу, иначе каждый экран оставлял бы живой
+ * контекст до сборки мусора и браузер упёрся бы в их лимит.
  */
-function releaseProbe(context: RenderingContext | null): RenderingContext | null {
-  if (context !== null && 'getExtension' in context) {
-    context.getExtension('WEBGL_lose_context')?.loseContext();
+function probeCanvas(canvas: HTMLCanvasElement, contextId: string): WebglProbe | null {
+  const context = canvas.getContext(contextId);
+  if (
+    !(context instanceof WebGLRenderingContext) &&
+    !(typeof WebGL2RenderingContext !== 'undefined' && context instanceof WebGL2RenderingContext)
+  ) {
+    return null;
   }
-  return context;
+  const probe = { renderer: getRendererName(context) };
+  context.getExtension('WEBGL_lose_context')?.loseContext();
+  return probe;
 }
 
 function getBrowserEnvironment(): CapabilityEnvironment {
@@ -22,22 +39,28 @@ function getBrowserEnvironment(): CapabilityEnvironment {
     navigator: window.navigator,
     createCanvas: () => {
       const canvas = document.createElement('canvas');
-      return { getContext: (contextId) => releaseProbe(canvas.getContext(contextId)) };
+      return { getContext: (contextId) => probeCanvas(canvas, contextId) };
     },
   };
 }
 
-/** Пробует создать WebGL-контекст; любая ошибка (запрет в настройках, драйвер) — нет WebGL. */
-function checkWebgl(environment: CapabilityEnvironment): boolean {
+/**
+ * Пробует создать WebGL-контекст; любая ошибка (запрет в настройках, драйвер) — нет WebGL.
+ * Программный рендерер (SwiftShader, llvmpipe…) узнаём по имени: `failIfMajorPerformanceCaveat`
+ * Chrome не учитывает, когда SwiftShader включён явно (так в CI и на машинах без драйвера).
+ */
+function checkWebgl(
+  environment: CapabilityEnvironment,
+): Pick<RenderCapabilities, 'webgl' | 'softwareRendering'> {
   try {
     const canvas = environment.createCanvas?.();
-    if (canvas === undefined) {
-      return false;
+    const probe = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl');
+    if (probe === null || probe === undefined) {
+      return { webgl: false, softwareRendering: false };
     }
-    const context = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
-    return context !== null && context !== undefined;
+    return { webgl: true, softwareRendering: SOFTWARE_RENDERER_PATTERN.test(probe.renderer ?? '') };
   } catch {
-    return false;
+    return { webgl: false, softwareRendering: false };
   }
 }
 
@@ -61,7 +84,7 @@ export function detectCapabilities(
   environment: CapabilityEnvironment = getBrowserEnvironment(),
 ): RenderCapabilities {
   const capabilities: RenderCapabilities = {
-    webgl: checkWebgl(environment),
+    ...checkWebgl(environment),
     reducedMotion: checkReducedMotion(environment),
     saveData: environment.navigator?.connection?.saveData === true,
   };

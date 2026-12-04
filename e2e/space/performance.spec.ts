@@ -62,6 +62,8 @@ async function visitSector(page: Page, rounds: number): Promise<void> {
 test('scene changes release webgl contexts', async ({ page }) => {
   const rounds = 10;
   await page.addInitScript(countWebglContexts);
+  // В CI WebGL программный, и автовыбор дал бы 2D: включаем 3D вручную, как в журнале.
+  await page.addInitScript(() => localStorage.setItem('dev-quest:space:render', '3d'));
   // Без перелётов: переходы мгновенные, тест быстрый.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
