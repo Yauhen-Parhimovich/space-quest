@@ -284,6 +284,43 @@ describe('App', () => {
     wrapper.unmount();
   });
 
+  it('picks an unlocked ship paint in the journal and flies with it and the trail', async () => {
+    // Прогресс схемы v1: обе системы фикстуры и вылет — «Полная карта» и «Первый вылет».
+    const at = '2026-12-01T10:00:00.000Z';
+    localStorage.setItem(
+      'dev-quest:space:progress',
+      JSON.stringify({
+        schemaVersion: 1,
+        events: [
+          { type: 'sector_visit', id: 'forge', at },
+          { type: 'sector_visit', id: 'echo', at },
+          { type: 'flight_completed', id: 'ship', at },
+        ],
+      }),
+    );
+    const journal = await mountAt('/journal');
+
+    const paints = journal.findAll('.journal-screen__paint');
+    expect(paints.map((paint) => paint.text())).toEqual([
+      'СтальВыбрана',
+      'ЛатуньОткрыта',
+      'Слоновая костьОткроется за «Архивариус»',
+      'ЗолотоОткроется за скрытое достижение',
+    ]);
+    expect(paints[2]?.get('input').attributes('disabled')).toBeDefined();
+    expect(journal.text()).toContain('Награда: окраска «Латунь»');
+
+    await paints[1]?.get('input').setValue(true);
+    expect(useProgressStore().shipPaint).toBe('brass');
+    journal.unmount();
+
+    const flight = await mountAt('/ship');
+    const ship = flight.get<HTMLElement>('.flat-render-host__ship');
+    expect(ship.element.style.getPropertyValue('--flat-hull')).toBe('#a67d48');
+    expect(flight.find('.flat-render-host__trail').exists()).toBe(true);
+    flight.unmount();
+  });
+
   it('scans a system and deep space in free flight, one scan per recharge', async () => {
     const wrapper = await mountAt('/ship', true);
     // Перезарядка сканера — таймер, автопилот — кадры; setImmediate для flushPromises настоящий.

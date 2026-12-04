@@ -7,12 +7,18 @@ import {
   loadProgress,
   saveProgress,
 } from './progress.storage.ts';
-import { addProgressEvent, checkEventRecorded, createEmptyProgress } from './progress.utils.ts';
+import {
+  addProgressEvent,
+  checkEventRecorded,
+  createEmptyProgress,
+  setShipPaint,
+} from './progress.utils.ts';
 import type { ProgressEventType } from './progress.enums.ts';
 import type { ProgressState } from './progress.types.ts';
 
 /**
- * Локальный прогресс исследователя: уникальные осмысленные события, версия схемы, полный сброс.
+ * Локальный прогресс исследователя: уникальные осмысленные события, выбранная окраска корабля,
+ * версия схемы, полный сброс.
  * Хранилище читается один раз при создании store, пишется после каждого нового события.
  */
 export const useProgressStore = defineStore('space-progress', () => {
@@ -21,6 +27,9 @@ export const useProgressStore = defineStore('space-progress', () => {
   const state = ref<ProgressState>(loadProgress(storage));
 
   const events = computed(() => state.value.events);
+
+  /** Сохранённый выбор окраски; `undefined` — не выбиралась. */
+  const shipPaint = computed(() => state.value.shipPaint);
 
   function checkRecorded(type: ProgressEventType, id: string): boolean {
     return checkEventRecorded(state.value, type, id);
@@ -41,11 +50,28 @@ export const useProgressStore = defineStore('space-progress', () => {
     return true;
   }
 
+  function selectShipPaint(paint: string): void {
+    const next = setShipPaint(state.value, paint);
+    if (next === state.value) {
+      return;
+    }
+    state.value = next;
+    saveProgress(storage, next);
+  }
+
   /** Полный сброс игровых данных: память и хранилище. */
   function resetProgress(): void {
     state.value = createEmptyProgress();
     clearProgress(storage);
   }
 
-  return { events, checkRecorded, countEvents, recordEvent, resetProgress };
+  return {
+    events,
+    shipPaint,
+    checkRecorded,
+    countEvents,
+    recordEvent,
+    selectShipPaint,
+    resetProgress,
+  };
 });

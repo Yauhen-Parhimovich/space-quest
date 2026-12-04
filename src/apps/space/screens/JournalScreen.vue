@@ -22,10 +22,31 @@
         <app-card v-for="item in achievements" :key="item.id" tag="li">
           <h3 class="dq-heading-sm">{{ item.title }}</h3>
           <p class="journal-screen__description dq-body-sm">{{ item.description }}</p>
+          <p v-if="item.reward" class="journal-screen__reward dq-body-sm">{{ item.reward }}</p>
           <p class="dq-eyebrow">{{ item.state }}</p>
         </app-card>
       </ul>
     </section>
+    <fieldset class="journal-screen__paints">
+      <legend class="journal-screen__legend dq-heading-md">{{ labels.paints.title }}</legend>
+      <p class="journal-screen__description dq-body-sm">{{ labels.paints.lead }}</p>
+      <div class="journal-screen__paint-list">
+        <label v-for="paint in paints" :key="paint.id" :class="paint.classes">
+          <input
+            class="dq-visually-hidden"
+            type="radio"
+            name="ship-paint"
+            :value="paint.id"
+            :checked="paint.selected"
+            :disabled="paint.locked"
+            @change="handlePaintChange(paint.id)"
+          />
+          <span class="journal-screen__swatch" :style="paint.style" aria-hidden="true" />
+          <span class="dq-body-sm">{{ paint.name }}</span>
+          <span class="dq-eyebrow">{{ paint.state }}</span>
+        </label>
+      </div>
+    </fieldset>
     <div class="journal-screen__reset">
       <app-button :variant="ButtonVariant.QUIET" @click="handleReset">
         {{ labels.reset }}
@@ -43,18 +64,22 @@ import { AppButton, AppCard, ButtonVariant } from '@shared/ui';
 
 import { ScreenActions, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
+import { useShipCosmetics } from '../cosmetics';
 import { buildJournalSummary } from '../journal';
 import { useProgressStore } from '../progress';
+import type { PaintOption, ShipPaint } from '../cosmetics';
 import type { JournalAchievement, MetricCount } from '../journal';
 
 /**
  * Журнал исследователя: ранг, процент исследования и достижения по локальному прогрессу.
- * Скрытые достижения до открытия показываются без названия. Сброс чистит только игровые данные
+ * Скрытые достижения до открытия показываются без названия. Окраска корабля выбирается только из
+ * открытых; закрытые подсказывают достижение (скрытое — без названия). Сброс чистит только игровые данные
  * этого браузера.
  */
 const { texts } = useSpaceContext();
 const progress = useProgressStore();
 const journalStats = useJournalStats();
+const { paints: paintOptions, selectPaint } = useShipCosmetics();
 
 const wasReset = ref(false);
 
@@ -94,14 +119,60 @@ function toAchievementCard(item: JournalAchievement): {
   id: string;
   title: string;
   description: string;
+  reward: string;
   state: string;
 } {
   const journal = texts.journal;
   if (item.hidden && !item.done) {
-    return { id: item.id, ...journal.hiddenAchievement, state: journal.locked };
+    return { id: item.id, ...journal.hiddenAchievement, reward: '', state: journal.locked };
   }
   const { title, description } = journal.achievements[item.id];
-  return { id: item.id, title, description, state: item.done ? journal.opened : journal.locked };
+  const reward = journal.rewards[item.id];
+  return {
+    id: item.id,
+    title,
+    description,
+    reward: reward === undefined ? '' : `${journal.rewardLabel}: ${reward}`,
+    state: item.done ? journal.opened : journal.locked,
+  };
+}
+
+const paints = computed(() => paintOptions.value.map(toPaintChoice));
+
+function getPaintState(option: PaintOption): string {
+  const { paints: names, achievements: titles } = texts.journal;
+  if (option.unlocked) {
+    return option.selected ? names.selected : names.available;
+  }
+  const rule = summary.value.achievements.find((item) => item.id === option.unlockedBy);
+  if (rule === undefined || rule.hidden) {
+    return names.lockedHidden;
+  }
+  return `${names.lockedBy} «${titles[rule.id].title}»`;
+}
+
+function toPaintChoice(option: PaintOption): {
+  id: ShipPaint;
+  name: string;
+  state: string;
+  selected: boolean;
+  locked: boolean;
+  style: Record<string, string>;
+  classes: Array<string | Record<string, boolean>>;
+} {
+  return {
+    id: option.paint,
+    name: texts.journal.paints.names[option.paint],
+    state: getPaintState(option),
+    selected: option.selected,
+    locked: !option.unlocked,
+    style: { '--paint-color': option.color },
+    classes: ['journal-screen__paint', { 'journal-screen__paint--locked': !option.unlocked }],
+  };
+}
+
+function handlePaintChange(paint: ShipPaint): void {
+  selectPaint(paint);
 }
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));

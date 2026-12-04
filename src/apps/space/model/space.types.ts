@@ -5,6 +5,7 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
+import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
@@ -119,6 +120,21 @@ export type SpaceTexts = {
     achievements: Record<AchievementId, { title: string; description: string }>;
     /** Скрытое достижение до открытия. */
     hiddenAchievement: { title: string; description: string };
+    /** Подпись и текст косметической награды (GDD §5); у достижений без награды её нет. */
+    rewardLabel: string;
+    rewards: Partial<Record<AchievementId, string>>;
+    /** Выбор окраски корабля из открытых. */
+    paints: {
+      title: string;
+      lead: string;
+      names: Record<ShipPaint, string>;
+      selected: string;
+      available: string;
+      /** Перед названием достижения: «Откроется за «Полная карта»». */
+      lockedBy: string;
+      /** Окраска за скрытое достижение — без его названия. */
+      lockedHidden: string;
+    };
     reset: string;
     resetDone: string;
   };

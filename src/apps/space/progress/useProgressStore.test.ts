@@ -28,9 +28,21 @@ describe('useProgressStore', () => {
 
     expect(progress.countEvents(ProgressEventType.SECTOR_VISIT)).toBe(1);
     expect(getStored()).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       events: [{ type: 'sector_visit', id: 'forge' }],
     });
+  });
+
+  it('persists the selected ship paint and clears it on reset', () => {
+    const progress = useProgressStore();
+
+    progress.selectShipPaint('ivory');
+    setActivePinia(createPinia());
+    const restored = useProgressStore();
+    expect(restored.shipPaint).toBe('ivory');
+
+    restored.resetProgress();
+    expect(restored.shipPaint).toBeUndefined();
   });
 
   it('restores progress saved in a previous session', () => {

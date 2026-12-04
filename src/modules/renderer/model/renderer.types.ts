@@ -35,6 +35,17 @@ export type SceneBody = {
 };
 
 /**
+ * Декоративные огни станции (CSS-цвета `#rrggbb`): по цвету на каждый освещённый отсек и маяк.
+ * Что зажигать, решает приложение; renderer только рисует.
+ */
+export type SceneStationLights = {
+  /** Освещённые отсеки по порядку; пустой список — все отсеки тёмные. */
+  bays: readonly string[];
+  /** Маяк над станцией; без него маяка нет. */
+  beacon?: string;
+};
+
+/**
  * Типизированное описание сцены: что показать, без деталей отрисовки. Одно и то же описание
  * получают 3D-, lite- и 2D-реализации.
  */
@@ -46,6 +57,8 @@ export type SceneDescriptor = {
   focusId?: string;
   /** Вид центрального тела `sector`/`station`; без него — нейтральные цвета реализации. */
   body?: SceneBody;
+  /** Огни станции (только `station`); без них станция тёмная. */
+  lights?: SceneStationLights;
   nodes: readonly SceneNode[];
 };
 
@@ -56,6 +69,10 @@ export type SceneDescriptor = {
 export type SceneShip = {
   position: ScenePoint;
   heading: number;
+  /** Окраска корпуса (CSS-цвет `#rrggbb`); без неё — базовый цвет реализации. */
+  hull?: string;
+  /** След двигателя за кораблём. */
+  trail?: boolean;
 };
 
 /** Запрос камеры: на какой объект навести; без `targetId` — общий план сцены. */

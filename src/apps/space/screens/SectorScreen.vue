@@ -42,6 +42,7 @@ import type { CameraRequest } from '@modules/renderer';
 
 import { EchoSignal, ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
+import { useShipCosmetics } from '../cosmetics';
 import { findSector } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
@@ -64,6 +65,7 @@ const { id } = defineProps<SectorScreenProps>();
 const { content, texts } = useSpaceContext();
 const router = useRouter();
 const progress = useProgressStore();
+const { stationLights } = useShipCosmetics();
 
 const settings = getRenderSettings();
 const targetId = shallowRef<string | undefined>();
@@ -89,7 +91,7 @@ function buildView({ id: sectorId, name, topic, summary }: Sector) {
   return {
     header: { eyebrow: `${texts.sector.eyebrow} / ${topic}`, title: name, lead: summary },
     host: {
-      scene: buildSectorScene(sectorId, objects),
+      scene: buildSectorScene(sectorId, objects, stationLights.value),
       label: `${texts.sector.sceneLabel} ${name}`,
       camera: buildCameraRequest(targetId.value),
       ...settings,

@@ -152,7 +152,7 @@
   width: var(--dq-space-4);
   height: var(--dq-space-6);
   pointer-events: none;
-  background: var(--dq-color-text-base);
+  background: var(--flat-hull, var(--dq-color-text-base));
   filter: drop-shadow(0 0 4px var(--dq-color-accent-strong));
   clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%);
   transform: translate(-50%, -50%) rotate(var(--flat-heading));
@@ -189,5 +189,57 @@
 
   .flat-render-host__label {
     font-size: var(--dq-font-size-xs);
+  }
+}
+
+/* След двигателя: полоса от центра корабля назад по курсу, гаснет к концу. */
+.flat-render-host__trail {
+  position: absolute;
+  top: var(--flat-y);
+  left: var(--flat-x);
+  width: 2px;
+  height: var(--dq-space-8);
+  pointer-events: none;
+  background: linear-gradient(var(--dq-color-accent-base), transparent);
+  border-radius: var(--dq-radius-circle);
+  opacity: 0.8;
+  transform: translateX(-50%) rotate(var(--flat-heading));
+  transform-origin: 50% 0;
+}
+
+/* Огни станции: отсеки — у боковых углов тела-ромба, маяк — в центре. */
+.flat-render-host__bay,
+.flat-render-host__beacon {
+  position: absolute;
+  top: 50%;
+  width: var(--dq-space-3);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: var(--flat-light);
+  border-radius: var(--dq-radius-circle);
+  box-shadow: 0 0 12px 2px var(--flat-light);
+  transform: translate(-50%, -50%);
+}
+
+.flat-render-host__bay--left {
+  left: 34.5%;
+}
+
+.flat-render-host__bay--right {
+  left: 65.5%;
+}
+
+.flat-render-host__beacon {
+  left: 50%;
+  animation: flat-render-host-beacon 2.4s ease-in-out infinite;
+}
+
+.flat-render-host--reduced-motion .flat-render-host__beacon {
+  animation: none;
+}
+
+@keyframes flat-render-host-beacon {
+  50% {
+    opacity: 0.45;
   }
 }

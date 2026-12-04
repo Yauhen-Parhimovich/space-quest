@@ -29,6 +29,11 @@ export const VIEW_TILT: Readonly<Record<SceneView, number>> = {
 /** Корабль свободного полёта — конус остриём по курсу: радиус основания и длина. */
 export const SHIP_SIZE = { radius: 0.22, length: 0.65 } as const;
 
+/** След двигателя: сколько последних точек пути держать, шаг между ними (мир) и яркость. */
+export const TRAIL_POINTS = 32;
+export const TRAIL_STEP = 0.12;
+export const TRAIL_OPACITY = 0.7;
+
 /** Смещение камеры от выбранного объекта при наведении. */
 export const FOCUS_OFFSET = { x: 0, y: -1.5, z: 4 } as const;
 
@@ -111,6 +116,17 @@ export const STATION_HUB_RATIO = 0.3;
 export const STATION_SPOKES = 4;
 export const STATION_SPOKE_RADIUS = 0.04;
 export const STATION_TILT = { x: 0.9, z: -0.44 } as const;
+
+/**
+ * Огни станции: радиус огня отсека (больше трубы кольца, иначе он внутри неё) и угол первого
+ * отсека (радианы, между спицами; следующие — равномерно по кольцу); маяк — мачта наружу от
+ * верхней точки кольца, радиус огня; ореол огней — во сколько раз он больше огня.
+ */
+export const BAY_LIGHT_RADIUS = 0.2;
+export const BAY_LIGHT_START_ANGLE = Math.PI / 4;
+export const BEACON_MAST_HEIGHT = 0.7;
+export const BEACON_RADIUS = 0.14;
+export const LIGHT_HALO_SCALE = 2.2;
 
 /** Орбита объектов сектора: точек на окружности и яркость линии. */
 export const ORBIT_SEGMENTS = 96;

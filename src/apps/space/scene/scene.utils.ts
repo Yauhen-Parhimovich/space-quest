@@ -14,6 +14,7 @@ import type {
   RenderMode,
   SceneDescriptor,
   ScenePoint,
+  SceneStationLights,
 } from '@modules/renderer';
 
 import {
@@ -97,14 +98,17 @@ export function getSectorObjects(
 
 /**
  * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
- * станция.
+ * станция, с огнями наград (`lights`); у других секторов огней нет.
  */
 export function buildSectorScene(
   sectorId: SectorId,
   objects: readonly SectorObject[],
+  lights?: SceneStationLights,
 ): SceneDescriptor {
+  const isStation = sectorId === STATION_SECTOR_ID;
   return {
-    kind: sectorId === STATION_SECTOR_ID ? SceneKind.STATION : SceneKind.SECTOR,
+    kind: isStation ? SceneKind.STATION : SceneKind.SECTOR,
+    ...(isStation && lights !== undefined ? { lights } : {}),
     focusId: sectorId,
     body: SECTOR_BODIES[sectorId],
     nodes: objects.map((item, index) => ({

@@ -71,6 +71,7 @@ import { AdaptiveRenderHost } from '@modules/renderer-three';
 
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
+import { useShipCosmetics } from '../cosmetics';
 import {
   FLIGHT_EVENT_ID,
   FlightDirection,
@@ -99,6 +100,7 @@ import type { FlightSystem, ScanTarget } from '../flight';
 const { content, texts } = useSpaceContext();
 const router = useRouter();
 const progress = useProgressStore();
+const { shipLook } = useShipCosmetics();
 
 const settings = getRenderSettings();
 const scene = buildFlightScene(content.sectors);
@@ -152,7 +154,7 @@ const host = computed(() => ({
   scene,
   label: texts.ship.sceneLabel,
   camera: buildCameraRequest(),
-  ship: sceneShip.value,
+  ship: { ...sceneShip.value, ...shipLook.value },
   ...settings,
 }));
 
