@@ -59,6 +59,9 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
     .click();
   await expect(page.getByText('Корабль у системы RELAY')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Скан' }).click();
+  await expect(page.getByText('Система RELAY · Communication Array')).toBeVisible();
+
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/space\/\?system=relay$/);
   await expect(page.getByRole('link', { name: 'RELAY' })).toBeFocused();

@@ -152,6 +152,18 @@ export type SpaceTexts = {
     /** Начало строки статуса, к нему добавляется название системы. */
     courseActive: string;
     arrived: string;
+    /** Сканер: кнопка, её подпись на перезарядке и сводки находок (GDD §7). */
+    scan: {
+      button: string;
+      charging: string;
+      title: string;
+      /** Начало заголовка сводки системы, к нему добавляются название и тема сектора. */
+      system: string;
+      deepSpaceTitle: string;
+      deepSpaceText: string;
+      emptyTitle: string;
+      emptyText: string;
+    };
   };
   backToGalaxy: string;
   notFound: ScreenTexts & { toProfessional: string };

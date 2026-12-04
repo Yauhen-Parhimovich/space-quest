@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAP_BOUNDS, SHIP_MAX_SPEED, SHIP_START, SHIP_STEP } from './flight.constants.ts';
-import { FlightDirection } from './flight.enums.ts';
+import {
+  DEEP_SPACE_SCAN_ID,
+  MAP_BOUNDS,
+  SHIP_MAX_SPEED,
+  SHIP_START,
+  SHIP_STEP,
+} from './flight.constants.ts';
+import { FlightDirection, ScanTargetKind } from './flight.enums.ts';
 import {
   checkShipAtRest,
   getDirectionByKey,
   getHeading,
   getNearestSystem,
+  getScanEventId,
+  getScanTarget,
   getThrust,
   jumpToSystem,
   moveShipByStep,
@@ -117,5 +125,34 @@ describe('getNearestSystem', () => {
     ];
     expect(getNearestSystem({ x: 0.5, y: 0.5 }, systems)).toBe('near');
     expect(getNearestSystem({ x: 0.5, y: 0.5 }, [])).toBeUndefined();
+  });
+});
+
+describe('scanner', () => {
+  const systems = [
+    { id: 'forge', position: { x: 0.27, y: 0.34 } },
+    { id: 'echo', position: { x: 0.98, y: 0.98 } },
+  ];
+
+  it('finds a system within the scan radius', () => {
+    expect(getScanTarget({ x: 0.3, y: 0.36 }, systems)).toEqual({
+      kind: ScanTargetKind.SYSTEM,
+      id: 'forge',
+    });
+  });
+
+  it('reads deep space at the map edge and next to ECHO', () => {
+    expect(getScanTarget({ x: 0.5, y: 0.02 }, systems).kind).toBe(ScanTargetKind.DEEP_SPACE);
+    expect(getScanTarget({ x: 0.93, y: 0.93 }, systems).kind).toBe(ScanTargetKind.DEEP_SPACE);
+  });
+
+  it('finds nothing in open space', () => {
+    expect(getScanTarget({ x: 0.5, y: 0.55 }, systems).kind).toBe(ScanTargetKind.NONE);
+  });
+
+  it('maps findings to scan event ids', () => {
+    expect(getScanEventId({ kind: ScanTargetKind.SYSTEM, id: 'forge' })).toBe('forge');
+    expect(getScanEventId({ kind: ScanTargetKind.DEEP_SPACE })).toBe(DEEP_SPACE_SCAN_ID);
+    expect(getScanEventId({ kind: ScanTargetKind.NONE })).toBeUndefined();
   });
 });

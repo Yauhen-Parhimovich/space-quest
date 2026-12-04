@@ -10,3 +10,11 @@ export const FlightDirection = {
   RIGHT: 'right',
 } as const;
 export type FlightDirection = ValueOf<typeof FlightDirection>;
+
+/** Что нашёл сканер: систему рядом, глубокий космос у края карты (зона ECHO) или ничего. */
+export const ScanTargetKind = {
+  SYSTEM: 'system',
+  DEEP_SPACE: 'deep-space',
+  NONE: 'none',
+} as const;
+export type ScanTargetKind = ValueOf<typeof ScanTargetKind>;

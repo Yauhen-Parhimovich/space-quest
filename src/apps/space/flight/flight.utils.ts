@@ -1,9 +1,13 @@
 import {
   AUTOPILOT_SPEED,
   BOUNDARY_PULL,
+  DEEP_SPACE_EDGE,
+  DEEP_SPACE_SCAN_ID,
+  DEEP_SPACE_SYSTEM_ID,
   DIRECTION_KEYS,
   DIRECTION_VECTORS,
   MAP_BOUNDS,
+  SCAN_RADIUS,
   SHIP_ACCELERATION,
   SHIP_DAMPING,
   SHIP_MAX_SPEED,
@@ -11,8 +15,15 @@ import {
   SHIP_REST_SPEED,
   SHIP_STEP,
 } from './flight.constants.ts';
+import { ScanTargetKind } from './flight.enums.ts';
 import type { FlightDirection } from './flight.enums.ts';
-import type { AutopilotStep, FlightSystem, FlightVector, ShipState } from './flight.types.ts';
+import type {
+  AutopilotStep,
+  FlightSystem,
+  FlightVector,
+  ScanTarget,
+  ShipState,
+} from './flight.types.ts';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -165,4 +176,40 @@ export function getNearestSystem(
     }
   }
   return nearest;
+}
+
+/** Корабль у края карты — в зоне глубокого космоса (GDD §6–7). */
+function checkDeepSpace(position: FlightVector): boolean {
+  const edge = Math.min(position.x, position.y, 1 - position.x, 1 - position.y);
+  return edge <= DEEP_SPACE_EDGE;
+}
+
+/**
+ * Цель скана: ближайшая система в радиусе захвата, иначе глубокий космос у края карты, иначе
+ * пусто. Система ECHO сама лежит на краю и сканируется как глубокий космос.
+ */
+export function getScanTarget(
+  position: FlightVector,
+  systems: readonly FlightSystem[],
+): ScanTarget {
+  const nearest = getNearestSystem(position, systems);
+  const system = systems.find((item) => item.id === nearest);
+  const inRange =
+    system !== undefined &&
+    Math.hypot(system.position.x - position.x, system.position.y - position.y) <= SCAN_RADIUS;
+  if (inRange && system.id !== DEEP_SPACE_SYSTEM_ID) {
+    return { kind: ScanTargetKind.SYSTEM, id: system.id };
+  }
+  if (inRange || checkDeepSpace(position)) {
+    return { kind: ScanTargetKind.DEEP_SPACE };
+  }
+  return { kind: ScanTargetKind.NONE };
+}
+
+/** id события `scan` для находки; пустой скан события не пишет. */
+export function getScanEventId(target: ScanTarget): string | undefined {
+  if (target.kind === ScanTargetKind.SYSTEM) {
+    return target.id;
+  }
+  return target.kind === ScanTargetKind.DEEP_SPACE ? DEEP_SPACE_SCAN_ID : undefined;
 }

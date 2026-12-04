@@ -1,3 +1,5 @@
+import { SectorId } from '@modules/content';
+
 import { FlightDirection } from './flight.enums.ts';
 import type { FlightVector, ShipState } from './flight.types.ts';
 
@@ -40,6 +42,17 @@ export const SHIP_DEPTH = 0.4;
 
 /** Событие «Первый вылет» пишется с этим id (GDD §3). */
 export const FLIGHT_EVENT_ID = 'ship';
+
+/** Сканер (GDD §7): радиус захвата системы, ширина зоны глубокого космоса у края, перезарядка. */
+export const SCAN_RADIUS = 0.08;
+export const DEEP_SPACE_EDGE = 0.06;
+export const SCAN_COOLDOWN_MS = 1000;
+
+/** Система ECHO — сигнал на краю карты: скан рядом с ней — тот же глубокий космос. */
+export const DEEP_SPACE_SYSTEM_ID: string = SectorId.ECHO;
+
+/** Событие `scan` глубокого космоса пишется с этим id (GDD §3). */
+export const DEEP_SPACE_SCAN_ID = 'deep-space';
 
 /** Единичные векторы направлений тяги. */
 export const DIRECTION_VECTORS: Readonly<Record<FlightDirection, FlightVector>> = {

@@ -1,4 +1,5 @@
 export { FLIGHT_EVENT_ID } from './flight.constants.ts';
-export { FlightDirection } from './flight.enums.ts';
+export { FlightDirection, ScanTargetKind } from './flight.enums.ts';
 export { useShipFlight } from './useShipFlight.ts';
-export type { FlightSystem } from './flight.types.ts';
+export { useShipScan } from './useShipScan.ts';
+export type { FlightSystem, ScanTarget } from './flight.types.ts';

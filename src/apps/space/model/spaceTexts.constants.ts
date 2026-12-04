@@ -300,7 +300,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     },
     ship: {
       sceneLabel: 'Карта полёта',
-      hint: 'Стрелки или WASD — тяга, Esc — на карту. Провалов нет: граница карты вернёт корабль.',
+      hint: 'Стрелки или WASD — тяга, пробел — скан, Esc — на карту. Провалов нет: граница карты вернёт корабль.',
       padLabel: 'Управление кораблём',
       pad: { up: 'Вверх', down: 'Вниз', left: 'Влево', right: 'Вправо' },
       toMap: 'На карту',
@@ -308,6 +308,16 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       courseLead: 'Выберите систему — корабль долетит сам.',
       courseActive: 'Курс на',
       arrived: 'Корабль у системы',
+      scan: {
+        button: 'Скан',
+        charging: 'Перезарядка',
+        title: 'Данные сканера',
+        system: 'Система',
+        deepSpaceTitle: 'Глубокий космос',
+        deepSpaceText: 'Слабый повторяющийся сигнал с края карты. Источник пока не расшифрован.',
+        emptyTitle: 'В радиусе пусто',
+        emptyText: 'Подлетите ближе к системе или к краю карты и повторите скан.',
+      },
     },
     backToGalaxy: 'К карте галактики',
     notFound: {
@@ -605,7 +615,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     },
     ship: {
       sceneLabel: 'Flight map',
-      hint: 'Arrows or WASD to thrust, Esc for the map. Nothing can go wrong: the map edge brings the ship back.',
+      hint: 'Arrows or WASD to thrust, Space to scan, Esc for the map. Nothing can go wrong: the map edge brings the ship back.',
       padLabel: 'Ship controls',
       pad: { up: 'Up', down: 'Down', left: 'Left', right: 'Right' },
       toMap: 'To the map',
@@ -613,6 +623,16 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       courseLead: 'Pick a system and the ship flies there on its own.',
       courseActive: 'Heading to',
       arrived: 'Ship at the system',
+      scan: {
+        button: 'Scan',
+        charging: 'Recharging',
+        title: 'Scanner data',
+        system: 'System',
+        deepSpaceTitle: 'Deep space',
+        deepSpaceText: 'A faint repeating signal from the map edge. Its source is not decoded yet.',
+        emptyTitle: 'Nothing in range',
+        emptyText: 'Fly closer to a system or to the map edge and scan again.',
+      },
     },
     backToGalaxy: 'Back to the galaxy map',
     notFound: {

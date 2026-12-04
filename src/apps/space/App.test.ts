@@ -283,4 +283,43 @@ describe('App', () => {
     expect(document.activeElement?.textContent).toBe('FORGE');
     wrapper.unmount();
   });
+
+  it('scans a system and deep space in free flight, one scan per recharge', async () => {
+    const wrapper = await mountAt('/ship', true);
+    // Перезарядка сканера — таймер, автопилот — кадры; setImmediate для flushPromises настоящий.
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    });
+    const progress = useProgressStore();
+    const scanButton = wrapper.get('.ship-screen__scan-button');
+
+    await scanButton.trigger('click');
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
+    expect(scanButton.text()).toBe('Перезарядка');
+    await scanButton.trigger('click');
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
+
+    async function courseTo(name: string): Promise<void> {
+      await wrapper
+        .findAll('.ship-screen__systems button')
+        .find((button) => button.text() === name)
+        ?.trigger('click');
+      // Автопилот долетает до любой системы карты меньше чем за 4 с.
+      vi.advanceTimersByTime(4000);
+      await flushPromises();
+    }
+    await courseTo('FORGE');
+    expect(scanButton.text()).toBe('Скан');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    await flushPromises();
+    expect(progress.checkRecorded(ProgressEventType.SCAN, 'forge')).toBe(true);
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('Система FORGE');
+
+    await courseTo('ECHO');
+    await scanButton.trigger('click');
+    expect(progress.checkRecorded(ProgressEventType.SCAN, 'deep-space')).toBe(true);
+    expect(wrapper.get('.ship-screen__readout').text()).toContain('Глубокий космос');
+    wrapper.unmount();
+    vi.useRealTimers();
+  });
 });

@@ -1,5 +1,6 @@
 .ship-screen,
-.ship-screen__course {
+.ship-screen__course,
+.ship-screen__readout {
   display: grid;
   gap: var(--dq-space-4);
 }
@@ -55,6 +56,14 @@
 
 .ship-screen__pad-button--right {
   grid-area: right;
+}
+
+.ship-screen__readout {
+  gap: var(--dq-space-2);
+}
+
+.ship-screen__readout-title {
+  color: var(--dq-color-accent-base);
 }
 
 .ship-screen__hint {

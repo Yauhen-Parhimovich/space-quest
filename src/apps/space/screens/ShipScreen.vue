@@ -22,6 +22,14 @@
             <span aria-hidden="true">{{ button.glyph }}</span>
           </app-button>
         </div>
+        <app-button
+          class="ship-screen__scan-button"
+          :size="ButtonSize.SM"
+          :variant="ButtonVariant.SECONDARY"
+          @click="handleScan"
+        >
+          {{ scanButton }}
+        </app-button>
         <app-button class="ship-screen__exit" :size="ButtonSize.SM" @click="handleExit">
           <span aria-hidden="true">←</span> {{ labels.toMap }}
         </app-button>
@@ -29,6 +37,13 @@
       </div>
     </adaptive-render-host>
     <p class="ship-screen__hint dq-body-sm">{{ labels.hint }}</p>
+    <section class="ship-screen__readout" aria-labelledby="ship-scan-title" aria-live="polite">
+      <h2 id="ship-scan-title" class="dq-heading-md">{{ labels.scanTitle }}</h2>
+      <template v-if="readout">
+        <p class="ship-screen__readout-title dq-mono">{{ readout.title }}</p>
+        <p class="dq-body-sm">{{ readout.text }}</p>
+      </template>
+    </section>
     <section class="ship-screen__course" aria-labelledby="ship-course-title">
       <h2 id="ship-course-title" class="dq-heading-md">{{ labels.courseTitle }}</h2>
       <p class="dq-body-sm">{{ labels.courseLead }}</p>
@@ -56,7 +71,13 @@ import { AdaptiveRenderHost } from '@modules/renderer-three';
 
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
-import { FLIGHT_EVENT_ID, FlightDirection, useShipFlight } from '../flight';
+import {
+  FLIGHT_EVENT_ID,
+  FlightDirection,
+  ScanTargetKind,
+  useShipFlight,
+  useShipScan,
+} from '../flight';
 import { RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
@@ -66,11 +87,12 @@ import {
   getRenderSettings,
   recordRenderFailure,
 } from '../scene';
-import type { FlightSystem } from '../flight';
+import type { FlightSystem, ScanTarget } from '../flight';
 
 /**
  * Свободный полёт (GDD §7): корабль над картой галактики, вид сверху. Управление — стрелки/WASD,
- * экранный крестик и список «Проложить курс» (выбор системы на сцене делает то же). Escape или
+ * экранный крестик и список «Проложить курс» (выбор системы на сцене делает то же). Пробел или
+ * «Скан» сканируют окрестность и пишут событие `scan` со сводкой системы. Escape или
  * «На карту» засчитывают вылет и возвращают на карту к ближайшей системе. Ничего
  * профессионального здесь нет — режим необязательный.
  */
@@ -85,12 +107,19 @@ const flightSystems: FlightSystem[] = scene.nodes.map((node) => ({
   position: { x: node.position.x, y: node.position.y },
 }));
 
-const { sceneShip, courseId, arrivedId, nearestId, press, release, nudge, setCourse } =
+const { ship, sceneShip, courseId, arrivedId, nearestId, press, release, nudge, setCourse } =
   useShipFlight({
     systems: getFlightSystems,
     reducedMotion: settings.reducedMotion,
     onExit: handleExit,
+    onScan: handleScan,
   });
+
+const { reading, charging, scan } = useShipScan({
+  position: getShipPosition,
+  systems: getFlightSystems,
+  onFound: handleScanFound,
+});
 
 const padGlyphs: Record<FlightDirection, string> = {
   [FlightDirection.UP]: '▲',
@@ -107,7 +136,17 @@ const labels = computed(() => ({
   hint: texts.ship.hint,
   courseTitle: texts.ship.courseTitle,
   courseLead: texts.ship.courseLead,
+  scanTitle: texts.ship.scan.title,
 }));
+
+const scanButton = computed(() =>
+  charging.value ? texts.ship.scan.charging : texts.ship.scan.button,
+);
+
+/** Сводка последнего скана: у системы — название, тема и описание сектора из контента. */
+const readout = computed(() =>
+  reading.value === undefined ? undefined : getReadout(reading.value),
+);
 
 const host = computed(() => ({
   scene,
@@ -148,12 +187,42 @@ function getFlightSystems(): readonly FlightSystem[] {
   return flightSystems;
 }
 
+function getShipPosition(): FlightSystem['position'] {
+  return ship.value.position;
+}
+
+function getReadout(target: ScanTarget): { title: string; text: string } {
+  const { scan: scanTexts } = texts.ship;
+  if (target.kind === ScanTargetKind.DEEP_SPACE) {
+    return { title: scanTexts.deepSpaceTitle, text: scanTexts.deepSpaceText };
+  }
+  const sector =
+    target.kind === ScanTargetKind.SYSTEM
+      ? content.sectors.find((item) => item.id === target.id)
+      : undefined;
+  if (sector === undefined) {
+    return { title: scanTexts.emptyTitle, text: scanTexts.emptyText };
+  }
+  return {
+    title: `${scanTexts.system} ${sector.name} · ${sector.topic}`,
+    text: sector.summary,
+  };
+}
+
 function getSectorName(id: string | undefined): string | undefined {
   return content.sectors.find((sector) => sector.id === id)?.name;
 }
 
 function handleCourse(id: string): void {
   setCourse(id);
+}
+
+function handleScan(): void {
+  scan();
+}
+
+function handleScanFound(eventId: string): void {
+  progress.recordEvent(ProgressEventType.SCAN, eventId);
 }
 
 function handlePadPress(direction: FlightDirection): void {

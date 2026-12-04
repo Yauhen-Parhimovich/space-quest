@@ -2,7 +2,7 @@ import type { ComputedRef, ShallowRef } from 'vue';
 
 import type { SceneShip } from '@modules/renderer';
 
-import type { FlightDirection } from './flight.enums.ts';
+import type { FlightDirection, ScanTargetKind } from './flight.enums.ts';
 
 /** Вектор в нормализованных координатах карты: x вправо, y вниз, как у сцены. */
 export type FlightVector = { x: number; y: number };
@@ -26,6 +26,30 @@ export type ShipFlightOptions = {
   reducedMotion: boolean;
   /** Escape: вернуться на карту. */
   onExit: () => void;
+  /** Пробел: сканировать. */
+  onScan: () => void;
+};
+
+/** Результат скана: система с id, глубокий космос или пусто. */
+export type ScanTarget =
+  | { kind: typeof ScanTargetKind.SYSTEM; id: string }
+  | { kind: typeof ScanTargetKind.DEEP_SPACE }
+  | { kind: typeof ScanTargetKind.NONE };
+
+/** Параметры `useShipScan`: где корабль, какие системы на карте и что делать с находкой. */
+export type ShipScanOptions = {
+  position: () => FlightVector;
+  systems: () => readonly FlightSystem[];
+  /** Находка с id события `scan`; пустой скан сюда не попадает. */
+  onFound: (eventId: string, target: ScanTarget) => void;
+};
+
+export type ShipScan = {
+  /** Последний скан; до первого — `undefined`. */
+  reading: ShallowRef<ScanTarget | undefined>;
+  /** Сканер перезаряжается: нажатия игнорируются. */
+  charging: ShallowRef<boolean>;
+  scan: () => void;
 };
 
 export type ShipFlight = {

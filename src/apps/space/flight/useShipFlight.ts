@@ -24,14 +24,19 @@ function checkEditable(target: EventTarget | null): boolean {
   );
 }
 
+/** Пробел на кнопке или ссылке нажимает их — сканер его не перехватывает. */
+function checkActivatable(target: EventTarget | null): boolean {
+  return target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement;
+}
+
 /**
  * Свободный полёт (GDD §7): тяга стрелками/WASD и крестиком с инерцией, автопилот «Проложить
  * курс». Кадры считаются только пока корабль движется. При reduced motion анимации нет: каждое
  * нажатие — шаг, курс — мгновенный перелёт. Клавиши, которые уже обработала сцена (стрелки по
- * её объектам), кораблём не перехватываются; Escape — выход на карту.
+ * её объектам), кораблём не перехватываются; Escape — выход на карту, пробел — скан.
  */
 export function useShipFlight(options: ShipFlightOptions): ShipFlight {
-  const { systems, reducedMotion, onExit } = options;
+  const { systems, reducedMotion, onExit, onScan } = options;
 
   const ship = shallowRef<ShipState>(SHIP_START);
   const courseId = shallowRef<string | undefined>();
@@ -140,6 +145,13 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     }
     if (event.key === 'Escape') {
       onExit();
+      return;
+    }
+    if (event.code === 'Space' && !checkActivatable(event.target)) {
+      event.preventDefault();
+      if (!event.repeat) {
+        onScan();
+      }
       return;
     }
     const direction = getDirectionByKey(event.code);
