@@ -75,6 +75,18 @@ Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `
 - Global styles (reset, base, typography scale `.dq-*`, focus ring) live in `src/shared/ui/styles`;
   apps and Storybook load them once via `@shared/ui/styles/global.css`.
 
+### CI
+
+To save Actions minutes, CI runs by target:
+
+- pull request into `develop` — one light `Checks` job: branch name, commit messages, format, lint,
+  generated files, typecheck, knip, unit tests;
+- pull request into `master` (`release/*`, `hotfix/*`) — everything above plus build, bundle size,
+  e2e, Lighthouse and both visual suites;
+- manual run on any branch — the full set: `gh workflow run ci.yml --ref <branch>`; use it (or the
+  Docker scripts below) when a change touches UI or screens;
+- pushes do not run CI: the code was checked in its pull request, Vercel deploys on its own.
+
 ### Visual tests
 
 Every Storybook story is screenshot on desktop and mobile viewports (`e2e/storybook`). Baselines are

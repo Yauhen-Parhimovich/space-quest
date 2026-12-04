@@ -1,13 +1,16 @@
 name: CI
 
-# Изменения только в markdown не запускают CI — экономия минут Actions.
+# Экономия минут Actions (репозиторий приватный):
+# - PR в develop — одна лёгкая джоба «Checks» (git-правила, линт, типы, контент, unit);
+# - PR в master (release/hotfix) — полный набор: сборка, e2e, Lighthouse, визуальные снимки;
+# - ручной запуск (`gh workflow run ci.yml --ref <ветка>`) — полный набор для любой ветки;
+# - push не запускает CI: всё уже проверено в PR, деплой делает Vercel.
+# Изменения только в markdown CI не запускают.
 on:
   pull_request:
     branches: [develop, master]
     paths-ignore: ['**/*.md']
-  push:
-    branches: [develop, master]
-    paths-ignore: ['**/*.md']
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -17,11 +20,10 @@ permissions:
   contents: read
 
 jobs:
-  workflow:
-    name: Git workflow
-    if: github.event_name == 'pull_request'
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +37,7 @@ jobs:
       - run: npm ci
 
       - name: Validate branch name
+        if: github.event_name == 'pull_request'
         run: node scripts/check-branch.ts
         env:
           BRANCH_NAME: ${{ github.head_ref }}
@@ -51,6 +54,7 @@ jobs:
 
       # Коммиты из develop уже прошли линт в своих PR, поэтому release/* проверяет только свои.
       - name: Lint commit messages
+        if: github.event_name == 'pull_request'
         run: |
           from="$BASE_SHA"
           case "$HEAD_REF" in release/*) from="origin/develop" ;; esac
@@ -59,20 +63,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
-
-  quality:
-    name: Quality
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci
 
       - name: Format
         run: npm run format:check
@@ -87,7 +77,7 @@ jobs:
         run: npm run content:check
 
       - name: Content is ready for release
-        if: github.base_ref == 'master' || github.ref == 'refs/heads/master'
+        if: github.base_ref == 'master'
         run: npm run content:release
 
       - name: Typecheck
@@ -96,27 +86,13 @@ jobs:
       - name: Unused code and dependencies
         run: npm run knip
 
-  unit:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci
-
       - name: Vitest
         run: npm run test:coverage
 
   e2e:
     name: Build and E2E
-    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    # Тяжёлая джоба: только PR в master и ручной запуск.
+    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -161,8 +137,8 @@ jobs:
 
   visual:
     name: Storybook visual tests
-    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    # Тяжёлая джоба: только PR в master и ручной запуск.
+    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:visual:docker`).
@@ -199,8 +175,8 @@ jobs:
 
   screens:
     name: Screen visual tests
-    # Тяжёлая джоба: на push в develop не повторяется — squash-merge уже прошёл её в PR.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    # Тяжёлая джоба: только PR в master и ручной запуск.
+    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:screens:docker`).
