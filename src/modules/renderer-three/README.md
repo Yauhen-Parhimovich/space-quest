@@ -40,10 +40,20 @@ app can remember the failed mode. Camera and selection live in props and survive
 - **Galaxy.** Systems get an additive halo (`HALO_SCALE`, `HALO_OPACITY`); the route is a smooth
   Catmull-Rom curve through them; node depth comes from the scene's `z`.
 - **Sector and station.** The central body is built from primitives in the scene's `body` colors
-  (`light`, `base`, `shadow`; palette defaults without them): a planet is a matte sphere with an
-  additive atmosphere, the station is a tilted metal ring with spokes to a glowing hub. A thin
-  orbit loop runs through the objects. No textures — the texture budget is zero; the triangle
-  budget per preset is `BODY_TRIANGLE_BUDGET` (checked by `bodies.test.ts`).
+  (`light`, `base`, `shadow`; palette defaults without them). A planet is a sphere with a
+  procedural surface pattern (`body.surface`: `terrestrial` continents and polar ice, `gas` bands,
+  `barren` rock with crater ridges; plain without it), optional clouds and tilted rings, and an
+  additive atmosphere. Patterns are value-noise fbm in object space, injected into the standard
+  material through `onBeforeCompile` (`stage/surfaces.ts`), so lighting stays standard; the shader
+  branch is a `SURFACE_<PATTERN>` define, the octave count follows the quality preset, and
+  `body.seed` shifts the noise so every system looks its own. The station is a tilted metal ring
+  with spokes to a glowing hub; above the `low` preset it also gets a spine with solar panels and
+  a module at every spoke. A thin orbit loop runs through the objects. No textures — the texture
+  budget is zero; the triangle budget per preset is `BODY_TRIANGLE_BUDGET` (checked by
+  `bodies.test.ts` on the heaviest planet: pattern, clouds and rings).
+- **Ship.** Free flight draws a ship from primitives (`stage/ship.ts`): a flattened cone hull and
+  swept wings in the hull material (its color is the ship paint), a canopy and two engine lights
+  with additive halos. The engine trail is a line along the last points of the path.
 - **Lighting.** A warm key light from the upper left front (the highlight of the mock-up planets),
   a cool rim light from behind and a weak ambient light (`KEY_LIGHT`, `RIM_LIGHT`).
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and

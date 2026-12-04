@@ -9,7 +9,7 @@ import {
   SceneNodeKind,
 } from '@modules/renderer';
 
-import { SECTOR_BODIES } from './scene.constants.ts';
+import { SECTOR_BODIES, STATION_SECTOR_ID } from './scene.constants.ts';
 import {
   buildCameraRequest,
   buildGalaxyScene,
@@ -84,6 +84,21 @@ describe('getSectorObjects', () => {
       ['G-02', SceneNodeKind.MISSION, '/mission/G-02'],
     ]);
     expect(objects[0]?.title).toBe('Station title');
+  });
+});
+
+describe('SECTOR_BODIES', () => {
+  it('gives every planet its own character', () => {
+    const planets = Object.entries(SECTOR_BODIES)
+      .filter(([id]) => id !== STATION_SECTOR_ID)
+      .map(([, body]) => body);
+    const looks = planets.map(
+      (body) => `${body.surface ?? ''}:${String(body.clouds)}:${String(body.rings)}`,
+    );
+
+    expect(planets.every((body) => body.surface !== undefined)).toBe(true);
+    expect(new Set(planets.map((body) => body.seed)).size).toBe(planets.length);
+    expect(new Set(looks).size).toBeGreaterThanOrEqual(4);
   });
 });
 

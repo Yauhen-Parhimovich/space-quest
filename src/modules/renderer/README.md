@@ -18,12 +18,12 @@ lives in a separate module so Professional never loads Three.js.
 
 ## Render host
 
-| Input     | Type              | Notes                                                                   |
-| --------- | ----------------- | ----------------------------------------------------------------------- |
-| `scene`   | `SceneDescriptor` | kind (`galaxy` / `sector` / `station`), focus, body colors, nodes by ID |
-| `camera`  | `CameraRequest`   | target node and `flight` / `cut` transition                             |
-| `label`   | `string`          | accessible name of the scene, localized by the app                      |
-| `quality` | `QualityPreset`   | `high` / `medium` / `low`                                               |
+| Input     | Type              | Notes                                                                 |
+| --------- | ----------------- | --------------------------------------------------------------------- |
+| `scene`   | `SceneDescriptor` | kind (`galaxy` / `sector` / `station`), focus, body look, nodes by ID |
+| `camera`  | `CameraRequest`   | target node and `flight` / `cut` transition                           |
+| `label`   | `string`          | accessible name of the scene, localized by the app                    |
+| `quality` | `QualityPreset`   | `high` / `medium` / `low`                                             |
 
 Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTML overlay
 (HUD, labels, panels) is passed through slots. Node labels come localized from the app.

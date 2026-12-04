@@ -2,7 +2,7 @@ import { LineLoop, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Object3D } from 'three';
 
-import { QualityPreset } from '@modules/renderer';
+import { BodySurface, QualityPreset } from '@modules/renderer';
 import { createSectorScene } from '@modules/renderer/testing';
 import type { SceneBody } from '@modules/renderer';
 
@@ -10,6 +10,14 @@ import { BODY_TRIANGLE_BUDGET, THREE_QUALITY } from '../model';
 import { buildOrbit, buildPlanet, buildStation, countTriangles } from './bodies.ts';
 
 const body: SceneBody = { light: '#e6c799', base: '#9b6537', shadow: '#342014' };
+/** Самая тяжёлая планета: узор, облака и кольца. */
+const richBody: SceneBody = {
+  ...body,
+  surface: BodySurface.TERRESTRIAL,
+  clouds: true,
+  rings: true,
+  seed: 7,
+};
 const presets = Object.values(QualityPreset);
 
 /** Материалы мешей объекта; `unknown` — Three.js типизирует material шире (any). */
@@ -30,7 +38,7 @@ describe('central bodies', () => {
   it.each(presets)('keep the planet and the station within the %s triangle budget', (preset) => {
     const quality = THREE_QUALITY[preset];
 
-    expect(countTriangles(buildPlanet(body, quality))).toBeLessThanOrEqual(
+    expect(countTriangles(buildPlanet(richBody, quality))).toBeLessThanOrEqual(
       BODY_TRIANGLE_BUDGET[preset],
     );
     expect(countTriangles(buildStation(body, quality, lights))).toBeLessThanOrEqual(
@@ -63,8 +71,8 @@ describe('central bodies', () => {
   it('uses procedural materials without textures', () => {
     const quality = THREE_QUALITY[QualityPreset.HIGH];
     const materials = [
-      ...getMaterials(buildPlanet(body, quality)),
-      ...getMaterials(buildStation(body, quality)),
+      ...getMaterials(buildPlanet(richBody, quality)),
+      ...getMaterials(buildStation(body, quality, lights)),
     ];
 
     const textured = materials.filter(
@@ -85,6 +93,29 @@ describe('central bodies', () => {
     expect(surface?.color.getHexString()).toBe(body.base.slice(1));
     expect(surface?.emissive.getHexString()).toBe(body.shadow.slice(1));
   });
+
+  it('adds clouds and rings only when the body asks for them', () => {
+    const quality = THREE_QUALITY[QualityPreset.MEDIUM];
+    const plain = buildPlanet(body, quality);
+
+    expect(buildPlanet({ ...body, clouds: true }, quality).children).toHaveLength(
+      plain.children.length + 1,
+    );
+    expect(buildPlanet(richBody, quality).children).toHaveLength(plain.children.length + 2);
+  });
+
+  it('draws the surface pattern of the body in its own shader branch', () => {
+    const quality = THREE_QUALITY[QualityPreset.HIGH];
+    const patterns = getMaterials(buildPlanet(richBody, quality))
+      .filter((material) => material instanceof MeshStandardMaterial)
+      .map((material) => material.customProgramCacheKey());
+
+    expect(patterns).toEqual([
+      `surface:terrestrial:${quality.surfaceOctaves}`,
+      `surface:clouds:${quality.surfaceOctaves}`,
+      `surface:rings:${quality.surfaceOctaves}`,
+    ]);
+  });
 });
 
 describe('buildOrbit', () => {
@@ -94,5 +125,15 @@ describe('buildOrbit', () => {
 
   it('skips the orbit of an empty sector', () => {
     expect(buildOrbit([], '#a67d48')).toBeUndefined();
+  });
+});
+
+describe('station details', () => {
+  it('adds the spine, the panels and the ring modules above the low preset', () => {
+    const medium = buildStation(body, THREE_QUALITY[QualityPreset.MEDIUM]);
+    const low = buildStation(body, THREE_QUALITY[QualityPreset.LOW]);
+
+    // Ось, две панели и модуль у каждой из четырёх спиц.
+    expect(medium.children.length - low.children.length).toBe(7);
   });
 });

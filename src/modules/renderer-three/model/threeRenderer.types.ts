@@ -13,12 +13,18 @@ export type CameraPose = {
   target: WorldPoint;
 };
 
-/** Что пресет качества значит для 3D: сглаживание, плотность пикселей, звёзды, детализация. */
+/**
+ * Что пресет качества значит для 3D: сглаживание, плотность пикселей, звёзды, детализация
+ * геометрии, число октав шума в узорах поверхностей (стоимость каждого пикселя тела) и детали
+ * станции (ось, панели, модули).
+ */
 export type ThreeQuality = {
   antialias: boolean;
   maxPixelRatio: number;
   starCount: number;
   segments: number;
+  surfaceOctaves: number;
+  stationDetails: boolean;
 };
 
 /** Цвета сцены — из дизайн-токенов, в формате, который понимает Three.js. */
@@ -90,4 +96,14 @@ export type ContextGuardOptions = {
   onRestored: () => void;
   /** Контекст не вернулся за `timeoutMs`: сцену считаем упавшей. */
   onGiveUp: () => void;
+};
+
+/**
+ * Исходники шейдеров, которые Three.js передаёт в `onBeforeCompile`: узоры поверхностей
+ * дописывают в них свой код и uniforms.
+ */
+export type ShaderSource = {
+  vertexShader: string;
+  fragmentShader: string;
+  uniforms: Record<string, { value: unknown }>;
 };

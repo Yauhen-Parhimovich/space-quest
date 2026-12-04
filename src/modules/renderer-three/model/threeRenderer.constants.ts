@@ -26,8 +26,15 @@ export const VIEW_TILT: Readonly<Record<SceneView, number>> = {
   [SceneView.TOP]: 0,
 };
 
-/** Корабль свободного полёта — конус остриём по курсу: радиус основания и длина. */
-export const SHIP_SIZE = { radius: 0.22, length: 0.65 } as const;
+/**
+ * Корабль свободного полёта из примитивов, остриём по курсу (+y): корпус — сплюснутый конус
+ * (радиус, длина, сплющивание по высоте), стреловидные крылья (размах, хорда, толщина),
+ * кабина, два огня двигателя с ореолом. Габарит по длине — как у прежнего конуса.
+ */
+export const SHIP_HULL = { radius: 0.12, length: 0.65, flatten: 0.6 } as const;
+export const SHIP_WINGS = { span: 0.62, chord: 0.34, thickness: 0.03 } as const;
+export const SHIP_CANOPY = { radius: 0.06, offsetY: 0.06, color: '#9fd8ff' } as const;
+export const SHIP_ENGINE = { radius: 0.045, offsetX: 0.07, color: '#ffb35c' } as const;
 
 /** След двигателя: сколько последних точек пути держать, шаг между ними (мир) и яркость. */
 export const TRAIL_POINTS = 32;
@@ -50,9 +57,30 @@ export const FLIGHT_ARC_RATIO = 0.35;
 export const PROJECTED_EDGE_PERCENT = 4;
 
 export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
-  [QualityPreset.HIGH]: { antialias: true, maxPixelRatio: 2, starCount: 1500, segments: 32 },
-  [QualityPreset.MEDIUM]: { antialias: true, maxPixelRatio: 1.5, starCount: 800, segments: 24 },
-  [QualityPreset.LOW]: { antialias: false, maxPixelRatio: 1, starCount: 300, segments: 12 },
+  [QualityPreset.HIGH]: {
+    antialias: true,
+    maxPixelRatio: 2,
+    starCount: 1500,
+    segments: 32,
+    surfaceOctaves: 5,
+    stationDetails: true,
+  },
+  [QualityPreset.MEDIUM]: {
+    antialias: true,
+    maxPixelRatio: 1.5,
+    starCount: 800,
+    segments: 24,
+    surfaceOctaves: 4,
+    stationDetails: true,
+  },
+  [QualityPreset.LOW]: {
+    antialias: false,
+    maxPixelRatio: 1,
+    starCount: 300,
+    segments: 12,
+    surfaceOctaves: 3,
+    stationDetails: false,
+  },
 };
 
 /** Радиусы объектов по виду; центральное тело сектора/станции крупнее. */
@@ -108,6 +136,22 @@ export const ATMOSPHERE_SCALE = 1.1;
 export const ATMOSPHERE_OPACITY = 0.22;
 
 /**
+ * Слои над поверхностью (атмосфера, облака) мягкие и полупрозрачные: им хватает доли сегментов
+ * поверхности — так облака и кольца укладываются в бюджет треугольников.
+ */
+export const LAYER_SEGMENT_RATIO = 0.75;
+
+/** Облака: во сколько раз их сфера больше тела и их наибольшая плотность. */
+export const CLOUD_SCALE = 1.03;
+export const CLOUD_OPACITY = 0.8;
+
+/**
+ * Кольца планеты: внутренний и внешний радиус (доли радиуса тела; внешний — внутри орбиты
+ * объектов сектора) и наклон (радианы) — кольца видно эллипсом, как и кольцо станции.
+ */
+export const RING_RADIUS = { inner: 1.3, outer: 1.95 } as const;
+export const RING_TILT = { x: 1.2, y: 0.3 } as const;
+/**
  * Станция: кольцо (толщина трубы), ступица (доля радиуса кольца), спицы, наклон (радианы) —
  * кольцо видно эллипсом, как в макете.
  */
@@ -117,6 +161,15 @@ export const STATION_SPOKES = 4;
 export const STATION_SPOKE_RADIUS = 0.04;
 export const STATION_TILT = { x: 0.9, z: -0.44 } as const;
 
+/**
+ * Детали станции: ось через ступицу перпендикулярно кольцу (длина — доля радиуса кольца,
+ * толщина), солнечные панели на концах оси (размер и цвет) и модули на кольце у каждой спицы.
+ * На слабом пресете деталей нет (`stationDetails`): иначе станция с огнями не укладывается в его
+ * бюджет треугольников.
+ */
+export const STATION_SPINE = { length: 1.5, radius: 0.08 } as const;
+export const STATION_PANEL = { width: 1.1, height: 0.36, depth: 0.03, color: '#5b7fb5' } as const;
+export const STATION_MODULE = { length: 0.46, size: 0.34 } as const;
 /**
  * Огни станции: радиус огня отсека (больше трубы кольца, иначе он внутри неё) и угол первого
  * отсека (радианы, между спицами; следующие — равномерно по кольцу); маяк — мачта наружу от

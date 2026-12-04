@@ -4,7 +4,6 @@ import {
   BackSide,
   BufferGeometry,
   CatmullRomCurve3,
-  ConeGeometry,
   DirectionalLight,
   Float32BufferAttribute,
   Group,
@@ -48,7 +47,6 @@ import {
   RESOURCE_CACHE_LIMIT,
   RIM_LIGHT,
   ROUTE_SEGMENT_POINTS,
-  SHIP_SIZE,
   TRAIL_OPACITY,
   TRAIL_POINTS,
   TRAIL_STEP,
@@ -56,6 +54,7 @@ import {
 import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
 import { createResourceCache } from './resourceCache.ts';
+import { buildShip } from './ship.ts';
 import type {
   CameraPose,
   ProjectedNode,
@@ -154,7 +153,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   let dirty = true;
   /** Время кадров текущего перелёта (между соседними отрисовками) и момент прошлой отрисовки. */
   /** Корабль свободного полёта: создаётся при первом `setShip`, живёт до `dispose`. */
-  let shipMesh: Mesh | undefined;
+  let shipMesh: Group | undefined;
   let shipMaterial: MeshStandardMaterial | undefined;
   /** След двигателя: линия по последним точкам пути корабля (мир), создаётся по запросу. */
   let trailLine: Line | undefined;
@@ -268,7 +267,10 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     clearContent();
     descriptor = next;
     nodeMeshes = next.nodes.map(createNodeMesh);
-    content.add(...nodeMeshes.map((item) => item.mesh));
+    // Пустой `add()` Three.js считает ошибкой и пишет предупреждение в консоль.
+    if (nodeMeshes.length > 0) {
+      content.add(...nodeMeshes.map((item) => item.mesh));
+    }
     if (next.kind === SceneKind.GALAXY) {
       if (next.nodes.length > 1) {
         content.add(createRoute(next.nodes));
@@ -284,14 +286,11 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     dirty = true;
   }
 
-  /** Конус остриём вдоль +y мира (вверх по экрану); курс поворачивает его по часовой стрелке. */
-  function createShipMesh(material: MeshStandardMaterial): Mesh {
-    const mesh = new Mesh(
-      new ConeGeometry(SHIP_SIZE.radius, SHIP_SIZE.length, quality.segments / 2),
-      material,
-    );
-    scene.add(mesh);
-    return mesh;
+  /** Корабль остриём вдоль +y мира (вверх по экрану); курс поворачивает его по часовой стрелке. */
+  function createShipMesh(material: MeshStandardMaterial): Group {
+    const ship = buildShip(material, quality);
+    scene.add(ship);
+    return ship;
   }
 
   function createTrailLine(): Line {
@@ -340,7 +339,9 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     }
     shipMaterial ??= new MeshStandardMaterial({
       emissive: palette.route,
-      emissiveIntensity: 0.5,
+      emissiveIntensity: 0.25,
+      roughness: 0.5,
+      metalness: 0.4,
     });
     shipMaterial.color.set(ship.hull ?? palette.star);
     shipMesh ??= createShipMesh(shipMaterial);

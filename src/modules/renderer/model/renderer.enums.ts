@@ -71,3 +71,14 @@ export const RenderErrorCode = {
   UNKNOWN: 'unknown',
 } as const;
 export type RenderErrorCode = ValueOf<typeof RenderErrorCode>;
+
+/**
+ * Характер поверхности центрального тела: `terrestrial` — материки и океаны, `gas` — полосы
+ * газового гиганта, `barren` — голый камень с кратерами. 2D его не использует.
+ */
+export const BodySurface = {
+  TERRESTRIAL: 'terrestrial',
+  GAS: 'gas',
+  BARREN: 'barren',
+} as const;
+export type BodySurface = ValueOf<typeof BodySurface>;
