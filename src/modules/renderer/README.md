@@ -30,11 +30,13 @@ Events: `select(id)`, `flight-done(request)`, `error(error)`, `ready(mode)`. HTM
 
 ## Mode choice
 
-1. `detectCapabilities()` — WebGL (the probe context is released at once), reduced motion,
+1. `detectCapabilities()` — WebGL and its renderer name (the probe context is released at once),
+   reduced motion,
    save-data, device memory and CPU cores;
    every probe is wrapped in `try/catch`, without a browser the answer is “no WebGL”.
 2. `resolveRenderMode({ preference, capabilities, failedModes })` — `auto` picks 3D, lite on a
-   low-end device or save-data, 2D without WebGL. A manual preference wins over auto, but a WebGL
+   low-end device or save-data, 2D without WebGL or with a software renderer (SwiftShader,
+   llvmpipe: 3D on the CPU blocks the main thread for hundreds of milliseconds). A manual preference wins over auto, but a WebGL
    mode is never enabled without WebGL. After an error the failed mode is skipped along
    3D → lite → 2D; 2D is always available.
 3. `getQualityPreset(mode, capabilities)` and `getCameraTransition(request, mode, reducedMotion)`

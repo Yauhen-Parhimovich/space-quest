@@ -101,6 +101,8 @@ export type RenderError = {
 /** Что известно об устройстве; отсутствующее значение — браузер не сообщает. */
 export type RenderCapabilities = {
   webgl: boolean;
+  /** WebGL есть, но без аппаратного ускорения (SwiftShader и т. п.): 3D идёт на процессоре. */
+  softwareRendering: boolean;
   reducedMotion: boolean;
   saveData: boolean;
   deviceMemoryGb?: number;
@@ -115,8 +117,11 @@ export type CapabilityEnvironment = {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
   };
-  createCanvas?: () => { getContext: (contextId: string) => unknown };
+  createCanvas?: () => { getContext: (contextId: string) => WebglProbe | null | undefined };
 };
+
+/** Итог пробы WebGL-контекста: имя рендерера (пустое, если браузер его скрывает). */
+export type WebglProbe = { renderer?: string };
 
 export type RenderModeRequest = {
   preference: RenderPreference;

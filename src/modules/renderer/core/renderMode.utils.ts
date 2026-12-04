@@ -17,9 +17,12 @@ function checkLowEndDevice(capabilities: RenderCapabilities): boolean {
   );
 }
 
-/** Автовыбор: нет WebGL — 2D; слабое устройство или экономия трафика — lite; иначе 3D. */
+/**
+ * Автовыбор: нет WebGL или он программный — 2D (на процессоре даже lite блокирует поток на сотни
+ * миллисекунд); слабое устройство или экономия трафика — lite; иначе 3D.
+ */
 export function getAutoRenderMode(capabilities: RenderCapabilities): RenderMode {
-  if (!capabilities.webgl) {
+  if (!capabilities.webgl || capabilities.softwareRendering) {
     return RenderMode.FLAT;
   }
   return checkLowEndDevice(capabilities) ? RenderMode.LITE : RenderMode.FULL;
