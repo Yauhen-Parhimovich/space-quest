@@ -41,10 +41,11 @@ const content = createContentBundle({
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
 });
 
-async function mountAt(path: string) {
+async function mountAt(path: string, attached = false) {
   const router = createSpaceRouter(createMemoryHistory());
   await router.push(path);
   const wrapper = mount(App, {
+    ...(attached ? { attachTo: document.body } : {}),
     global: {
       plugins: [createPinia(), router],
       provide: {
@@ -259,4 +260,27 @@ describe('App', () => {
       expect(wrapper.text()).toContain('К карте галактики');
     },
   );
+
+  it('plots a course in free flight and returns to the nearest system on Escape', async () => {
+    const wrapper = await mountAt('/ship', true);
+
+    expect(wrapper.get('h1').text()).toBe('Свободный полёт');
+    expect(wrapper.get('[aria-label="Карта полёта"]').text()).toContain('FORGE');
+    expect(wrapper.find('.flat-render-host__ship').exists()).toBe(true);
+
+    const echoCourse = wrapper
+      .findAll('.ship-screen__systems button')
+      .find((button) => button.text() === 'ECHO');
+    await echoCourse?.trigger('click');
+    expect(echoCourse?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('.ship-screen__status').text()).toBe('Курс на ECHO');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe('Карта галактики');
+    expect(useProgressStore().checkRecorded(ProgressEventType.FLIGHT_COMPLETED, 'ship')).toBe(true);
+    expect(document.activeElement?.textContent).toBe('FORGE');
+    wrapper.unmount();
+  });
 });

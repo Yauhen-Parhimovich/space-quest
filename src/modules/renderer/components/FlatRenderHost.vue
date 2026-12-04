@@ -57,6 +57,7 @@
             </button>
           </li>
         </ul>
+        <span v-if="hasShip" class="flat-render-host__ship" :style="shipStyle" aria-hidden="true" />
       </div>
     </transition>
     <div class="flat-render-host__overlay">
@@ -86,9 +87,10 @@ import type {
  * 2D-реализация render host — эталон и финальный fallback: SVG-фон (звёзды, маршруты) и HTML-кнопки
  * объектов поверх него, поэтому сцена доступна с клавиатуры и скринридеру без WebGL. Камера в 2D
  * не летает: цель подсвечивается мгновенно (`cut`), смена сцены — короткое затухание, которое
- * отключается при reduced motion. Ошибок отрисовки у 2D нет — `error` не испускается.
+ * отключается при reduced motion. Корабль свободного полёта — декоративный треугольник поверх
+ * объектов, его положение задаёт приложение. Ошибок отрисовки у 2D нет — `error` не испускается.
  */
-const { scene, label, camera, quality, reducedMotion } = defineProps<FlatRenderHostProps>();
+const { scene, label, camera, quality, reducedMotion, ship } = defineProps<FlatRenderHostProps>();
 
 const emit = defineEmits<FlatRenderHostEmits>();
 
@@ -99,7 +101,7 @@ const focusIndex = shallowRef<number | undefined>();
 
 const animated = computed(() => !reducedMotion);
 
-const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}`);
+const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}:${scene.view ?? ''}`);
 
 const rootClasses = computed(() => [
   'flat-render-host',
@@ -120,6 +122,21 @@ const routes = computed(() =>
 );
 
 const hasRoutes = computed(() => routes.value.length > 0);
+
+const hasShip = computed(() => ship !== undefined);
+
+/** Корабль — точка карты, как объекты, и поворот по курсу. */
+const shipStyle = computed(() => {
+  if (ship === undefined) {
+    return {};
+  }
+  const point = toFlatPoint(ship.position);
+  return {
+    '--flat-x': `${point.x}%`,
+    '--flat-y': `${point.y}%`,
+    '--flat-heading': `${ship.heading}rad`,
+  };
+});
 
 /** Tab stop сцены: последний сфокусированный объект, иначе цель камеры, иначе первый. */
 const activeIndex = computed(() => {

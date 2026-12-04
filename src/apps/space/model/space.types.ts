@@ -5,12 +5,13 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
+import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
-/** Экраны, которые в каркасе показываются заглушкой и наполняются в шагах 5.5–5.10. */
-export type PlannedRouteName =
+/** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
+type PlannedRouteName =
   | typeof RouteName.STATION
   | typeof RouteName.STATION_ENGINEERING
   | typeof RouteName.STATION_CREATIVE
@@ -29,8 +30,6 @@ export type NavRouteName =
   | typeof RouteName.ARCHITECTURE;
 
 export type NavRoute = { name: NavRouteName; path: string; glyph: string };
-
-export type PlannedRoute = { name: PlannedRouteName; path: string };
 
 /** Где находится посетитель: имя маршрута и смысловой ID (сектор или кейс), если он есть. */
 export type SpaceLocation = { name: RouteName; id: string };
@@ -141,7 +140,19 @@ export type SpaceTexts = {
     notice: string;
   };
   terminal: TerminalTexts;
-  plannedStatus: string;
+  /** Свободный полёт `/ship` (GDD §7); шапка экрана — в `planned.ship`. */
+  ship: {
+    sceneLabel: string;
+    hint: string;
+    padLabel: string;
+    pad: Record<FlightDirection, string>;
+    toMap: string;
+    courseTitle: string;
+    courseLead: string;
+    /** Начало строки статуса, к нему добавляется название системы. */
+    courseActive: string;
+    arrived: string;
+  };
   backToGalaxy: string;
   notFound: ScreenTexts & { toProfessional: string };
 };

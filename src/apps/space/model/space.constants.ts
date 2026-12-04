@@ -1,7 +1,7 @@
 import { ProfessionalSection } from '@modules/content';
 
 import { RouteName } from './space.enums.ts';
-import type { NavRoute, NavRouteName, PlannedRoute } from './space.types.ts';
+import type { NavRoute, NavRouteName } from './space.types.ts';
 
 /** Professional деплоится в корень, Space — рядом, в `/space/`. */
 export const PROFESSIONAL_URL = '/';
@@ -14,8 +14,6 @@ export const NAV_ROUTES: readonly NavRoute[] = [
   { name: RouteName.SHIP, path: '/ship', glyph: '✧' },
   { name: RouteName.ARCHITECTURE, path: '/architecture', glyph: '◈' },
 ];
-
-export const PLANNED_ROUTES: readonly PlannedRoute[] = [{ name: RouteName.SHIP, path: '/ship' }];
 
 /** Пункт навигации, к которому относится экран: сектор и миссия — часть карты галактики. */
 export const NAV_BY_ROUTE: Record<RouteName, NavRouteName | undefined> = {

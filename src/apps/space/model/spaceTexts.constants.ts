@@ -111,7 +111,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       ship: {
         eyebrow: 'Free flight / Optional',
         title: 'Свободный полёт',
-        lead: 'Необязательный режим полёта и сканирования; весь контент доступен и без него.',
+        lead: 'Необязательный полёт над картой галактики; весь контент доступен и без него.',
       },
       architecture: {
         eyebrow: 'System documentation',
@@ -298,7 +298,17 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       },
       buttonsTitle: 'Команды кнопками',
     },
-    plannedStatus: 'Экран строится. Пока можно вернуться к карте или открыть Professional.',
+    ship: {
+      sceneLabel: 'Карта полёта',
+      hint: 'Стрелки или WASD — тяга, Esc — на карту. Провалов нет: граница карты вернёт корабль.',
+      padLabel: 'Управление кораблём',
+      pad: { up: 'Вверх', down: 'Вниз', left: 'Влево', right: 'Вправо' },
+      toMap: 'На карту',
+      courseTitle: 'Проложить курс',
+      courseLead: 'Выберите систему — корабль долетит сам.',
+      courseActive: 'Курс на',
+      arrived: 'Корабль у системы',
+    },
     backToGalaxy: 'К карте галактики',
     notFound: {
       eyebrow: 'Lost signal',
@@ -415,7 +425,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       ship: {
         eyebrow: 'Free flight / Optional',
         title: 'Free flight',
-        lead: 'An optional flight and scanning mode; all content is available without it.',
+        lead: 'An optional flight over the galaxy map; all content is available without it.',
       },
       architecture: {
         eyebrow: 'System documentation',
@@ -593,7 +603,17 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       },
       buttonsTitle: 'Commands as buttons',
     },
-    plannedStatus: 'This screen is under construction. Go back to the map or open Professional.',
+    ship: {
+      sceneLabel: 'Flight map',
+      hint: 'Arrows or WASD to thrust, Esc for the map. Nothing can go wrong: the map edge brings the ship back.',
+      padLabel: 'Ship controls',
+      pad: { up: 'Up', down: 'Down', left: 'Left', right: 'Right' },
+      toMap: 'To the map',
+      courseTitle: 'Plot a course',
+      courseLead: 'Pick a system and the ship flies there on its own.',
+      courseActive: 'Heading to',
+      arrived: 'Ship at the system',
+    },
     backToGalaxy: 'Back to the galaxy map',
     notFound: {
       eyebrow: 'Lost signal',

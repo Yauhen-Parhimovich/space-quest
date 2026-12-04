@@ -65,7 +65,7 @@ import type {
  * камеры можно пропустить: Escape или нажатие на пустое место сцены — камера сразу у цели.
  * Медленный перелёт снижает качество на ступень — для этой сцены и следующих во вкладке.
  */
-const { scene, label, camera, quality, reducedMotion } = defineProps<ThreeRenderHostProps>();
+const { scene, label, camera, quality, reducedMotion, ship } = defineProps<ThreeRenderHostProps>();
 
 const emit = defineEmits<ThreeRenderHostEmits>();
 
@@ -82,7 +82,7 @@ let resizeObserver: ResizeObserver | undefined;
 
 const effectiveQuality = computed(() => getEffectiveQuality(quality, qualityLimit.value));
 
-const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}`);
+const sceneKey = computed(() => `${scene.kind}:${scene.focusId ?? ''}:${scene.view ?? ''}`);
 
 const rootClasses = computed(() => [
   'three-render-host',
@@ -203,6 +203,7 @@ function startStage(report = true): void {
     return;
   }
   stage.setScene(scene);
+  stage.setShip(ship);
   handleResize();
   emit('ready', RenderMode.FULL);
   void focusCamera(true, report);
@@ -219,6 +220,11 @@ function handleSceneChange(): void {
   void focusCamera(true);
 }
 
+/** Корабль двигается каждый кадр: меняется только его меш, сцена остаётся. */
+function handleShipChange(): void {
+  stage?.setShip(ship);
+}
+
 function handleTargetChange(): void {
   void focusCamera(false);
 }
@@ -231,6 +237,7 @@ function handleQualityChange(): void {
 
 watch(sceneKey, handleSceneChange);
 watch(() => camera.targetId, handleTargetChange);
+watch(() => ship, handleShipChange);
 watch(effectiveQuality, handleQualityChange);
 
 onMounted(() => {

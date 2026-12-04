@@ -1,4 +1,4 @@
-import type { SceneBody, SceneDescriptor } from '@modules/renderer';
+import type { SceneBody, SceneDescriptor, SceneShip } from '@modules/renderer';
 
 /** Точка в мировых координатах Three.js. */
 export type WorldPoint = {
@@ -61,6 +61,8 @@ export type ThreeStageOptions = {
 /** Императивная 3D-сцена; компонент управляет ею, Vue-реактивность внутрь не проникает. */
 export type ThreeStage = {
   setScene: (scene: SceneDescriptor) => void;
+  /** Показать корабль в точке и с курсом или убрать его (`undefined`). */
+  setShip: (ship: SceneShip | undefined) => void;
   /** Навести камеру; `true` — камера пришла, `false` — перелёт прерван новым запросом. */
   focus: (targetId: string | undefined, durationMs: number) => Promise<boolean>;
   /** Пропустить идущий перелёт: камера сразу у цели; `false` — перелёта не было. */

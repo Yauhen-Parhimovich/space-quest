@@ -1,4 +1,4 @@
-import { CameraTransition, createRandom } from '@modules/renderer';
+import { CameraTransition, createRandom, SceneView } from '@modules/renderer';
 import type { QualityPreset, SceneDescriptor, SceneNode, ScenePoint } from '@modules/renderer';
 
 import {
@@ -8,11 +8,11 @@ import {
   FOCUS_OFFSET,
   ORBIT_SEGMENTS,
   OVERVIEW_MARGIN,
-  OVERVIEW_TILT,
   PROJECTED_EDGE_PERCENT,
   STAR_FIELD,
   THREE_QUALITY,
   THREE_STAR_SEED,
+  VIEW_TILT,
   WORLD_DEPTH,
   WORLD_HEIGHT,
   WORLD_WIDTH,
@@ -45,7 +45,10 @@ export function getOverviewDistance(aspect: number, fov: number = CAMERA_FOV): n
   return Math.max(byHeight, byWidth) * OVERVIEW_MARGIN;
 }
 
-/** Без цели или с неизвестной целью — общий план с наклоном; иначе камера рядом с объектом. */
+/**
+ * Без цели или с неизвестной целью — общий план с наклоном ракурса сцены (`top` — без наклона);
+ * иначе камера рядом с объектом.
+ */
 export function getCameraPose(
   scene: SceneDescriptor,
   targetId: string | undefined,
@@ -54,11 +57,12 @@ export function getCameraPose(
   const node = scene.nodes.find((item) => item.id === targetId);
   if (node === undefined) {
     const distance = getOverviewDistance(aspect);
+    const tilt = VIEW_TILT[scene.view ?? SceneView.OVERVIEW];
     return {
       position: {
         x: 0,
-        y: -distance * Math.sin(OVERVIEW_TILT),
-        z: distance * Math.cos(OVERVIEW_TILT),
+        y: -distance * Math.sin(tilt),
+        z: distance * Math.cos(tilt),
       },
       target: { x: 0, y: 0, z: 0 },
     };

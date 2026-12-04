@@ -4,6 +4,7 @@ import {
   BackSide,
   BufferGeometry,
   CatmullRomCurve3,
+  ConeGeometry,
   DirectionalLight,
   Float32BufferAttribute,
   Group,
@@ -25,7 +26,7 @@ import {
 import type { Object3D } from 'three';
 
 import { SceneKind, SceneNodeKind } from '@modules/renderer';
-import type { SceneDescriptor, SceneNode } from '@modules/renderer';
+import type { SceneDescriptor, SceneNode, SceneShip } from '@modules/renderer';
 
 import {
   buildStarPositions,
@@ -47,6 +48,7 @@ import {
   RESOURCE_CACHE_LIMIT,
   RIM_LIGHT,
   ROUTE_SEGMENT_POINTS,
+  SHIP_SIZE,
 } from '../model';
 import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
@@ -148,6 +150,8 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   let flight: Flight | undefined;
   let dirty = true;
   /** Время кадров текущего перелёта (между соседними отрисовками) и момент прошлой отрисовки. */
+  /** Корабль свободного полёта: создаётся при первом `setShip`, живёт до `dispose`. */
+  let shipMesh: Mesh | undefined;
   let frameSamples: number[] = [];
   let lastFrameAt: number | undefined;
 
@@ -268,6 +272,36 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     highlightTarget();
     geometries.trim(activeKeys);
     materials.trim(activeKeys);
+    dirty = true;
+  }
+
+  /** Конус остриём вдоль +y мира (вверх по экрану); курс поворачивает его по часовой стрелке. */
+  function createShipMesh(): Mesh {
+    const mesh = new Mesh(
+      new ConeGeometry(SHIP_SIZE.radius, SHIP_SIZE.length, quality.segments / 2),
+      new MeshStandardMaterial({
+        color: palette.star,
+        emissive: palette.route,
+        emissiveIntensity: 0.5,
+      }),
+    );
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function setShip(ship: SceneShip | undefined): void {
+    if (ship === undefined) {
+      if (shipMesh !== undefined) {
+        shipMesh.visible = false;
+        dirty = true;
+      }
+      return;
+    }
+    shipMesh ??= createShipMesh();
+    const point = toWorldPoint(ship.position);
+    shipMesh.position.set(point.x, point.y, point.z);
+    shipMesh.rotation.z = -ship.heading;
+    shipMesh.visible = true;
     dirty = true;
   }
 
@@ -418,6 +452,9 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     geometries.clear();
     materials.clear();
     disposeObject(stars);
+    if (shipMesh !== undefined) {
+      disposeObject(shipMesh);
+    }
     renderer.dispose();
     // Иначе контекст живёт до сборки мусора: при частой смене экранов браузер упрётся в лимит
     // контекстов (около 16) и начнёт отнимать их у живых сцен.
@@ -426,5 +463,5 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
 
   renderer.setAnimationLoop(renderFrame);
 
-  return { setScene, focus, skipFlight, resize, dispose };
+  return { setScene, setShip, focus, skipFlight, resize, dispose };
 }

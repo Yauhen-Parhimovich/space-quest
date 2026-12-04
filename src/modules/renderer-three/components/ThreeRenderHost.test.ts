@@ -23,6 +23,7 @@ function createFakeStage() {
   const calls: { options?: ThreeStageOptions } = {};
   const stage = {
     setScene: vi.fn<ThreeStage['setScene']>(),
+    setShip: vi.fn<ThreeStage['setShip']>(),
     focus: vi.fn<ThreeStage['focus']>(async () => true),
     skipFlight: vi.fn<ThreeStage['skipFlight']>(() => true),
     resize: vi.fn<ThreeStage['resize']>(),
@@ -156,6 +157,20 @@ describe('ThreeRenderHost', () => {
       'Mission Two',
       'Mission Three',
     ]);
+    wrapper.unmount();
+  });
+
+  it('passes the ship to the stage on start and on every move without a rebuild', async () => {
+    const { stage } = createFakeStage();
+    const first = { position: { x: 0.5, y: 0.5, z: 0 }, heading: 0 };
+    const wrapper = mountHost({ ship: first });
+    await flushPromises();
+    expect(stage.setShip).toHaveBeenCalledWith(first);
+
+    const next = { position: { x: 0.6, y: 0.5, z: 0 }, heading: 1 };
+    await wrapper.setProps({ ship: next });
+    expect(stage.setShip).toHaveBeenLastCalledWith(next);
+    expect(stage.setScene).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 

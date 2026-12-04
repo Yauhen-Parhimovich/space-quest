@@ -1,5 +1,5 @@
 import { tokens } from '@shared/tokens';
-import { QualityPreset, SceneNodeKind } from '@modules/renderer';
+import { QualityPreset, SceneNodeKind, SceneView } from '@modules/renderer';
 
 import type { ThreeLight, ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
 
@@ -19,6 +19,15 @@ export const CAMERA_FOV = 45;
 /** Общий план: запас вокруг сцены и наклон камеры (радианы) для ощущения глубины. */
 export const OVERVIEW_MARGIN = 1.15;
 export const OVERVIEW_TILT = 0.3;
+
+/** Наклон общего плана по ракурсу сцены: свободный полёт смотрит строго сверху. */
+export const VIEW_TILT: Readonly<Record<SceneView, number>> = {
+  [SceneView.OVERVIEW]: OVERVIEW_TILT,
+  [SceneView.TOP]: 0,
+};
+
+/** Корабль свободного полёта — конус остриём по курсу: радиус основания и длина. */
+export const SHIP_SIZE = { radius: 0.22, length: 0.65 } as const;
 
 /** Смещение камеры от выбранного объекта при наведении. */
 export const FOCUS_OFFSET = { x: 0, y: -1.5, z: 4 } as const;

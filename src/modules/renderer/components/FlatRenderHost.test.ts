@@ -92,4 +92,18 @@ describe('FlatRenderHost', () => {
     expect(wrapper.emitted('flight-done')).toHaveLength(2);
     wrapper.unmount();
   });
+
+  it('draws the ship at its map point turned by the heading, without a new scene', async () => {
+    const wrapper = mountHost();
+    expect(wrapper.find('.flat-render-host__ship').exists()).toBe(false);
+
+    await wrapper.setProps({ ship: { position: { x: 0.5, y: 0.5, z: 0 }, heading: Math.PI } });
+    const ship = wrapper.get<HTMLElement>('.flat-render-host__ship');
+    expect(ship.attributes('aria-hidden')).toBe('true');
+    expect(ship.element.style.getPropertyValue('--flat-x')).toBe('50%');
+    expect(ship.element.style.getPropertyValue('--flat-heading')).toBe(`${Math.PI}rad`);
+    await flushPromises();
+    expect(wrapper.emitted('flight-done')).toHaveLength(1);
+    wrapper.unmount();
+  });
 });

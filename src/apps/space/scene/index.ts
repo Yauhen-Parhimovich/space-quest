@@ -1,5 +1,6 @@
 export {
   buildCameraRequest,
+  buildFlightScene,
   buildGalaxyScene,
   buildSectorScene,
   getRenderSettings,
@@ -7,3 +8,4 @@ export {
   getSectorPath,
   recordRenderFailure,
 } from './scene.utils.ts';
+export { GALAXY_SYSTEM_QUERY } from './scene.constants.ts';

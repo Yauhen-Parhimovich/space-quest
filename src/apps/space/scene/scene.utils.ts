@@ -5,6 +5,7 @@ import {
   resolveRenderMode,
   SceneKind,
   SceneNodeKind,
+  SceneView,
 } from '@modules/renderer';
 import type { ContentBundle, Sector, SectorId } from '@modules/content';
 import type {
@@ -57,6 +58,11 @@ export function buildGalaxyScene(sectors: readonly Sector[]): SceneDescriptor {
       position: GALAXY_POSITIONS[sector.id],
     })),
   };
+}
+
+/** Свободный полёт: та же карта галактики, камера строго сверху (GDD §7). */
+export function buildFlightScene(sectors: readonly Sector[]): SceneDescriptor {
+  return { ...buildGalaxyScene(sectors), view: SceneView.TOP };
 }
 
 /** Объекты сектора: миссии его кейсов и, для ASTERION, исследовательская станция. */

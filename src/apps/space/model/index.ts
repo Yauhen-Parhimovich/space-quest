@@ -1,4 +1,4 @@
-export { NAV_ROUTES, PLANNED_ROUTES, PROFESSIONAL_URL } from './space.constants.ts';
+export { NAV_ROUTES, PROFESSIONAL_URL } from './space.constants.ts';
 export { RouteName } from './space.enums.ts';
 export {
   buildProfessionalUrl,
@@ -14,4 +14,4 @@ export {
   getRouteParam,
 } from './space.utils.ts';
 export { SPACE_TEXTS } from './spaceTexts.constants.ts';
-export type { PlannedRouteName, SpaceContext, SpaceLocation, SpaceNav } from './space.types.ts';
+export type { SpaceContext, SpaceLocation, SpaceNav } from './space.types.ts';

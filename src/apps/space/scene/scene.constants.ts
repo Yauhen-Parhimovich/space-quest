@@ -48,3 +48,6 @@ export const STATION_PATH = '/station';
  * него 2D. Ручного выбора пока нет: он появится вместе с переключателем режимов.
  */
 export const SPACE_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO;
+
+/** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
+export const GALAXY_SYSTEM_QUERY = 'system';
