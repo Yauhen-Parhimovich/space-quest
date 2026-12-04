@@ -47,6 +47,24 @@
         </label>
       </div>
     </fieldset>
+    <fieldset class="journal-screen__sound">
+      <legend class="journal-screen__legend dq-heading-md">{{ labels.sound.title }}</legend>
+      <p class="journal-screen__description dq-body-sm">{{ labels.sound.lead }}</p>
+      <label v-for="channel in volumes" :key="channel.id" class="journal-screen__volume">
+        <span class="dq-body-sm">{{ channel.label }}</span>
+        <input
+          class="journal-screen__range"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          :value="channel.value"
+          :aria-valuetext="channel.text"
+          @input="handleVolumeInput(channel.id, $event)"
+        />
+        <span class="dq-body-sm" aria-hidden="true">{{ channel.text }}</span>
+      </label>
+    </fieldset>
     <div class="journal-screen__reset">
       <app-button :variant="ButtonVariant.QUIET" @click="handleReset">
         {{ labels.reset }}
@@ -62,6 +80,7 @@ import { computed, ref } from 'vue';
 
 import { AppButton, AppCard, ButtonVariant } from '@shared/ui';
 
+import { SoundChannel, useSoundStore } from '../audio';
 import { ScreenActions, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
@@ -80,12 +99,17 @@ const { texts } = useSpaceContext();
 const progress = useProgressStore();
 const journalStats = useJournalStats();
 const { paints: paintOptions, selectPaint } = useShipCosmetics();
+const sound = useSoundStore();
 
 const wasReset = ref(false);
 
 const header = computed(() => texts.planned.journal);
 
-const labels = computed(() => ({ ...texts.journal, professional: texts.professional }));
+const labels = computed(() => ({
+  ...texts.journal,
+  sound: texts.sound,
+  professional: texts.professional,
+}));
 
 const summary = computed(() => buildJournalSummary(journalStats.value));
 
@@ -173,6 +197,22 @@ function toPaintChoice(option: PaintOption): {
 
 function handlePaintChange(paint: ShipPaint): void {
   selectPaint(paint);
+}
+
+/** Громкость сигналов и эмбиента: настройки звука живут отдельно от прогресса. */
+const volumes = computed(() =>
+  Object.values(SoundChannel).map((channel) => ({
+    id: channel,
+    label: texts.sound.channels[channel],
+    value: sound[channel],
+    text: `${sound[channel]}%`,
+  })),
+);
+
+function handleVolumeInput(channel: SoundChannel, event: Event): void {
+  if (event.target instanceof HTMLInputElement) {
+    sound.setVolume(channel, event.target.valueAsNumber);
+  }
 }
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));

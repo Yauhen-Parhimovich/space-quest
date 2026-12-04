@@ -218,6 +218,14 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       reset: 'Сбросить только игровой прогресс',
       resetDone: 'Игровой прогресс сброшен. Контент и настройки не затронуты.',
     },
+    sound: {
+      toggle: 'Звук',
+      on: 'вкл',
+      off: 'выкл',
+      title: 'Настройки звука',
+      lead: 'Звук выключен по умолчанию и включается переключателем в верхней панели. Он синтезируется в браузере и не сбрасывается вместе с прогрессом.',
+      channels: { fx: 'Сигналы', music: 'Эмбиент' },
+    },
     architecture: {
       note: 'Схема собрана из реальных границ репозитория; тест сверяет связи с импортами кода. Узлы с меткой «План» ещё не реализованы.',
       schemaLabel: 'Модули Dev Quest',
@@ -600,6 +608,14 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       },
       reset: 'Reset game progress only',
       resetDone: 'Game progress was reset. Content and settings are untouched.',
+    },
+    sound: {
+      toggle: 'Sound',
+      on: 'on',
+      off: 'off',
+      title: 'Sound settings',
+      lead: 'Sound is off by default and turns on with the switch in the top bar. It is synthesized in the browser and is not reset with the progress.',
+      channels: { fx: 'Signals', music: 'Ambient' },
     },
     architecture: {
       note: 'The map is built from the real repository boundaries; a test checks the links against code imports. Nodes marked “Planned” are not built yet.',

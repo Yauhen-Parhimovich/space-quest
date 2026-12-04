@@ -42,6 +42,7 @@ import { AppCard } from '@shared/ui';
 import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { CameraRequest } from '@modules/renderer';
 
+import { SoundCue, useSoundStore } from '../audio';
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { ProgressEventType, useProgressStore } from '../progress';
@@ -63,6 +64,7 @@ const { content, texts } = useSpaceContext();
 const route = useRoute();
 const router = useRouter();
 const progress = useProgressStore();
+const sound = useSoundStore();
 
 const grid = useTemplateRef<HTMLElement>('grid');
 
@@ -111,6 +113,7 @@ function handleRenderError(): void {
 
 function handleSelect(id: string): void {
   targetId.value = id;
+  sound.play(SoundCue.SELECT);
 }
 
 /** Возврат из свободного полёта: ссылка ближайшей системы получает фокус. */

@@ -5,6 +5,7 @@ import type { LabLabels } from '@modules/lab';
 import type { RenderMode, SceneNodeKind } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
+import type { SoundChannel } from '../audio';
 import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
@@ -137,6 +138,16 @@ export type SpaceTexts = {
     };
     reset: string;
     resetDone: string;
+  };
+  /** Звук (GDD §8): переключатель в HUD и громкость в журнале. */
+  sound: {
+    /** Постоянное имя переключателя; состояние передаёт `aria-pressed`. */
+    toggle: string;
+    on: string;
+    off: string;
+    title: string;
+    lead: string;
+    channels: Record<SoundChannel, string>;
   };
   /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
   architecture: {

@@ -399,4 +399,25 @@ describe('App', () => {
     await flushPromises();
     expect(signal().get('h3').text()).toBe('Сигнал расшифрован');
   });
+
+  it('keeps sound off until the switch and its volumes apart from the progress', async () => {
+    const wrapper = await mountAt('/journal');
+    const toggle = wrapper.get('.space-shell__sound');
+    expect(toggle.attributes('aria-pressed')).toBe('false');
+
+    await toggle.trigger('click');
+    await flushPromises();
+    expect(toggle.attributes('aria-pressed')).toBe('true');
+
+    const ranges = wrapper.findAll<HTMLInputElement>('input[type="range"]');
+    expect(ranges).toHaveLength(2);
+    await ranges[0]?.setValue('25');
+    expect(JSON.parse(localStorage.getItem('dev-quest:space:sound') ?? '{}')).toMatchObject({
+      enabled: true,
+      fx: 25,
+    });
+
+    await wrapper.get('.journal-screen__reset button').trigger('click');
+    expect(localStorage.getItem('dev-quest:space:sound')).not.toBeNull();
+  });
 });

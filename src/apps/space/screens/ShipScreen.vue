@@ -63,12 +63,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { AdaptiveRenderHost } from '@modules/renderer-three';
 
+import { SoundCue, useSoundStore } from '../audio';
 import { ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
@@ -100,6 +101,7 @@ import type { FlightSystem, ScanTarget } from '../flight';
 const { content, texts } = useSpaceContext();
 const router = useRouter();
 const progress = useProgressStore();
+const sound = useSoundStore();
 const { shipLook } = useShipCosmetics();
 
 const settings = getRenderSettings();
@@ -217,9 +219,20 @@ function getSectorName(id: string | undefined): string | undefined {
 
 function handleCourse(id: string): void {
   setCourse(id);
+  sound.play(SoundCue.FLIGHT_START);
+}
+
+/** Прибытие к системе по курсу. */
+function handleArrived(id: string | undefined): void {
+  if (id !== undefined) {
+    sound.play(SoundCue.FLIGHT_END);
+  }
 }
 
 function handleScan(): void {
+  if (!charging.value) {
+    sound.play(SoundCue.SCAN);
+  }
   scan();
 }
 
@@ -249,6 +262,8 @@ function handleExit(): void {
 function handleRenderError(): void {
   recordRenderFailure(settings.mode);
 }
+
+watch(arrivedId, handleArrived);
 </script>
 
 <style scoped src="./ShipScreen.css" />

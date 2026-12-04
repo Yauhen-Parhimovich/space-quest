@@ -32,6 +32,16 @@
           <span v-for="part in trail" :key="part">{{ part }}</span>
         </p>
         <app-button
+          class="space-shell__sound"
+          :variant="ButtonVariant.QUIET"
+          :size="ButtonSize.SM"
+          :aria-pressed="sound.enabled"
+          @click="handleSoundToggle"
+        >
+          <span aria-hidden="true">♪</span> {{ labels.sound }}
+          <span class="space-shell__sound-state" aria-hidden="true">{{ soundState }}</span>
+        </app-button>
+        <app-button
           :href="professionalHref"
           :variant="ButtonVariant.SECONDARY"
           :size="ButtonSize.SM"
@@ -52,6 +62,7 @@ import { computed } from 'vue';
 import { AppButton, AppNavRail, ButtonSize, ButtonVariant } from '@shared/ui';
 import type { NavItem } from '@shared/ui';
 
+import { useSoundStore } from '../audio';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
 import type { SpaceShellSlots } from './SpaceShell.types.ts';
@@ -61,6 +72,7 @@ defineSlots<SpaceShellSlots>();
 
 const { texts } = useSpaceContext();
 const { location, currentNav, professionalHref } = useSpaceNav();
+const sound = useSoundStore();
 
 const galaxyPath = '/';
 
@@ -70,7 +82,10 @@ const labels = computed(() => ({
   brandName: texts.brandName,
   brandSub: texts.brandSub,
   professional: texts.professional,
+  sound: texts.sound.toggle,
 }));
+
+const soundState = computed(() => (sound.enabled ? texts.sound.on : texts.sound.off));
 
 const navItems = computed<NavItem[]>(() =>
   NAV_ROUTES.map(({ name, path, glyph }) => ({
@@ -87,6 +102,11 @@ const trail = computed(() => {
   const parts = [texts.mode, texts.trail[name]];
   return id === '' ? parts : [...parts, id];
 });
+
+/** Включение — действие пользователя, поэтому банк можно загрузить и запустить прямо здесь. */
+function handleSoundToggle(): void {
+  void sound.toggle();
+}
 
 function getAriaCurrent(current: boolean): 'page' | undefined {
   return current ? 'page' : undefined;
