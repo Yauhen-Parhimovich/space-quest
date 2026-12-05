@@ -29,3 +29,15 @@ export const AssetLicense = {
   CC0: 'cc0',
 } as const;
 export type AssetLicense = ValueOf<typeof AssetLicense>;
+
+/**
+ * Карты поверхностей планет (id в реестре): яркость реальных глобальных карт тел Солнечной
+ * системы. Цвета планете даёт её палитра (`SceneBody`), карта — только рельеф и рисунок.
+ */
+export const PlanetMap = {
+  MOON: 'moon',
+  MERCURY: 'mercury',
+  JUPITER: 'jupiter',
+  EARTH: 'earth',
+} as const;
+export type PlanetMap = ValueOf<typeof PlanetMap>;

@@ -5,17 +5,21 @@
  * материала.
  */
 
-/** Объявления вершинного шейдера: точка объекта уходит во фрагментный. */
+/** Объявления вершинного шейдера: точка объекта и UV (для карты) уходят во фрагментный. */
 export const surfaceVertexHead = /* glsl */ `
 varying vec3 vSurfacePoint;
+varying vec2 vSurfaceUv;
 `;
 
 export const surfaceVertexBody = /* glsl */ `
 vSurfacePoint = position;
+vSurfaceUv = uv;
 `;
 
 export const surfaceFragmentHead = /* glsl */ `
 varying vec3 vSurfacePoint;
+varying vec2 vSurfaceUv;
+uniform sampler2D uSurfaceMap;
 uniform vec3 uSurfaceLight;
 uniform vec3 uSurfaceBase;
 uniform vec3 uSurfaceShadow;
@@ -61,7 +65,12 @@ float surfaceFbm(vec3 p) {
 vec4 getSurface(vec3 position) {
   vec3 point = normalize(position);
   vec3 p = point + uSurfaceSeed * vec3(1.31, 2.17, 0.73);
-#if defined(SURFACE_TERRESTRIAL)
+#if defined(SURFACE_MAP)
+  // Карта реального тела: яркость (0 — тень, середина — основной тон, 1 — блик) в цветах палитры.
+  float level = texture2D(uSurfaceMap, vSurfaceUv).r;
+  vec3 color = mix(uSurfaceShadow, uSurfaceBase, smoothstep(0.0, 0.55, level));
+  return vec4(mix(color, uSurfaceLight, smoothstep(0.5, 1.0, level)), 1.0);
+#elif defined(SURFACE_TERRESTRIAL)
   // Материки и океаны по высоте шума, лёд у полюсов.
   float height = surfaceFbm(p * 1.8);
   float land = smoothstep(0.47, 0.5, height);
@@ -111,4 +120,16 @@ export const surfaceFragmentBody = /* glsl */ `
 vec4 surface = getSurface(vSurfacePoint);
 diffuseColor.rgb = surface.rgb;
 diffuseColor.a *= surface.a;
+`;
+
+/**
+ * Свечение атмосферы по краю диска (френель): чем круче поверхность к взгляду, тем ярче цвет
+ * блика. Вставляется после штатного расчёта нормали и свечения, только у поверхности планеты
+ * (define `SURFACE_RIM`).
+ */
+export const surfaceRimFragment = /* glsl */ `
+#if defined(SURFACE_RIM)
+float surfaceRim = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+totalEmissiveRadiance += uSurfaceLight * pow(surfaceRim, SURFACE_RIM_POWER) * SURFACE_RIM_STRENGTH;
+#endif
 `;

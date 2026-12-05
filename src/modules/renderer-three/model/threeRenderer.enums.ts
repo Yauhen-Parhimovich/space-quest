@@ -6,10 +6,11 @@
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
 /**
- * Процедурный узор слоя тела: три поверхности планеты (`BodySurface` контракта), облака и
- * кольца. Каждому узору — своя ветка шейдера (`SURFACE_<PATTERN>`).
+ * Процедурный узор слоя тела: три поверхности планеты (`BodySurface` контракта), ровный тон
+ * (планета без узора), облака и кольца. Каждому узору — своя ветка шейдера (`SURFACE_<PATTERN>`).
  */
 export const SurfacePattern = {
+  PLAIN: 'plain',
   TERRESTRIAL: 'terrestrial',
   GAS: 'gas',
   BARREN: 'barren',

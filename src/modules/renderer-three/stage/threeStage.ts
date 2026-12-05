@@ -124,7 +124,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   const materials = createResourceCache<Material>(RESOURCE_CACHE_LIMIT);
   /**
    * Текстуры и модели реестра грузятся лениво; пока их нет (или загрузка упала), объекты сцены —
-   * процедурные. Живут до `dispose` сцены. Тела и корабль подключаются к ним с этапа 9.3.
+   * процедурные. Живут до `dispose` сцены. Планеты берут из них карты поверхностей.
    */
   const assets = createAssetLoader({
     registry: SPACE_ASSETS,
@@ -204,14 +204,37 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     return { node, mesh };
   }
 
+  /**
+   * Карта поверхности планеты грузится лениво: до неё на сцене процедурная планета, по прибытии
+   * она заменяется планетой с картой — если сцена за это время не сменилась. Не загрузилась —
+   * остаётся процедурная.
+   */
+  async function applyPlanetMap(next: SceneDescriptor, planet: Group, map: string): Promise<void> {
+    const texture = await assets.loadTexture(map);
+    if (texture === undefined || descriptor !== next || !owned.includes(planet)) {
+      return;
+    }
+    const textured = buildPlanet(next.body ?? palette.body, quality, texture);
+    content.remove(planet);
+    disposeObject(planet);
+    content.add(textured);
+    owned = owned.map((object) => (object === planet ? textured : object));
+    dirty = true;
+  }
+
   /** Центральное тело сектора или станции и орбита объектов; принадлежат сцене. */
   function createBody(next: SceneDescriptor): Object3D[] {
     const body = next.body ?? palette.body;
-    const parts: Object3D[] = [
-      next.kind === SceneKind.STATION
-        ? buildStation(body, quality, next.lights)
-        : buildPlanet(body, quality),
-    ];
+    let center: Group;
+    if (next.kind === SceneKind.STATION) {
+      center = buildStation(body, quality, next.lights);
+    } else {
+      center = buildPlanet(body, quality);
+      if (body.map !== undefined) {
+        void applyPlanetMap(next, center, body.map);
+      }
+    }
+    const parts: Object3D[] = [center];
     const orbit = buildOrbit(next.nodes, palette.route);
     if (orbit !== undefined) {
       parts.push(orbit);

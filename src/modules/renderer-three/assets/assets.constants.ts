@@ -1,4 +1,4 @@
-import { AssetTier } from './assets.enums.ts';
+import { AssetKind, AssetLicense, AssetTier, PlanetMap } from './assets.enums.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
 /**
@@ -7,8 +7,50 @@ import type { SpaceAsset } from './assets.types.ts';
  */
 export const ASSET_DIR = 'media/';
 
-/** Реестр ассетов Space: источник и лицензия каждого файла. Наполняется с этапа 9.3. */
-export const SPACE_ASSETS: readonly SpaceAsset[] = [];
+/**
+ * Карта поверхности планеты: яркость в оттенках серого, растянутая на весь диапазон (данные, не
+ * цвет — без перевода из sRGB), 2048×1024 в полном наборе и 1024×512 в лёгком.
+ */
+function createPlanetMap(
+  id: PlanetMap,
+  origin: Pick<SpaceAsset, 'title' | 'author' | 'source' | 'license'>,
+): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.DATA_MAP,
+    files: { [AssetTier.FULL]: `${id}-2k.webp`, [AssetTier.LIGHT]: `${id}-1k.webp` },
+    ...origin,
+  };
+}
+
+/** Реестр ассетов Space: источник и лицензия каждого файла. */
+export const SPACE_ASSETS: readonly SpaceAsset[] = [
+  createPlanetMap(PlanetMap.MOON, {
+    title: 'CGI Moon Kit — LROC color map',
+    author: "NASA's Scientific Visualization Studio",
+    source: 'https://svs.gsfc.nasa.gov/4720/',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createPlanetMap(PlanetMap.MERCURY, {
+    title: 'Enhanced Color Mercury Map (PIA17386)',
+    author:
+      'NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington',
+    source: 'https://science.nasa.gov/photojournal/enhanced-color-mercury-map/',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createPlanetMap(PlanetMap.JUPITER, {
+    title: "Cassini's Best Maps of Jupiter — Cylindrical Map (PIA07782)",
+    author: 'NASA/JPL/Space Science Institute',
+    source: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createPlanetMap(PlanetMap.EARTH, {
+    title: 'Blue Marble — 2048×1024 map',
+    author: "NASA's Scientific Visualization Studio",
+    source: 'https://svs.gsfc.nasa.gov/2915/',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+];
 
 /**
  * Бюджет трафика всех ассетов реестра по набору (КиБ, файлы как есть — WebP и glTF уже сжаты).

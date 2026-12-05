@@ -1,4 +1,14 @@
-import { LineLoop, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import {
+  AdditiveBlending,
+  BackSide,
+  Color,
+  LineLoop,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  ShaderMaterial,
+  Texture,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Object3D } from 'three';
 
@@ -6,7 +16,7 @@ import { BodySurface, QualityPreset } from '@modules/renderer';
 import { createSectorScene } from '@modules/renderer/testing';
 import type { SceneBody } from '@modules/renderer';
 
-import { BODY_TRIANGLE_BUDGET, THREE_QUALITY } from '../model';
+import { BODY_TRIANGLE_BUDGET, MAP_SPIN_STEP, THREE_QUALITY } from '../model';
 import { buildOrbit, buildPlanet, buildStation, countTriangles } from './bodies.ts';
 
 const body: SceneBody = { light: '#e6c799', base: '#9b6537', shadow: '#342014' };
@@ -111,10 +121,32 @@ describe('central bodies', () => {
       .map((material) => material.customProgramCacheKey());
 
     expect(patterns).toEqual([
-      `surface:terrestrial:${quality.surfaceOctaves}`,
+      `surface:terrestrial:${quality.surfaceOctaves}:rim`,
       `surface:clouds:${quality.surfaceOctaves}`,
       `surface:rings:${quality.surfaceOctaves}`,
     ]);
+  });
+
+  it('draws the surface map instead of the pattern and turns the planet by its seed', () => {
+    const quality = THREE_QUALITY[QualityPreset.MEDIUM];
+    const planet = buildPlanet(richBody, quality, new Texture());
+    const [sphere] = planet.children;
+    const keys = getMaterials(planet)
+      .filter((material) => material instanceof MeshStandardMaterial)
+      .map((material) => material.customProgramCacheKey());
+
+    expect(keys[0]).toBe(`surface:map:${quality.surfaceOctaves}:rim`);
+    expect(sphere?.rotation.y).toBeCloseTo(7 * MAP_SPIN_STEP);
+    expect(buildPlanet(richBody, quality).children[0]?.rotation.y).toBe(0);
+  });
+
+  it('wraps the planet in an additive atmosphere glow of the light color', () => {
+    const atmosphere = getMaterials(buildPlanet(body, THREE_QUALITY[QualityPreset.LOW])).find(
+      (material) => material instanceof ShaderMaterial,
+    );
+
+    expect(atmosphere).toMatchObject({ blending: AdditiveBlending, side: BackSide });
+    expect(atmosphere?.uniforms['uColor']?.value).toEqual(new Color(body.light));
   });
 });
 

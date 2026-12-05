@@ -37,6 +37,12 @@ warning and `undefined`, never an exception: the object keeps its procedural loo
 what is shown while the file is loading. Everything loaded is disposed with the stage (model
 textures too); a file that arrives after dispose is disposed on arrival.
 
+Planet maps (`PlanetMap`: Moon, Mercury, Jupiter, Earth — NASA, public domain) are grayscale
+luminance maps (`data-map`, linear). The scene paints them in the body palette: dark → `shadow`,
+middle → `base`, bright → `light`, so a sector keeps its colors and one map serves several
+systems (the seed turns the planet a different side to the viewer). `public/media/LICENSES.md`
+lists every file with its source; the registry test keeps it in sync.
+
 `npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
 on a missing file. The module `assets/` imports nothing, so the script loads it without Vue.
 
@@ -64,13 +70,16 @@ app can remember the failed mode. Camera and selection live in props and survive
   (`light`, `base`, `shadow`; palette defaults without them). A planet is a sphere with a
   procedural surface pattern (`body.surface`: `terrestrial` continents and polar ice, `gas` bands,
   `barren` rock with crater ridges; plain without it), optional clouds and tilted rings, and an
-  additive atmosphere. Patterns are value-noise fbm in object space, injected into the standard
-  material through `onBeforeCompile` (`stage/surfaces.ts`), so lighting stays standard; the shader
-  branch is a `SURFACE_<PATTERN>` define, the octave count follows the quality preset, and
+  atmosphere: the disk edge glows in the `light` color (fresnel term added to the emissive light
+  in the surface shader) and a halo around the disk fades out to its outer border (back side of a
+  slightly larger sphere, `ATMOSPHERE_GLOW`). With `body.map` the stage loads the planet map and,
+  when it arrives (and the scene is still the same), replaces the planet with a textured one
+  (`SURFACE_MAP` branch); until then and on a failed load the procedural pattern stays. Patterns
+  are value-noise fbm in object space, injected into the standard material through
+  `onBeforeCompile` (`stage/surfaces.ts`), so lighting stays standard; the shader branch is a `SURFACE_<PATTERN>` define, the octave count follows the quality preset, and
   `body.seed` shifts the noise so every system looks its own. The station is a tilted metal ring
   with spokes to a glowing hub; above the `low` preset it also gets a spine with solar panels and
-  a module at every spoke. A thin orbit loop runs through the objects. Bodies are procedural until
-  stage 9.3 connects registry textures; the triangle budget per preset is `BODY_TRIANGLE_BUDGET`
+  a module at every spoke. A thin orbit loop runs through the objects. The triangle budget per preset is `BODY_TRIANGLE_BUDGET`
   (checked by `bodies.test.ts` on the heaviest planet: pattern, clouds and rings).
 - **Ship.** Free flight draws a ship from primitives (`stage/ship.ts`): a flattened cone hull and
   swept wings in the hull material (its color is the ship paint), a canopy and two engine lights

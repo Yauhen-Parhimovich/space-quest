@@ -17,14 +17,14 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import type { Object3D } from 'three';
+import type { Object3D, Texture } from 'three';
 
 import type { SceneBody, SceneNode, SceneStationLights } from '@modules/renderer';
 
 import { buildOrbitPoints, getOrbitRadius } from '../core';
 import {
+  ATMOSPHERE_GLOW,
   ATMOSPHERE_OPACITY,
-  ATMOSPHERE_SCALE,
   BAY_LIGHT_RADIUS,
   BAY_LIGHT_START_ANGLE,
   BEACON_MAST_HEIGHT,
@@ -34,6 +34,7 @@ import {
   CLOUD_SCALE,
   LAYER_SEGMENT_RATIO,
   LIGHT_HALO_SCALE,
+  MAP_SPIN_STEP,
   ORBIT_OPACITY,
   RING_RADIUS,
   RING_TILT,
@@ -47,13 +48,14 @@ import {
   STATION_TILT,
   SurfacePattern,
 } from '../model';
+import { createAtmosphereMaterial } from './atmosphere.ts';
 import { createSurfaceMaterial } from './surfaces.ts';
 import type { ThreeQuality } from '../model';
 
 /**
- * Центральные тела сцен сектора и станции — процедурно, из примитивов и цветов `SceneBody`, без
- * текстур (арт-дирекшна и 3D-ассетов пока нет). Каждый вызов создаёт свои геометрии и материалы:
- * тело принадлежит сцене и освобождается вместе с ней.
+ * Центральные тела сцен сектора и станции — из примитивов и цветов `SceneBody`; планета с картой
+ * поверхности — на загруженной текстуре. Каждый вызов создаёт свои геометрии и материалы: тело
+ * принадлежит сцене и освобождается вместе с ней (текстура — нет: ею владеет загрузчик ассетов).
  */
 
 /** Ореол поверх фона: рисуется изнутри сферы и складывается с цветом под ним. */
@@ -78,11 +80,12 @@ function createLayerGeometry(radius: number, segments: number): SphereGeometry {
 }
 
 /**
- * Планета: сфера основного тона с узором поверхности `body.surface` (без него — ровная), тень
- * подсвечена собственным свечением (тёмная сторона не уходит в чёрное); по желанию — облака и
- * наклонные кольца; снаружи — атмосфера цвета блика.
+ * Планета: сфера основного тона с картой поверхности `map` в цветах палитры (повёрнута по зерну)
+ * или узором `body.surface` (без обоих — ровная), тень подсвечена собственным свечением (тёмная
+ * сторона не уходит в чёрное), край диска светится цветом блика; по желанию — облака и наклонные
+ * кольца; снаружи — ореол атмосферы.
  */
-export function buildPlanet(body: SceneBody, quality: ThreeQuality): Group {
+export function buildPlanet(body: SceneBody, quality: ThreeQuality, map?: Texture): Group {
   const { segments } = quality;
   const parameters = {
     color: body.base,
@@ -91,16 +94,27 @@ export function buildPlanet(body: SceneBody, quality: ThreeQuality): Group {
     roughness: 0.9,
     metalness: 0,
   };
-  const surface =
-    body.surface === undefined
-      ? new MeshStandardMaterial(parameters)
-      : createSurfaceMaterial(body.surface, body, quality, parameters);
+  // Без узора и карты ветка шейдера — ровный основной тон, но свечение края остаётся.
+  const surface = createSurfaceMaterial(
+    body.surface ?? SurfacePattern.PLAIN,
+    body,
+    quality,
+    parameters,
+    {
+      map,
+      rim: true,
+    },
+  );
+  const sphere = new Mesh(new SphereGeometry(BODY_RADIUS, segments, segments / 2), surface);
+  if (map !== undefined) {
+    sphere.rotation.y = (body.seed ?? 0) * MAP_SPIN_STEP;
+  }
   const planet = new Group();
   planet.add(
-    new Mesh(new SphereGeometry(BODY_RADIUS, segments, segments / 2), surface),
+    sphere,
     new Mesh(
-      createLayerGeometry(BODY_RADIUS * ATMOSPHERE_SCALE, segments),
-      createGlowMaterial(body.light, ATMOSPHERE_OPACITY),
+      createLayerGeometry(BODY_RADIUS * ATMOSPHERE_GLOW.scale, segments),
+      createAtmosphereMaterial(body.light),
     ),
   );
   if (body.clouds === true) {
@@ -124,7 +138,7 @@ export function buildPlanet(body: SceneBody, quality: ThreeQuality): Group {
       body,
       quality,
       { color: body.light, transparent: true, depthWrite: false, side: DoubleSide, roughness: 0.8 },
-      range,
+      { range },
     );
     const rings = new Mesh(new RingGeometry(range.inner, range.outer, segments * 2, 1), material);
     rings.rotation.set(RING_TILT.x, RING_TILT.y, 0);

@@ -1,5 +1,6 @@
 import { SectorId } from '@modules/content';
 import { BodySurface, RenderPreference } from '@modules/renderer';
+import { PlanetMap } from '@modules/renderer-three';
 import type { SceneBody, ScenePoint } from '@modules/renderer';
 
 /**
@@ -22,8 +23,10 @@ export const GALAXY_POSITIONS: Readonly<Record<SectorId, ScenePoint>> = {
  * Планеты секторов в 3D: блик, основной тон и тень — из радиальных градиентов планет макета; у
  * ECHO в макете планеты нет: холодный приглушённый тон «сигнала» подобран отдельно. Поверхность,
  * облака, кольца и зерно узора дают каждой системе свой характер: два каменистых мира, два с
- * материками и облаками, два газовых гиганта, у двух — кольца. ASTERION рисуется станцией и берёт
- * только цвета.
+ * материками и облаками, два газовых гиганта, у двух — кольца. В 3D рисунок поверхности — карта
+ * реального тела (`map`: Луна, Земля, Юпитер, Меркурий) в цветах палитры; у систем с одной картой
+ * разные зерно (поворот к зрителю), палитра и облака. ASTERION рисуется станцией и берёт только
+ * цвета.
  */
 export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
   [SectorId.FORGE]: {
@@ -32,6 +35,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     shadow: '#342014',
     surface: BodySurface.BARREN,
     seed: 3,
+    map: PlanetMap.MOON,
   },
   [SectorId.HELIX]: {
     light: '#d6d6c1',
@@ -40,6 +44,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     surface: BodySurface.TERRESTRIAL,
     clouds: true,
     seed: 7,
+    map: PlanetMap.EARTH,
   },
   [SectorId.CHRONOS]: {
     light: '#f0ddad',
@@ -48,6 +53,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     surface: BodySurface.GAS,
     rings: true,
     seed: 11,
+    map: PlanetMap.JUPITER,
   },
   [SectorId.ASTERION]: { light: '#e8cca0', base: '#ba8867', shadow: '#3c2730' },
   [SectorId.NEXUS]: {
@@ -57,6 +63,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     surface: BodySurface.TERRESTRIAL,
     clouds: true,
     seed: 13,
+    map: PlanetMap.EARTH,
   },
   [SectorId.RELAY]: {
     light: '#f8e1a3',
@@ -64,6 +71,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     shadow: '#493a24',
     surface: BodySurface.GAS,
     seed: 17,
+    map: PlanetMap.JUPITER,
   },
   [SectorId.ECHO]: {
     light: '#c9c4d6',
@@ -72,6 +80,7 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     surface: BodySurface.BARREN,
     rings: true,
     seed: 19,
+    map: PlanetMap.MERCURY,
   },
 };
 

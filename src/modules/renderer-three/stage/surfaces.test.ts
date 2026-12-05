@@ -1,4 +1,4 @@
-import { Color } from 'three';
+import { Color, Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { BodySurface, QualityPreset } from '@modules/renderer';
@@ -20,7 +20,8 @@ const body: SceneBody = {
 function createShader(): ShaderSource {
   return {
     vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n}',
-    fragmentShader: '#include <common>\nvoid main() {\n#include <color_fragment>\n}',
+    fragmentShader:
+      '#include <common>\nvoid main() {\n#include <color_fragment>\n#include <emissivemap_fragment>\n}',
     uniforms: {},
   };
 }
@@ -35,13 +36,22 @@ describe('buildSurfaceShader', () => {
   });
 
   it('hands the body colors and the seed to the shader as uniforms', () => {
-    const shader = buildSurfaceShader(createShader(), body, { inner: 1, outer: 2 });
+    const shader = buildSurfaceShader(createShader(), body, { range: { inner: 1, outer: 2 } });
 
     expect(shader.uniforms).toMatchObject({
       uSurfaceBase: { value: new Color(body.base) },
       uSurfaceSeed: { value: 11 },
       uSurfaceRange: { value: { x: 1, y: 2 } },
+      uSurfaceMap: { value: null },
     });
+  });
+
+  it('adds the rim glow after the emissive term and hands over the map', () => {
+    const map = new Texture();
+    const shader = buildSurfaceShader(createShader(), body, { map });
+
+    expect(shader.fragmentShader).toMatch(/emissivemap_fragment>\s+#if defined\(SURFACE_RIM\)/u);
+    expect(shader.uniforms['uSurfaceMap']?.value).toBe(map);
   });
 });
 
@@ -52,5 +62,23 @@ describe('createSurfaceMaterial', () => {
 
     expect(material.defines).toEqual({ SURFACE_OCTAVES: 3, SURFACE_GAS: '' });
     expect(material.customProgramCacheKey()).toBe('surface:gas:3');
+  });
+
+  it('switches to the map branch and turns on the rim glow on request', () => {
+    const quality = THREE_QUALITY[QualityPreset.HIGH];
+    const material = createSurfaceMaterial(
+      SurfacePattern.GAS,
+      body,
+      quality,
+      {},
+      {
+        map: new Texture(),
+        rim: true,
+      },
+    );
+
+    expect(material.defines).toMatchObject({ SURFACE_MAP: '', SURFACE_RIM: '' });
+    expect(material.defines).not.toHaveProperty('SURFACE_GAS');
+    expect(material.customProgramCacheKey()).toBe('surface:map:5:rim');
   });
 });

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { SPACE_ASSETS } from './assets.constants.ts';
@@ -26,6 +27,18 @@ describe('asset registry', () => {
     for (const asset of SPACE_ASSETS) {
       expect(asset.source).toMatch(/^https:\/\//);
       expect(licenses).toContain(asset.license);
+    }
+  });
+
+  it('lists every file in the media licenses', () => {
+    const licenses = readFileSync(
+      new URL('../../../apps/space/public/media/LICENSES.md', import.meta.url),
+      'utf8',
+    );
+    for (const asset of SPACE_ASSETS) {
+      for (const file of Object.values(asset.files)) {
+        expect(licenses).toContain(`\`${file}\``);
+      }
     }
   });
 
