@@ -36,6 +36,12 @@ export const SHIP_HULL = { radius: 0.12, length: 0.65, flatten: 0.6 } as const;
 export const SHIP_WINGS = { span: 0.62, chord: 0.34, thickness: 0.03 } as const;
 export const SHIP_CANOPY = { radius: 0.06, offsetY: 0.06, color: '#9fd8ff' } as const;
 export const SHIP_ENGINE = { radius: 0.045, offsetX: 0.07, color: '#ffb35c' } as const;
+/**
+ * Корабль на модели: поворот вокруг z (радианы) — у шаттла NASA нос смотрит в −y, а корабль
+ * сцены летит остриём вдоль +y; огни двигателей — по бокам хвоста на доле его полуширины.
+ */
+export const SHIP_MODEL_TURN = Math.PI;
+export const SHIP_MODEL_ENGINE_SPREAD = 0.35;
 
 /** След двигателя: сколько последних точек пути держать, шаг между ними (мир) и яркость. */
 export const TRAIL_POINTS = 32;
@@ -68,6 +74,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     assetTier: AssetTier.FULL,
     nebulaOctaves: 4,
     bloom: true,
+    models: true,
   },
   [QualityPreset.MEDIUM]: {
     antialias: true,
@@ -79,6 +86,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     assetTier: AssetTier.FULL,
     nebulaOctaves: 3,
     bloom: true,
+    models: true,
   },
   [QualityPreset.LOW]: {
     antialias: false,
@@ -90,6 +98,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     assetTier: AssetTier.LIGHT,
     nebulaOctaves: 2,
     bloom: false,
+    models: false,
   },
 };
 
@@ -248,6 +257,16 @@ export const BAY_LIGHT_START_ANGLE = Math.PI / 4;
 export const BEACON_MAST_HEIGHT = 0.7;
 export const BEACON_RADIUS = 0.14;
 export const LIGHT_HALO_SCALE = 2.2;
+/**
+ * Станция на модели: наибольший размер модели (доля диаметра кольца процедурной станции — так
+ * огни и камера остаются на своих местах) и подъём маяка над её верхом.
+ */
+export const STATION_MODEL_SPAN = 1.5;
+/**
+ * Модели glTF — реальные аппараты, тяжелее примитивов: свой бюджет треугольников (пресеты с
+ * моделями — high и medium) проверяется по файлам реестра.
+ */
+export const MODEL_TRIANGLE_BUDGET = 8000;
 
 /**
  * Малые тела на орбите (`SceneNode.shape`). Луна — шар с картой реальной луны (`MoonMap`) в

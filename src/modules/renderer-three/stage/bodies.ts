@@ -1,9 +1,11 @@
 import {
   AdditiveBlending,
   BackSide,
+  Box3,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -39,6 +41,7 @@ import {
   RING_RADIUS,
   RING_TILT,
   STATION_HUB_RATIO,
+  STATION_MODEL_SPAN,
   STATION_MODULE,
   STATION_PANEL,
   STATION_RING_TUBE,
@@ -49,6 +52,7 @@ import {
   SurfacePattern,
 } from '../model';
 import { createAtmosphereMaterial } from './atmosphere.ts';
+import { collectMeshes, fitModel } from './models.ts';
 import { createSurfaceMaterial } from './surfaces.ts';
 import type { ThreeQuality } from '../model';
 
@@ -148,11 +152,33 @@ export function buildPlanet(body: SceneBody, quality: ThreeQuality, map?: Textur
 }
 
 /**
- * Огни станции в плоскости кольца (до наклона): отсеки — светящиеся шары с ореолом на кольце
- * равномерно от угла первого отсека, маяк — мачта наружу от верхней точки кольца (после наклона
- * она смотрит вверх по экрану) с огнём и ореолом на конце.
+ * Где стоят огни станции (до наклона): точка отсека по номеру и числу отсеков и высота основания
+ * мачты маяка над центром.
  */
-function buildStationLights(lights: SceneStationLights, segments: number): Object3D[] {
+type StationLightsLayout = {
+  getBayPoint: (index: number, count: number) => Vector3;
+  beaconBase: number;
+};
+
+/** Огни процедурной станции: отсеки на кольце равномерно от угла первого, маяк — над кольцом. */
+const ringLightsLayout: StationLightsLayout = {
+  getBayPoint: (index, count) => {
+    const angle = BAY_LIGHT_START_ANGLE + (2 * Math.PI * index) / count;
+    return new Vector3(Math.cos(angle) * BODY_RADIUS, Math.sin(angle) * BODY_RADIUS, 0);
+  },
+  beaconBase: BODY_RADIUS,
+};
+
+/**
+ * Огни станции в плоскости станции (до наклона): отсеки — светящиеся шары с ореолом в точках
+ * раскладки, маяк — мачта вверх от основания (после наклона она смотрит вверх по экрану) с огнём
+ * и ореолом на конце.
+ */
+function buildStationLights(
+  lights: SceneStationLights,
+  segments: number,
+  layout: StationLightsLayout,
+): Object3D[] {
   const width = Math.max(6, segments / 4);
   const height = Math.max(3, segments / 8);
 
@@ -171,9 +197,8 @@ function buildStationLights(lights: SceneStationLights, segments: number): Objec
   }
 
   const parts: Object3D[] = lights.bays.map((color, index) => {
-    const angle = BAY_LIGHT_START_ANGLE + (2 * Math.PI * index) / lights.bays.length;
     const bay = createLamp(color, BAY_LIGHT_RADIUS);
-    bay.position.set(Math.cos(angle) * BODY_RADIUS, Math.sin(angle) * BODY_RADIUS, 0);
+    bay.position.copy(layout.getBayPoint(index, lights.bays.length));
     return bay;
   });
   if (lights.beacon === undefined) {
@@ -184,9 +209,9 @@ function buildStationLights(lights: SceneStationLights, segments: number): Objec
     new CylinderGeometry(STATION_SPOKE_RADIUS, STATION_SPOKE_RADIUS, BEACON_MAST_HEIGHT, 6),
     new MeshBasicMaterial({ color: lights.beacon }),
   );
-  mast.position.y = BODY_RADIUS + BEACON_MAST_HEIGHT / 2;
+  mast.position.y = layout.beaconBase + BEACON_MAST_HEIGHT / 2;
   const lamp = createLamp(lights.beacon, BEACON_RADIUS);
-  lamp.position.y = BODY_RADIUS + BEACON_MAST_HEIGHT;
+  lamp.position.y = layout.beaconBase + BEACON_MAST_HEIGHT;
   parts.push(mast, lamp);
   return parts;
 }
@@ -286,11 +311,69 @@ export function buildStation(
   if (quality.stationDetails) {
     station.add(...buildStationDetails(metal));
   }
-  const lamps = lights === undefined ? [] : buildStationLights(lights, segments);
+  addStationLights(station, lights, segments, ringLightsLayout);
+  station.rotation.set(STATION_TILT.x, 0, STATION_TILT.z);
+  return station;
+}
+
+function addStationLights(
+  station: Group,
+  lights: SceneStationLights | undefined,
+  segments: number,
+  layout: StationLightsLayout,
+): void {
+  const lamps = lights === undefined ? [] : buildStationLights(lights, segments, layout);
   // Пустой `add()` Three.js считает ошибкой и пишет предупреждение в консоль.
   if (lamps.length > 0) {
     station.add(...lamps);
   }
+}
+
+/**
+ * Свой материал станции на модели вместо материала glTF: цвет модели в оттенке `body.light`,
+ * подсветка тенью палитры — станция в цветах сцены, как процедурная. Материалы glTF не трогаем:
+ * ими владеет загрузчик.
+ */
+function createModelMaterial(source: unknown, body: SceneBody): MeshStandardMaterial {
+  const base = source instanceof MeshStandardMaterial ? source : new MeshStandardMaterial();
+  return new MeshStandardMaterial({
+    color: new Color(base.color).multiply(new Color(body.light)),
+    emissive: body.shadow,
+    emissiveIntensity: 0.4,
+    roughness: base.roughness,
+    metalness: base.metalness,
+  });
+}
+
+/**
+ * Станция на модели glTF (`SpaceModel.STATION`) вместо кольца из примитивов: модель вписана в
+ * диаметр кольца (`STATION_MODEL_SPAN`) и наклонена, как кольцо; материалы — свои, в цветах
+ * сцены. Огни отсеков — вдоль оси x (ферма МКС, её наибольший размер), маяк — над верхом модели. Геометрии
+ * модели общие с загрузчиком — освобождает их он.
+ */
+export function buildStationModel(
+  model: Object3D,
+  body: SceneBody,
+  quality: ThreeQuality,
+  lights?: SceneStationLights,
+): Group {
+  const hull = model.clone();
+  const materials = new Map<unknown, MeshStandardMaterial>();
+  for (const mesh of collectMeshes(hull)) {
+    const source: unknown = mesh.material;
+    const material = materials.get(source) ?? createModelMaterial(source, body);
+    materials.set(source, material);
+    mesh.material = material;
+  }
+  const span = 2 * BODY_RADIUS * STATION_MODEL_SPAN;
+  const fitted = fitModel(hull, span);
+  const box = new Box3().setFromObject(fitted);
+  const station = new Group();
+  station.add(fitted);
+  addStationLights(station, lights, quality.segments, {
+    getBayPoint: (index, count) => new Vector3(((index + 0.5) / count - 0.5) * span, 0, 0),
+    beaconBase: box.max.y,
+  });
   station.rotation.set(STATION_TILT.x, 0, STATION_TILT.z);
   return station;
 }

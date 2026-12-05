@@ -50,3 +50,13 @@ export const MoonMap = {
   MIMAS: 'mimas',
 } as const;
 export type MoonMap = ValueOf<typeof MoonMap>;
+
+/**
+ * Модели glTF (id в реестре): корабль свободного полёта и станция. Геометрия реальных аппаратов
+ * NASA; окраску корабля и оттенок станции даёт приложение, модель — только форма.
+ */
+export const SpaceModel = {
+  SHIP: 'space-shuttle',
+  STATION: 'iss',
+} as const;
+export type SpaceModel = ValueOf<typeof SpaceModel>;

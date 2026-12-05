@@ -26,7 +26,7 @@ import type { Material, Object3D } from 'three';
 import { NodeShape, SceneKind, SceneNodeKind } from '@modules/renderer';
 import type { SceneDescriptor, SceneNode, SceneShip } from '@modules/renderer';
 
-import { MoonMap, SPACE_ASSETS } from '../assets';
+import { MoonMap, SPACE_ASSETS, SpaceModel } from '../assets';
 import {
   checkSlowFrames,
   getCameraPose,
@@ -56,12 +56,12 @@ import {
 import { assetFetchers } from './assetFetchers.ts';
 import { createAssetLoader } from './assetLoader.ts';
 import { buildBackdrop } from './backdrop.ts';
-import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
+import { buildOrbit, buildPlanet, buildStation, buildStationModel } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
-import { disposeObject } from './dispose.ts';
+import { collectResources, disposeObject } from './dispose.ts';
 import { createFrameRenderer } from './postprocessing.ts';
 import { createResourceCache } from './resourceCache.ts';
-import { buildShip } from './ship.ts';
+import { buildShip, buildShipModel } from './ship.ts';
 import { buildSmallBody } from './smallBodies.ts';
 import type {
   CameraPose,
@@ -140,6 +140,11 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     tier: quality.assetTier,
     fetchers: assetFetchers,
   });
+  /**
+   * Геометрии и материалы загруженных моделей: объекты сцены берут их взаймы (клоны моделей),
+   * освобождает их загрузчик в `dispose`, а не смена сцены.
+   */
+  const modelResources = new Set<BufferGeometry | Material>();
   /** Ключи ресурсов текущей сцены: их кэш не вытесняет. */
   let activeKeys = new Set<string>();
   /** Объекты, которые сцена создала сама (маршрут) и освобождает при смене. */
@@ -255,6 +260,45 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     };
   }
 
+  /** Модель реестра (только пресеты с моделями); её ресурсы — общие, сцена их не освобождает. */
+  async function loadModel(id: SpaceModel): Promise<Object3D | undefined> {
+    if (!quality.models) {
+      return undefined;
+    }
+    const model = await assets.loadModel(id);
+    if (model !== undefined) {
+      for (const resource of collectResources(model)) {
+        modelResources.add(resource);
+      }
+    }
+    return model;
+  }
+
+  /** Подменяет объект сцены другим (модель вместо заглушки) и освобождает заглушку. */
+  function replaceOwned(previous: Object3D, next: Object3D): void {
+    content.remove(previous);
+    disposeObject(previous, modelResources);
+    content.add(next);
+    owned = owned.map((object) => (object === previous ? next : object));
+    dirty = true;
+  }
+
+  /**
+   * Модель станции грузится лениво: до неё на сцене процедурная станция, по прибытии она
+   * заменяется станцией на модели — если сцена за это время не сменилась. Не загрузилась —
+   * остаётся процедурная.
+   */
+  async function applyStationModel(next: SceneDescriptor, station: Group): Promise<void> {
+    const model = await loadModel(SpaceModel.STATION);
+    if (model === undefined || descriptor !== next || !owned.includes(station)) {
+      return;
+    }
+    replaceOwned(
+      station,
+      buildStationModel(model, next.body ?? palette.body, quality, next.lights),
+    );
+  }
+
   /**
    * Карта поверхности планеты грузится лениво: до неё на сцене процедурная планета, по прибытии
    * она заменяется планетой с картой — если сцена за это время не сменилась. Не загрузилась —
@@ -265,12 +309,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     if (texture === undefined || descriptor !== next || !owned.includes(planet)) {
       return;
     }
-    const textured = buildPlanet(next.body ?? palette.body, quality, texture);
-    content.remove(planet);
-    disposeObject(planet);
-    content.add(textured);
-    owned = owned.map((object) => (object === planet ? textured : object));
-    dirty = true;
+    replaceOwned(planet, buildPlanet(next.body ?? palette.body, quality, texture));
   }
 
   /** Центральное тело сектора или станции и орбита объектов; принадлежат сцене. */
@@ -279,6 +318,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     let center: Group;
     if (next.kind === SceneKind.STATION) {
       center = buildStation(body, quality, next.lights);
+      void applyStationModel(next, center);
     } else {
       center = buildPlanet(body, quality);
       if (body.map !== undefined) {
@@ -322,7 +362,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   /** Убирает объекты сцены; кэшированные геометрии и материалы остаются для следующей. */
   function clearContent(): void {
     for (const object of owned) {
-      disposeObject(object);
+      disposeObject(object, modelResources);
     }
     owned = [];
     content.clear();
@@ -353,11 +393,33 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     dirty = true;
   }
 
-  /** Корабль остриём вдоль +y мира (вверх по экрану); курс поворачивает его по часовой стрелке. */
+  /**
+   * Корабль остриём вдоль +y мира (вверх по экрану); курс поворачивает его по часовой стрелке.
+   * Сначала из примитивов; модель грузится лениво и по прибытии заменяет их внутри той же группы
+   * (положение, курс и видимость сохраняются). Не загрузилась — корабль остаётся из примитивов.
+   */
   function createShipMesh(material: MeshStandardMaterial): Group {
-    const ship = buildShip(material, quality);
+    const ship = new Group();
+    ship.add(...buildShip(material, quality).children);
     scene.add(ship);
+    void applyShipModel(ship, material);
     return ship;
+  }
+
+  async function applyShipModel(ship: Group, material: MeshStandardMaterial): Promise<void> {
+    const model = await loadModel(SpaceModel.SHIP);
+    if (model === undefined || shipMesh !== ship) {
+      return;
+    }
+    const parts = [...ship.children];
+    ship.clear();
+    // Материал корпуса общий с моделью — его освобождает `dispose` сцены.
+    const shared = new Set<BufferGeometry | Material>([...modelResources, material]);
+    for (const part of parts) {
+      disposeObject(part, shared);
+    }
+    ship.add(...buildShipModel(model, material).children);
+    dirty = true;
   }
 
   function createTrailLine(): Line {
@@ -569,7 +631,8 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     assets.dispose();
     disposeObject(backdrop);
     if (shipMesh !== undefined) {
-      disposeObject(shipMesh);
+      disposeObject(shipMesh, modelResources);
+      shipMesh = undefined;
     }
     if (trailLine !== undefined) {
       disposeObject(trailLine);

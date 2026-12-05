@@ -1,4 +1,5 @@
 import {
+  Box3,
   ConeGeometry,
   ExtrudeGeometry,
   Group,
@@ -8,6 +9,7 @@ import {
   Shape,
   SphereGeometry,
 } from 'three';
+import type { Object3D } from 'three';
 
 import {
   ATMOSPHERE_OPACITY,
@@ -15,9 +17,12 @@ import {
   SHIP_CANOPY,
   SHIP_ENGINE,
   SHIP_HULL,
+  SHIP_MODEL_ENGINE_SPREAD,
+  SHIP_MODEL_TURN,
   SHIP_WINGS,
 } from '../model';
 import { createGlowMaterial } from './bodies.ts';
+import { collectMeshes, fitModel } from './models.ts';
 import type { ThreeQuality } from '../model';
 
 /** Стреловидные крылья: плоский контур «наконечником» вперёд, выдавленный на толщину. */
@@ -87,5 +92,24 @@ export function buildShip(hull: MeshStandardMaterial, quality: ThreeQuality): Gr
     createEngine(-SHIP_ENGINE.offsetX, tail),
     createEngine(SHIP_ENGINE.offsetX, tail),
   );
+  return ship;
+}
+
+/**
+ * Корабль на модели glTF (`SpaceModel.SHIP`) вместо примитивов: модель вписана в длину корпуса и
+ * развёрнута остриём вдоль +y, все её меши — в материале `hull` (окраска корабля), два огня
+ * двигателя по бокам хвоста. Геометрии модели общие с загрузчиком — освобождает их он.
+ */
+export function buildShipModel(model: Object3D, hull: MeshStandardMaterial): Group {
+  const body = model.clone();
+  for (const mesh of collectMeshes(body)) {
+    mesh.material = hull;
+  }
+  const fitted = fitModel(body, SHIP_HULL.length);
+  fitted.rotation.z = SHIP_MODEL_TURN;
+  const box = new Box3().setFromObject(fitted);
+  const spread = box.max.x * SHIP_MODEL_ENGINE_SPREAD;
+  const ship = new Group();
+  ship.add(fitted, createEngine(-spread, box.min.y), createEngine(spread, box.min.y));
   return ship;
 }

@@ -28,7 +28,8 @@ entry has a file per tier (`full` for `high`/`medium`, `light` with smaller text
 CC0 (`AssetLicense`), checked at the source before the entry is added. Files live in
 `src/apps/space/public/media/` and are served from `/space/media/` (not `/space/assets/`: that
 path holds hashed chunks cached as `immutable`). Textures are WebP, models are glTF binaries
-(`.glb`) compressed with meshopt; the registry test enforces the formats.
+(`.glb`, meshopt or plain geometry); the registry test enforces the formats. Draco is not
+decoded by the app: Draco originals are converted to plain geometry before they are added.
 
 `stage/assetLoader.ts` loads them lazily: one request per asset (repeated calls share the
 promise), color maps are marked sRGB, data maps stay linear. The glTF loader and the meshopt
@@ -43,7 +44,12 @@ middle → `base`, bright → `light`, so a sector keeps its colors and one map 
 systems (the seed turns the planet a different side to the viewer). `public/media/LICENSES.md`
 lists every file with its source; the registry test keeps it in sync. Moon maps (`MoonMap`:
 Mimas, Cassini — NASA, public domain) are the same kind of luminance map at half the size
-(1024×512 / 512×256): moons are small on screen.
+(1024×512 / 512×256): moons are small on screen. Models (`SpaceModel`: Space Shuttle and ISS
+from NASA 3D Resources — public domain) are loaded only on presets with `ThreeQuality.models`
+(`high`, `medium`); `low` keeps the procedural ship and station and fetches nothing. A model is
+shared by the loader: the scene places clones whose geometries stay owned by the loader
+(`disposeObject(object, shared)` skips them) and gives them its own materials.
+`MODEL_TRIANGLE_BUDGET` is checked on the real files (`models.test.ts` parses them).
 
 `npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
 on a missing file. The module `assets/` imports nothing, so the script loads it without Vue.
@@ -102,11 +108,17 @@ app can remember the failed mode. Camera and selection live in props and survive
   `onBeforeCompile` (`stage/surfaces.ts`), so lighting stays standard; the shader branch is a `SURFACE_<PATTERN>` define, the octave count follows the quality preset, and
   `body.seed` shifts the noise so every system looks its own. The station is a tilted metal ring
   with spokes to a glowing hub; above the `low` preset it also gets a spine with solar panels and
-  a module at every spoke. A thin orbit loop runs through the objects. The triangle budget per preset is `BODY_TRIANGLE_BUDGET`
+  a module at every spoke. With models the ISS replaces the ring once loaded (and the scene is
+  still the same): fitted to `STATION_MODEL_SPAN` of the ring diameter, tilted like the ring, its
+  materials tinted with `body.light` and lit with `body.shadow`; bay lights run along the truss
+  and the beacon mast rises above the model. A thin orbit loop runs through the objects. The triangle budget per preset is `BODY_TRIANGLE_BUDGET`
   (checked by `bodies.test.ts` on the heaviest planet: pattern, clouds and rings).
 - **Ship.** Free flight draws a ship from primitives (`stage/ship.ts`): a flattened cone hull and
   swept wings in the hull material (its color is the ship paint), a canopy and two engine lights
-  with additive halos. The engine trail is a line along the last points of the path.
+  with additive halos. With models the shuttle replaces the primitives inside the same group
+  (position, heading and visibility stay): fitted to the hull length, turned nose up
+  (`SHIP_MODEL_TURN`), every mesh in the hull material, two engine lights at the tail. The engine
+  trail is a line along the last points of the path.
 - **Lighting.** A warm key light from the upper left front (the highlight of the mock-up planets),
   a cool rim light from behind and a weak ambient light (`KEY_LIGHT`, `RIM_LIGHT`).
 - **Quality.** `high` / `medium` / `low` change antialiasing, pixel ratio cap, star count and

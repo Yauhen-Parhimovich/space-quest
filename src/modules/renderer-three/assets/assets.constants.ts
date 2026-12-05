@@ -1,4 +1,11 @@
-import { AssetKind, AssetLicense, AssetTier, MoonMap, PlanetMap } from './assets.enums.ts';
+import {
+  AssetKind,
+  AssetLicense,
+  AssetTier,
+  MoonMap,
+  PlanetMap,
+  SpaceModel,
+} from './assets.enums.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
 /**
@@ -36,6 +43,23 @@ function createMoonMap(
   };
 }
 
+/**
+ * Модель glTF: один файл на оба набора — текстур у моделей нет, а на `low` (лёгкий набор) модели не
+ * грузятся вовсе (`ThreeQuality.models`), там остаётся процедурный вид.
+ */
+function createModel(
+  id: SpaceModel,
+  origin: Pick<SpaceAsset, 'title' | 'author' | 'source' | 'license'>,
+): SpaceAsset {
+  const file = `${id}.glb`;
+  return {
+    id,
+    kind: AssetKind.MODEL,
+    files: { [AssetTier.FULL]: file, [AssetTier.LIGHT]: file },
+    ...origin,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -67,6 +91,20 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
     title: 'Mimas Global Map — June 2017 (PIA17214)',
     author: 'NASA/JPL-Caltech/Space Science Institute',
     source: 'https://images.nasa.gov/details/PIA17214',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createModel(SpaceModel.SHIP, {
+    title: 'Space Shuttle (B)',
+    author: 'NASA (NASA 3D Resources)',
+    source:
+      'https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Space%20Shuttle%20(B)',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createModel(SpaceModel.STATION, {
+    title: 'International Space Station (ISS) (A)',
+    author: 'NASA (NASA 3D Resources)',
+    source:
+      'https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/International%20Space%20Station%20(ISS)%20(A)',
     license: AssetLicense.PUBLIC_DOMAIN,
   }),
 ];

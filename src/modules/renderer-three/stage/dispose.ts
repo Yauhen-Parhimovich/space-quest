@@ -11,19 +11,44 @@ function getMaterials(object: Object3D): Material[] {
   return items.flatMap((item): Material[] => (item instanceof Material ? [item] : []));
 }
 
-/** Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает). */
-export function disposeObject(object: Object3D): void {
+/** Ресурсы, которые объект берёт взаймы: освобождает их владелец, а не объект. */
+type SharedResources = ReadonlySet<BufferGeometry | Material>;
+
+/**
+ * Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает), кроме
+ * общих (`shared`) — например, геометрий загруженной модели, которыми владеет загрузчик ассетов.
+ */
+export function disposeObject(object: Object3D, shared: SharedResources = new Set()): void {
   object.traverse((child) => {
     if (child instanceof Mesh || child instanceof Line || child instanceof Points) {
       const geometry: unknown = child.geometry;
-      if (geometry instanceof BufferGeometry) {
+      if (geometry instanceof BufferGeometry && !shared.has(geometry)) {
         geometry.dispose();
       }
     }
     for (const material of getMaterials(child)) {
-      material.dispose();
+      if (!shared.has(material)) {
+        material.dispose();
+      }
     }
   });
+}
+
+/** Геометрии и материалы объекта — чтобы передать их в `disposeObject` как общие. */
+export function collectResources(object: Object3D): Set<BufferGeometry | Material> {
+  const resources = new Set<BufferGeometry | Material>();
+  object.traverse((child) => {
+    if (child instanceof Mesh || child instanceof Line || child instanceof Points) {
+      const geometry: unknown = child.geometry;
+      if (geometry instanceof BufferGeometry) {
+        resources.add(geometry);
+      }
+    }
+    for (const material of getMaterials(child)) {
+      resources.add(material);
+    }
+  });
+  return resources;
 }
 
 /**
