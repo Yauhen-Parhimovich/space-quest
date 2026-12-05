@@ -41,7 +41,9 @@ Planet maps (`PlanetMap`: Moon, Mercury, Jupiter, Earth — NASA, public domain)
 luminance maps (`data-map`, linear). The scene paints them in the body palette: dark → `shadow`,
 middle → `base`, bright → `light`, so a sector keeps its colors and one map serves several
 systems (the seed turns the planet a different side to the viewer). `public/media/LICENSES.md`
-lists every file with its source; the registry test keeps it in sync.
+lists every file with its source; the registry test keeps it in sync. Moon maps (`MoonMap`:
+Mimas, Cassini — NASA, public domain) are the same kind of luminance map at half the size
+(1024×512 / 512×256): moons are small on screen.
 
 `npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
 on a missing file. The module `assets/` imports nothing, so the script loads it without Vue.
@@ -66,6 +68,13 @@ app can remember the failed mode. Camera and selection live in props and survive
   flight does not report.
 - **Galaxy.** Systems get an additive halo (`HALO_SCALE`, `HALO_OPACITY`); the route is a smooth
   Catmull-Rom curve through them; node depth comes from the scene's `z`.
+- **Node shapes.** A node with `shape` gets its own look instead of the shared sphere
+  (`stage/smallBodies.ts`): `moon` — a sphere turned by `seed`, the moon map lands in its surface
+  when loaded (plain gray until then or on a failed load); `asteroid` — an icosahedron whose
+  vertices are displaced by direction (seamless) with seeded sine waves, squashed and flat-shaded;
+  `signal` — a dark core with a cold glow, a halo and three tilted wave rings. Shaped bodies own
+  their geometries and materials (disposed with the scene); the selection lights their surface
+  in the target color. `SMALL_BODY_TRIANGLE_BUDGET` caps them per preset.
 - **Sector and station.** The central body is built from primitives in the scene's `body` colors
   (`light`, `base`, `shadow`; palette defaults without them). A planet is a sphere with a
   procedural surface pattern (`body.surface`: `terrestrial` continents and polar ice, `gas` bands,

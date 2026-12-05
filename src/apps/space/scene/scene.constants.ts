@@ -1,5 +1,5 @@
 import { SectorId } from '@modules/content';
-import { BodySurface, RenderPreference } from '@modules/renderer';
+import { BodySurface, NodeShape, RenderPreference } from '@modules/renderer';
 import { PlanetMap } from '@modules/renderer-three';
 import type { SceneBody, ScenePoint } from '@modules/renderer';
 
@@ -83,6 +83,20 @@ export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
     map: PlanetMap.MERCURY,
   },
 };
+
+/**
+ * Систему ECHO на карте галактики рисуем источником сигнала, а не планетой: это не место, а
+ * сигнал на краю карты (GDD §6). Остальные системы — стандартные шары.
+ */
+export const SECTOR_SHAPES: Readonly<Partial<Record<SectorId, NodeShape>>> = {
+  [SectorId.ECHO]: NodeShape.SIGNAL,
+};
+
+/**
+ * Миссии на орбите — малые тела по очереди: луна, астероид, луна… Зерно — номер объекта на
+ * орбите, поэтому соседние тела одного вида повёрнуты и вылеплены по-разному.
+ */
+export const MISSION_SHAPES: readonly NodeShape[] = [NodeShape.MOON, NodeShape.ASTEROID];
 
 /** Радиус орбиты (доля сцены), по которой расставляются объекты вокруг тела сектора. */
 export const ORBIT_RADIUS = 0.42;

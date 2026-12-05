@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SectorId } from '@modules/content';
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
 import {
+  NodeShape,
   QualityPreset,
   RenderMode,
   RenderPreference,
@@ -57,6 +59,19 @@ describe('buildGalaxyScene', () => {
     ]);
     expect(scene.nodes[0]?.position).toEqual({ x: 0.27, y: 0.34, z: 0.2 });
     expect(scene.nodes[2]?.position).toEqual({ x: 0.89, y: 0.79, z: -0.1 });
+    expect(scene.nodes.every((node) => node.shape === undefined)).toBe(true);
+  });
+
+  it('draws ECHO as a signal source', () => {
+    const sectors = [
+      createSector({ id: SectorId.FORGE, name: 'FORGE' }),
+      createSector({ id: SectorId.ECHO, name: 'ECHO' }),
+    ];
+
+    expect(buildGalaxyScene(sectors).nodes.map((node) => node.shape)).toEqual([
+      undefined,
+      NodeShape.SIGNAL,
+    ]);
   });
 });
 
@@ -115,6 +130,18 @@ describe('buildSectorScene', () => {
       getOrbitPoint(0, 2),
       getOrbitPoint(1, 2),
     ]);
+  });
+
+  it('turns missions into different small bodies and leaves the station as is', () => {
+    const missions = getSectorObjects(content, 'forge', station);
+    const forge = buildSectorScene('forge', missions);
+    const asterion = buildSectorScene('asterion', getSectorObjects(content, 'asterion', station));
+
+    expect(forge.nodes.map((node) => [node.shape, node.seed])).toEqual([
+      [NodeShape.MOON, 0],
+      [NodeShape.ASTEROID, 1],
+    ]);
+    expect(asterion.nodes[0]).not.toHaveProperty('shape');
   });
 
   it('draws the station sector as a station with its lights', () => {

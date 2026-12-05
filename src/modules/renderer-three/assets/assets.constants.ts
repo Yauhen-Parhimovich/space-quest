@@ -1,4 +1,4 @@
-import { AssetKind, AssetLicense, AssetTier, PlanetMap } from './assets.enums.ts';
+import { AssetKind, AssetLicense, AssetTier, MoonMap, PlanetMap } from './assets.enums.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
 /**
@@ -19,6 +19,19 @@ function createPlanetMap(
     id,
     kind: AssetKind.DATA_MAP,
     files: { [AssetTier.FULL]: `${id}-2k.webp`, [AssetTier.LIGHT]: `${id}-1k.webp` },
+    ...origin,
+  };
+}
+
+/** Карта поверхности луны: как у планеты, но вдвое меньше — 1024×512 и 512×256. */
+function createMoonMap(
+  id: MoonMap,
+  origin: Pick<SpaceAsset, 'title' | 'author' | 'source' | 'license'>,
+): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.DATA_MAP,
+    files: { [AssetTier.FULL]: `${id}-1k.webp`, [AssetTier.LIGHT]: `${id}-512.webp` },
     ...origin,
   };
 }
@@ -48,6 +61,12 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
     title: 'Blue Marble — 2048×1024 map',
     author: "NASA's Scientific Visualization Studio",
     source: 'https://svs.gsfc.nasa.gov/2915/',
+    license: AssetLicense.PUBLIC_DOMAIN,
+  }),
+  createMoonMap(MoonMap.MIMAS, {
+    title: 'Mimas Global Map — June 2017 (PIA17214)',
+    author: 'NASA/JPL-Caltech/Space Science Institute',
+    source: 'https://images.nasa.gov/details/PIA17214',
     license: AssetLicense.PUBLIC_DOMAIN,
   }),
 ];

@@ -199,6 +199,61 @@ export const BEACON_MAST_HEIGHT = 0.7;
 export const BEACON_RADIUS = 0.14;
 export const LIGHT_HALO_SCALE = 2.2;
 
+/**
+ * Малые тела на орбите (`SceneNode.shape`). Луна — шар с картой реальной луны (`MoonMap`) в
+ * светло-сером тоне, тень подсвечена (`emissive`); сегментов — половина пресета, не меньше
+ * `minSegments`. Астероид — икосаэдр (подробность `fine` от `fineFromSegments` сегментов пресета,
+ * иначе `coarse`), его вершины смещены по направлению суммой `waves` синусоид со случайными осями
+ * (сила `bumps`) и сплющены по осям (`squash` — наименьший множитель); грани плоские.
+ */
+export const MOON_LOOK = {
+  color: '#d8d2c8',
+  emissive: '#2b2824',
+  emissiveIntensity: 0.5,
+  roughness: 0.95,
+  minSegments: 8,
+} as const;
+export const ASTEROID_LOOK = {
+  color: '#8f8377',
+  emissive: '#221d19',
+  emissiveIntensity: 0.5,
+  roughness: 1,
+  bumps: 0.28,
+  waves: 4,
+  squash: 0.65,
+  detail: { fine: 2, coarse: 1, fineFromSegments: 24 },
+} as const;
+
+/**
+ * Источник сигнала (ECHO на карте галактики): тёмное ядро (доля радиуса объекта) с холодным
+ * свечением и кольца волн вокруг — радиусы (доли радиуса объекта) с убывающей яркостью, каждое
+ * под своим наклоном; толщина трубы колец.
+ */
+export const SIGNAL_LOOK = {
+  color: '#b7b0ff',
+  core: '#1b1830',
+  coreRatio: 0.7,
+  rings: [
+    { radius: 1.2, opacity: 0.85, tilt: { x: 1.2, y: 0.2 } },
+    { radius: 1.65, opacity: 0.5, tilt: { x: 0.9, y: -0.5 } },
+    { radius: 2.1, opacity: 0.28, tilt: { x: 1.5, y: 0.7 } },
+  ],
+  tube: 0.018,
+} as const;
+
+/** Выделенный объект светится цветом цели палитры с этой силой (как стандартный шар). */
+export const TARGET_EMISSIVE_INTENSITY = 0.6;
+
+/**
+ * Бюджет треугольников малого тела по пресетам — не больше стандартного шара системы с ореолом.
+ * Проверяется тестом `smallBodies.test.ts`.
+ */
+export const SMALL_BODY_TRIANGLE_BUDGET: Readonly<Record<QualityPreset, number>> = {
+  [QualityPreset.HIGH]: 1500,
+  [QualityPreset.MEDIUM]: 1000,
+  [QualityPreset.LOW]: 400,
+};
+
 /** Орбита объектов сектора: точек на окружности и яркость линии. */
 export const ORBIT_SEGMENTS = 96;
 export const ORBIT_OPACITY = 0.35;

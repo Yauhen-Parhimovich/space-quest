@@ -1,6 +1,7 @@
 import type {
   BodySurface,
   CameraTransition,
+  NodeShape,
   QualityPreset,
   RenderErrorCode,
   RenderMode,
@@ -23,6 +24,10 @@ export type SceneNode = {
   kind: SceneNodeKind;
   label: string;
   position: ScenePoint;
+  /** Вид объекта; без него — стандартный шар реализации. */
+  shape?: NodeShape;
+  /** Зерно вида (целое): объекты одного вида с разным зерном выглядят по-разному. */
+  seed?: number;
 };
 
 /**

@@ -82,3 +82,15 @@ export const BodySurface = {
   BARREN: 'barren',
 } as const;
 export type BodySurface = ValueOf<typeof BodySurface>;
+
+/**
+ * Вид объекта сцены вместо стандартного шара: `moon` — луна с реальной картой поверхности,
+ * `asteroid` — бесформенная глыба камня, `signal` — источник сигнала (тёмное ядро в кольцах
+ * волн). Что каким рисовать, решает приложение; 2D его не использует.
+ */
+export const NodeShape = {
+  MOON: 'moon',
+  ASTEROID: 'asteroid',
+  SIGNAL: 'signal',
+} as const;
+export type NodeShape = ValueOf<typeof NodeShape>;

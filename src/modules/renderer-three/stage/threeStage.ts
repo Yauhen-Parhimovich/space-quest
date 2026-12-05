@@ -23,10 +23,10 @@ import {
 } from 'three';
 import type { Material, Object3D } from 'three';
 
-import { SceneKind, SceneNodeKind } from '@modules/renderer';
+import { NodeShape, SceneKind, SceneNodeKind } from '@modules/renderer';
 import type { SceneDescriptor, SceneNode, SceneShip } from '@modules/renderer';
 
-import { SPACE_ASSETS } from '../assets';
+import { MoonMap, SPACE_ASSETS } from '../assets';
 import {
   buildStarPositions,
   checkSlowFrames,
@@ -58,6 +58,7 @@ import { watchContextLoss } from './contextGuard.ts';
 import { disposeObject } from './dispose.ts';
 import { createResourceCache } from './resourceCache.ts';
 import { buildShip } from './ship.ts';
+import { buildSmallBody } from './smallBodies.ts';
 import type {
   CameraPose,
   ProjectedNode,
@@ -65,6 +66,7 @@ import type {
   ThreeStage,
   ThreeStageOptions,
 } from '../model';
+import type { SmallBody } from './smallBodies.ts';
 
 type Flight = {
   from: CameraPose;
@@ -77,7 +79,9 @@ type Flight = {
 
 type NodeMesh = {
   node: SceneNode;
-  mesh: Mesh<BufferGeometry, Material>;
+  mesh: Object3D;
+  /** Подсветка объекта как цели камеры или снятие её. */
+  highlight: (target: boolean) => void;
 };
 
 type MaterialKey = 'node' | 'target' | 'halo';
@@ -192,16 +196,54 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     });
   }
 
-  function createNodeMesh(node: SceneNode): NodeMesh {
+  /**
+   * Карта луны грузится лениво (одна на все луны): до неё луна ровного тона, по прибытии карта
+   * ложится в её поверхность — если сцена за это время не сменилась. Не загрузилась — ровный тон.
+   */
+  async function applyMoonTexture(next: SceneDescriptor, body: SmallBody): Promise<void> {
+    const texture = await assets.loadTexture(MoonMap.MIMAS);
+    if (texture === undefined || descriptor !== next || !owned.includes(body.object)) {
+      return;
+    }
+    body.setMap(texture);
+    dirty = true;
+  }
+
+  /** Объект особого вида (`node.shape`) — свои геометрии и материалы, принадлежит сцене. */
+  function createShapedMesh(next: SceneDescriptor, node: SceneNode, shape: NodeShape): NodeMesh {
+    const body = buildSmallBody(shape, NODE_RADIUS[node.kind], quality, node.seed);
+    if (shape === NodeShape.MOON) {
+      void applyMoonTexture(next, body);
+    }
+    owned.push(body.object);
+    return {
+      node,
+      mesh: body.object,
+      highlight: (target) => body.highlight(target, palette.target),
+    };
+  }
+
+  function createNodeMesh(next: SceneDescriptor, node: SceneNode): NodeMesh {
+    const point = toWorldPoint(node.position);
+    if (node.shape !== undefined) {
+      const shaped = createShapedMesh(next, node, node.shape);
+      shaped.mesh.position.set(point.x, point.y, point.z);
+      return shaped;
+    }
     const geometry = getGeometry(node.kind === SceneNodeKind.STATION, NODE_RADIUS[node.kind]);
     const mesh = new Mesh(geometry, getMaterial('node'));
-    const point = toWorldPoint(node.position);
     mesh.position.set(point.x, point.y, point.z);
     if (node.kind === SceneNodeKind.SECTOR) {
       const radius = NODE_RADIUS[node.kind] * HALO_SCALE;
       mesh.add(new Mesh(getGeometry(false, radius), getMaterial('halo')));
     }
-    return { node, mesh };
+    return {
+      node,
+      mesh,
+      highlight: (target) => {
+        mesh.material = getMaterial(target ? 'target' : 'node');
+      },
+    };
   }
 
   /**
@@ -263,8 +305,8 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   }
 
   function highlightTarget(): void {
-    for (const { node, mesh } of nodeMeshes) {
-      mesh.material = getMaterial(node.id === targetId ? 'target' : 'node');
+    for (const { node, highlight } of nodeMeshes) {
+      highlight(node.id === targetId);
     }
   }
 
@@ -282,7 +324,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   function setScene(next: SceneDescriptor): void {
     clearContent();
     descriptor = next;
-    nodeMeshes = next.nodes.map(createNodeMesh);
+    nodeMeshes = next.nodes.map((node) => createNodeMesh(next, node));
     // Пустой `add()` Three.js считает ошибкой и пишет предупреждение в консоль.
     if (nodeMeshes.length > 0) {
       content.add(...nodeMeshes.map((item) => item.mesh));

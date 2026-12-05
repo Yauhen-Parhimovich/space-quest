@@ -41,3 +41,12 @@ export const PlanetMap = {
   EARTH: 'earth',
 } as const;
 export type PlanetMap = ValueOf<typeof PlanetMap>;
+
+/**
+ * Карты поверхностей малых тел (id в реестре): яркость глобальных карт реальных лун. Луны на
+ * орбите малы на экране — им хватает 1024×512 в полном наборе и 512×256 в лёгком.
+ */
+export const MoonMap = {
+  MIMAS: 'mimas',
+} as const;
+export type MoonMap = ValueOf<typeof MoonMap>;

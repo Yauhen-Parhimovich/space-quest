@@ -16,6 +16,7 @@ import type {
   RenderCapabilities,
   RenderMode,
   SceneDescriptor,
+  SceneNode,
   ScenePoint,
   SceneStationLights,
 } from '@modules/renderer';
@@ -23,8 +24,10 @@ import type {
 import {
   DEFAULT_RENDER_PREFERENCE,
   GALAXY_POSITIONS,
+  MISSION_SHAPES,
   ORBIT_RADIUS,
   SECTOR_BODIES,
+  SECTOR_SHAPES,
   STATION_NODE_ID,
   STATION_PATH,
   STATION_SECTOR_ID,
@@ -51,16 +54,23 @@ export function getSectorPath(sectorId: string): string {
   return `/sector/${sectorId}`;
 }
 
-/** Карта галактики: системы в порядке контента, положение — по раскладке макета. */
+/**
+ * Карта галактики: системы в порядке контента, положение — по раскладке макета; у особых систем
+ * свой вид (`SECTOR_SHAPES`).
+ */
 export function buildGalaxyScene(sectors: readonly Sector[]): SceneDescriptor {
   return {
     kind: SceneKind.GALAXY,
-    nodes: sectors.map((sector) => ({
-      id: sector.id,
-      kind: SceneNodeKind.SECTOR,
-      label: sector.name,
-      position: GALAXY_POSITIONS[sector.id],
-    })),
+    nodes: sectors.map((sector) => {
+      const shape = SECTOR_SHAPES[sector.id];
+      return {
+        id: sector.id,
+        kind: SceneNodeKind.SECTOR,
+        label: sector.name,
+        position: GALAXY_POSITIONS[sector.id],
+        ...(shape === undefined ? {} : { shape }),
+      };
+    }),
   };
 }
 
@@ -99,6 +109,12 @@ export function getSectorObjects(
   return [stationObject, ...missions];
 }
 
+/** Миссия на орбите — малое тело по очереди `MISSION_SHAPES` с зерном по номеру; станция — нет. */
+function getMissionLook(kind: SceneNodeKind, index: number): Pick<SceneNode, 'shape' | 'seed'> {
+  const shape = MISSION_SHAPES[index % MISSION_SHAPES.length];
+  return kind === SceneNodeKind.MISSION && shape !== undefined ? { shape, seed: index } : {};
+}
+
 /**
  * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
  * станция, с огнями наград (`lights`); у других секторов огней нет.
@@ -119,6 +135,7 @@ export function buildSectorScene(
       kind: item.kind,
       label: item.label,
       position: getOrbitPoint(index, objects.length),
+      ...getMissionLook(item.kind, index),
     })),
   };
 }
