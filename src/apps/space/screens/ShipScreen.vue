@@ -1,41 +1,43 @@
 <template>
   <div class="ship-screen">
     <screen-header v-bind="header" />
-    <adaptive-render-host v-bind="host" @select="handleCourse" @error="handleRenderError">
-      <div class="ship-screen__hud">
-        <div class="ship-screen__pad" role="group" :aria-label="labels.padLabel">
+    <scene-backdrop>
+      <adaptive-render-host v-bind="host" @select="handleCourse" @error="handleRenderError">
+        <div class="ship-screen__hud">
+          <div class="ship-screen__pad" role="group" :aria-label="labels.padLabel">
+            <app-button
+              v-for="button in padButtons"
+              :key="button.direction"
+              :class="button.classes"
+              :aria-label="button.label"
+              :size="ButtonSize.SM"
+              :variant="ButtonVariant.SECONDARY"
+              icon-only
+              @pointerdown="handlePadPress(button.direction)"
+              @pointerup="handlePadRelease(button.direction)"
+              @pointerleave="handlePadRelease(button.direction)"
+              @pointercancel="handlePadRelease(button.direction)"
+              @keydown.enter.prevent="handlePadNudge(button.direction)"
+              @keydown.space.prevent="handlePadNudge(button.direction)"
+            >
+              <span aria-hidden="true">{{ button.glyph }}</span>
+            </app-button>
+          </div>
           <app-button
-            v-for="button in padButtons"
-            :key="button.direction"
-            :class="button.classes"
-            :aria-label="button.label"
+            class="ship-screen__scan-button"
             :size="ButtonSize.SM"
             :variant="ButtonVariant.SECONDARY"
-            icon-only
-            @pointerdown="handlePadPress(button.direction)"
-            @pointerup="handlePadRelease(button.direction)"
-            @pointerleave="handlePadRelease(button.direction)"
-            @pointercancel="handlePadRelease(button.direction)"
-            @keydown.enter.prevent="handlePadNudge(button.direction)"
-            @keydown.space.prevent="handlePadNudge(button.direction)"
+            @click="handleScan"
           >
-            <span aria-hidden="true">{{ button.glyph }}</span>
+            {{ scanButton }}
           </app-button>
+          <app-button class="ship-screen__exit" :size="ButtonSize.SM" @click="handleExit">
+            <span aria-hidden="true">←</span> {{ labels.toMap }}
+          </app-button>
+          <p class="ship-screen__status dq-mono" aria-live="polite">{{ status }}</p>
         </div>
-        <app-button
-          class="ship-screen__scan-button"
-          :size="ButtonSize.SM"
-          :variant="ButtonVariant.SECONDARY"
-          @click="handleScan"
-        >
-          {{ scanButton }}
-        </app-button>
-        <app-button class="ship-screen__exit" :size="ButtonSize.SM" @click="handleExit">
-          <span aria-hidden="true">←</span> {{ labels.toMap }}
-        </app-button>
-        <p class="ship-screen__status dq-mono" aria-live="polite">{{ status }}</p>
-      </div>
-    </adaptive-render-host>
+      </adaptive-render-host>
+    </scene-backdrop>
     <p class="ship-screen__hint dq-body-sm">{{ labels.hint }}</p>
     <section class="ship-screen__readout" aria-labelledby="ship-scan-title" aria-live="polite">
       <h2 id="ship-scan-title" class="dq-heading-md">{{ labels.scanTitle }}</h2>
@@ -70,7 +72,7 @@ import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { AdaptiveRenderHost } from '@modules/renderer-three';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { ScreenHeader } from '../components';
+import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import {

@@ -1,7 +1,12 @@
 .space-shell {
+  --space-rail-width: 232px;
+
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: var(--space-rail-width) minmax(0, 1fr);
   min-height: 100vh;
+
+  /* Своя группа наложения: слой сцены (z-index: -1) рисуется над фоном страницы, но под HUD. */
+  isolation: isolate;
 }
 
 .space-shell__skip {
@@ -127,6 +132,30 @@
   outline: none;
 }
 
+/*
+ * Экран со сценой-фоном: колонка, область и корень экрана пропускают нажатия к слою сцены,
+ * блоки экрана — заголовок, карточки, действия — принимают их как обычно. Окно сцены — тоже
+ * блок экрана, но остаётся прозрачным для нажатий: через него видно и нажимается сама сцена.
+ */
+.space-shell__main:has(.scene-backdrop),
+.space-shell__content:has(.scene-backdrop) > :deep(*) {
+  pointer-events: none;
+}
+
+.space-shell__topbar,
+.space-shell__content:has(.scene-backdrop) > :deep(* > :not(.scene-backdrop)) {
+  pointer-events: auto;
+}
+
+/* Блоки под окном прокручиваются поверх сцены — на полупрозрачной подложке для контраста. */
+.space-shell__content :deep(.scene-backdrop ~ *) {
+  padding: var(--dq-space-4);
+  margin-inline: calc(-1 * var(--dq-space-4));
+  background: color-mix(in srgb, var(--dq-color-bg-base) 84%, transparent);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: blur(12px);
+}
+
 /* Переключатель звука прижат к кнопке Professional справа. */
 .space-shell__sound {
   margin-inline-start: auto;
@@ -141,7 +170,7 @@
 
 @media (width <= 1180px) {
   .space-shell {
-    grid-template-columns: 72px minmax(0, 1fr);
+    --space-rail-width: 72px;
   }
 
   .space-shell__collapsible {
@@ -174,6 +203,8 @@
 /* Мобильный: рейл становится горизонтальной полосой над верхней панелью. */
 @media (width <= 780px) {
   .space-shell {
+    --space-rail-width: 0;
+
     display: block;
   }
 

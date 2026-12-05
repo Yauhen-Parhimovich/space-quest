@@ -1,16 +1,18 @@
 <template>
   <div class="galaxy-screen">
     <screen-header v-bind="header" />
-    <adaptive-render-host
-      v-bind="host"
-      @select="handleSelect"
-      @flight-done="handleFlightDone"
-      @error="handleRenderError"
-    >
-      <p class="galaxy-screen__hud dq-mono">
-        {{ labels.visited }} <strong>{{ visitedCount }}</strong>
-      </p>
-    </adaptive-render-host>
+    <scene-backdrop>
+      <adaptive-render-host
+        v-bind="host"
+        @select="handleSelect"
+        @flight-done="handleFlightDone"
+        @error="handleRenderError"
+      >
+        <p class="galaxy-screen__hud dq-mono">
+          {{ labels.visited }} <strong>{{ visitedCount }}</strong>
+        </p>
+      </adaptive-render-host>
+    </scene-backdrop>
     <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="dq-heading-md">{{ labels.sectorsTitle }}</h2>
       <ul ref="grid" class="galaxy-screen__grid">
@@ -43,7 +45,7 @@ import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { CameraRequest } from '@modules/renderer';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { ScreenHeader } from '../components';
+import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {

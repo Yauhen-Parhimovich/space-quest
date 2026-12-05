@@ -1,12 +1,14 @@
 <template>
   <div v-if="view" class="sector-screen">
     <screen-header v-bind="view.header" />
-    <adaptive-render-host
-      v-bind="view.host"
-      @select="handleSelect"
-      @flight-done="handleFlightDone"
-      @error="handleRenderError"
-    />
+    <scene-backdrop>
+      <adaptive-render-host
+        v-bind="view.host"
+        @select="handleSelect"
+        @flight-done="handleFlightDone"
+        @error="handleRenderError"
+      />
+    </scene-backdrop>
     <p v-if="gameOnly" class="sector-screen__note dq-body-sm">{{ labels.gameOnly }}</p>
     <echo-signal v-if="isEcho" />
     <section
@@ -40,7 +42,7 @@ import { AdaptiveRenderHost } from '@modules/renderer-three';
 import type { Sector } from '@modules/content';
 import type { CameraRequest } from '@modules/renderer';
 
-import { EchoSignal, ScreenActions, ScreenHeader } from '../components';
+import { EchoSignal, SceneBackdrop, ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { findSector } from '../model';
