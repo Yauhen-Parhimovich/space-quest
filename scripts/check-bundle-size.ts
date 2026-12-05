@@ -3,6 +3,13 @@ import { join, relative } from 'node:path';
 import process from 'node:process';
 import { gzipSync } from 'node:zlib';
 
+import {
+  ASSET_DIR,
+  ASSET_TRAFFIC_BUDGET_KIB,
+  AssetTier,
+  SPACE_ASSETS,
+} from '@modules/renderer-three/assets';
+
 /** Gzip-бюджеты сборки Professional в КиБ; поднимать только с обоснованием в PR. */
 const budgets = {
   /** Скрипты и стили, которые одна пререндеренная страница грузит до гидрации (худшая страница). */
@@ -16,6 +23,8 @@ const budgets = {
   totalCss: 20,
 };
 
+/** Ассеты Space (текстуры, модели) лежат в `public/` приложения и попадают в сборку как есть. */
+const spaceAssetDir = new URL(`../src/apps/space/public/${ASSET_DIR}`, import.meta.url).pathname;
 const publicDir = new URL('../src/apps/professional/.output/public/', import.meta.url).pathname;
 /** Скрипты, modulepreload и стили; фоновые ссылки `rel="prefetch"` к начальной загрузке не относятся. */
 const assetPattern =
@@ -97,19 +106,66 @@ const scripts = chunks.filter((file) => file.endsWith('.js'));
 const styles = chunks.filter((file) => file.endsWith('.css'));
 
 const checks = [
-  { name: 'initialJs', limit: budgets.initialJs, ...initialJs },
-  { name: 'initialCss', limit: budgets.initialCss, ...initialCss },
-  { name: 'totalJs', limit: budgets.totalJs, page: 'all chunks', size: sumSizes(scripts) },
-  { name: 'totalCss', limit: budgets.totalCss, page: 'all chunks', size: sumSizes(styles) },
+  { name: 'initialJs', limit: budgets.initialJs, ...initialJs, unit: 'gzip' },
+  { name: 'initialCss', limit: budgets.initialCss, ...initialCss, unit: 'gzip' },
+  {
+    name: 'totalJs',
+    limit: budgets.totalJs,
+    page: 'all chunks',
+    size: sumSizes(scripts),
+    unit: 'gzip',
+  },
+  {
+    name: 'totalCss',
+    limit: budgets.totalCss,
+    page: 'all chunks',
+    size: sumSizes(styles),
+    unit: 'gzip',
+  },
 ];
+
+/** Трафик ассетов реестра по набору качества: файлы уже сжаты (WebP, glTF), без gzip. */
+function getAssetTraffic(tier: AssetTier): { size: number; missing: string[] } {
+  let size = 0;
+  const missing: string[] = [];
+
+  for (const asset of SPACE_ASSETS) {
+    const file = join(spaceAssetDir, asset.files[tier]);
+
+    if (existsSync(file)) {
+      size += statSync(file).size;
+    } else {
+      missing.push(asset.files[tier]);
+    }
+  }
+
+  return { size, missing };
+}
+
+for (const tier of Object.values(AssetTier)) {
+  const { size, missing } = getAssetTraffic(tier);
+
+  checks.push({
+    name: `spaceAssets.${tier}`,
+    limit: ASSET_TRAFFIC_BUDGET_KIB[tier],
+    page: `${SPACE_ASSETS.length} assets`,
+    size,
+    unit: 'raw',
+  });
+
+  if (missing.length > 0) {
+    process.stderr.write(`bundle: missing space assets: ${missing.join(', ')}\n`);
+    process.exitCode = 1;
+  }
+}
 
 let failed = false;
 
-for (const { name, limit, page, size } of checks) {
+for (const { name, limit, page, size, unit } of checks) {
   const over = size > limit * 1024;
   failed ||= over;
   process.stdout.write(
-    `${over ? '✗' : '✓'} ${name}: ${toKib(size)} / ${limit} KiB gzip (${page})\n`,
+    `${over ? '✗' : '✓'} ${name}: ${toKib(size)} / ${limit} KiB ${unit} (${page})\n`,
   );
 }
 

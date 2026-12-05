@@ -7,6 +7,7 @@ takes the same `RenderHostProps` and emits the same events as the 2D `FlatRender
 
 | Folder        | What                                                                     | Depends on                 |
 | ------------- | ------------------------------------------------------------------------ | -------------------------- |
+| `assets/`     | asset registry (files per tier, source, license), traffic budgets        | —                          |
 | `model/`      | world size, camera, flight, quality budgets, palette from design tokens  | `@modules/renderer`        |
 | `core/`       | pure math: world mapping, camera poses, flight easing, projection, stars | `model/`                   |
 | `stage/`      | imperative Three.js scene, resource cache, context-loss guard, dispose   | `core/`, `model/`, `three` |
@@ -18,6 +19,26 @@ The module index does not import `three`: only `ThreeRenderHost.vue` reaches `st
 component is exported through `loadThreeRenderHost()` (a dynamic import). Three.js lands in a
 separate chunk that is fetched only when the app picks the 3D mode; Professional and the 2D
 mode never load it.
+
+## Assets
+
+Real textures and models (stage 9) are listed in the registry `assets/` (`SPACE_ASSETS`): every
+entry has a file per tier (`full` for `high`/`medium`, `light` with smaller textures for `low` —
+`ThreeQuality.assetTier`), the source page, the author and the license — only public domain or
+CC0 (`AssetLicense`), checked at the source before the entry is added. Files live in
+`src/apps/space/public/media/` and are served from `/space/media/` (not `/space/assets/`: that
+path holds hashed chunks cached as `immutable`). Textures are WebP, models are glTF binaries
+(`.glb`) compressed with meshopt; the registry test enforces the formats.
+
+`stage/assetLoader.ts` loads them lazily: one request per asset (repeated calls share the
+promise), color maps are marked sRGB, data maps stay linear. The glTF loader and the meshopt
+decoder are separate chunks fetched with the first model. A missing entry or a failed load is a
+warning and `undefined`, never an exception: the object keeps its procedural look, which is also
+what is shown while the file is loading. Everything loaded is disposed with the stage (model
+textures too); a file that arrives after dispose is disposed on arrival.
+
+`npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
+on a missing file. The module `assets/` imports nothing, so the script loads it without Vue.
 
 ## Adaptive host
 
@@ -48,9 +69,9 @@ app can remember the failed mode. Camera and selection live in props and survive
   branch is a `SURFACE_<PATTERN>` define, the octave count follows the quality preset, and
   `body.seed` shifts the noise so every system looks its own. The station is a tilted metal ring
   with spokes to a glowing hub; above the `low` preset it also gets a spine with solar panels and
-  a module at every spoke. A thin orbit loop runs through the objects. No textures — the texture
-  budget is zero; the triangle budget per preset is `BODY_TRIANGLE_BUDGET` (checked by
-  `bodies.test.ts` on the heaviest planet: pattern, clouds and rings).
+  a module at every spoke. A thin orbit loop runs through the objects. Bodies are procedural until
+  stage 9.3 connects registry textures; the triangle budget per preset is `BODY_TRIANGLE_BUDGET`
+  (checked by `bodies.test.ts` on the heaviest planet: pattern, clouds and rings).
 - **Ship.** Free flight draws a ship from primitives (`stage/ship.ts`): a flattened cone hull and
   swept wings in the hull material (its color is the ship paint), a canopy and two engine lights
   with additive halos. The engine trail is a line along the last points of the path.

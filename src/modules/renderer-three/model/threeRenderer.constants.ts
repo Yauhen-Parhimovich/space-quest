@@ -1,6 +1,7 @@
 import { tokens } from '@shared/tokens';
 import { QualityPreset, SceneNodeKind, SceneView } from '@modules/renderer';
 
+import { AssetTier } from '../assets';
 import type { ThreeLight, ThreePalette, ThreeQuality } from './threeRenderer.types.ts';
 
 /**
@@ -64,6 +65,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     segments: 32,
     surfaceOctaves: 5,
     stationDetails: true,
+    assetTier: AssetTier.FULL,
   },
   [QualityPreset.MEDIUM]: {
     antialias: true,
@@ -72,6 +74,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     segments: 24,
     surfaceOctaves: 4,
     stationDetails: true,
+    assetTier: AssetTier.FULL,
   },
   [QualityPreset.LOW]: {
     antialias: false,
@@ -80,6 +83,7 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     segments: 12,
     surfaceOctaves: 3,
     stationDetails: false,
+    assetTier: AssetTier.LIGHT,
   },
 };
 
@@ -186,8 +190,8 @@ export const ORBIT_SEGMENTS = 96;
 export const ORBIT_OPACITY = 0.35;
 
 /**
- * Бюджет треугольников центрального тела по пресетам. Текстур нет: материалы процедурные, бюджет
- * текстур — ноль. Проверяется тестом `bodies.test.ts`.
+ * Бюджет треугольников центрального тела по пресетам. Проверяется тестом `bodies.test.ts`.
+ * Трафик текстур и моделей — `ASSET_TRAFFIC_BUDGET_KIB` (`npm run size:check`).
  */
 export const BODY_TRIANGLE_BUDGET: Readonly<Record<QualityPreset, number>> = {
   [QualityPreset.HIGH]: 2500,

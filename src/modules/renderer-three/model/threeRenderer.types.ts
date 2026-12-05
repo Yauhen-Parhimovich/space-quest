@@ -1,5 +1,7 @@
 import type { SceneBody, SceneDescriptor, SceneShip } from '@modules/renderer';
 
+import type { AssetTier } from '../assets';
+
 /** Точка в мировых координатах Three.js. */
 export type WorldPoint = {
   x: number;
@@ -15,8 +17,8 @@ export type CameraPose = {
 
 /**
  * Что пресет качества значит для 3D: сглаживание, плотность пикселей, звёзды, детализация
- * геометрии, число октав шума в узорах поверхностей (стоимость каждого пикселя тела) и детали
- * станции (ось, панели, модули).
+ * геометрии, число октав шума в узорах поверхностей (стоимость каждого пикселя тела), детали
+ * станции (ось, панели, модули) и набор файлов ассетов (лёгкий — меньшие текстуры).
  */
 export type ThreeQuality = {
   antialias: boolean;
@@ -25,6 +27,7 @@ export type ThreeQuality = {
   segments: number;
   surfaceOctaves: number;
   stationDetails: boolean;
+  assetTier: AssetTier;
 };
 
 /** Цвета сцены — из дизайн-токенов, в формате, который понимает Three.js. */

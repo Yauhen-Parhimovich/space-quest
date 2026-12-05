@@ -9,7 +9,6 @@ import {
   Group,
   Line,
   LineBasicMaterial,
-  Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -22,11 +21,12 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import type { Object3D } from 'three';
+import type { Material, Object3D } from 'three';
 
 import { SceneKind, SceneNodeKind } from '@modules/renderer';
 import type { SceneDescriptor, SceneNode, SceneShip } from '@modules/renderer';
 
+import { SPACE_ASSETS } from '../assets';
 import {
   buildStarPositions,
   checkSlowFrames,
@@ -51,8 +51,11 @@ import {
   TRAIL_POINTS,
   TRAIL_STEP,
 } from '../model';
+import { assetFetchers } from './assetFetchers.ts';
+import { createAssetLoader } from './assetLoader.ts';
 import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
+import { disposeObject } from './dispose.ts';
 import { createResourceCache } from './resourceCache.ts';
 import { buildShip } from './ship.ts';
 import type {
@@ -83,26 +86,6 @@ function createLight({ position, color, intensity }: ThreeLight): DirectionalLig
   const light = new DirectionalLight(color, intensity);
   light.position.set(position.x, position.y, position.z);
   return light;
-}
-
-/** Освобождает GPU-ресурсы объекта: геометрию и материалы (Three.js сам этого не делает). */
-function disposeObject(object: Object3D): void {
-  object.traverse((child) => {
-    if (child instanceof Mesh || child instanceof Line || child instanceof Points) {
-      // Three.js типизирует geometry/material шире (any): сужаем через instanceof.
-      const geometry: unknown = child.geometry;
-      const material: unknown = child.material;
-      if (geometry instanceof BufferGeometry) {
-        geometry.dispose();
-      }
-      const materials: unknown[] = Array.isArray(material) ? material : [material];
-      for (const item of materials) {
-        if (item instanceof Material) {
-          item.dispose();
-        }
-      }
-    }
-  });
 }
 
 /**
@@ -139,6 +122,16 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
 
   const geometries = createResourceCache<BufferGeometry>(RESOURCE_CACHE_LIMIT);
   const materials = createResourceCache<Material>(RESOURCE_CACHE_LIMIT);
+  /**
+   * Текстуры и модели реестра грузятся лениво; пока их нет (или загрузка упала), объекты сцены —
+   * процедурные. Живут до `dispose` сцены. Тела и корабль подключаются к ним с этапа 9.3.
+   */
+  const assets = createAssetLoader({
+    registry: SPACE_ASSETS,
+    baseUrl: import.meta.env.BASE_URL,
+    tier: quality.assetTier,
+    fetchers: assetFetchers,
+  });
   /** Ключи ресурсов текущей сцены: их кэш не вытесняет. */
   let activeKeys = new Set<string>();
   /** Объекты, которые сцена создала сама (маршрут) и освобождает при смене. */
@@ -499,6 +492,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     clearContent();
     geometries.clear();
     materials.clear();
+    assets.dispose();
     disposeObject(stars);
     if (shipMesh !== undefined) {
       disposeObject(shipMesh);
