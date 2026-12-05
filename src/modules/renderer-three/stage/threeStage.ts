@@ -4,18 +4,18 @@ import {
   BackSide,
   BufferGeometry,
   CatmullRomCurve3,
+  Color,
   DirectionalLight,
-  Float32BufferAttribute,
   Group,
   Line,
   LineBasicMaterial,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NeutralToneMapping,
+  NoToneMapping,
   OctahedronGeometry,
   PerspectiveCamera,
-  Points,
-  PointsMaterial,
   Scene,
   SphereGeometry,
   Vector3,
@@ -28,7 +28,6 @@ import type { SceneDescriptor, SceneNode, SceneShip } from '@modules/renderer';
 
 import { MoonMap, SPACE_ASSETS } from '../assets';
 import {
-  buildStarPositions,
   checkSlowFrames,
   getCameraPose,
   getFlightArc,
@@ -38,8 +37,10 @@ import {
 } from '../core';
 import {
   AMBIENT_INTENSITY,
+  BLOOM,
   CAMERA_FOV,
   CONTEXT_RESTORE_TIMEOUT_MS,
+  GLOW,
   HALO_OPACITY,
   HALO_SCALE,
   KEY_LIGHT,
@@ -47,15 +48,18 @@ import {
   RESOURCE_CACHE_LIMIT,
   RIM_LIGHT,
   ROUTE_SEGMENT_POINTS,
+  TARGET_EMISSIVE_INTENSITY,
   TRAIL_OPACITY,
   TRAIL_POINTS,
   TRAIL_STEP,
 } from '../model';
 import { assetFetchers } from './assetFetchers.ts';
 import { createAssetLoader } from './assetLoader.ts';
+import { buildBackdrop } from './backdrop.ts';
 import { buildOrbit, buildPlanet, buildStation } from './bodies.ts';
 import { watchContextLoss } from './contextGuard.ts';
 import { disposeObject } from './dispose.ts';
+import { createFrameRenderer } from './postprocessing.ts';
 import { createResourceCache } from './resourceCache.ts';
 import { buildShip } from './ship.ts';
 import { buildSmallBody } from './smallBodies.ts';
@@ -104,6 +108,10 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   const renderer = new WebGLRenderer({ canvas, antialias: quality.antialias });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.maxPixelRatio));
   renderer.setClearColor(palette.background);
+  // Тонмаппинг — вместе с bloom: свет выше единицы мягко сжимается, цвета палитры почти не
+  // смещаются (нейтральная кривая). Без bloom цвета идут как есть.
+  renderer.toneMapping = quality.bloom ? NeutralToneMapping : NoToneMapping;
+  renderer.toneMappingExposure = BLOOM.exposure;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 200);
@@ -113,13 +121,9 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     createLight(RIM_LIGHT),
   );
 
-  const starGeometry = new BufferGeometry();
-  starGeometry.setAttribute(
-    'position',
-    new Float32BufferAttribute(buildStarPositions(quality.starCount), 3),
-  );
-  const stars = new Points(starGeometry, new PointsMaterial({ color: palette.star, size: 0.12 }));
-  scene.add(stars);
+  const backdrop = buildBackdrop(quality, renderer.getPixelRatio());
+  scene.add(backdrop);
+  const frames = createFrameRenderer(renderer, scene, camera, quality);
 
   const content = new Group();
   scene.add(content);
@@ -158,6 +162,11 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
   let frameSamples: number[] = [];
   let lastFrameAt: number | undefined;
 
+  /** Усиление свечения (маршрут, выделение) — только когда есть bloom, иначе цвет как есть. */
+  function glow(factor: number): number {
+    return quality.bloom ? factor : 1;
+  }
+
   function getGeometry(octahedron: boolean, radius: number): BufferGeometry {
     const key = octahedron ? `octahedron:${radius}` : `sphere:${radius}:${quality.segments}`;
     activeKeys.add(key);
@@ -190,7 +199,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
       });
       if (key === 'target') {
         material.emissive.set(palette.target);
-        material.emissiveIntensity = 0.6;
+        material.emissiveIntensity = TARGET_EMISSIVE_INTENSITY * glow(GLOW.target);
       }
       return material;
     });
@@ -219,7 +228,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     return {
       node,
       mesh: body.object,
-      highlight: (target) => body.highlight(target, palette.target),
+      highlight: (target) => body.highlight(target, palette.target, glow(GLOW.target)),
     };
   }
 
@@ -295,7 +304,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     );
     const points = curve.getPoints(ROUTE_SEGMENT_POINTS * (nodes.length - 1));
     const material = new LineBasicMaterial({
-      color: palette.route,
+      color: new Color(palette.route).multiplyScalar(glow(GLOW.route)),
       transparent: true,
       opacity: 0.6,
     });
@@ -508,7 +517,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     camera.position.set(pose.position.x, pose.position.y, pose.position.z);
     camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
     camera.updateMatrixWorld();
-    renderer.render(scene, camera);
+    frames.render();
     onFrame(project());
     if (flying) {
       sampleFrame(time);
@@ -525,7 +534,7 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     aspect = width / height;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    frames.setSize(width, height);
     if (flight === undefined) {
       pose = getCameraPose(descriptor, targetId, aspect);
     }
@@ -558,13 +567,14 @@ export function createThreeStage(options: ThreeStageOptions): ThreeStage {
     geometries.clear();
     materials.clear();
     assets.dispose();
-    disposeObject(stars);
+    disposeObject(backdrop);
     if (shipMesh !== undefined) {
       disposeObject(shipMesh);
     }
     if (trailLine !== undefined) {
       disposeObject(trailLine);
     }
+    frames.dispose();
     renderer.dispose();
     // Иначе контекст живёт до сборки мусора: при частой смене экранов браузер упрётся в лимит
     // контекстов (около 16) и начнёт отнимать их у живых сцен.

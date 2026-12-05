@@ -18,7 +18,8 @@ export type CameraPose = {
 /**
  * Что пресет качества значит для 3D: сглаживание, плотность пикселей, звёзды, детализация
  * геометрии, число октав шума в узорах поверхностей (стоимость каждого пикселя тела), детали
- * станции (ось, панели, модули) и набор файлов ассетов (лёгкий — меньшие текстуры).
+ * станции (ось, панели, модули), набор файлов ассетов (лёгкий — меньшие текстуры), октавы
+ * шума туманности фона и bloom с тонмаппингом (постобработка — дополнительные проходы по кадру).
  */
 export type ThreeQuality = {
   antialias: boolean;
@@ -28,6 +29,15 @@ export type ThreeQuality = {
   surfaceOctaves: number;
   stationDetails: boolean;
   assetTier: AssetTier;
+  nebulaOctaves: number;
+  bloom: boolean;
+};
+
+/** Звёзды фона: тройки x, y, z, мировой размер и яркость [0, 1] каждой звезды. */
+export type StarField = {
+  positions: number[];
+  sizes: number[];
+  brightness: number[];
 };
 
 /** Цвета сцены — из дизайн-токенов, в формате, который понимает Three.js. */
@@ -65,6 +75,13 @@ export type ThreeStageOptions = {
   onContextLost: () => void;
   /** Перелёт шёл медленнее бюджета кадра (`SLOW_FRAME_MS`): пора снизить качество. */
   onSlowFrames: () => void;
+};
+
+/** Отрисовка кадра: напрямую или через постобработку; размер — в CSS-пикселях холста. */
+export type FrameRenderer = {
+  render: () => void;
+  setSize: (width: number, height: number) => void;
+  dispose: () => void;
 };
 
 /** Императивная 3D-сцена; компонент управляет ею, Vue-реактивность внутрь не проникает. */

@@ -9,7 +9,10 @@ import {
   ORBIT_SEGMENTS,
   OVERVIEW_MARGIN,
   PROJECTED_EDGE_PERCENT,
+  STAR_BRIGHTNESS_POWER,
   STAR_FIELD,
+  STAR_LAYERS,
+  STAR_MIN_BRIGHTNESS,
   THREE_QUALITY,
   THREE_STAR_SEED,
   VIEW_TILT,
@@ -17,7 +20,7 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../model';
-import type { CameraPose, ThreeQuality, WorldPoint } from '../model';
+import type { CameraPose, StarField, ThreeQuality, WorldPoint } from '../model';
 
 function clampUnit(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -127,14 +130,29 @@ export function toProjectedPercent(ndc: number, invert: boolean): number {
   return Math.min(100 - PROJECTED_EDGE_PERCENT, Math.max(PROJECTED_EDGE_PERCENT, percent));
 }
 
-/** Тройки x, y, z звёзд фона; одинаковое зерно — одинаковое небо. */
-export function buildStarPositions(count: number, seed: number = THREE_STAR_SEED): number[] {
+/**
+ * Звёзды фона по слоям глубины (`STAR_LAYERS`): чем ближе слой, тем крупнее и ярче его звёзды и
+ * тем сильнее они смещаются при движении камеры (параллакс). Одинаковое зерно — одинаковое небо.
+ */
+export function buildStarField(count: number, seed: number = THREE_STAR_SEED): StarField {
   const random = createRandom(seed);
-  return Array.from({ length: count }, () => [
-    (random() - 0.5) * STAR_FIELD.width,
-    (random() - 0.5) * STAR_FIELD.height,
-    STAR_FIELD.nearZ + random() * (STAR_FIELD.farZ - STAR_FIELD.nearZ),
-  ]).flat();
+  const field: StarField = { positions: [], sizes: [], brightness: [] };
+  for (const layer of STAR_LAYERS) {
+    const layerCount = Math.round(count * layer.share);
+    for (let index = 0; index < layerCount; index += 1) {
+      field.positions.push(
+        (random() - 0.5) * STAR_FIELD.width,
+        (random() - 0.5) * STAR_FIELD.height,
+        layer.nearZ + random() * (layer.farZ - layer.nearZ),
+      );
+      const glow = random() ** STAR_BRIGHTNESS_POWER;
+      field.sizes.push(layer.size * (0.6 + 0.8 * glow));
+      field.brightness.push(
+        layer.brightness * (STAR_MIN_BRIGHTNESS + (1 - STAR_MIN_BRIGHTNESS) * glow),
+      );
+    }
+  }
+  return field;
 }
 
 /** Радиус орбиты объектов сектора в нормализованных координатах: среднее удаление от центра. */

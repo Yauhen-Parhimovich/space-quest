@@ -5,27 +5,11 @@
  * материала.
  */
 
-/** Объявления вершинного шейдера: точка объекта и UV (для карты) уходят во фрагментный. */
-export const surfaceVertexHead = /* glsl */ `
-varying vec3 vSurfacePoint;
-varying vec2 vSurfaceUv;
-`;
-
-export const surfaceVertexBody = /* glsl */ `
-vSurfacePoint = position;
-vSurfaceUv = uv;
-`;
-
-export const surfaceFragmentHead = /* glsl */ `
-varying vec3 vSurfacePoint;
-varying vec2 vSurfaceUv;
-uniform sampler2D uSurfaceMap;
-uniform vec3 uSurfaceLight;
-uniform vec3 uSurfaceBase;
-uniform vec3 uSurfaceShadow;
-uniform float uSurfaceSeed;
-uniform vec2 uSurfaceRange;
-
+/**
+ * Шум значений и fbm (число октав — define `SURFACE_OCTAVES`): общий для узоров поверхностей и
+ * туманности фона.
+ */
+export const surfaceNoiseGlsl = /* glsl */ `
 float surfaceHash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
   p *= 17.0;
@@ -61,7 +45,30 @@ float surfaceFbm(vec3 p) {
   }
   return value;
 }
+`;
 
+/** Объявления вершинного шейдера: точка объекта и UV (для карты) уходят во фрагментный. */
+export const surfaceVertexHead = /* glsl */ `
+varying vec3 vSurfacePoint;
+varying vec2 vSurfaceUv;
+`;
+
+export const surfaceVertexBody = /* glsl */ `
+vSurfacePoint = position;
+vSurfaceUv = uv;
+`;
+
+export const surfaceFragmentHead = /* glsl */ `
+varying vec3 vSurfacePoint;
+varying vec2 vSurfaceUv;
+uniform sampler2D uSurfaceMap;
+uniform vec3 uSurfaceLight;
+uniform vec3 uSurfaceBase;
+uniform vec3 uSurfaceShadow;
+uniform float uSurfaceSeed;
+uniform vec2 uSurfaceRange;
+
+${surfaceNoiseGlsl}
 vec4 getSurface(vec3 position) {
   vec3 point = normalize(position);
   vec3 p = point + uSurfaceSeed * vec3(1.31, 2.17, 0.73);

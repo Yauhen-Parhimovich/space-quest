@@ -35,8 +35,11 @@ import type { ThreeQuality } from '../model';
 export type SmallBody = {
   object: Group;
   surface: MeshStandardMaterial;
-  /** Выделение: поверхность светится цветом цели `color`; снятое — возвращает своё свечение. */
-  highlight: (target: boolean, color: string) => void;
+  /**
+   * Выделение: поверхность светится цветом цели `color`, сила свечения × `glow` (при bloom — ярче
+   * порога); снятое — возвращает своё свечение.
+   */
+  highlight: (target: boolean, color: string, glow?: number) => void;
   /** Карта поверхности (у луны); у других тел не вызывается. */
   setMap: (map: Texture) => void;
 };
@@ -51,9 +54,9 @@ function createSurface(parameters: MeshStandardMaterialParameters): Omit<SmallBo
   const { emissiveIntensity } = surface;
   return {
     surface,
-    highlight: (target, color) => {
+    highlight: (target, color, glow = 1) => {
       surface.emissive.set(target ? color : emissive);
-      surface.emissiveIntensity = target ? TARGET_EMISSIVE_INTENSITY : emissiveIntensity;
+      surface.emissiveIntensity = target ? TARGET_EMISSIVE_INTENSITY * glow : emissiveIntensity;
     },
     setMap: (map) => {
       surface.map = map;

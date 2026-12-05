@@ -8,11 +8,12 @@ import {
   FLIGHT_DURATION_MS,
   PROJECTED_EDGE_PERCENT,
   STAR_FIELD,
+  STAR_LAYERS,
   WORLD_WIDTH,
 } from '../model';
 import {
   buildOrbitPoints,
-  buildStarPositions,
+  buildStarField,
   getCameraPose,
   getFlightArc,
   getFlightDuration,
@@ -135,12 +136,25 @@ describe('quality and stars', () => {
   });
 
   it('builds a stable starfield behind the scene', () => {
-    const stars = buildStarPositions(50);
-    expect(stars).toHaveLength(150);
-    expect(buildStarPositions(50)).toEqual(stars);
-    const depths = stars.filter((_, index) => index % 3 === 2);
+    const stars = buildStarField(50);
+    expect(stars.positions).toHaveLength(stars.sizes.length * 3);
+    expect(stars.brightness).toHaveLength(stars.sizes.length);
+    expect(buildStarField(50)).toEqual(stars);
+    const depths = stars.positions.filter((_, index) => index % 3 === 2);
     expect(Math.max(...depths)).toBeLessThanOrEqual(STAR_FIELD.nearZ);
     expect(Math.min(...depths)).toBeGreaterThanOrEqual(STAR_FIELD.farZ);
+  });
+
+  it('makes near stars bigger and brighter than far ones for parallax depth', () => {
+    const stars = buildStarField(2000);
+    const near = STAR_LAYERS.at(-1);
+    const far = STAR_LAYERS.at(0);
+    expect(near?.size).toBeGreaterThan(far?.size ?? Infinity);
+    expect(Math.max(...stars.brightness)).toBeLessThanOrEqual(1);
+    expect(Math.min(...stars.brightness)).toBeGreaterThan(0);
+    // Много тусклых и мало ярких: медиана заметно ниже максимума.
+    const sorted = stars.brightness.toSorted((a, b) => a - b);
+    expect(sorted[Math.floor(sorted.length / 2)]).toBeLessThan(0.5);
   });
 });
 

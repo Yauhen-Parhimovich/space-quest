@@ -48,6 +48,20 @@ Mimas, Cassini — NASA, public domain) are the same kind of luminance map at ha
 `npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
 on a missing file. The module `assets/` imports nothing, so the script loads it without Vue.
 
+## Backdrop and post-processing
+
+`stage/backdrop.ts` builds the sky: a nebula on a sphere around the whole scene (drawn from the
+inside, procedural value-noise clouds in a warm accent tone and a cool one, no texture traffic;
+octaves per preset — `ThreeQuality.nebulaOctaves`) and stars in depth layers (`STAR_LAYERS`):
+near stars are bigger and brighter and shift more when the camera moves (parallax), brightness
+inside a layer follows a power law — many dim stars, a few bright ones.
+
+`stage/postprocessing.ts` renders the frame. With `ThreeQuality.bloom` (`high`, `medium`) the
+scene goes through `EffectComposer`: bloom above `BLOOM.threshold`, then neutral tone mapping
+(palette colors barely shift) and sRGB output. The galaxy route and the camera target are
+brighter by `GLOW` so they cross the threshold and glow. On `low` the frame is rendered directly,
+without tone mapping, extra passes or buffers.
+
 ## Adaptive host
 
 Apps use `AdaptiveRenderHost`: the same props plus `mode` (from `resolveRenderMode`). In `2d` it

@@ -66,6 +66,8 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     surfaceOctaves: 5,
     stationDetails: true,
     assetTier: AssetTier.FULL,
+    nebulaOctaves: 4,
+    bloom: true,
   },
   [QualityPreset.MEDIUM]: {
     antialias: true,
@@ -75,6 +77,8 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     surfaceOctaves: 4,
     stationDetails: true,
     assetTier: AssetTier.FULL,
+    nebulaOctaves: 3,
+    bloom: true,
   },
   [QualityPreset.LOW]: {
     antialias: false,
@@ -84,6 +88,8 @@ export const THREE_QUALITY: Readonly<Record<QualityPreset, ThreeQuality>> = {
     surfaceOctaves: 3,
     stationDetails: false,
     assetTier: AssetTier.LIGHT,
+    nebulaOctaves: 2,
+    bloom: false,
   },
 };
 
@@ -105,6 +111,50 @@ export const ROUTE_SEGMENT_POINTS = 24;
 /** Звёзды фона: зерно генератора и объём, в котором они разбросаны (за плоскостью сцены). */
 export const THREE_STAR_SEED = 20261130;
 export const STAR_FIELD = { width: 60, height: 40, nearZ: -6, farZ: -30 } as const;
+
+/**
+ * Слои звёзд по глубине — от них параллакс: ближний слой при движении камеры смещается сильнее
+ * дальнего. У слоя доля звёзд, диапазон глубины (внутри `STAR_FIELD`), размер точки (мир) и
+ * наибольшая яркость. Яркость внутри слоя — степенное распределение (`STAR_BRIGHTNESS_POWER`):
+ * много тусклых звёзд и немного ярких.
+ */
+export const STAR_LAYERS = [
+  { share: 0.6, nearZ: -18, farZ: -30, size: 0.1, brightness: 0.55 },
+  { share: 0.3, nearZ: -10, farZ: -18, size: 0.14, brightness: 0.8 },
+  { share: 0.1, nearZ: -6, farZ: -10, size: 0.2, brightness: 1 },
+] as const;
+export const STAR_BRIGHTNESS_POWER = 3;
+/** Самая тусклая звезда — эта доля яркости слоя; иначе часть звёзд не видна совсем. */
+export const STAR_MIN_BRIGHTNESS = 0.15;
+/** Размер точки звезды на экране — мировой размер × масштаб / удаление от камеры (пиксели CSS). */
+export const STAR_POINT_SCALE = 300;
+/** Цвет звезды полной яркости: тусклые звёзды — доля этого цвета. */
+export const STAR_COLOR = tokens.color.text.base;
+
+/**
+ * Туманность — сфера вокруг всей сцены (рисуется изнутри, за всем остальным): радиус (внутри
+ * дальней плоскости камеры), два тона облаков — тёплый из акцента и холодный, масштаб узора,
+ * яркость и порог, ниже которого неба не касается дымка. Число октав шума — по пресету
+ * (`ThreeQuality.nebulaOctaves`).
+ */
+export const NEBULA_LOOK = {
+  radius: 150,
+  warm: tokens.color.accent.strong,
+  cool: '#34477a',
+  scale: 1.6,
+  strength: 1.3,
+  threshold: 0.44,
+  seed: 3.7,
+  widthSegments: 32,
+} as const;
+
+/**
+ * Bloom и тонмаппинг (только на пресетах с `bloom`): сила, радиус и порог яркости свечения
+ * (линейный цвет), экспозиция тонмаппинга. Маршрут галактики и выделенный объект ярче на
+ * `glow` — их свет переходит порог и светится; на `low` они в обычном цвете.
+ */
+export const BLOOM = { strength: 0.7, radius: 0.45, threshold: 0.6, exposure: 1.05 } as const;
+export const GLOW = { route: 2.2, target: 1.4 } as const;
 
 export const THREE_PALETTE: Readonly<ThreePalette> = {
   background: tokens.color.bg.deep,
