@@ -1,34 +1,203 @@
-.sector-screen,
-.sector-screen__objects {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Экран на всю высоту окна (макеты 9.D2.2): сверху шапка станции и «← Карта галактики»,
+   в середине окно сцены, внизу ряд меток. Панель выбранного лежит поверх окна сцены справа снизу. */
 .sector-screen {
-  gap: var(--dq-space-8);
-}
-
-.sector-screen__note {
-  max-width: 760px;
-  color: var(--dq-color-text-muted);
-}
-
-.sector-screen__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-areas:
+    'top'
+    'scene'
+    'marks';
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-/* Ссылка растягивается на всю карточку, чтобы по ней можно было кликнуть целиком. */
-.sector-screen__link::after {
+.sector-screen__top {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: top;
+  gap: var(--dq-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Шапка — на стекле и мельче общей: станция остаётся главной (слева сверху). */
+.sector-screen__heading {
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+
+.sector-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-3xl);
+}
+
+.sector-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.sector-screen__back {
+  background: var(--dq-color-glass-base);
+  backdrop-filter: blur(8px);
+}
+
+.sector-screen__scene {
+  grid-area: scene;
+  min-height: 240px;
+}
+
+.sector-screen__panel,
+.sector-screen__echo {
+  grid-area: scene;
+  place-self: end end;
+  width: min(300px, 100%);
+}
+
+/* Сигнал ECHO — над панелью сектора, в той же колонке. */
+.sector-screen__echo {
+  align-self: start;
+}
+
+/* Метка: точка кадра — центр точки на модуле станции, подпись справа от неё (макеты 9.D2.2). */
+.sector-screen__marker {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.sector-screen__dot {
   position: absolute;
-  inset: 0;
-  content: '';
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: var(--dq-color-accent-base);
+  border: 2px solid var(--dq-color-bg-base);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--dq-color-accent-base);
 }
 
-.sector-screen__summary {
+.sector-screen__dot--selected {
+  background: var(--dq-color-select-base);
+  box-shadow: 0 0 12px var(--dq-color-select-base);
+}
+
+.sector-screen__label {
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline-start: -14px;
+  white-space: nowrap;
+}
+
+.sector-screen__label--below {
+  inset-block: 18px auto;
+}
+
+.sector-screen__label--start {
+  inset-inline: auto -14px;
+}
+
+/* Ряд меток: стекло во всю ширину, чипы прокручиваются, подсказка справа. */
+.sector-screen__marks {
+  display: flex;
+  grid-area: marks;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: blur(8px);
+}
+
+.sector-screen__marks-title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
   color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.sector-screen__row {
+  display: flex;
+  gap: var(--dq-space-2);
+  min-width: 0;
+  padding: 2px;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.sector-screen__hint {
+  margin: 0 0 0 auto;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+/* Мобильный (макеты 390): кадр держит выбранную метку, видна только её подпись; панель —
+   своей строкой под сценой, ряд без заголовка и подсказки. */
+@media (width <= 780px) {
+  .sector-screen {
+    grid-template-areas:
+      'top'
+      'scene'
+      'panel'
+      'marks';
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: var(--dq-space-3);
+    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    padding-block-end: 0;
+  }
+
+  .sector-screen__top {
+    justify-content: flex-end;
+  }
+
+  .sector-screen__panel {
+    grid-area: panel;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .sector-screen__echo {
+    width: auto;
+  }
+
+  /* Подписи соседей на узком экране налезают друг на друга: подпись только у выбранной. */
+  .sector-screen__dot:not(.sector-screen__dot--selected) + .sector-screen__label {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .sector-screen__dot:not(.sector-screen__dot--selected) + .sector-screen__label:focus-visible {
+    opacity: 1;
+  }
+
+  .sector-screen__marks {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  /* Шапка на мобильном видна только скринридерам: кадр остаётся станции. */
+  .sector-screen__heading,
+  .sector-screen__marks-title,
+  .sector-screen__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

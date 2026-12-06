@@ -1,7 +1,7 @@
 import { SectorId } from '@modules/content';
-import { BodySurface, NodeShape, RenderPreference } from '@modules/renderer';
-import { PlanetMap } from '@modules/renderer-three';
-import type { SceneBody, ScenePoint } from '@modules/renderer';
+import { NodeShape, RenderPreference } from '@modules/renderer';
+import { StationBackdrop } from '@modules/renderer-three';
+import type { ScenePoint } from '@modules/renderer';
 import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/renderer-three';
 
 /**
@@ -21,71 +21,6 @@ export const GALAXY_POSITIONS: Readonly<Record<SectorId, ScenePoint>> = {
 };
 
 /**
- * Планеты секторов в 3D: блик, основной тон и тень — из радиальных градиентов планет макета; у
- * ECHO в макете планеты нет: холодный приглушённый тон «сигнала» подобран отдельно. Поверхность,
- * облака, кольца и зерно узора дают каждой системе свой характер: два каменистых мира, два с
- * материками и облаками, два газовых гиганта, у двух — кольца. В 3D рисунок поверхности — карта
- * реального тела (`map`: Луна, Земля, Юпитер, Меркурий) в цветах палитры; у систем с одной картой
- * разные зерно (поворот к зрителю), палитра и облака. ASTERION рисуется станцией и берёт только
- * цвета.
- */
-export const SECTOR_BODIES: Readonly<Record<SectorId, SceneBody>> = {
-  [SectorId.FORGE]: {
-    light: '#e6c799',
-    base: '#9b6537',
-    shadow: '#342014',
-    surface: BodySurface.BARREN,
-    seed: 3,
-    map: PlanetMap.MOON,
-  },
-  [SectorId.HELIX]: {
-    light: '#d6d6c1',
-    base: '#7a898c',
-    shadow: '#2b3539',
-    surface: BodySurface.TERRESTRIAL,
-    clouds: true,
-    seed: 7,
-    map: PlanetMap.EARTH,
-  },
-  [SectorId.CHRONOS]: {
-    light: '#f0ddad',
-    base: '#7f735e',
-    shadow: '#33302a',
-    surface: BodySurface.GAS,
-    rings: true,
-    seed: 11,
-    map: PlanetMap.JUPITER,
-  },
-  [SectorId.ASTERION]: { light: '#e8cca0', base: '#ba8867', shadow: '#3c2730' },
-  [SectorId.NEXUS]: {
-    light: '#dfd7a1',
-    base: '#63796f',
-    shadow: '#1a2527',
-    surface: BodySurface.TERRESTRIAL,
-    clouds: true,
-    seed: 13,
-    map: PlanetMap.EARTH,
-  },
-  [SectorId.RELAY]: {
-    light: '#f8e1a3',
-    base: '#aa9b68',
-    shadow: '#493a24',
-    surface: BodySurface.GAS,
-    seed: 17,
-    map: PlanetMap.JUPITER,
-  },
-  [SectorId.ECHO]: {
-    light: '#c9c4d6',
-    base: '#5a5670',
-    shadow: '#16151d',
-    surface: BodySurface.BARREN,
-    rings: true,
-    seed: 19,
-    map: PlanetMap.MERCURY,
-  },
-};
-
-/**
  * Систему ECHO на карте галактики рисуем источником сигнала, а не планетой: это не место, а
  * сигнал на краю карты (GDD §6). Остальные системы — стандартные шары.
  */
@@ -93,21 +28,10 @@ export const SECTOR_SHAPES: Readonly<Partial<Record<SectorId, NodeShape>>> = {
   [SectorId.ECHO]: NodeShape.SIGNAL,
 };
 
-/**
- * Миссии на орбите — малые тела по очереди: луна, астероид, луна… Зерно — номер объекта на
- * орбите, поэтому соседние тела одного вида повёрнуты и вылеплены по-разному.
- */
-export const MISSION_SHAPES: readonly NodeShape[] = [NodeShape.MOON, NodeShape.ASTEROID];
-
-/** Радиус орбиты (доля сцены), по которой расставляются объекты вокруг тела сектора. */
-export const ORBIT_RADIUS = 0.42;
-
 /** Сектор, в котором находится исследовательская станция (IA §3: ASTERION). */
 export const STATION_SECTOR_ID: SectorId = SectorId.ASTERION;
 
-/** ID объекта «станция» в сцене сектора; путь к ней — экран станции. */
-export const STATION_NODE_ID = 'station';
-
+/** Экран станции: на него ведёт и сектор ASTERION (один экран для Asterion, 9.D2.5). */
 export const STATION_PATH = '/station';
 
 /**
@@ -151,3 +75,20 @@ export const GALAXY_PORTRAIT_FRAMING: FocusFraming = { at: { u: 0.5, v: 0.34 }, 
 
 /** Длительность дуги перелёта перед открытием системы, мс. */
 export const GALAXY_FLIGHT_MS = 900;
+
+/** Нарисованный фон обзора сектора — его станция (9.D2.2). */
+export const SECTOR_BACKDROPS: Readonly<Record<SectorId, StationBackdrop>> = {
+  [SectorId.FORGE]: StationBackdrop.FORGE,
+  [SectorId.HELIX]: StationBackdrop.HELIX,
+  [SectorId.CHRONOS]: StationBackdrop.CHRONOS,
+  [SectorId.ASTERION]: StationBackdrop.ASTERION,
+  [SectorId.NEXUS]: StationBackdrop.NEXUS,
+  [SectorId.RELAY]: StationBackdrop.RELAY,
+  [SectorId.ECHO]: StationBackdrop.ECHO,
+};
+
+/**
+ * Мобильный кадр станции (макеты 9.D2.2, 390): станция крупнее, выбранная метка левее центра —
+ * её подпись справа помещается в экран — и выше нижней карточки.
+ */
+export const STATION_PORTRAIT_FRAMING: FocusFraming = { at: { u: 0.3, v: 0.42 }, zoom: 1.5 };

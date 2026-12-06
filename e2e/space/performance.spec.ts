@@ -41,24 +41,21 @@ async function readCounter(page: Page, name: string): Promise<number> {
   return Number(await page.locator('html').getAttribute(`data-webgl-${name}`));
 }
 
-/** Галактика → сектор → назад, `rounds` раз подряд (рекурсия: шаги строго по очереди). */
-async function visitSector(page: Page, rounds: number): Promise<void> {
+/** Галактика → корабль → назад, `rounds` раз подряд (рекурсия: шаги строго по очереди). */
+async function visitShip(page: Page, rounds: number): Promise<void> {
   if (rounds === 0) {
     return;
   }
-  await page
-    .getByRole('list', { name: 'Карта галактики' })
-    .getByRole('button', { name: 'FORGE' })
-    .click();
-  await page.getByRole('button', { name: 'Лететь к системе' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+  await page.getByRole('link', { name: 'Корабль' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свободный полёт');
   await expect(page.locator('.three-render-host canvas')).toHaveCount(1);
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Карта галактики');
-  await visitSector(page, rounds - 1);
+  await visitShip(page, rounds - 1);
 }
 
-// Экран сектора создаёт свою 3D-сцену и пробует WebGL (карта галактики — нарисованный кадр, без WebGL). Ушедшая сцена и проба должны сразу
+// Экран корабля создаёт свою 3D-сцену и пробует WebGL (карта галактики и станции — нарисованные
+// кадры, без WebGL). Ушедшая сцена и проба должны сразу
 // отдавать контекст, иначе они копятся до сборки мусора, и после ~16 браузер начнёт отнимать
 // контексты у живых сцен.
 test('scene changes release webgl contexts', async ({ page }) => {
@@ -70,9 +67,9 @@ test('scene changes release webgl contexts', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
 
-  await visitSector(page, rounds);
+  await visitShip(page, rounds);
 
-  // Каждый заход в сектор был в 3D (холст проверен), отката на 2D не было.
+  // Каждый заход на корабль был в 3D (холст проверен), отката на 2D не было.
   const created = await readCounter(page, 'created');
   const released = await readCounter(page, 'released');
   expect(created).toBeGreaterThanOrEqual(rounds);

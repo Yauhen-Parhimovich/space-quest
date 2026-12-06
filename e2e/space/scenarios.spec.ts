@@ -35,13 +35,9 @@ test.describe('space user journeys', () => {
       .getByRole('button', { name: 'ASTERION' })
       .click();
     await openSelectedSystem(page);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('ASTERION');
-
-    await page
-      .getByRole('list', { name: 'Обзор системы ASTERION' })
-      .getByRole('button', { name: 'Исследовательская станция' })
-      .click();
+    // Один экран для Asterion: сектор станции открывает саму станцию.
     await expect(page).toHaveURL(/\/space\/station$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Исследовательская станция');
 
     await page.getByRole('link', { name: 'Инженерная лаборатория' }).click();
     await page.getByRole('link', { name: 'Запустить песочницу' }).first().click();

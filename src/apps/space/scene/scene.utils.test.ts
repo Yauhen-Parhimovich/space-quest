@@ -11,20 +11,14 @@ import {
   SceneNodeKind,
 } from '@modules/renderer';
 
-import { SECTOR_BODIES, STATION_SECTOR_ID } from './scene.constants.ts';
 import {
   buildCameraRequest,
   buildGalaxyScene,
-  buildSectorScene,
-  getOrbitPoint,
   getRenderSettings,
-  getSectorObjects,
   parseRenderPreference,
   recordRenderFailure,
   resetRenderFailures,
 } from './scene.utils.ts';
-
-const station = { title: 'Station title', lead: 'Station lead' };
 
 const content = createContentBundle({
   caseStudies: [
@@ -37,14 +31,6 @@ const content = createContentBundle({
     createSector({ id: 'asterion', name: 'ASTERION' }),
     createSector({ id: 'relay', name: 'RELAY' }),
   ],
-});
-
-describe('getOrbitPoint', () => {
-  it('starts at the top and goes clockwise', () => {
-    expect(getOrbitPoint(0, 4, 0.4)).toEqual({ x: 0.5, y: 0.09999999999999998, z: 0 });
-    expect(getOrbitPoint(1, 4, 0.4).x).toBeCloseTo(0.9);
-    expect(getOrbitPoint(2, 4, 0.4).y).toBeCloseTo(0.9);
-  });
 });
 
 describe('buildGalaxyScene', () => {
@@ -72,86 +58,6 @@ describe('buildGalaxyScene', () => {
       undefined,
       NodeShape.SIGNAL,
     ]);
-  });
-});
-
-describe('getSectorObjects', () => {
-  it('lists the missions of the sector cases', () => {
-    expect(getSectorObjects(content, 'forge', station)).toEqual([
-      {
-        id: 'G-01',
-        kind: SceneNodeKind.MISSION,
-        label: 'Forms',
-        title: 'Forms title',
-        summary: 'Fixture summary',
-        path: '/mission/G-01',
-      },
-      expect.objectContaining({ id: 'H-01', path: '/mission/H-01' }),
-    ]);
-    expect(getSectorObjects(content, 'relay', station)).toEqual([]);
-  });
-
-  it('puts the research station first in its sector', () => {
-    const objects = getSectorObjects(content, 'asterion', station);
-
-    expect(objects.map((item) => [item.id, item.kind, item.path])).toEqual([
-      ['station', SceneNodeKind.STATION, '/station'],
-      ['G-02', SceneNodeKind.MISSION, '/mission/G-02'],
-    ]);
-    expect(objects[0]?.title).toBe('Station title');
-  });
-});
-
-describe('SECTOR_BODIES', () => {
-  it('gives every planet its own character', () => {
-    const planets = Object.entries(SECTOR_BODIES)
-      .filter(([id]) => id !== STATION_SECTOR_ID)
-      .map(([, body]) => body);
-    const looks = planets.map(
-      (body) => `${body.surface ?? ''}:${String(body.clouds)}:${String(body.rings)}`,
-    );
-
-    expect(planets.every((body) => body.surface !== undefined)).toBe(true);
-    expect(new Set(planets.map((body) => body.seed)).size).toBe(planets.length);
-    expect(new Set(looks).size).toBeGreaterThanOrEqual(4);
-  });
-});
-
-describe('buildSectorScene', () => {
-  it('orbits the objects around the sector body', () => {
-    const scene = buildSectorScene('forge', getSectorObjects(content, 'forge', station));
-
-    expect(scene).toMatchObject({
-      kind: SceneKind.SECTOR,
-      focusId: 'forge',
-      body: SECTOR_BODIES.forge,
-    });
-    expect(scene.nodes.map((node) => node.position)).toEqual([
-      getOrbitPoint(0, 2),
-      getOrbitPoint(1, 2),
-    ]);
-  });
-
-  it('turns missions into different small bodies and leaves the station as is', () => {
-    const missions = getSectorObjects(content, 'forge', station);
-    const forge = buildSectorScene('forge', missions);
-    const asterion = buildSectorScene('asterion', getSectorObjects(content, 'asterion', station));
-
-    expect(forge.nodes.map((node) => [node.shape, node.seed])).toEqual([
-      [NodeShape.MOON, 0],
-      [NodeShape.ASTEROID, 1],
-    ]);
-    expect(asterion.nodes[0]).not.toHaveProperty('shape');
-  });
-
-  it('draws the station sector as a station with its lights', () => {
-    const lights = { bays: ['#9fb4d6'], beacon: '#c9c4d6' };
-
-    expect(buildSectorScene('asterion', [], lights)).toMatchObject({
-      kind: SceneKind.STATION,
-      lights,
-    });
-    expect(buildSectorScene('forge', [], lights)).not.toHaveProperty('lights');
   });
 });
 

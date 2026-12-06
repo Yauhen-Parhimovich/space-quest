@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { LabTrack } from '@modules/content';
 
 import { RouteName } from '../model';
+import { getSectorPath, STATION_PATH, STATION_SECTOR_ID } from '../scene';
 import {
   ArchitectureScreen,
   GalaxyScreen,
@@ -20,6 +21,8 @@ import {
 /** Маршруты IA §3. Экраны маленькие, поэтому без ленивой загрузки до появления рендерера. */
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: RouteName.GALAXY, component: GalaxyScreen },
+  // Один экран для Asterion (9.D2.5): сектор станции ведёт на экран станции.
+  { path: getSectorPath(STATION_SECTOR_ID), redirect: STATION_PATH },
   { path: '/sector/:id', name: RouteName.SECTOR, component: SectorScreen, props: true },
   { path: '/mission/:id', name: RouteName.MISSION, component: MissionScreen, props: true },
   { path: '/station', name: RouteName.STATION, component: StationScreen },

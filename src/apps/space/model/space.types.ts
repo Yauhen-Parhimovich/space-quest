@@ -1,8 +1,13 @@
 import type { ComputedRef } from 'vue';
 
-import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
+import type {
+  ContentBundle,
+  Locale,
+  ProfessionalSection,
+  PublicationStatus,
+} from '@modules/content';
 import type { LabLabels } from '@modules/lab';
-import type { RenderMode, RenderPreference, SceneNodeKind } from '@modules/renderer';
+import type { RenderMode, RenderPreference } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
@@ -77,8 +82,21 @@ export type SpaceTexts = {
     gameOnly: string;
     /** Начало доступного имени сцены, к нему добавляется название сектора. */
     sceneLabel: string;
-    objectsTitle: string;
-    objectEyebrow: Record<SceneNodeKind, string>;
+    /** Ссылка назад на карту галактики. */
+    back: string;
+    /** Заголовок ряда меток под сценой, к нему добавляется число миссий. */
+    marksTitle: string;
+    missionEyebrow: string;
+    openMission: string;
+    /** Статус миссии в панели: кейс изучен или нет. */
+    statusPassed: string;
+    statusNew: string;
+    /** Подпись метки раздела Professional на станции. */
+    sectionSubtitle: string;
+    /** Метки разделов Professional на станциях (HELIX, CHRONOS, NEXUS): название и лид панели. */
+    sections: Partial<Record<ProfessionalSection, { title: string; lead: string }>>;
+    hint: string;
+    hintFlat: string;
   };
   mission: {
     eyebrow: string;

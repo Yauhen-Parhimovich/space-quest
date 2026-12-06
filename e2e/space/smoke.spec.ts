@@ -21,6 +21,10 @@ test('a sector opens by deep link and leads to professional', async ({ page }) =
   await page.goto('sector/helix');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+  await page
+    .getByRole('region', { name: /Миссии/ })
+    .getByRole('button', { name: 'Компетенции' })
+    .click();
   await expect(page.getByRole('link', { name: 'Открыть раздел в Professional' })).toHaveAttribute(
     'href',
     '/expertise',
@@ -52,6 +56,7 @@ test('galaxy scene leads to a sector and on to a mission', async ({ page }) => {
     .getByRole('list', { name: 'Обзор системы FORGE' })
     .getByRole('button', { name: 'API Independence' })
     .click();
+  await page.getByRole('link', { name: 'Открыть миссию' }).click();
   await expect(page).toHaveURL(/\/space\/mission\/G-01$/);
 });
 

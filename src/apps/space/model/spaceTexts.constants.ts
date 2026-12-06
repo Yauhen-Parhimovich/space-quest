@@ -52,12 +52,33 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       hintFlat: 'Статичный кадр, без WebGL · Tab — по системам',
     },
     sector: {
-      eyebrow: 'Discovery / Sector',
+      eyebrow: 'Discovery / Station',
       toProfessional: 'Открыть раздел в Professional',
       gameOnly: 'Игровой сектор: профессиональных материалов здесь нет, ничего важного не скрыто.',
       sceneLabel: 'Обзор системы',
-      objectsTitle: 'Объекты системы',
-      objectEyebrow: { sector: 'Sector', mission: 'Mission', station: 'Station' },
+      back: 'Карта галактики',
+      marksTitle: 'Миссии',
+      missionEyebrow: 'Mission',
+      openMission: 'Открыть миссию',
+      statusPassed: 'пройдена',
+      statusNew: 'не пройдена',
+      sectionSubtitle: 'Раздел Professional',
+      sections: {
+        expertise: {
+          title: 'Компетенции',
+          lead: 'Области компетенций с доказательствами из кейсов — подробно в Professional.',
+        },
+        experience: {
+          title: 'Архив',
+          lead: 'Карьерный путь: роли, продукты и периоды — подробно в Professional.',
+        },
+        about: {
+          title: 'Профиль',
+          lead: 'Подход к работе и инженерные принципы — подробно в Professional.',
+        },
+      },
+      hint: 'Клик по метке — выбрать · Tab — по меткам · Esc — к карте',
+      hintFlat: 'Статичный кадр, без WebGL · Tab — по меткам · Esc — к карте',
     },
     mission: {
       eyebrow: 'Mission report',
@@ -467,13 +488,34 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       hintFlat: 'Static frame, no WebGL · Tab — through systems',
     },
     sector: {
-      eyebrow: 'Discovery / Sector',
+      eyebrow: 'Discovery / Station',
       toProfessional: 'Open the section in Professional',
       gameOnly:
         'A game-only sector: there is no professional material here and nothing important is hidden.',
       sceneLabel: 'System overview',
-      objectsTitle: 'System objects',
-      objectEyebrow: { sector: 'Sector', mission: 'Mission', station: 'Station' },
+      back: 'Galaxy map',
+      marksTitle: 'Missions',
+      missionEyebrow: 'Mission',
+      openMission: 'Open mission',
+      statusPassed: 'passed',
+      statusNew: 'not passed',
+      sectionSubtitle: 'Professional section',
+      sections: {
+        expertise: {
+          title: 'Competencies',
+          lead: 'Competency areas backed by evidence from the cases — in detail in Professional.',
+        },
+        experience: {
+          title: 'Archive',
+          lead: 'The career path: roles, products and periods — in detail in Professional.',
+        },
+        about: {
+          title: 'Profile',
+          lead: 'Working approach and engineering principles — in detail in Professional.',
+        },
+      },
+      hint: 'Click a mark to select · Tab — through marks · Esc — to the map',
+      hintFlat: 'Static frame, no WebGL · Tab — through marks · Esc — to the map',
     },
     mission: {
       eyebrow: 'Mission report',

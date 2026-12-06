@@ -27,11 +27,16 @@ import { LabTrack } from '@modules/content';
 import { ScreenActions, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { RouteName } from '../model';
+import { ProgressEventType, useProgressStore } from '../progress';
+import { STATION_SECTOR_ID } from '../scene';
 
 type BayRouteName = typeof RouteName.STATION_ENGINEERING | typeof RouteName.STATION_CREATIVE;
 
 /** Исследовательская станция ASTERION: два отсека лаборатории с числом экспериментов. */
 const { content, texts } = useSpaceContext();
+
+// Сектор ASTERION открывается этим экраном: визит станции засчитывается как визит сектора.
+useProgressStore().recordEvent(ProgressEventType.SECTOR_VISIT, STATION_SECTOR_ID);
 
 const header = computed(() => texts.planned.station);
 

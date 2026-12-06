@@ -1,18 +1,5 @@
-import type { QualityPreset, RenderMode, SceneNodeKind } from '@modules/renderer';
-import type { FramePoint } from '@modules/renderer-three';
-
-/** Объект обзора сектора: узел сцены и карточка под ней. `label` — короткая подпись на сцене. */
-export type SectorObject = {
-  id: string;
-  kind: SceneNodeKind;
-  label: string;
-  title: string;
-  summary: string;
-  path: string;
-};
-
-/** Тексты карточки станции — из экрана станции, чтобы не дублировать их. */
-export type StationTexts = { title: string; lead: string };
+import type { QualityPreset, RenderMode } from '@modules/renderer';
+import type { BackdropSlot, FramePoint } from '@modules/renderer-three';
 
 /** Как рисовать сцену на этом устройстве. */
 export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reducedMotion: boolean };
@@ -20,5 +7,13 @@ export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reduced
 /** Подмножество `Storage`, которое нужно выбору режима графики; в тестах подменяется. */
 export type RenderStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** Метка системы на фоне галактики: id сектора и точка его станции в кадре. */
-export type GalaxyAnchor = { id: string; point: FramePoint };
+/** Метка на нарисованном фоне: id содержимого (система, миссия, раздел) и точка кадра. */
+export type SceneAnchor = { id: string; point: FramePoint };
+
+/** Метка обзора сектора: миссия кейса или раздел Professional этого сектора. */
+export type SectorMark = {
+  id: string;
+  slot: typeof BackdropSlot.MISSION | typeof BackdropSlot.SECTION;
+  /** Точка на станции; без свободной точки метка есть только в ряду. */
+  point?: FramePoint;
+};

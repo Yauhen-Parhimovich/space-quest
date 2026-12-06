@@ -100,15 +100,33 @@ describe('App', () => {
     expect(wrapper.get('h1').text()).toBe('FORGE');
   });
 
-  it('shows the sector missions on the scene and as cards', async () => {
+  it('shows the sector missions in the row and the selected one in the panel', async () => {
     const wrapper = await mountAt('/sector/forge');
 
-    expect(wrapper.get('[aria-label="Обзор системы FORGE"]').text()).toContain('Fixture case');
-    expect(wrapper.get('a[href="/mission/G-01"]').text()).toBe('Complex forms');
+    expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-02']);
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-01');
+    expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
 
-    await wrapper.get('.flat-render-host__node').trigger('click');
+    await wrapper.findAll('.hud-row-chip')[1]?.trigger('click');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-02');
+
+    await wrapper.get('a[href="/mission/G-02"]').trigger('click');
     await flushPromises();
-    expect(wrapper.get('h1').text()).toBe('Complex forms');
+    expect(wrapper.get('h1').text()).not.toBe('FORGE');
+  });
+
+  it('shows a game-only sector without marks in the panel', async () => {
+    const wrapper = await mountAt('/sector/echo');
+
+    expect(wrapper.find('.hud-row-chip').exists()).toBe(false);
+    expect(wrapper.get('.hud-selected-panel').text()).toContain('Игровой сектор');
+  });
+
+  it('opens the station for the asterion sector and counts the visit', async () => {
+    const wrapper = await mountAt('/sector/asterion');
+
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS.ru.planned.station.title);
+    expect(useProgressStore().checkRecorded(ProgressEventType.SECTOR_VISIT, 'asterion')).toBe(true);
   });
 
   it('links a sector to its professional section', async () => {
