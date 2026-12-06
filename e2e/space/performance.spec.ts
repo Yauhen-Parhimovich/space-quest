@@ -50,13 +50,15 @@ async function visitSector(page: Page, rounds: number): Promise<void> {
     .getByRole('list', { name: 'Карта галактики' })
     .getByRole('button', { name: 'FORGE' })
     .click();
+  await page.getByRole('button', { name: 'Лететь к системе' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+  await expect(page.locator('.three-render-host canvas')).toHaveCount(1);
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Карта галактики');
   await visitSector(page, rounds - 1);
 }
 
-// Каждый экран Space создаёт свою 3D-сцену и пробует WebGL. Ушедшая сцена и проба должны сразу
+// Экран сектора создаёт свою 3D-сцену и пробует WebGL (карта галактики — нарисованный кадр, без WebGL). Ушедшая сцена и проба должны сразу
 // отдавать контекст, иначе они копятся до сборки мусора, и после ~16 браузер начнёт отнимать
 // контексты у живых сцен.
 test('scene changes release webgl contexts', async ({ page }) => {
@@ -70,11 +72,10 @@ test('scene changes release webgl contexts', async ({ page }) => {
 
   await visitSector(page, rounds);
 
-  // Сцена всё ещё в 3D: холст на месте, отката на 2D не было.
-  await expect(page.locator('.three-render-host canvas')).toHaveCount(1);
+  // Каждый заход в сектор был в 3D (холст проверен), отката на 2D не было.
   const created = await readCounter(page, 'created');
   const released = await readCounter(page, 'released');
-  expect(created).toBeGreaterThan(rounds * 2);
-  // Жив только контекст текущей сцены.
+  expect(created).toBeGreaterThanOrEqual(rounds);
+  // На карте галактики живых контекстов не остаётся.
   expect(created - released).toBeLessThanOrEqual(1);
 });

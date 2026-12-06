@@ -1,0 +1,64 @@
+/* Стеклянная метка с цветной полосой слева: имя моноширинным, подпись под ним. */
+.hud-scene-label {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 7px 12px 7px 18px;
+  color: var(--dq-color-text-base);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-sm);
+  backdrop-filter: blur(8px);
+  transition: border-color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.hud-scene-label::before {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  width: 3px;
+  content: '';
+  background: var(--dq-color-accent-base);
+  border-radius: 2px;
+}
+
+.hud-scene-label:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.hud-scene-label:focus-visible {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.hud-scene-label__title {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.hud-scene-label__subtitle {
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+}
+
+.hud-scene-label--selected,
+.hud-scene-label--selected:hover {
+  border-color: var(--dq-color-select-base);
+}
+
+.hud-scene-label--selected::before {
+  background: var(--dq-color-select-base);
+}
+
+.hud-scene-label--signal {
+  border-style: dashed;
+}
+
+.hud-scene-label--signal::before {
+  background: var(--dq-color-text-faint);
+}

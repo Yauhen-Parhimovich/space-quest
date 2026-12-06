@@ -5,6 +5,9 @@
         <template #anchor="{ anchor }">
           <slot name="anchor" :anchor="anchor" />
         </template>
+        <template #overlay="{ project }">
+          <slot name="overlay" :project="project" />
+        </template>
       </painted-backdrop>
       <slot />
     </div>

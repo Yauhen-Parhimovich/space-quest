@@ -1,0 +1,54 @@
+/* Стеклянная панель с оранжевой рамкой выбранного (макет 1:41, справа снизу). */
+.hud-selected-panel {
+  display: grid;
+  gap: var(--dq-space-3);
+  padding: var(--dq-space-5);
+  background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
+  border: 1px solid var(--dq-color-select-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+
+.hud-selected-panel__eyebrow {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-select-base);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.hud-selected-panel__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+}
+
+.hud-selected-panel__title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xl);
+  font-weight: var(--dq-font-weight-medium);
+  letter-spacing: 0.12em;
+}
+
+.hud-selected-panel__status {
+  padding: 2px var(--dq-space-2);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-accent-base);
+  border: 1px solid var(--dq-color-accent-strong);
+  border-radius: 999px;
+}
+
+.hud-selected-panel__lead {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-base);
+}
+
+.hud-selected-panel__actions {
+  display: grid;
+  gap: var(--dq-space-2);
+}

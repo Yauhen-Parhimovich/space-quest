@@ -1,5 +1,5 @@
 import type { QualityPreset } from '@modules/renderer';
-import type { FramePoint } from '@modules/renderer-three';
+import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/renderer-three';
 
 /** Метка на фоне: id содержимого и точка кадра из карты точек. */
 export type BackdropAnchor = { id: string; point: FramePoint };
@@ -11,10 +11,23 @@ export type PaintedBackdropProps = {
   anchors?: readonly BackdropAnchor[];
   /** Фокус-кадр: точка, которую держать ближе к центру (мобильный — выбранная метка). */
   focus?: FramePoint;
+  /**
+   * Подача фокуса в портретной области (мобильный): увеличение и место выбранной метки — например,
+   * выше нижней карточки. В альбомной области не действует.
+   */
+  portraitFraming?: FocusFraming;
   /** Расфокус под HUD-экранами: фон приглушён, метки не показываются. */
   blurred?: boolean;
+  /** Доступное имя меток: с ним они — список (`list` / `listitem`). */
+  anchorsLabel?: string;
 };
 
 export type PaintedBackdropEmits = { failed: [] };
 
-export type PaintedBackdropSlots = { anchor(props: { anchor: BackdropAnchor }): unknown };
+/** Перевод точки кадра в пиксели области фона (живой слой поверх картинки). */
+export type ProjectPoint = (point: FramePoint) => ScreenPoint | undefined;
+
+export type PaintedBackdropSlots = {
+  anchor(props: { anchor: BackdropAnchor }): unknown;
+  overlay(props: { project: ProjectPoint }): unknown;
+};

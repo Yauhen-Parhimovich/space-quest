@@ -9,7 +9,9 @@ Models are glTF binaries from NASA 3D Resources ("free and without copyright"): 
 compression of the originals is decoded into plain geometry (positions, normals, indices),
 materials and nodes are kept as they were; the app recolors them.
 Station backdrops are AI art generated for the project by its author (ChatGPT / Gemini) on
-2026-12-06: WebP at the original width (`*-1672`, ECHO `*-1536`) and 960 px wide (`*-960`).
+2026-12-06: WebP at the original width (`*-1672`, ECHO `*-1536`) and 960 px wide (`*-960`). The
+galaxy holo table is AI art made for the project in Figma AI on 2026-12-05 (the approved galaxy
+mockup): WebP 1440 px (`*-1440`) and 960 px wide (`*-960`).
 
 | Files                                                     | Original                                                                                                                                                   | Author                                                                                      | License              |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------- |
@@ -27,3 +29,4 @@ Station backdrops are AI art generated for the project by its author (ChatGPT / 
 | `station-nexus-1672.webp`, `station-nexus-960.webp`       | Station backdrop — nexus                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
 | `station-relay-1672.webp`, `station-relay-960.webp`       | Station backdrop — relay                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
 | `station-echo-1536.webp`, `station-echo-960.webp`         | Station backdrop — echo                                                                                                                                    | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
+| `galaxy-holotable-1440.webp`, `galaxy-holotable-960.webp` | Galaxy backdrop — holo table with stations                                                                                                                 | Dev Quest author (Figma AI)                                                                 | Project art          |

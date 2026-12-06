@@ -11,11 +11,20 @@
       @load="handleLoad"
       @error="handleError"
     />
-    <div v-if="hasAnchors" class="painted-backdrop__anchors">
+    <div v-if="hasOverlay" class="painted-backdrop__overlay">
+      <slot name="overlay" :project="project" />
+    </div>
+    <div
+      v-if="hasAnchors"
+      class="painted-backdrop__anchors"
+      :role="anchorsRole"
+      :aria-label="anchorsLabel"
+    >
       <div
         v-for="item in placedAnchors"
         :key="item.anchor.id"
         class="painted-backdrop__anchor"
+        :role="anchorRole"
         :style="item.style"
       >
         <slot name="anchor" :anchor="item.anchor" />
@@ -40,7 +49,7 @@ import {
   SPACE_BACKDROPS,
   toScreenPoint,
 } from '@modules/renderer-three';
-import type { PixelSize } from '@modules/renderer-three';
+import type { FramePoint, PixelSize, ScreenPoint } from '@modules/renderer-three';
 
 import type {
   PaintedBackdropEmits,
@@ -53,6 +62,8 @@ import type {
  * область без полос, на узком экране держит фокус ближе к центру. Метки HUD встают по карте точек
  * и пересчитываются при смене размера; метка вне кадра не показывается. Пока картинка грузится —
  * тёмный фон-заглушка, ошибка — событие `failed`: экран показывает процедурный вид.
+ * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
+ * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
  */
 const props = defineProps<PaintedBackdropProps>();
 const emit = defineEmits<PaintedBackdropEmits>();
@@ -78,8 +89,13 @@ const src = computed(() => {
 
 const isShown = computed(() => Boolean(entry.value && src.value) && !isFailed.value);
 
+/** Подача фокуса — только в портретной области: на десктопе кадр как в макете. */
+const framing = computed(() =>
+  area.value.height > area.value.width ? props.portraitFraming : undefined,
+);
+
 const view = computed(() =>
-  entry.value ? getBackdropView(entry.value, area.value, props.focus) : undefined,
+  entry.value ? getBackdropView(entry.value, area.value, props.focus, framing.value) : undefined,
 );
 
 const imageStyle = computed(() => {
@@ -111,11 +127,26 @@ const placedAnchors = computed(() => {
 
 const hasAnchors = computed(() => !props.blurred && placedAnchors.value.length > 0);
 
+const hasOverlay = computed(() => !props.blurred && isShown.value);
+
+const anchorsRole = computed(() => (props.anchorsLabel ? 'list' : undefined));
+
+const anchorRole = computed(() => (props.anchorsLabel ? 'listitem' : undefined));
+
 const classes = computed(() => ({
   'painted-backdrop': true,
   'painted-backdrop--loaded': isLoaded.value,
   'painted-backdrop--blurred': Boolean(props.blurred),
 }));
+
+/** Точка кадра в пикселях области; до замера или без фона — `undefined`. */
+function project(point: FramePoint): ScreenPoint | undefined {
+  const backdrop = entry.value;
+  const current = view.value;
+  return backdrop && current && current.scale > 0
+    ? toScreenPoint(backdrop, current, point)
+    : undefined;
+}
 
 function measure(): void {
   const element = root.value;

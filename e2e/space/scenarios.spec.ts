@@ -1,4 +1,13 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+/** Панель выбранной системы: в 3D и Lite — перелёт, в 2D — переход. */
+async function openSelectedSystem(page: Page): Promise<void> {
+  await page
+    .getByRole('button', { name: 'Лететь к системе' })
+    .or(page.getByRole('link', { name: 'Перейти к системе' }))
+    .click();
+}
 
 /** Браузер без WebGL: любой запрос webgl-контекста возвращает `null`, как на слабом устройстве. */
 function disableWebgl(): void {
@@ -25,6 +34,7 @@ test.describe('space user journeys', () => {
       .getByRole('list', { name: 'Карта галактики' })
       .getByRole('button', { name: 'ASTERION' })
       .click();
+    await openSelectedSystem(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('ASTERION');
 
     await page
@@ -54,13 +64,14 @@ test.describe('space user journeys', () => {
     await page.addInitScript(disableWebgl);
     await page.goto('./');
 
-    await expect(page.locator('.flat-render-host')).toBeVisible();
-    await expect(page.locator('.three-render-host')).toHaveCount(0);
+    // Карта — нарисованный кадр: без WebGL она та же, только без кольца и дуги перелёта.
+    await expect(page.getByText(/Статичный кадр, без WebGL/)).toBeVisible();
     await page
       .getByRole('list', { name: 'Карта галактики' })
-      .getByRole('button', { name: 'FORGE' })
+      .getByRole('button', { name: 'HELIX' })
       .click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+    await page.getByRole('link', { name: 'Перейти к системе' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
   });
 
   test('on a slow device the visitor switches the scenes to 2d by hand', async ({ page }) => {
@@ -70,11 +81,10 @@ test.describe('space user journeys', () => {
     await expect(graphics.getByRole('status')).toHaveText('Сейчас на сценах: 2D');
 
     await page.goto('./');
-    await expect(page.locator('.flat-render-host')).toBeVisible();
-    await expect(page.locator('.three-render-host')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Перейти к системе' })).toBeVisible();
 
     await page.reload();
-    await expect(page.locator('.flat-render-host')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Перейти к системе' })).toBeVisible();
     await page.goto('journal');
     await expect(graphics.getByRole('radio', { name: /^2D/ })).toBeChecked();
   });
@@ -83,12 +93,19 @@ test.describe('space user journeys', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
 
-    const forge = page
+    const nexus = page
       .getByRole('list', { name: 'Карта галактики' })
-      .getByRole('button', { name: 'FORGE' });
-    await forge.focus();
+      .getByRole('button', { name: 'NEXUS' });
+    await nexus.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+    await expect(nexus).toHaveAttribute('aria-pressed', 'true');
+    // reduced motion: дуга не рисуется, система открывается сразу (в 2D — ссылкой).
+    await page
+      .getByRole('button', { name: 'Лететь к системе' })
+      .or(page.getByRole('link', { name: 'Перейти к системе' }))
+      .focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('NEXUS');
   });
 
   test('a returning visitor gets the local progress back', async ({ page }) => {

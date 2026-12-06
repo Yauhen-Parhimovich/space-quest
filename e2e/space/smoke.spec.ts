@@ -1,4 +1,13 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+/** Панель выбранной системы: в 3D и Lite — перелёт, в 2D — переход. */
+async function openSelectedSystem(page: Page): Promise<void> {
+  await page
+    .getByRole('button', { name: 'Лететь к системе' })
+    .or(page.getByRole('link', { name: 'Перейти к системе' }))
+    .click();
+}
 
 // baseURL указывает на `/space/`, поэтому пути относительные.
 test('space shell loads the galaxy map', async ({ page }) => {
@@ -36,6 +45,7 @@ test('galaxy scene leads to a sector and on to a mission', async ({ page }) => {
     .getByRole('list', { name: 'Карта галактики' })
     .getByRole('button', { name: 'FORGE' })
     .click();
+  await openSelectedSystem(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
 
   await page
@@ -64,5 +74,7 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
 
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/space\/\?system=relay$/);
-  await expect(page.getByRole('link', { name: 'RELAY' })).toBeFocused();
+  await expect(
+    page.getByRole('region', { name: 'Системы' }).getByRole('button', { name: 'RELAY' }),
+  ).toBeFocused();
 });

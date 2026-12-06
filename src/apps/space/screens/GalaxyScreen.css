@@ -1,44 +1,250 @@
-.galaxy-screen,
-.galaxy-screen__systems {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Экран на всю высоту окна: сверху заголовок и счётчик, в середине окно сцены, внизу ряд систем.
+   Панель выбранной системы лежит поверх окна сцены справа снизу (сетка с наложением). */
 .galaxy-screen {
-  gap: var(--dq-space-10);
-}
-
-.galaxy-screen__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-areas:
+    'top'
+    'scene'
+    'systems';
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-/* Ссылка растягивается на всю карточку, чтобы по ней можно было кликнуть целиком. */
-.galaxy-screen__link::after {
+.galaxy-screen__top {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: top;
+  gap: var(--dq-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Заголовок — на стекле и мельче общего: карта остаётся главной (макет 1:41, слева сверху). */
+.galaxy-screen__heading {
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+
+.galaxy-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-3xl);
+}
+
+.galaxy-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+/* Счётчик посещённых систем: стекло с полосой прогресса (макет 1:41, справа сверху). */
+.galaxy-screen__visited {
+  display: grid;
+  gap: var(--dq-space-2);
+  min-width: 210px;
+  padding: var(--dq-space-3) var(--dq-space-4);
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: blur(8px);
+}
+
+.galaxy-screen__visited strong {
+  margin-inline-start: var(--dq-space-2);
+  font-size: var(--dq-font-size-md);
+  color: var(--dq-color-accent-base);
+}
+
+.galaxy-screen__bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--dq-color-line-soft);
+  border-radius: 2px;
+}
+
+.galaxy-screen__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--dq-color-accent-base);
+}
+
+.galaxy-screen__scene {
+  grid-area: scene;
+  min-height: 240px;
+}
+
+.galaxy-screen__panel {
+  grid-area: scene;
+  place-self: end end;
+  width: min(300px, 100%);
+}
+
+/* Метка станции: точка кадра — центр кольца, подпись сдвинута по макету (`getLabelOffset`). */
+.galaxy-screen__marker {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.galaxy-screen__label {
+  position: absolute;
+  inset-block-start: var(--label-y);
+  inset-inline-start: var(--label-x);
+}
+
+/* Кольцо выбора — эллипс на площадке станции, мягко пульсирует. */
+.galaxy-screen__ring {
+  position: absolute;
+  inset-block-start: -32px;
+  inset-inline-start: -105px;
+  width: 210px;
+  height: 64px;
+  pointer-events: none;
+  border: 2px dashed var(--dq-color-select-base);
+  border-radius: 50%;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dq-color-select-base) 45%, transparent);
+  animation: galaxy-ring 2.4s ease-in-out infinite;
+}
+
+@keyframes galaxy-ring {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.04);
+  }
+}
+
+/* Дуга перелёта: пунктир прорисовывается от центра стола к станции. */
+.galaxy-screen__arc {
   position: absolute;
   inset: 0;
-  content: '';
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.galaxy-screen__summary {
-  color: var(--dq-color-text-muted);
+.galaxy-screen__arc-path {
+  filter: drop-shadow(0 0 6px var(--dq-color-select-base));
+  fill: none;
+  stroke: var(--dq-color-select-base);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: galaxy-arc 900ms ease-in-out forwards;
 }
 
-/* HUD поверх сцены: счётчик посещённых систем. */
-.galaxy-screen__hud {
-  justify-self: start;
+@keyframes galaxy-arc {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Ряд систем: стекло во всю ширину, чипы прокручиваются, подсказка справа. */
+.galaxy-screen__systems {
+  display: flex;
+  grid-area: systems;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
   padding: var(--dq-space-2) var(--dq-space-4);
-  margin: var(--dq-space-4);
-  color: var(--dq-color-text-muted);
-  background: var(--dq-color-bg-deep);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: blur(8px);
 }
 
-.galaxy-screen__hud strong {
-  color: var(--dq-color-accent-strong);
+.galaxy-screen__systems-title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.galaxy-screen__row {
+  display: flex;
+  gap: var(--dq-space-2);
+  min-width: 0;
+  padding: 2px;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.galaxy-screen__hint {
+  margin: 0 0 0 auto;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+/* Мобильный: подписи под станциями, заголовок мельче, панель на всю ширину внизу окна сцены,
+   ряд без заголовка и подсказки (граница — как у таб-бара оболочки). */
+@media (width <= 780px) {
+  /* Подпись — над станцией: под ней на узком экране лежит карточка системы. */
+  .galaxy-screen__label {
+    inset-block-start: -96px;
+    inset-inline-start: -40px;
+  }
+
+  /* Отступ снизу под таб-бар уже даёт оболочка: экран занимает остаток окна над ним.
+     Карточка системы — своей строкой под сценой (макет 10:182): иначе она закрывает выбранную
+     станцию, на которую смотрит кадр. */
+  .galaxy-screen {
+    grid-template-areas:
+      'top'
+      'scene'
+      'panel'
+      'systems';
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: var(--dq-space-3);
+    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    padding-block-end: 0;
+  }
+
+  .galaxy-screen__top {
+    justify-content: flex-end;
+  }
+
+  .galaxy-screen__panel {
+    grid-area: panel;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .galaxy-screen__systems {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  /* Заголовок экрана на мобильном виден только скринридерам: сверху в макете 10:182 лишь режим
+     и счётчик, кадр остаётся сцене. */
+  .galaxy-screen__heading,
+  .galaxy-screen__systems-title,
+  .galaxy-screen__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-screen__ring {
+    animation: none;
+  }
 }

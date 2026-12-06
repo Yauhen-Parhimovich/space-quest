@@ -2,6 +2,7 @@ import {
   AssetKind,
   AssetLicense,
   AssetTier,
+  GalaxyBackdrop,
   MoonMap,
   PlanetMap,
   SpaceModel,
@@ -77,6 +78,22 @@ function createStationPainting(id: StationBackdrop, width: number): SpaceAsset {
   };
 }
 
+/**
+ * Нарисованный фон карты галактики: голо-стол из утверждённого макета (Figma AI), WebP 1440 px
+ * в полном наборе и 960 px в лёгком.
+ */
+function createGalaxyPainting(id: GalaxyBackdrop): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.PAINTING,
+    files: { [AssetTier.FULL]: `${id}-1440.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: 'Galaxy backdrop — holo table with stations',
+    author: 'Dev Quest author (Figma AI)',
+    source: 'AI art made for the project, 2026-12-05',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -131,6 +148,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createStationPainting(StationBackdrop.NEXUS, 1672),
   createStationPainting(StationBackdrop.RELAY, 1672),
   createStationPainting(StationBackdrop.ECHO, 1536),
+  createGalaxyPainting(GalaxyBackdrop.HOLOTABLE),
 ];
 
 /**

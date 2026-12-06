@@ -44,6 +44,12 @@ export type SpaceBackdrop = {
  * Как картинка лежит на экране: масштаб исходника и сдвиг его левого верхнего угла в пикселях
  * области фона. Экранная точка: `offsetX + u * width * scale`.
  */
+/**
+ * Подача фокуса: где в области держать точку фокуса (доли области, по умолчанию центр) и во сколько
+ * раз увеличить кадр поверх cover — так у фокуса появляется запас хода по обеим осям.
+ */
+export type FocusFraming = { at: FramePoint; zoom: number };
+
 export type BackdropView = { scale: number; offsetX: number; offsetY: number };
 
 /** Точка на экране в пикселях области фона. */

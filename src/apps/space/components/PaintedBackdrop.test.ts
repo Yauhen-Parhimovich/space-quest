@@ -64,6 +64,28 @@ describe('PaintedBackdrop', () => {
     expect(anchors[0]?.element.style.top).toBe('470.5px');
   });
 
+  it('names the anchors as a list and projects frame points for the overlay', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: {
+        backdrop: StationBackdrop.FORGE,
+        quality: QualityPreset.HIGH,
+        anchorsLabel: 'Карта',
+        anchors: [{ id: 'G-01', point: { u: 0.5, v: 0.5 } }],
+      },
+      slots: {
+        overlay: `<template #overlay="{ project }"><i>{{ project({ u: 0.25, v: 0.5 })?.x }}</i></template>`,
+      },
+    });
+    await wrapper.vm.$nextTick();
+
+    const list = wrapper.get('.painted-backdrop__anchors');
+    expect(list.attributes('role')).toBe('list');
+    expect(list.attributes('aria-label')).toBe('Карта');
+    expect(wrapper.get('.painted-backdrop__anchor').attributes('role')).toBe('listitem');
+    expect(wrapper.get('.painted-backdrop__overlay').text()).toBe('418');
+  });
+
   it('hides anchors when blurred', async () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {

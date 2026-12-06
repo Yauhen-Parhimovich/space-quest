@@ -1,0 +1,44 @@
+/* Чип-пилюля: точка статуса и имя моноширинным. */
+.hud-row-chip {
+  display: inline-flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  padding: 7px var(--dq-space-4);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-base);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--dq-color-glass-soft);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+  transition: border-color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.hud-row-chip:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.hud-row-chip:focus-visible {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.hud-row-chip__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--dq-color-text-faint);
+  border-radius: 50%;
+}
+
+.hud-row-chip--visited .hud-row-chip__dot {
+  background: var(--dq-color-accent-base);
+}
+
+.hud-row-chip--selected,
+.hud-row-chip--selected:hover {
+  background: var(--dq-color-select-soft);
+  border-color: var(--dq-color-select-base);
+}

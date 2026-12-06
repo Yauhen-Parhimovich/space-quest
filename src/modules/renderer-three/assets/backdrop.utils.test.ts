@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SPACE_ASSETS } from './assets.constants.ts';
-import { AssetKind, BackdropSlot, StationBackdrop } from './assets.enums.ts';
+import { AssetKind, BackdropSlot, GalaxyBackdrop, StationBackdrop } from './assets.enums.ts';
 import { FULL_FRAME, SPACE_BACKDROPS } from './backdrop.constants.ts';
 import {
   checkPointInArea,
@@ -24,11 +24,14 @@ const wide: SpaceBackdrop = {
 };
 
 describe('backdrop registry', () => {
-  it('has a painting asset for every backdrop and a backdrop for every station', () => {
+  it('has a painting asset for every backdrop and a backdrop for every station and the galaxy', () => {
     for (const backdrop of SPACE_BACKDROPS) {
       expect(SPACE_ASSETS.find((asset) => asset.id === backdrop.id)?.kind).toBe(AssetKind.PAINTING);
     }
-    expect(SPACE_BACKDROPS.map((backdrop) => backdrop.id)).toEqual(Object.values(StationBackdrop));
+    expect(SPACE_BACKDROPS.map((backdrop) => backdrop.id)).toEqual([
+      ...Object.values(StationBackdrop),
+      ...Object.values(GalaxyBackdrop),
+    ]);
   });
 
   it('keeps crops and points inside the picture', () => {
@@ -51,6 +54,8 @@ describe('backdrop registry', () => {
     expect(forge && getSlotPoints(forge, BackdropSlot.MISSION)).toHaveLength(9);
     expect(relay && getSlotPoints(relay, BackdropSlot.CHANNEL)).toHaveLength(5);
     expect(echo && getSlotPoints(echo, BackdropSlot.FRAGMENT)).toHaveLength(6);
+    const galaxy = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.HOLOTABLE);
+    expect(galaxy && getSlotPoints(galaxy, BackdropSlot.STATION)).toHaveLength(7);
     expect(findBackdrop(SPACE_BACKDROPS, 'missing')).toBeUndefined();
   });
 });
@@ -76,6 +81,28 @@ describe('backdrop view', () => {
     expect(getBackdropView(wide, area, { u: 0.8, v: 0.3 }).offsetX).toBe(-1085);
     expect(getBackdropView(wide, area, { u: 0.99, v: 0.3 }).offsetX).toBe(-1210);
     expect(getBackdropView(wide, area, { u: 0.01, v: 0.3 }).offsetX).toBe(0);
+  });
+
+  it('zooms the frame and keeps the focus at the given place of the area', () => {
+    const area = { width: 400, height: 900 };
+    const view = getBackdropView(
+      wide,
+      area,
+      { u: 0.5, v: 0.6 },
+      { at: { u: 0.5, v: 0.3 }, zoom: 2 },
+    );
+    expect(view.scale).toBe(2);
+    // 900 · 0.3 − 0.6 · 1800 = −810: точка фокуса встаёт на треть высоты области.
+    expect(view.offsetY).toBe(-810);
+    expect(view.offsetX).toBe(-1400);
+  });
+
+  it('never zooms out below cover', () => {
+    const view = getBackdropView(wide, { width: 800, height: 450 }, undefined, {
+      at: { u: 0.5, v: 0.5 },
+      zoom: 0.5,
+    });
+    expect(view.scale).toBe(0.5);
   });
 
   it('shows only the crop of a cropped picture', () => {

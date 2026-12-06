@@ -60,6 +60,16 @@ export type SpaceTexts = {
     sceneLabel: string;
     /** Подпись счётчика посещённых систем в HUD. */
     visited: string;
+    /** Действие панели выбранной системы: перелёт (3D, Lite) или переход (2D). */
+    fly: string;
+    go: string;
+    toProfessional: string;
+    /** Статус системы в панели выбранной: посещена или нет. */
+    statusVisited: string;
+    statusNew: string;
+    /** Подсказка ряда систем; в 2D — про статичный кадр. */
+    hint: string;
+    hintFlat: string;
   };
   sector: {
     eyebrow: string;

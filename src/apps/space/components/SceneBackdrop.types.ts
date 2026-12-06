@@ -1,4 +1,8 @@
-import type { BackdropAnchor, PaintedBackdropProps } from './PaintedBackdrop.types.ts';
+import type {
+  BackdropAnchor,
+  PaintedBackdropProps,
+  ProjectPoint,
+} from './PaintedBackdrop.types.ts';
 
 export type SceneBackdropProps = {
   /** Нарисованный фон под живой сценой (этап 9.R); без него — только сцена слота. */
@@ -10,4 +14,5 @@ export type SceneBackdropEmits = { 'painted-failed': [] };
 export type SceneBackdropSlots = {
   default(): unknown;
   anchor(props: { anchor: BackdropAnchor }): unknown;
+  overlay(props: { project: ProjectPoint }): unknown;
 };

@@ -79,6 +79,15 @@ export const StationBackdrop = {
 export type StationBackdrop = ValueOf<typeof StationBackdrop>;
 
 /**
+ * Нарисованные фоны карты галактики (id в реестре). `HOLOTABLE` — голо-стол со станциями из
+ * макета 9.D2.1 (Figma AI), временный до `galaxy-v2.png`: замена — новым файлом под тем же id.
+ */
+export const GalaxyBackdrop = {
+  HOLOTABLE: 'galaxy-holotable',
+} as const;
+export type GalaxyBackdrop = ValueOf<typeof GalaxyBackdrop>;
+
+/**
  * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
  * сигнала ECHO или отсек Asterion. Точки одного вида заполняются по порядку; лишние не видны.
  */
@@ -88,5 +97,6 @@ export const BackdropSlot = {
   CHANNEL: 'channel',
   FRAGMENT: 'fragment',
   BAY: 'bay',
+  STATION: 'station',
 } as const;
 export type BackdropSlot = ValueOf<typeof BackdropSlot>;

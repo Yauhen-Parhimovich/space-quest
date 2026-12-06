@@ -74,18 +74,27 @@ describe('App', () => {
     localStorage.clear();
   });
 
-  it('lists sectors on the galaxy map', async () => {
+  it('lists sectors on the galaxy map and shows the selected one in the panel', async () => {
     const wrapper = await mountAt('/');
 
     expect(wrapper.get('h1').text()).toBe('Карта галактики');
-    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['FORGE', 'ECHO']);
+    const chips = wrapper.findAll('.galaxy-screen__row button');
+    expect(chips.map((chip) => chip.text())).toEqual(['FORGE', 'ECHO']);
+    expect(chips[0]?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('FORGE');
+    expect(wrapper.get('.hud-selected-panel').text()).toContain('Открыть раздел в Professional');
+
+    // У игрового сектора нет раздела в Professional — в панели нет и ссылки.
+    await chips[1]?.trigger('click');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('ECHO');
+    expect(wrapper.get('.hud-selected-panel').text()).not.toContain('Professional');
   });
 
-  it('opens a sector selected on the galaxy scene', async () => {
+  it('opens the selected sector from the panel in 2d', async () => {
     const wrapper = await mountAt('/');
 
-    expect(wrapper.get('[aria-label="Карта галактики"]').text()).toContain('FORGE');
-    await wrapper.get('.flat-render-host__node').trigger('click');
+    expect(wrapper.get('.galaxy-screen__hint').text()).toContain('без WebGL');
+    await wrapper.get('.hud-selected-panel a').trigger('click');
     await flushPromises();
 
     expect(wrapper.get('h1').text()).toBe('FORGE');
@@ -280,7 +289,7 @@ describe('App', () => {
 
     expect(wrapper.get('h1').text()).toBe('Карта галактики');
     expect(useProgressStore().checkRecorded(ProgressEventType.FLIGHT_COMPLETED, 'ship')).toBe(true);
-    expect(document.activeElement?.textContent).toBe('FORGE');
+    expect(document.activeElement?.textContent.trim()).toBe('FORGE');
     wrapper.unmount();
   });
 

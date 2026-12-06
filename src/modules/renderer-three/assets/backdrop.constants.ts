@@ -1,4 +1,4 @@
-import { BackdropSlot, StationBackdrop } from './assets.enums.ts';
+import { BackdropSlot, GalaxyBackdrop, StationBackdrop } from './assets.enums.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from './assets.types.ts';
 
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
@@ -125,6 +125,22 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.381, 0.122, BackdropSlot.FRAGMENT),
       // Свободная: сломанная стыковочная штанга.
       point(0.7, 0.65, BackdropSlot.FRAGMENT),
+    ],
+  },
+  {
+    id: GalaxyBackdrop.HOLOTABLE,
+    size: { width: 1440, height: 900 },
+    crop: FULL_FRAME,
+    points: [
+      // Площадки станций на голо-столе (макет 1:41) в порядке секторов: FORGE, HELIX, CHRONOS,
+      // ASTERION, NEXUS, RELAY, ECHO.
+      point(0.708, 0.748, BackdropSlot.STATION),
+      point(0.81, 0.454, BackdropSlot.STATION),
+      point(0.59, 0.342, BackdropSlot.STATION),
+      point(0.146, 0.469, BackdropSlot.STATION),
+      point(0.295, 0.759, BackdropSlot.STATION),
+      point(0.359, 0.333, BackdropSlot.STATION),
+      point(0.878, 0.333, BackdropSlot.STATION),
     ],
   },
 ];
