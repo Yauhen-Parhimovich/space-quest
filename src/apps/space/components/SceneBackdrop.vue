@@ -1,6 +1,11 @@
 <template>
   <div ref="root" class="scene-backdrop">
     <div class="scene-backdrop__layer" :style="layerStyle">
+      <painted-backdrop v-if="painted" v-bind="painted" @failed="handlePaintedFailed">
+        <template #anchor="{ anchor }">
+          <slot name="anchor" :anchor="anchor" />
+        </template>
+      </painted-backdrop>
       <slot />
     </div>
   </div>
@@ -9,7 +14,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
 
-import type { SceneBackdropSlots } from './SceneBackdrop.types.ts';
+import PaintedBackdrop from './PaintedBackdrop.vue';
+import type {
+  SceneBackdropEmits,
+  SceneBackdropProps,
+  SceneBackdropSlots,
+} from './SceneBackdrop.types.ts';
 
 /**
  * Сцена экрана — фон всего приложения. Слой со сценой закреплён на весь экран за интерфейсом,
@@ -17,7 +27,13 @@ import type { SceneBackdropSlots } from './SceneBackdrop.types.ts';
  * DOM не меняется, поэтому фокус и клавиатура идут как прежде: заголовок → сцена → карточки.
  * Сквозные нажатия через оболочку и экран настраивает `SpaceShell`. Объекты сцены начинаются от
  * верха окна (под заголовком экрана), выше — тот же космос слоя без объектов.
+ *
+ * Сцена-гибрид (9.R): `painted` кладёт нарисованный фон на весь слой под сцену слота, метки HUD
+ * по карте точек приходят слотом `anchor`. Ошибка загрузки фона — `painted-failed`: экран
+ * возвращает процедурный вид.
  */
+defineProps<SceneBackdropProps>();
+const emit = defineEmits<SceneBackdropEmits>();
 defineSlots<SceneBackdropSlots>();
 
 const root = useTemplateRef<HTMLElement>('root');
@@ -31,6 +47,10 @@ function updateTop(): void {
   if (element) {
     top.value = Math.round(element.getBoundingClientRect().top + window.scrollY);
   }
+}
+
+function handlePaintedFailed(): void {
+  emit('painted-failed');
 }
 
 onMounted(() => {

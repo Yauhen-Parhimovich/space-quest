@@ -1,6 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
+import { QualityPreset } from '@modules/renderer';
+import { StationBackdrop } from '@modules/renderer-three';
+
 import SceneBackdrop from './SceneBackdrop.vue';
 
 describe('SceneBackdrop', () => {
@@ -32,5 +35,19 @@ describe('SceneBackdrop', () => {
     expect(layer.element.style.getPropertyValue('--scene-top')).toBe('320px');
     wrapper.unmount();
     vi.restoreAllMocks();
+  });
+
+  it('puts the painted backdrop under the scene and passes its failure on', async () => {
+    const wrapper = mount(SceneBackdrop, {
+      props: { painted: { backdrop: StationBackdrop.RELAY, quality: QualityPreset.HIGH } },
+      slots: { default: '<div class="scene" />' },
+    });
+    const layer = wrapper.get('.scene-backdrop__layer');
+    expect(layer.element.firstElementChild?.classList).toContain('painted-backdrop');
+    expect(layer.find('.scene').exists()).toBe(true);
+
+    await layer.get('img').trigger('error');
+    expect(wrapper.emitted('painted-failed')).toHaveLength(1);
+    wrapper.unmount();
   });
 });

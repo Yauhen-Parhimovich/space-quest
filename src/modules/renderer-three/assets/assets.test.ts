@@ -25,8 +25,17 @@ describe('asset registry', () => {
   it('records an https source and an allowed license for every asset', () => {
     const licenses: readonly string[] = Object.values(AssetLicense);
     for (const asset of SPACE_ASSETS) {
-      expect(asset.source).toMatch(/^https:\/\//);
       expect(licenses).toContain(asset.license);
+    }
+    // У арта проекта нет страницы первоисточника: в `source` — чем и когда сделан.
+    for (const asset of SPACE_ASSETS.filter((item) => item.license !== AssetLicense.PROJECT_ART)) {
+      expect(asset.source).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('keeps project art to painted backdrops', () => {
+    for (const asset of SPACE_ASSETS.filter((item) => item.license === AssetLicense.PROJECT_ART)) {
+      expect(asset.kind).toBe(AssetKind.PAINTING);
     }
   });
 

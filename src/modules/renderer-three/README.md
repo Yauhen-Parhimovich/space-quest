@@ -31,6 +31,14 @@ path holds hashed chunks cached as `immutable`). Textures are WebP, models are g
 (`.glb`, meshopt or plain geometry); the registry test enforces the formats. Draco is not
 decoded by the app: Draco originals are converted to plain geometry before they are added.
 
+Painted backdrops (stage 9.R, kind `painting`) are full-screen pictures under the live scene:
+the station art made for the project (`AssetLicense.PROJECT_ART`, the only non-PD/CC0 license).
+`SPACE_BACKDROPS` holds the source size, the desktop crop as in the mockups and the map of anchor
+points (frame fractions, filled in order per slot; unused points stay hidden).
+`getBackdropView` covers an area with the crop (`object-fit: cover`, an optional focus point
+for the mobile frame) and `toScreenPoint` turns frame fractions into area pixels. They are plain
+`<img>` elements in the app (`PaintedBackdrop`), so the 2D mode shows them without WebGL.
+
 `stage/assetLoader.ts` loads them lazily: one request per asset (repeated calls share the
 promise), color maps are marked sRGB, data maps stay linear. The glTF loader and the meshopt
 decoder are separate chunks fetched with the first model. A missing entry or a failed load is a

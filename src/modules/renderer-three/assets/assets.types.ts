@@ -1,4 +1,4 @@
-import type { AssetKind, AssetLicense, AssetTier } from './assets.enums.ts';
+import type { AssetKind, AssetLicense, AssetTier, BackdropSlot } from './assets.enums.ts';
 
 /**
  * Запись реестра ассетов: файлы по наборам качества и происхождение. Лицензия проверяется по
@@ -11,7 +11,40 @@ export type SpaceAsset = {
   files: Readonly<Record<AssetTier, string>>;
   title: string;
   author: string;
-  /** Страница первоисточника, где указана лицензия. */
+  /** Страница первоисточника, где указана лицензия; у арта проекта — чем и когда сделан. */
   source: string;
   license: AssetLicense;
 };
+
+/** Точка кадра в долях исходной картинки: `u` — слева направо, `v` — сверху вниз, 0…1. */
+export type FramePoint = { u: number; v: number };
+
+/** Прямоугольник кадра в долях исходной картинки: левый верхний угол и размеры. */
+export type FrameRect = { x: number; y: number; width: number; height: number };
+
+/** Размер в пикселях: картинки или области экрана. */
+export type PixelSize = { width: number; height: number };
+
+/** Место под метку HUD на модуле станции. */
+export type BackdropPoint = FramePoint & { slot: BackdropSlot };
+
+/**
+ * Нарисованный фон: файлы — в `SPACE_ASSETS` под тем же id (вид `PAINTING`), здесь — размер
+ * исходника, кадр как в макетах и карта точек. Точки одного вида перечислены в порядке заполнения.
+ */
+export type SpaceBackdrop = {
+  id: string;
+  size: PixelSize;
+  /** Видимая часть картинки на десктопе: весь кадр (`FILL`) или обрезка (`CROP` в Figma). */
+  crop: FrameRect;
+  points: readonly BackdropPoint[];
+};
+
+/**
+ * Как картинка лежит на экране: масштаб исходника и сдвиг его левого верхнего угла в пикселях
+ * области фона. Экранная точка: `offsetX + u * width * scale`.
+ */
+export type BackdropView = { scale: number; offsetX: number; offsetY: number };
+
+/** Точка на экране в пикселях области фона. */
+export type ScreenPoint = { x: number; y: number };

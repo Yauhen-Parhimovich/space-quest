@@ -1,0 +1,63 @@
+/* Область фона: тёмная заглушка, пока картинка грузится или если её нет. */
+.painted-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--dq-color-bg-deep);
+}
+
+/* Картинка в пикселях кадра: размер и сдвиг считает `getBackdropView`. */
+.painted-backdrop__image {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-inline-size: none;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition:
+    opacity 400ms ease-out,
+    filter 400ms ease-out;
+}
+
+.painted-backdrop--loaded .painted-backdrop__image {
+  opacity: 1;
+}
+
+/* Расфокус под HUD-экранами: фон приглушён и размыт, читаются только панели. */
+.painted-backdrop--blurred .painted-backdrop__image {
+  filter: blur(12px) brightness(0.6);
+}
+
+/* Виньетка: края и углы темнее — под панелями HUD и заголовком текст остаётся читаемым. */
+.painted-backdrop::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    color-mix(in srgb, var(--dq-color-bg-deep) 72%, transparent) 100%
+  );
+}
+
+/* Метки над виньеткой; сам слой нажатия не ловит — только метки. */
+.painted-backdrop__anchors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.painted-backdrop__anchor {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-backdrop__image {
+    transition: none;
+  }
+}

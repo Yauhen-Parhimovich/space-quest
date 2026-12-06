@@ -7,12 +7,13 @@ type ValueOf<TEnum> = TEnum[keyof TEnum];
 
 /**
  * Вид ассета: цветовая текстура (sRGB — альбедо, облака), текстура данных (линейная — нормали,
- * шероховатость, рельеф) и модель glTF.
+ * шероховатость, рельеф), модель glTF и нарисованный фон экрана (картинка, не текстура сцены).
  */
 export const AssetKind = {
   COLOR_MAP: 'color-map',
   DATA_MAP: 'data-map',
   MODEL: 'model',
+  PAINTING: 'painting',
 } as const;
 export type AssetKind = ValueOf<typeof AssetKind>;
 
@@ -23,10 +24,14 @@ export const AssetTier = {
 } as const;
 export type AssetTier = ValueOf<typeof AssetTier>;
 
-/** Лицензии, допустимые для ассетов Space без отдельного согласования: только PD и CC0. */
+/**
+ * Лицензии, допустимые для ассетов Space без отдельного согласования: PD и CC0 — для чужих файлов,
+ * `PROJECT_ART` — арт, сделанный для проекта его автором (генерация ChatGPT / Gemini / Figma AI).
+ */
 export const AssetLicense = {
   PUBLIC_DOMAIN: 'public-domain',
   CC0: 'cc0',
+  PROJECT_ART: 'project-art',
 } as const;
 export type AssetLicense = ValueOf<typeof AssetLicense>;
 
@@ -60,3 +65,28 @@ export const SpaceModel = {
   STATION: 'iss',
 } as const;
 export type SpaceModel = ValueOf<typeof SpaceModel>;
+
+/** Нарисованные фоны станций (id в реестре): по одному на сектор и станцию Asterion. */
+export const StationBackdrop = {
+  FORGE: 'station-forge',
+  HELIX: 'station-helix',
+  CHRONOS: 'station-chronos',
+  ASTERION: 'station-asterion',
+  NEXUS: 'station-nexus',
+  RELAY: 'station-relay',
+  ECHO: 'station-echo',
+} as const;
+export type StationBackdrop = ValueOf<typeof StationBackdrop>;
+
+/**
+ * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
+ * сигнала ECHO или отсек Asterion. Точки одного вида заполняются по порядку; лишние не видны.
+ */
+export const BackdropSlot = {
+  MISSION: 'mission',
+  SECTION: 'section',
+  CHANNEL: 'channel',
+  FRAGMENT: 'fragment',
+  BAY: 'bay',
+} as const;
+export type BackdropSlot = ValueOf<typeof BackdropSlot>;

@@ -5,6 +5,7 @@ import {
   MoonMap,
   PlanetMap,
   SpaceModel,
+  StationBackdrop,
 } from './assets.enums.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
@@ -60,6 +61,22 @@ function createModel(
   };
 }
 
+/**
+ * Нарисованный фон станции: арт проекта (ChatGPT / Gemini по промптам из дизайн-материалов),
+ * WebP — исходная ширина в полном наборе и 960 px в лёгком.
+ */
+function createStationPainting(id: StationBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.PAINTING,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Station backdrop — ${id.replace('station-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-06',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -107,6 +124,13 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
       'https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/International%20Space%20Station%20(ISS)%20(A)',
     license: AssetLicense.PUBLIC_DOMAIN,
   }),
+  createStationPainting(StationBackdrop.FORGE, 1672),
+  createStationPainting(StationBackdrop.HELIX, 1672),
+  createStationPainting(StationBackdrop.CHRONOS, 1672),
+  createStationPainting(StationBackdrop.ASTERION, 1672),
+  createStationPainting(StationBackdrop.NEXUS, 1672),
+  createStationPainting(StationBackdrop.RELAY, 1672),
+  createStationPainting(StationBackdrop.ECHO, 1536),
 ];
 
 /**
