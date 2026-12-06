@@ -1,9 +1,12 @@
 .space-shell {
-  --space-rail-width: 232px;
+  /* Рейл парит над сценой: отступ 16 + ширина 76 + зазор 16 (макет 1:41). */
+  --space-rail-width: 76px;
+  --space-hud-inset: var(--dq-space-4);
+  --space-scene-start: calc(var(--space-rail-width) + 2 * var(--space-hud-inset));
+  --space-scene-bottom: 0px;
 
-  display: grid;
-  grid-template-columns: var(--space-rail-width) minmax(0, 1fr);
   min-height: 100vh;
+  padding-inline-start: var(--space-scene-start);
 
   /* Своя группа наложения: слой сцены (z-index: -1) рисуется над фоном страницы, но под HUD. */
   isolation: isolate;
@@ -25,106 +28,170 @@
   transform: none;
 }
 
+/* Рейл — стеклянная панель во всю высоту окна. */
 .space-shell__rail {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset-block: var(--space-hud-inset);
+  inset-inline-start: var(--space-hud-inset);
   z-index: var(--dq-z-nav);
-  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: var(--space-rail-width);
+  padding: 14px var(--dq-space-2);
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
 }
 
 .space-shell__brand {
-  display: flex;
-  gap: var(--dq-space-3);
-  align-items: center;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding-bottom: 14px;
+  font-family: var(--dq-font-family-mono);
   border-radius: var(--dq-radius-sm);
 }
 
 .space-shell__sigil {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: var(--dq-font-size-xl);
+  font-size: 28px;
+  line-height: 1;
   color: var(--dq-color-accent-base);
-  background: linear-gradient(145deg, var(--dq-color-surface-raised), var(--dq-color-bg-deep));
-  border: 1px solid color-mix(in srgb, var(--dq-color-accent-strong) 60%, transparent);
-  border-radius: var(--dq-radius-md);
 }
 
-.space-shell__brand-text {
-  display: grid;
-  gap: var(--dq-space-1);
-}
-
-.space-shell__brand-name {
-  font-size: var(--dq-font-size-xs);
-  font-weight: var(--dq-font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: var(--dq-font-tracking-wide);
-}
-
-.space-shell__brand-sub {
+.space-shell__brand-code {
   font-size: var(--dq-font-size-3xs);
+  font-weight: var(--dq-font-weight-medium);
   color: var(--dq-color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--dq-font-tracking-widest);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.space-shell__nav {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.space-shell__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-1);
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: 58px;
+  padding-inline: 2px;
+  color: var(--dq-color-text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--dq-radius-lg);
+  transition:
+    color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard),
+    background var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.space-shell__link:hover {
+  color: var(--dq-color-text-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 8%, transparent);
+}
+
+.space-shell__link--current,
+.space-shell__link--current:hover {
+  color: var(--dq-color-text-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 14%, transparent);
+  border-color: var(--dq-color-accent-strong);
 }
 
 .space-shell__glyph {
-  width: 20px;
+  font-family: var(--dq-font-family-mono);
   font-size: var(--dq-font-size-lg);
   line-height: 1;
-  color: var(--dq-color-accent-strong);
-  text-align: center;
+}
+
+.space-shell__link--current .space-shell__glyph {
+  color: var(--dq-color-accent-base);
+}
+
+.space-shell__nav-label {
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  white-space: nowrap;
 }
 
 .space-shell__main {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 100vh;
 }
 
-.space-shell__topbar {
+/* Управление справа сверху: режим сцены, звук, Professional — каждое на своём стекле. */
+.space-shell__controls {
   position: sticky;
   top: 0;
   z-index: var(--dq-z-sticky);
   display: flex;
-  gap: var(--dq-space-4);
-  align-items: center;
-  justify-content: space-between;
-  min-height: 70px;
-  padding: var(--dq-space-3) clamp(var(--dq-space-4), 3.5vw, var(--dq-space-16));
-  background: color-mix(in srgb, var(--dq-color-bg-base) 88%, transparent);
-  border-bottom: 1px solid var(--dq-color-line-soft);
-  backdrop-filter: blur(18px);
-}
-
-.space-shell__trail {
-  display: flex;
   flex-wrap: wrap;
   gap: var(--dq-space-2);
-  font-size: var(--dq-font-size-2xs);
-  color: var(--dq-color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--dq-font-tracking-widest);
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px var(--space-hud-inset) var(--dq-space-2) 0;
+  pointer-events: none;
 }
 
-.space-shell__trail > * + *::before {
-  margin-right: var(--dq-space-2);
-  content: '/';
+.space-shell__controls > * {
+  pointer-events: auto;
 }
 
-.space-shell__code {
+.space-shell__control {
+  display: inline-flex;
+  gap: var(--dq-space-1);
+  align-items: center;
+  min-height: 36px;
+  padding: var(--dq-space-2) 14px;
+  font: inherit;
+  font-size: var(--dq-font-size-md);
   font-weight: var(--dq-font-weight-semibold);
+  line-height: 1.2;
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: blur(8px);
+}
+
+.space-shell__control:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.space-shell__sound {
+  padding-inline: 11px;
+  font-family: var(--dq-font-family-mono);
+  font-size: 14px;
+  font-weight: var(--dq-font-weight-regular);
+}
+
+.space-shell__sound--on {
   color: var(--dq-color-accent-base);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.space-shell__professional {
+  border-color: color-mix(in srgb, var(--dq-color-text-base) 40%, transparent);
 }
 
 .space-shell__content {
   flex: 1;
   width: 100%;
   max-width: 1750px;
-  padding: var(--dq-space-8) clamp(var(--dq-space-5), 3.7vw, var(--dq-space-16)) var(--dq-space-16);
+  padding: var(--dq-space-4) var(--space-hud-inset) var(--dq-space-16) 0;
   margin: 0 auto;
 }
 
@@ -142,122 +209,60 @@
   pointer-events: none;
 }
 
-.space-shell__topbar,
 .space-shell__content:has(.scene-backdrop) > :deep(* > :not(.scene-backdrop)) {
   pointer-events: auto;
 }
 
-/* Блоки под окном прокручиваются поверх сцены — на полупрозрачной подложке для контраста. */
+/* Блоки под окном прокручиваются поверх сцены — на стеклянной подложке для контраста. */
 .space-shell__content :deep(.scene-backdrop ~ *) {
   padding: var(--dq-space-4);
   margin-inline: calc(-1 * var(--dq-space-4));
-  background: color-mix(in srgb, var(--dq-color-bg-base) 84%, transparent);
-  border-radius: var(--dq-radius-lg);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-xl);
   backdrop-filter: blur(12px);
 }
 
-/* Переключатель звука прижат к кнопке Professional справа. */
-.space-shell__sound {
-  margin-inline-start: auto;
-}
-
-.space-shell__sound-state {
-  font-variant: small-caps;
-  color: var(--dq-color-text-muted);
-}
-
-/* Планшет: рейл сворачивается до глифов; подписи доступны для вспомогательных технологий. */
-
-@media (width <= 1180px) {
-  .space-shell {
-    --space-rail-width: 72px;
-  }
-
-  .space-shell__collapsible {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-    clip-path: inset(50%);
-  }
-
-  .space-shell__brand {
-    justify-content: center;
-  }
-
-  .space-shell__rail :deep(.app-nav-rail) {
-    align-items: center;
-    padding-inline: var(--dq-space-2);
-  }
-
-  .space-shell__rail :deep(.app-nav-rail__list) {
-    width: 100%;
-  }
-
-  .space-shell__rail :deep(.app-nav-rail__link) {
-    justify-content: center;
-  }
-}
-
-/* Мобильный: рейл становится горизонтальной полосой над верхней панелью. */
+/* Мобильный (макет 10:182): рейл становится таб-баром снизу, управление — строкой сверху. */
 @media (width <= 780px) {
   .space-shell {
-    --space-rail-width: 0;
+    --space-hud-inset: var(--dq-space-3);
+    --space-tabbar-height: 72px;
+    --space-scene-start: 0px;
+    --space-scene-bottom: calc(var(--space-tabbar-height) + var(--dq-space-2));
 
-    display: block;
+    padding-inline-start: var(--space-hud-inset);
+    padding-bottom: calc(var(--space-tabbar-height) + var(--dq-space-4));
   }
 
   .space-shell__rail {
-    position: relative;
-    height: auto;
-  }
-
-  .space-shell__rail :deep(.app-nav-rail) {
+    inset: auto var(--dq-space-2) var(--dq-space-2);
     flex-direction: row;
-    gap: var(--dq-space-2);
-    padding: var(--dq-space-2) var(--dq-space-3);
-    overflow-x: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--dq-color-line-soft);
+    width: auto;
+    padding: 6px var(--dq-space-2);
+    overflow: auto hidden;
   }
 
-  .space-shell__rail :deep(.app-nav-rail__brand) {
-    padding: 0;
-  }
-
-  .space-shell__rail :deep(.app-nav-rail__list) {
-    display: flex;
-    flex: 1;
-    gap: var(--dq-space-1);
-    min-width: max-content;
-  }
-
-  .space-shell__rail :deep(.app-nav-rail__link) {
-    padding: var(--dq-space-2) var(--dq-space-3);
-  }
-
-  .space-shell__sigil {
-    width: 36px;
-    height: 36px;
-  }
-
-  .space-shell__topbar {
-    min-height: 55px;
-    padding-inline: var(--dq-space-4);
-  }
-
-  .space-shell__content {
-    padding: var(--dq-space-5) var(--dq-space-4) var(--dq-space-12);
-  }
-}
-
-@media (width <= 430px) {
-  .space-shell__trail {
+  .space-shell__brand {
     display: none;
   }
 
-  .space-shell__topbar {
-    justify-content: flex-end;
+  .space-shell__nav {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .space-shell__controls {
+    justify-content: flex-start;
+    padding-top: var(--dq-space-3);
+  }
+
+  .space-shell__professional {
+    margin-inline-start: auto;
+  }
+
+  .space-shell__controls :deep(.hud-mode-switch__option) {
+    padding-inline: var(--dq-space-2);
   }
 }

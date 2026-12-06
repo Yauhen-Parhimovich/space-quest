@@ -43,6 +43,10 @@ export type SpaceTexts = {
   skipLink: string;
   brandName: string;
   brandSub: string;
+  /** Короткая подпись знака в рейле HUD. */
+  brandCode: string;
+  /** Подпись переключателя режима сцены в верхней панели HUD. */
+  sceneMode: string;
   navLabel: string;
   mode: string;
   professional: string;

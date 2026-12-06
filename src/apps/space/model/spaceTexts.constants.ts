@@ -8,7 +8,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     skipLink: 'Перейти к содержимому',
     brandName: 'Dev Quest',
     brandSub: 'Space · 2.0',
+    brandCode: 'DQ·SPACE',
     navLabel: 'Навигация по Space',
+    sceneMode: 'Режим сцены',
     mode: 'Space',
     professional: 'Professional',
     nav: {
@@ -223,12 +225,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       on: 'вкл',
       off: 'выкл',
       title: 'Настройки звука',
-      lead: 'Звук выключен по умолчанию и включается переключателем в верхней панели. Он синтезируется в браузере и не сбрасывается вместе с прогрессом.',
+      lead: 'Звук выключен по умолчанию и включается кнопкой ♪ в верхней панели. Он синтезируется в браузере и не сбрасывается вместе с прогрессом.',
       channels: { fx: 'Сигналы', music: 'Эмбиент' },
     },
     graphics: {
       title: 'Графика',
-      lead: 'Режим сцен на карте, в секторах и в полёте. «Авто» выбирает по устройству; на слабом устройстве можно включить Lite или 2D вручную. Выбор хранится в этом браузере и применяется при открытии экрана.',
+      lead: 'Режим сцен на карте, в секторах и в полёте. «Авто» выбирает по устройству; на слабом устройстве можно включить Lite или 2D вручную. Тот же выбор — в переключателе «Режим сцены» вверху; он хранится в этом браузере и применяется сразу.',
       options: {
         auto: { name: 'Авто', hint: 'По возможностям устройства' },
         '3d': { name: '3D', hint: 'Полная сцена' },
@@ -414,7 +416,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     skipLink: 'Skip to content',
     brandName: 'Dev Quest',
     brandSub: 'Space · 2.0',
+    brandCode: 'DQ·SPACE',
     navLabel: 'Space navigation',
+    sceneMode: 'Scene mode',
     mode: 'Space',
     professional: 'Professional',
     nav: {
@@ -627,12 +631,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       on: 'on',
       off: 'off',
       title: 'Sound settings',
-      lead: 'Sound is off by default and turns on with the switch in the top bar. It is synthesized in the browser and is not reset with the progress.',
+      lead: 'Sound is off by default and turns on with the ♪ button in the top bar. It is synthesized in the browser and is not reset with the progress.',
       channels: { fx: 'Signals', music: 'Ambient' },
     },
     graphics: {
       title: 'Graphics',
-      lead: 'Scene mode on the map, in sectors and in flight. “Auto” picks by device; on a slow device switch to Lite or 2D by hand. The choice is kept in this browser and applies when a screen opens.',
+      lead: 'Scene mode on the map, in sectors and in flight. “Auto” picks by device; on a slow device switch to Lite or 2D by hand. The same choice sits in the “Scene mode” switch at the top; it is kept in this browser and applies at once.',
       options: {
         auto: { name: 'Auto', hint: 'By device capabilities' },
         '3d': { name: '3D', hint: 'Full scene' },

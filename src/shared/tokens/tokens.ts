@@ -42,6 +42,16 @@ export const tokens = {
     focus: {
       ring: '#f8e2ba',
     },
+    /** Полупрозрачные стеклянные панели поверх сцены (HUD Space); `soft` — заголовки, счётчики. */
+    glass: {
+      base: '#1c1e23b8',
+      soft: '#1c1e238c',
+    },
+    /** Выбранный объект: в Professional совпадает с акцентом, в Space — оранжевый сигнал. */
+    select: {
+      base: '#d8b476',
+      soft: '#d8b47629',
+    },
   },
   font: {
     family: {
@@ -169,6 +179,61 @@ export const highContrastOverrides = {
       muted: '#d4d4d8',
       faint: '#b0b2b8',
     },
+  },
+} as const satisfies TokenOverrides<Tokens>;
+
+/**
+ * Тема HUD Space (`[data-theme='space']`, макет 9.D1/9.D2 «HUD · компоненты»): тёмный navy,
+ * циан-голограммы, оранжевый — выбранное. Применяется до media-блоков, поэтому
+ * `prefers-contrast: more` по-прежнему усиливает линии и вторичный текст.
+ */
+export const spaceThemeOverrides = {
+  color: {
+    bg: {
+      base: '#050914',
+      deep: '#03060e',
+    },
+    surface: {
+      base: '#08122a',
+      card: '#0a1630',
+      elevated: '#0d1b38',
+      raised: '#132447',
+    },
+    line: {
+      base: '#3dd9ff47',
+      soft: '#3dd9ff2e',
+    },
+    text: {
+      base: '#eaf4ff',
+      muted: '#a8bfde',
+      faint: '#7d93b4',
+      onAccent: '#050f1f',
+    },
+    accent: {
+      base: '#3dd9ff',
+      strong: '#3dd9ff99',
+      soft: '#a6eeff',
+    },
+    focus: {
+      ring: '#3dd9ff',
+    },
+    glass: {
+      base: '#060e20b8',
+      soft: '#060e208c',
+    },
+    select: {
+      base: '#ff9e42',
+      soft: '#ff9e4229',
+    },
+  },
+  font: {
+    family: {
+      mono: "'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace",
+    },
+  },
+  shadow: {
+    md: '0 9px 30px #3dd9ff1f',
+    glow: '0 0 48px #3dd9ff40',
   },
 } as const satisfies TokenOverrides<Tokens>;
 

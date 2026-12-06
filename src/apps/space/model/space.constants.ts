@@ -46,3 +46,13 @@ export const PROFESSIONAL_SECTION_BY_ROUTE: Record<RouteName, ProfessionalSectio
   [RouteName.ARCHITECTURE]: ProfessionalSection.ABOUT,
   [RouteName.NOT_FOUND]: ProfessionalSection.HOME,
 };
+
+/**
+ * Экраны со сценой: режим графики они читают при открытии, поэтому при смене режима в HUD
+ * пересоздаются, чтобы выбор применился сразу. Остальные экраны не теряют своё состояние.
+ */
+export const SCENE_ROUTES: ReadonlySet<RouteName> = new Set([
+  RouteName.GALAXY,
+  RouteName.SECTOR,
+  RouteName.SHIP,
+]);

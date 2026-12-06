@@ -1,5 +1,10 @@
-import { CSS_VAR_PREFIX } from './tokens.constants.ts';
-import { highContrastOverrides, reducedMotionOverrides, tokens } from './tokens.ts';
+import { CSS_VAR_PREFIX, SPACE_THEME_SELECTOR } from './tokens.constants.ts';
+import {
+  highContrastOverrides,
+  reducedMotionOverrides,
+  spaceThemeOverrides,
+  tokens,
+} from './tokens.ts';
 import type { Tokens } from './tokens.ts';
 import type { CssDeclaration, TokenPath, TokenTree } from './tokens.types.ts';
 
@@ -47,6 +52,7 @@ export function renderTokensCss(): string {
   const sections = [
     '/* Сгенерировано `npm run tokens:generate`. Не править вручную. */',
     renderBlock(':root', tokens),
+    renderBlock(SPACE_THEME_SELECTOR, spaceThemeOverrides),
     renderMedia('prefers-reduced-motion: reduce', reducedMotionOverrides),
     renderMedia('prefers-contrast: more', highContrastOverrides),
   ];

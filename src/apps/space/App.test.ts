@@ -215,30 +215,30 @@ describe('App', () => {
     const wrapper = await mountAt('/terminal');
 
     expect(wrapper.get('h1').text()).toBe('Терминал');
-    await wrapper.get('input').setValue('status');
-    await wrapper.get('form').trigger('submit');
+    await wrapper.get('main input').setValue('status');
+    await wrapper.get('main form').trigger('submit');
     expect(wrapper.get('[role="log"]').text()).toContain('Системы: 0/2');
 
-    await wrapper.get('input').setValue('rm -rf /');
-    await wrapper.get('form').trigger('submit');
+    await wrapper.get('main input').setValue('rm -rf /');
+    await wrapper.get('main form').trigger('submit');
     expect(wrapper.get('[role="log"]').text()).toContain('Неизвестная команда');
     expect(wrapper.get('h1').text()).toBe('Терминал');
 
-    await wrapper.get('input').setValue('inspect g-01');
-    await wrapper.get('form').trigger('submit');
+    await wrapper.get('main input').setValue('inspect g-01');
+    await wrapper.get('main form').trigger('submit');
     await flushPromises();
     expect(wrapper.get('h1').text()).toBe('Complex forms');
   });
 
   it('completes a command with Tab and recalls history with the arrow keys', async () => {
     const wrapper = await mountAt('/terminal');
-    const input = wrapper.get('input');
+    const input = wrapper.get<HTMLInputElement>('main input');
 
     await input.setValue('sta');
     await input.trigger('keydown', { key: 'Tab' });
     expect(input.element.value).toBe('status');
 
-    await wrapper.get('form').trigger('submit');
+    await wrapper.get('main form').trigger('submit');
     await input.trigger('keydown', { key: 'ArrowUp' });
     expect(input.element.value).toBe('status');
   });
@@ -382,8 +382,8 @@ describe('App', () => {
     async function listen(): Promise<string> {
       await router.push('/terminal');
       await flushPromises();
-      await wrapper.get('input').setValue('listen');
-      await wrapper.get('form').trigger('submit');
+      await wrapper.get('main input').setValue('listen');
+      await wrapper.get('main form').trigger('submit');
       return wrapper.get('[role="log"]').text();
     }
     expect(await listen()).toContain('Сигнал слишком слаб');
@@ -419,5 +419,24 @@ describe('App', () => {
 
     await wrapper.get('.journal-screen__reset button').trigger('click');
     expect(localStorage.getItem('dev-quest:space:sound')).not.toBeNull();
+  });
+
+  it('switches the scene mode from the HUD and applies it at once', async () => {
+    const wrapper = await mountAt('/journal');
+    const modes = wrapper.findAll<HTMLInputElement>('.hud-mode-switch input');
+    expect(modes.map((mode) => mode.element.value)).toEqual(['auto', '3d', 'lite', '2d']);
+    // В jsdom нет WebGL: 3D и Lite неактивны, как на устройстве без него.
+    expect(modes[1]?.attributes('disabled')).toBeDefined();
+
+    await modes[3]?.setValue(true);
+    expect(localStorage.getItem('dev-quest:space:render')).toBe('2d');
+    expect(wrapper.find('.hud-mode-switch__option--selected').text()).toBe('2D');
+    expect(wrapper.get('.journal-screen__graphics [role="status"]').text()).toContain('2D');
+  });
+
+  it('marks the current section in the HUD rail', async () => {
+    const wrapper = await mountAt('/sector/forge');
+    const current = wrapper.get('.space-shell__rail [aria-current="page"]');
+    expect(current.text()).toContain('Галактика');
   });
 });

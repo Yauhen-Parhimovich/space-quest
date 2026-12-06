@@ -4,10 +4,10 @@
   pointer-events: none;
 }
 
-/* Слой сцены — за всем интерфейсом оболочки, справа от рейла (на мобильном — весь экран). */
+/* Слой сцены — на весь экран за всем интерфейсом оболочки: рейл и панели HUD парят над ней. */
 .scene-backdrop__layer {
   position: fixed;
-  inset: 0 0 0 var(--space-rail-width, 0);
+  inset: 0;
   z-index: -1;
   pointer-events: auto;
   background: var(--dq-color-bg-deep);
@@ -48,4 +48,11 @@
 .scene-backdrop__layer :deep(.flat-render-host__nodes),
 .scene-backdrop__layer :deep(.three-render-host__nodes) {
   z-index: 1;
+}
+
+/* Сцена на весь экран, а её нижняя панель — правее рейла и выше таб-бара HUD (поля от оболочки). */
+.scene-backdrop__layer :deep(.flat-render-host__overlay),
+.scene-backdrop__layer :deep(.three-render-host__overlay) {
+  inset-block-end: var(--space-scene-bottom, 0);
+  inset-inline-start: var(--space-scene-start, 0);
 }
