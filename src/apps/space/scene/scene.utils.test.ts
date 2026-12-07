@@ -15,6 +15,7 @@ import {
   buildCameraRequest,
   buildGalaxyScene,
   getRenderSettings,
+  getRovingIndex,
   parseRenderPreference,
   recordRenderFailure,
   resetRenderFailures,
@@ -119,5 +120,21 @@ describe('parseRenderPreference', () => {
     expect(parseRenderPreference('lite')).toBe(RenderPreference.LITE);
     expect(parseRenderPreference(null)).toBe(RenderPreference.AUTO);
     expect(parseRenderPreference('vr')).toBe(RenderPreference.AUTO);
+  });
+});
+
+describe('getRovingIndex', () => {
+  it('moves along the labels in a ring and jumps to the ends', () => {
+    expect(getRovingIndex('ArrowRight', 2, 3)).toBe(0);
+    expect(getRovingIndex('ArrowDown', 0, 3)).toBe(1);
+    expect(getRovingIndex('ArrowLeft', 0, 3)).toBe(2);
+    expect(getRovingIndex('ArrowUp', 2, 3)).toBe(1);
+    expect(getRovingIndex('Home', 2, 3)).toBe(0);
+    expect(getRovingIndex('End', 0, 3)).toBe(2);
+  });
+
+  it('ignores other keys and an empty list', () => {
+    expect(getRovingIndex('Enter', 0, 3)).toBeUndefined();
+    expect(getRovingIndex('ArrowRight', 0, 0)).toBeUndefined();
   });
 });

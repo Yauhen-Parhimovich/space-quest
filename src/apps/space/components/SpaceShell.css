@@ -12,6 +12,25 @@
   isolation: isolate;
 }
 
+/* Пресет low (9.D3): стекло без blur — тот же navy, но плотнее (92 %), чтобы текст читался. */
+.space-shell--solid-glass {
+  --dq-color-glass-base: var(--dq-color-glass-solid);
+  --dq-glass-blur: none;
+}
+
+/* Reduced motion (9.D3): вместо перелёта камеры — короткое появление нового экрана. */
+@media (prefers-reduced-motion: reduce) {
+  .space-shell__content > :deep(*) {
+    animation: space-shell-fade 150ms ease-out;
+  }
+}
+
+@keyframes space-shell-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .space-shell__skip {
   position: fixed;
   top: var(--dq-space-2);
@@ -44,7 +63,7 @@
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .space-shell__brand {
@@ -164,7 +183,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: var(--dq-radius-md);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .space-shell__control:hover {
@@ -220,7 +239,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-soft);
   border-radius: var(--dq-radius-xl);
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
 }
 
 /* Мобильный (макет 10:182): рейл становится таб-баром снизу, управление — строкой сверху. */

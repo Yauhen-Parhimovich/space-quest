@@ -18,7 +18,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .terminal-screen__heading {

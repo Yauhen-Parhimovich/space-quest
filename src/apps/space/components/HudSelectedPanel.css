@@ -6,7 +6,7 @@
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-select-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .hud-selected-panel__eyebrow {

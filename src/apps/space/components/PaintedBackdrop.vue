@@ -29,9 +29,11 @@
     </div>
     <div
       v-if="hasAnchors"
+      ref="anchorsElement"
       class="painted-backdrop__anchors"
       :role="anchorsRole"
       :aria-label="anchorsLabel"
+      @keydown="handleAnchorsKeydown"
     >
       <div
         v-for="item in placedAnchors"
@@ -52,7 +54,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from 'vue';
 
 import { QualityPreset } from '@modules/renderer';
 import {
@@ -69,6 +79,7 @@ import {
 } from '@modules/renderer-three';
 import type { FramePoint, PixelSize, ScreenPoint } from '@modules/renderer-three';
 
+import { getRovingIndex } from '../scene';
 import type {
   PaintedBackdropEmits,
   PaintedBackdropProps,
@@ -84,6 +95,8 @@ import type {
  * `retry()` пробует загрузить ещё раз.
  * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
  * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
+ * Метки — одна остановка Tab (roving tabindex, 9.D3): в обходе выбранная метка, иначе последняя
+ * с фокусом или первая; между метками — стрелки, Home/End, в порядке DOM.
  */
 const props = defineProps<PaintedBackdropProps>();
 const emit = defineEmits<PaintedBackdropEmits>();
@@ -95,6 +108,7 @@ const anchorInset = 12;
 const indicatorDelayMs = 300;
 
 const root = useTemplateRef<HTMLElement>('root');
+const anchorsElement = useTemplateRef<HTMLElement>('anchorsElement');
 const area = shallowRef<PixelSize>({ width: 0, height: 0 });
 const isLoaded = shallowRef(false);
 const isFailed = shallowRef(false);
@@ -174,6 +188,7 @@ const classes = computed(() => ({
   'painted-backdrop--loading': isLoading.value,
   'painted-backdrop--loaded': isLoaded.value,
   'painted-backdrop--blurred': Boolean(props.blurred),
+  'painted-backdrop--bright': Boolean(entry.value?.bright),
 }));
 
 /** Точка кадра в пикселях области; до замера или без фона — `undefined`. */
@@ -191,6 +206,44 @@ function measure(): void {
     const rect = element.getBoundingClientRect();
     area.value = { width: rect.width, height: rect.height };
   }
+}
+
+/** Первый фокусируемый элемент каждой метки — в порядке DOM. */
+function getAnchorTargets(): HTMLElement[] {
+  const anchors = anchorsElement.value?.querySelectorAll('.painted-backdrop__anchor') ?? [];
+  return [...anchors].flatMap((anchor) => {
+    const target = anchor.querySelector<HTMLElement>('button, a[href]');
+    return target ? [target] : [];
+  });
+}
+
+/** Метка в обходе Tab: выбранная, иначе та, что держит фокус сейчас или держала последней. */
+function updateRoving(): void {
+  const targets = getAnchorTargets();
+  const selected = targets.findIndex((target) => target.getAttribute('aria-pressed') === 'true');
+  const current = targets.findIndex((target) => target.tabIndex === 0);
+  const stop = selected >= 0 ? selected : Math.max(current, 0);
+  setTabStop(targets, targets[stop]);
+}
+
+/** В обходе Tab остаётся только `stop`, остальные метки — по стрелкам. */
+function setTabStop(targets: HTMLElement[], stop: HTMLElement | undefined): void {
+  for (const target of targets) {
+    target.tabIndex = target === stop ? 0 : -1;
+  }
+}
+
+function handleAnchorsKeydown(event: KeyboardEvent): void {
+  const targets = getAnchorTargets();
+  const current = targets.findIndex((target) => target === document.activeElement);
+  const next = current < 0 ? undefined : getRovingIndex(event.key, current, targets.length);
+  const target = next === undefined ? undefined : targets[next];
+  if (!target) {
+    return;
+  }
+  event.preventDefault();
+  setTabStop(targets, target);
+  target.focus();
 }
 
 function stopSlowTimer(): void {
@@ -243,6 +296,7 @@ watch(
 
 onMounted(() => {
   measure();
+  updateRoving();
   startLoading();
   if (!isShown.value) {
     fail();
@@ -252,6 +306,8 @@ onMounted(() => {
     observer.observe(root.value);
   }
 });
+
+onUpdated(updateRoving);
 
 onBeforeUnmount(() => {
   stopSlowTimer();

@@ -21,7 +21,7 @@
   border: 1px solid var(--dq-color-select-base);
   border-radius: 14px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--dq-color-bg-deep) 60%, transparent);
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
 }
 
 .hud-notice__mark {

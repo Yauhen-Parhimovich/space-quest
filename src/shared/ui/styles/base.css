@@ -50,6 +50,17 @@ samp {
   outline-offset: var(--dq-focus-ring-offset);
 }
 
+/* Space: кольцо поверх сцены — 2 px циан в тёмной окантовке, чтобы читалось и на ярком фоне
+   (9.D3). Окантовка — тень с запасом на отступ кольца; поля ввода её не получают. */
+[data-theme='space'] {
+  --dq-focus-ring-halo: 0 0 0 calc(var(--dq-focus-ring-offset) + var(--dq-focus-ring-width) + 2px)
+    var(--dq-color-bg-deep);
+}
+
+[data-theme='space'] :focus-visible:not(input, textarea) {
+  box-shadow: var(--dq-focus-ring-halo);
+}
+
 ::selection {
   color: var(--dq-color-text-on-accent);
   background: var(--dq-color-accent-strong);

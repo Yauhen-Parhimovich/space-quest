@@ -42,10 +42,14 @@ export const tokens = {
     focus: {
       ring: '#f8e2ba',
     },
-    /** Полупрозрачные стеклянные панели поверх сцены (HUD Space); `soft` — заголовки, счётчики. */
+    /**
+     * Полупрозрачные стеклянные панели поверх сцены (HUD Space); `soft` — заголовки, счётчики;
+     * `solid` — стекло без размытия на пресете `low`, плотнее (92 %), чтобы текст читался.
+     */
     glass: {
       base: '#1c1e23b8',
       soft: '#1c1e238c',
+      solid: '#1c1e23eb',
     },
     /** Выбранный объект: в Professional совпадает с акцентом, в Space — оранжевый сигнал. */
     select: {
@@ -220,6 +224,7 @@ export const spaceThemeOverrides = {
     glass: {
       base: '#060e20b8',
       soft: '#060e208c',
+      solid: '#060e20eb',
     },
     select: {
       base: '#ff9e42',

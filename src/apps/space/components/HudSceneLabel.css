@@ -11,7 +11,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: var(--dq-radius-sm);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
   transition: border-color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
 }
 

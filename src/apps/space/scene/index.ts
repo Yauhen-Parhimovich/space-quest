@@ -2,6 +2,7 @@ export {
   buildCameraRequest,
   buildFlightScene,
   getRenderSettings,
+  getRovingIndex,
   getSectorPath,
   recordRenderFailure,
 } from './scene.utils.ts';

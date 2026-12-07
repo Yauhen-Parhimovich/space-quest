@@ -20,7 +20,7 @@
   background: var(--lab-split-glass);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
 }
 
 /* Бейдж DEMO / SYNTHETIC — справа в строке вкладок. */
@@ -192,7 +192,7 @@
     background: var(--lab-split-glass);
     border: 1px solid var(--dq-color-line-base);
     border-radius: 18px;
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--dq-glass-blur, blur(12px));
   }
 
   .lab-split__main,

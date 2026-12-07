@@ -1,5 +1,5 @@
 <template>
-  <div class="space-shell">
+  <div :class="shellClasses">
     <a class="space-shell__skip" href="#main">{{ labels.skipLink }}</a>
     <nav class="space-shell__rail" :aria-label="labels.navLabel">
       <router-link class="space-shell__brand" :to="galaxyPath" :title="labels.brandTitle">
@@ -43,12 +43,17 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 
-import { detectCapabilities, RenderMode } from '@modules/renderer';
+import { detectCapabilities, QualityPreset, RenderMode } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
-import { SceneNotice, useRenderPreferenceStore, useSceneNoticeStore } from '../scene';
+import {
+  getRenderSettings,
+  SceneNotice,
+  useRenderPreferenceStore,
+  useSceneNoticeStore,
+} from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
 import HudNotice from './HudNotice.vue';
 import type { SpaceShellSlots } from './SpaceShell.types.ts';
@@ -56,7 +61,8 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
 /**
  * Оболочка HUD Space (макеты 1:41 и 10:182): стеклянный рейл навигации слева (на мобильном —
  * таб-бар снизу), справа сверху режим сцены, звук и Professional; экран — под ними. Над всем —
- * уведомление о состоянии сцены (9.D3).
+ * уведомление о состоянии сцены (9.D3). На пресете `low` стекло HUD без размытия — плотный
+ * navy 92 % (9.D3): размытие под панелями — самая дорогая часть кадра на слабых устройствах.
  */
 defineSlots<SpaceShellSlots>();
 
@@ -75,6 +81,11 @@ const labels = computed(() => ({
   brandCode: texts.brandCode,
   professional: texts.professional,
   sound: texts.sound.toggle,
+}));
+
+const shellClasses = computed(() => ({
+  'space-shell': true,
+  'space-shell--solid-glass': getRenderSettings(render.preference).quality === QualityPreset.LOW,
 }));
 
 const soundTitle = computed(

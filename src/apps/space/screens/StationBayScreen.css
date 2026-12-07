@@ -19,7 +19,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .station-bay__heading :deep(.dq-heading-lg) {
@@ -46,7 +46,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: var(--dq-radius-md);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .station-bay__back:hover {
@@ -69,7 +69,7 @@
   background: color-mix(in srgb, var(--dq-color-glass-base) 92%, transparent);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
 }
 
 /* Строка панели: заголовок с итогом слева, фильтр справа. */
@@ -220,6 +220,7 @@
 .station-bay__card:has(.station-bay__card-link:focus-visible) {
   outline: 2px solid var(--dq-color-accent-base);
   outline-offset: 2px;
+  box-shadow: var(--dq-focus-ring-halo);
 }
 
 .station-bay__card-planned {

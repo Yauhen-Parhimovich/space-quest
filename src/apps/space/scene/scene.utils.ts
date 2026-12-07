@@ -98,3 +98,28 @@ export function getRenderSettings(
     reducedMotion: capabilities.reducedMotion,
   };
 }
+
+/**
+ * Roving tabindex по меткам сцены (9.D3): куда перейти фокусу по клавише из позиции `current`
+ * среди `count` меток. ←/↑ — предыдущая, →/↓ — следующая (по кругу), Home/End — крайние; порядок —
+ * порядок DOM. Другая клавиша или пустой список — `undefined`.
+ */
+export function getRovingIndex(key: string, current: number, count: number): number | undefined {
+  if (count === 0) {
+    return undefined;
+  }
+  switch (key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return (current + 1) % count;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return (current - 1 + count) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return undefined;
+  }
+}

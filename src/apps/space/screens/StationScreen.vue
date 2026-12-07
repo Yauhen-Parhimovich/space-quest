@@ -69,13 +69,14 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { findLabDemo, getBayPath, getPluralForm, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildSlotMarks,
   buildStationLightSpots,
+  GALAXY_SYSTEM_QUERY,
   getRenderSettings,
   SECTOR_BACKDROPS,
   STATION_PORTRAIT_FRAMING,
@@ -99,6 +100,11 @@ const { professionalHref } = useSpaceNav();
 const { stationLights } = useShipCosmetics();
 const router = useRouter();
 const sound = useSoundStore();
+/** Esc — на карту галактики к станции. */
+useEscapeBack(() => ({
+  name: RouteName.GALAXY,
+  query: { [GALAXY_SYSTEM_QUERY]: STATION_SECTOR_ID },
+}));
 
 const settings = getRenderSettings(useRenderPreferenceStore().preference);
 const isFlat = settings.mode === RenderMode.FLAT;

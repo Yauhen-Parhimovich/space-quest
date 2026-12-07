@@ -147,7 +147,7 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import {
   MISSION_CORE_FOCUS,
   MISSION_PORTRAIT_FRAMING,
@@ -178,6 +178,8 @@ const { content, texts } = useSpaceContext();
 const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
 const sound = useSoundStore();
+/** Esc — назад на карту сектора этой миссии. */
+useEscapeBack(() => view.value?.sector.path);
 
 const settings = getRenderSettings(useRenderPreferenceStore().preference);
 const isFlat = settings.mode === RenderMode.FLAT;

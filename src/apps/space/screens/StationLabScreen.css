@@ -23,7 +23,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .station-lab__heading :deep(.dq-heading-lg) {
@@ -50,7 +50,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: var(--dq-radius-md);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .station-lab__back:hover {
@@ -84,7 +84,7 @@
   background: var(--dq-color-glass-base);
   border: 1px dashed var(--dq-color-line-base);
   border-radius: 18px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 /* Выход: Professional и «← К станции» — во всю ширину, одна под другой. */

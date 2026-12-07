@@ -46,6 +46,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   {
     id: StationBackdrop.HELIX,
     tone: '#0f3238',
+    bright: true,
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -111,6 +112,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   {
     id: StationBackdrop.RELAY,
     tone: '#1c2c3c',
+    bright: true,
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [

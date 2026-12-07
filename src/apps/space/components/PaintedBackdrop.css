@@ -49,6 +49,21 @@
   );
 }
 
+/* Яркий кадр (RELAY, HELIX, 9.D3): справа, под панелью выбранного, ещё +10 % затемнения. */
+.painted-backdrop--bright::after {
+  background:
+    linear-gradient(
+      to right,
+      transparent 45%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 10%, transparent)
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 72%, transparent) 100%
+    );
+}
+
 /* Живой слой (дуга перелёта) — над виньеткой, под метками, нажатия не ловит. */
 .painted-backdrop__overlay {
   position: absolute;
@@ -114,7 +129,7 @@
   background: var(--dq-color-glass-base);
   border: 1px solid var(--dq-color-line-base);
   border-radius: 999px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 .painted-backdrop__spinner {

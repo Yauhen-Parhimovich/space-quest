@@ -1,6 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
 import {
@@ -49,6 +49,9 @@ const relayContent = {
     createSector({ id: 'relay', name: 'RELAY', professionalSection: 'contact' }),
   ],
 };
+
+// Экраны сцены слушают Esc на window: экран прошлого теста не должен ловить клавишу следующего.
+enableAutoUnmount(afterEach);
 
 async function mountAt(path: string, attached = false, bundle = content) {
   const router = createSpaceRouter(createMemoryHistory());
@@ -243,6 +246,20 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Инженерная лаборатория');
     expect(wrapper.text()).toContain('Творческая площадка');
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
+  });
+
+  it('goes back to the map on Escape from the station and from a mission', async () => {
+    const station = await mountAt('/station');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await flushPromises();
+    expect(station.get('h1').text()).toBe('Карта галактики');
+    station.unmount();
+
+    const mission = await mountAt('/mission/G-01');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await flushPromises();
+    expect(mission.find('.mission-screen').exists()).toBe(false);
+    expect(mission.find('.sector-screen').exists()).toBe(true);
   });
 
   it('shows the selected wing with its experiments and opens it on a repeated pick', async () => {

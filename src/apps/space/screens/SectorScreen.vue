@@ -54,8 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { ProfessionalSection, SectorId } from '@modules/content';
@@ -71,7 +70,7 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useSpaceContext } from '../composables';
+import { useEscapeBack, useSpaceContext } from '../composables';
 import {
   ECHO_FRAGMENTS,
   EchoStage,
@@ -115,7 +114,8 @@ import type { MarkView, SectorPanelView, SectorScreenProps } from './SectorScree
 const { id } = defineProps<SectorScreenProps>();
 
 const { content, texts, locale, professionalUrl } = useSpaceContext();
-const router = useRouter();
+/** Esc — назад на карту к этой системе. */
+useEscapeBack(() => (sector.value ? backTarget.value : undefined));
 const progress = useProgressStore();
 const sound = useSoundStore();
 
@@ -497,14 +497,6 @@ function handlePlay(): void {
   sound.play(SoundCue.ECHO_FRAGMENT);
 }
 
-/** Esc — назад на карту к этой системе; если клавишу уже обработали (диалог) — не трогаем. */
-function handleKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Escape' || event.defaultPrevented || !sector.value) {
-    return;
-  }
-  void router.push(backTarget.value);
-}
-
 /**
  * Визит засчитывается один раз на сектор. Выбрана первая метка, на ECHO — последний принятый
  * фрагмент. Неизвестный ID не считается.
@@ -518,14 +510,6 @@ function handleSectorOpen(sectorId: string | undefined): void {
 }
 
 watch(() => sector.value?.id, handleSectorOpen, { immediate: true });
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeydown);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleKeydown);
-});
 </script>
 
 <style scoped src="./SectorScreen.css" />

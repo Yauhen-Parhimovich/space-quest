@@ -165,4 +165,53 @@ describe('PaintedBackdrop', () => {
     await wrapper.get('img').trigger('error');
     expect(wrapper.find('.painted-backdrop__silhouette').exists()).toBe(false);
   });
+
+  it('darkens the right edge on bright backdrops only', () => {
+    mockArea(1672, 941);
+    const relay = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.RELAY, quality: QualityPreset.HIGH },
+    });
+    const forge = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.FORGE, quality: QualityPreset.HIGH },
+    });
+    expect(relay.classes()).toContain('painted-backdrop--bright');
+    expect(forge.classes()).not.toContain('painted-backdrop--bright');
+  });
+
+  it('keeps one tab stop on the labels and moves between them with the arrows', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      attachTo: document.body,
+      props: {
+        backdrop: StationBackdrop.FORGE,
+        quality: QualityPreset.HIGH,
+        anchors: [
+          { id: 'a', point: { u: 0.3, v: 0.5 } },
+          { id: 'b', point: { u: 0.5, v: 0.5 } },
+          { id: 'c', point: { u: 0.7, v: 0.5 } },
+        ],
+      },
+      slots: {
+        anchor: `<template #anchor="{ anchor }">
+          <button type="button" :aria-pressed="anchor.id === 'b'">{{ anchor.id }}</button>
+        </template>`,
+      },
+    });
+    await wrapper.vm.$nextTick();
+
+    const buttons = wrapper.findAll<HTMLButtonElement>('button');
+    expect(buttons.map((button) => button.element.tabIndex)).toEqual([-1, 0, -1]);
+
+    buttons[1]?.element.focus();
+    await buttons[1]?.trigger('keydown', { key: 'ArrowRight' });
+    expect(document.activeElement?.textContent).toBe('c');
+    expect(buttons.map((button) => button.element.tabIndex)).toEqual([-1, -1, 0]);
+
+    await buttons[2]?.trigger('keydown', { key: 'ArrowRight' });
+    expect(document.activeElement?.textContent).toBe('a');
+
+    await buttons[0]?.trigger('keydown', { key: 'End' });
+    expect(document.activeElement?.textContent).toBe('c');
+    wrapper.unmount();
+  });
 });

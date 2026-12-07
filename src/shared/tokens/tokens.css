@@ -21,6 +21,7 @@
   --dq-color-focus-ring: #f8e2ba;
   --dq-color-glass-base: #1c1e23b8;
   --dq-color-glass-soft: #1c1e238c;
+  --dq-color-glass-solid: #1c1e23eb;
   --dq-color-select-base: #d8b476;
   --dq-color-select-soft: #d8b47629;
   --dq-font-family-sans: 'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif;
@@ -116,6 +117,7 @@
   --dq-color-focus-ring: #3dd9ff;
   --dq-color-glass-base: #060e20b8;
   --dq-color-glass-soft: #060e208c;
+  --dq-color-glass-solid: #060e20eb;
   --dq-color-select-base: #ff9e42;
   --dq-color-select-soft: #ff9e4229;
   --dq-font-family-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
