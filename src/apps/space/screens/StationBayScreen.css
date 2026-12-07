@@ -1,30 +1,384 @@
-.station-bay,
-.station-bay__experiments {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Отсек на всю высоту окна (макеты 55:1219 / 55:1654): сверху шапка на стекле и «← К станции»,
+   под ними стеклянная панель экспериментов до низа экрана. Станция — фоном в расфокусе. */
 .station-bay {
-  gap: var(--dq-space-8);
+  display: grid;
+  grid-template:
+    'top back' auto
+    'panel panel' minmax(0, 1fr)
+    / minmax(0, 1fr) auto;
+  gap: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.station-bay__note,
-.station-bay__summary {
-  max-width: 760px;
-  color: var(--dq-color-text-muted);
-}
-
-.station-bay__empty {
+.station-bay__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
   padding: var(--dq-space-4) var(--dq-space-5);
-  border: 1px dashed var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
 }
 
+.station-bay__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.station-bay__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.station-bay__back {
+  display: inline-flex;
+  grid-area: back;
+  gap: var(--dq-space-1);
+  align-items: center;
+  align-self: start;
+  min-height: 36px;
+  padding: var(--dq-space-2) 14px;
+  font-size: var(--dq-font-size-md);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: blur(8px);
+}
+
+.station-bay__back:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+/* Окно сцены не занимает места: экран целиком на стекле, фон — слой сцены за ним. */
+.station-bay__scene {
+  position: absolute;
+  min-height: 0;
+}
+
+.station-bay__panel {
+  display: flex;
+  flex-direction: column;
+  grid-area: panel;
+  gap: var(--dq-space-3);
+  min-width: 0;
+  padding: var(--dq-space-5);
+  background: color-mix(in srgb, var(--dq-color-glass-base) 92%, transparent);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+
+/* Строка панели: заголовок с итогом слева, фильтр справа. */
+.station-bay__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.station-bay__title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.station-bay__count {
+  margin-inline-start: var(--dq-space-1);
+  color: var(--dq-color-text-muted);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.station-bay__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+}
+
+.station-bay__filter {
+  min-height: 28px;
+  padding: var(--dq-space-1) var(--dq-space-3);
+  font: inherit;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+}
+
+.station-bay__filter:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.station-bay__filter--pressed {
+  color: var(--dq-color-accent-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.station-bay__filter-short {
+  display: none;
+}
+
+/* Сетка 4×3 (на узком — меньше колонок). */
 .station-bay__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--dq-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--dq-space-3);
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.station-bay__card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--dq-space-1);
+  min-width: 0;
+  padding: var(--dq-space-4);
+  background: color-mix(in srgb, var(--dq-color-bg-base) 55%, transparent);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.station-bay__card--sandbox {
+  background: color-mix(in srgb, var(--dq-color-accent-base) 7%, transparent);
+  border-color: color-mix(in srgb, var(--dq-color-accent-base) 50%, transparent);
+}
+
+.station-bay__card--sandbox:hover,
+.station-bay__card--sandbox:focus-within {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.station-bay__card-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--dq-space-1);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+}
+
+.station-bay__card--sandbox .station-bay__card-head {
+  color: var(--dq-color-accent-base);
+}
+
+.station-bay__card-tag {
+  font-family: var(--dq-font-family-sans);
+}
+
+.station-bay__card-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--dq-font-size-md);
+  font-weight: var(--dq-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.station-bay__card-summary {
+  display: -webkit-box;
+  margin: 0 0 var(--dq-space-3);
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+  -webkit-box-orient: vertical;
+}
+
+/* Ссылка растянута на всю карточку: нажимается любая её точка. */
+.station-bay__card-link {
+  font-size: var(--dq-font-size-xs);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-accent-base);
+  text-decoration: none;
+}
+
+.station-bay__card-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: inherit;
+}
+
+.station-bay__card-link:focus-visible {
+  outline: none;
+}
+
+.station-bay__card:has(.station-bay__card-link:focus-visible) {
+  outline: 2px solid var(--dq-color-accent-base);
+  outline-offset: 2px;
+}
+
+.station-bay__card-planned {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.station-bay__card-play {
+  display: none;
+}
+
+/* Пустой отсек: знак, пояснение и переход в соседний отсек по центру рамки. */
+.station-bay__empty {
+  display: grid;
+  gap: var(--dq-space-3);
+  place-items: center;
+  padding: var(--dq-space-16) var(--dq-space-5);
+  text-align: center;
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.station-bay__empty-glyph {
+  font-size: 32px;
+  line-height: 1;
+  color: var(--dq-color-accent-base);
+}
+
+.station-bay__empty-text,
+.station-bay__empty-hint {
+  margin: 0;
+}
+
+.station-bay__empty-hint {
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-muted);
+}
+
+/* Низ панели: примечание про синтетические данные и переход в Professional. */
+.station-bay__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: var(--dq-space-4);
+  margin-block-start: auto;
+}
+
+.station-bay__note {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Мобильный (макет 55:1772): шапка без вводного абзаца, фильтр короткими подписями, эксперименты
+   строками — id, название и ▶ у песочницы или «план»; кратко и подпись ссылки — для скринридера. */
+@media (width <= 780px) {
+  .station-bay {
+    grid-template:
+      'top' auto
+      'back' auto
+      'panel' minmax(0, 1fr)
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    padding-block-end: 0;
+  }
+
+  .station-bay__heading {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .station-bay__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .station-bay__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .station-bay__back {
+    justify-self: end;
+  }
+
+  .station-bay__panel {
+    padding: var(--dq-space-3);
+  }
+
+  .station-bay__filter-full {
+    display: none;
+  }
+
+  .station-bay__filter-short {
+    display: inline;
+  }
+
+  .station-bay__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dq-space-2);
+  }
+
+  .station-bay__card {
+    display: flex;
+    gap: var(--dq-space-3);
+    align-items: center;
+    padding: var(--dq-space-3) var(--dq-space-4);
+  }
+
+  .station-bay__card-title {
+    flex: 1;
+    order: 1;
+    font-size: var(--dq-font-size-sm);
+  }
+
+  /* Пометка «песочница» на мобильном — значком ▶; «план» остаётся справа. */
+  .station-bay__card-head {
+    display: contents;
+  }
+
+  .station-bay__card-id {
+    order: 0;
+  }
+
+  .station-bay__card:not(.station-bay__card--sandbox) .station-bay__card-title {
+    color: var(--dq-color-text-muted);
+  }
+
+  .station-bay__card-tag {
+    order: 2;
+    font-size: var(--dq-font-size-2xs);
+  }
+
+  .station-bay__card--sandbox .station-bay__card-tag {
+    display: none;
+  }
+
+  .station-bay__card-play {
+    display: inline;
+    order: 3;
+    font-size: var(--dq-font-size-xs);
+    color: var(--dq-color-accent-base);
+  }
+
+  .station-bay__card-summary,
+  .station-bay__card-planned {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Подпись ссылки не видна, но остаётся её именем; растянутая область — от карточки. */
+  .station-bay__card-link {
+    order: 4;
+    margin-inline-start: calc(-1 * var(--dq-space-3));
+    font-size: 0;
+  }
 }

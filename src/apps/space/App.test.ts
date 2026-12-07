@@ -237,9 +237,28 @@ describe('App', () => {
     const wrapper = await mountAt('/station/engineering');
 
     expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
-    expect(wrapper.get('a[href="/station/lab/L01"]').text()).toBe('Запустить песочницу');
+    expect(wrapper.get('a[href="/station/lab/L01"]').text()).toContain('Запустить песочницу');
     expect(wrapper.text()).toContain('Песочница запланирована');
+    expect(wrapper.text()).toContain('1 песочница из 2');
     expect(getProfessionalHrefs(wrapper)).toContain('/lab');
+  });
+
+  it('filters wing experiments by sandbox and planned', async () => {
+    const wrapper = await mountAt('/station/engineering');
+    const filters = wrapper.findAll('[role="group"] button');
+
+    expect(filters.map((button) => button.text())).toEqual([
+      'ВсеВсе · 2',
+      'С песочницейПесочницы · 1',
+      'ЗапланированыПлан · 1',
+    ]);
+    await filters[2]?.trigger('click');
+    expect(filters[2]?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('L05');
+    await filters[1]?.trigger('click');
+    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(true);
+    expect(wrapper.text()).not.toContain('L05');
   });
 
   it('runs the sandbox on the station and counts the launch once', async () => {
@@ -270,6 +289,10 @@ describe('App', () => {
 
     expect(wrapper.get('h1').text()).toBe('Творческая площадка');
     expect(wrapper.text()).toContain('пока запланированы');
+    expect(wrapper.text()).toContain('там 1 песочница');
+    expect(wrapper.get('main a[href="/station/engineering"]').text()).toContain(
+      'Инженерная лаборатория',
+    );
   });
 
   it('runs terminal commands: navigation, status and unknown input', async () => {

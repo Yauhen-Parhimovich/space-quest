@@ -21,3 +21,11 @@ export const RouteName = {
   NOT_FOUND: 'not-found',
 } as const;
 export type RouteName = ValueOf<typeof RouteName>;
+
+/** Фильтр экспериментов отсека (макет 55:1219): все, с песочницей, запланированные. */
+export const BayFilter = {
+  ALL: 'all',
+  SANDBOX: 'sandbox',
+  PLANNED: 'planned',
+} as const;
+export type BayFilter = ValueOf<typeof BayFilter>;

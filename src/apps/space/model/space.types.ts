@@ -18,7 +18,7 @@ import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { RelayTexts } from '../relay';
 import type { TerminalTexts } from '../terminal';
-import type { RouteName } from './space.enums.ts';
+import type { BayFilter, RouteName } from './space.enums.ts';
 
 /** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
 type PlannedRouteName =
@@ -153,6 +153,12 @@ export type SpaceTexts = {
     openExperiment: string;
     /** Эксперимент без песочницы. */
     plannedExperiment: string;
+    /** Фильтр отсека: подписи кнопок и короткие подписи для мобильного. */
+    filters: { label: string; full: Record<BayFilter, string>; short: Record<BayFilter, string> };
+    /** Пометка 2D рядом с примечанием отсека. */
+    flatNote: string;
+    /** Пустой отсек: переход в другой отсек, где песочницы уже есть («там 6 песочниц …»). */
+    emptyHint: { before: string; after: string };
     toBay: string;
     toStation: string;
     toProfessional: string;

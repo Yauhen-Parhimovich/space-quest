@@ -1,5 +1,5 @@
 export { NAV_ROUTES, PROFESSIONAL_URL, SCENE_ROUTES } from './space.constants.ts';
-export { RouteName } from './space.enums.ts';
+export { BayFilter, RouteName } from './space.enums.ts';
 export {
   buildProfessionalUrl,
   checkRouteName,
