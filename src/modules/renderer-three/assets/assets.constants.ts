@@ -8,6 +8,7 @@ import {
   RoomBackdrop,
   SpaceModel,
   StationBackdrop,
+  VistaBackdrop,
 } from './assets.enums.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
@@ -111,6 +112,18 @@ function createRoomPainting(id: RoomBackdrop, width: number): SpaceAsset {
   };
 }
 
+function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.PAINTING,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Vista backdrop — ${id.replace('vista-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-05',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -167,6 +180,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createStationPainting(StationBackdrop.ECHO, 1536),
   createGalaxyPainting(GalaxyBackdrop.HOLOTABLE),
   createRoomPainting(RoomBackdrop.LAB, 1536),
+  createVistaPainting(VistaBackdrop.PLANET, 1536),
 ];
 
 /**

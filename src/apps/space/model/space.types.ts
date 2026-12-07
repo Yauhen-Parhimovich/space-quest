@@ -248,6 +248,9 @@ export type SpaceTexts = {
     contract: string;
     modes: Record<RenderMode, string>;
     notice: string;
+    /** Подсказка под схемой: как открыть подробности узла. */
+    hint: string;
+    flatNote: string;
   };
   echo: EchoTexts;
   terminal: TerminalTexts;

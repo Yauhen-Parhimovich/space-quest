@@ -97,6 +97,15 @@ export const RoomBackdrop = {
 export type RoomBackdrop = ValueOf<typeof RoomBackdrop>;
 
 /**
+ * Нарисованные виды космоса (id в реестре): фоны HUD-экранов без своего места в мире.
+ * `PLANET` — планета крупно на туманности (концепт E): архитектура и журнал в расфокусе.
+ */
+export const VistaBackdrop = {
+  PLANET: 'vista-planet',
+} as const;
+export type VistaBackdrop = ValueOf<typeof VistaBackdrop>;
+
+/**
  * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
  * сигнала ECHO, отсек Asterion или слой миссии на пультах лаборатории. Точки одного вида
  * заполняются по порядку; лишние не видны.

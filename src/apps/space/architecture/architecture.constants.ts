@@ -1,7 +1,7 @@
 import { RenderMode } from '@modules/renderer';
 
 import { ArchLayer, ArchNodeId, ArchStatus } from './architecture.enums.ts';
-import type { ArchNode, RenderModeStatus } from './architecture.types.ts';
+import type { ArchNode, RenderModeStatus, SchemaBox, SchemaPoint } from './architecture.types.ts';
 
 /** Порядок слоёв на схеме. */
 export const ARCH_LAYERS: readonly ArchLayer[] = [
@@ -108,9 +108,48 @@ export const ARCH_NODES: readonly ArchNode[] = [
   },
 ];
 
-/** Режимы в приложении: 2D работает; экраны готовы к 3D с откатом на 2D, включение — в 6.2. */
+/** Режимы в приложении: все три реализованы (3D и Lite — с этапа 6, откат — на 2D). */
 export const RENDER_MODE_STATUSES: readonly RenderModeStatus[] = [
-  { mode: RenderMode.FULL, status: ArchStatus.PLANNED },
-  { mode: RenderMode.LITE, status: ArchStatus.PLANNED },
+  { mode: RenderMode.FULL, status: ArchStatus.LIVE },
+  { mode: RenderMode.LITE, status: ArchStatus.LIVE },
   { mode: RenderMode.FLAT, status: ArchStatus.LIVE },
+];
+
+/** Поле схемы (макет 1:73) в условных пикселях: узлы и связи считаются в нём, экран масштабирует. */
+export const ARCH_SCHEMA_SIZE = { width: 840, height: 504 };
+
+/** Размер узла на схеме. */
+export const ARCH_NODE_SIZE = { width: 190, height: 84 };
+
+/** Полосы слоёв: верх и высота каждой. */
+export const ARCH_SCHEMA_BANDS: Readonly<Record<ArchLayer, SchemaBox>> = {
+  [ArchLayer.APP]: { x: 0, y: 0, width: 840, height: 134 },
+  [ArchLayer.MODULE]: { x: 0, y: 185, width: 840, height: 134 },
+  [ArchLayer.SHARED]: { x: 0, y: 370, width: 840, height: 134 },
+};
+
+/**
+ * Левый верхний угол узла. Local Progress живёт внутри Space, поэтому стоит в ряду приложений
+ * рядом с ним, хотя по слою — модуль. Space и UI Kit — на одной вертикали: их связь идёт
+ * в зазоре между Research Labs и Renderer API.
+ */
+export const ARCH_NODE_POSITIONS: Readonly<Record<ArchNodeId, SchemaPoint>> = {
+  [ArchNodeId.PROFESSIONAL]: { x: 40, y: 40 },
+  [ArchNodeId.SPACE]: { x: 325, y: 40 },
+  [ArchNodeId.PROGRESS]: { x: 610, y: 40 },
+  [ArchNodeId.CONTENT]: { x: 20, y: 225 },
+  [ArchNodeId.LABS]: { x: 225, y: 225 },
+  [ArchNodeId.RENDERER]: { x: 430, y: 225 },
+  [ArchNodeId.RENDERER_THREE]: { x: 635, y: 225 },
+  [ArchNodeId.UI]: { x: 325, y: 410 },
+};
+
+/** Фрагмент контракта сцены для панели рендерера — поля `SceneDescriptor` из `@modules/renderer`. */
+export const SCENE_CONTRACT_SNIPPET: readonly string[] = [
+  'type SceneDescriptor = {',
+  '  kind: SceneKind;',
+  '  focusId?: string;',
+  '  body?: SceneBody;',
+  '  nodes: readonly SceneNode[];',
+  '};',
 ];

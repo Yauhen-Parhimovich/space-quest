@@ -1,4 +1,10 @@
-import { BackdropSlot, GalaxyBackdrop, RoomBackdrop, StationBackdrop } from './assets.enums.ts';
+import {
+  BackdropSlot,
+  GalaxyBackdrop,
+  RoomBackdrop,
+  StationBackdrop,
+  VistaBackdrop,
+} from './assets.enums.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from './assets.types.ts';
 
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
@@ -157,5 +163,12 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.625, 0.6, BackdropSlot.LAYER),
       point(0.585, 0.25, BackdropSlot.LAYER),
     ],
+  },
+  {
+    // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет.
+    id: VistaBackdrop.PLANET,
+    size: { width: 1536, height: 864 },
+    crop: FULL_FRAME,
+    points: [],
   },
 ];

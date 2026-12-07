@@ -7,6 +7,7 @@ import {
   GalaxyBackdrop,
   RoomBackdrop,
   StationBackdrop,
+  VistaBackdrop,
 } from './assets.enums.ts';
 import { FULL_FRAME, SPACE_BACKDROPS } from './backdrop.constants.ts';
 import {
@@ -30,7 +31,7 @@ const wide: SpaceBackdrop = {
 };
 
 describe('backdrop registry', () => {
-  it('has a painting asset for every backdrop and a backdrop for every station, galaxy and room', () => {
+  it('has a painting asset for every backdrop and a backdrop for every station, galaxy, room and vista', () => {
     for (const backdrop of SPACE_BACKDROPS) {
       expect(SPACE_ASSETS.find((asset) => asset.id === backdrop.id)?.kind).toBe(AssetKind.PAINTING);
     }
@@ -38,6 +39,7 @@ describe('backdrop registry', () => {
       ...Object.values(StationBackdrop),
       ...Object.values(GalaxyBackdrop),
       ...Object.values(RoomBackdrop),
+      ...Object.values(VistaBackdrop),
     ]);
   });
 

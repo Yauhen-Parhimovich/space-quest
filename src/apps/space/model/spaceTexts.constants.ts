@@ -363,7 +363,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'renderer-three': {
           name: 'Renderer Three',
           sub: '@modules/renderer-three',
-          text: '3D-реализация того же контракта на Three.js. Экраны подключены через адаптивный хост: при сбое WebGL сцена сама уходит на 2D; 3D включится вместе с картой галактики. Загружается лениво, поэтому Professional и 2D не тянут Three.js.',
+          text: '3D-реализация того же контракта на Three.js. Экраны подключены через адаптивный хост: при сбое WebGL сцена сама уходит на 2D. Загружается лениво, поэтому Professional и 2D не тянут Three.js.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -384,6 +384,8 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
       notice:
         'Three.js и TresJS — детали реализации сменного модуля, а не заявленная специализация.',
+      hint: 'Клик или Enter по узлу — подробности справа.',
+      flatNote: '2D: статичный кадр, без WebGL',
     },
     echo: {
       eyebrow: 'Signal',
@@ -872,7 +874,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'renderer-three': {
           name: 'Renderer Three',
           sub: '@modules/renderer-three',
-          text: 'A 3D implementation of the same contract on Three.js. Screens use it through an adaptive host: if WebGL fails, the scene falls back to 2D on its own; 3D turns on with the galaxy map. Loaded lazily, so Professional and 2D never pull in Three.js.',
+          text: 'A 3D implementation of the same contract on Three.js. Screens use it through an adaptive host: if WebGL fails, the scene falls back to 2D on its own. Loaded lazily, so Professional and 2D never pull in Three.js.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -893,6 +895,8 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
       notice:
         'Three.js and TresJS are implementation details of a swappable module, not a claimed specialization.',
+      hint: 'Click a node or press Enter on it for details on the right.',
+      flatNote: '2D: static frame, no WebGL',
     },
     echo: {
       eyebrow: 'Signal',
