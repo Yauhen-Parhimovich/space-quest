@@ -62,6 +62,21 @@ export type TerminalTexts = {
   /** Ответы скрытой команды `listen`. */
   listen: Record<ListenResult, string>;
   buttonsTitle: string;
+  /** Коды над заголовками панелей (латиницей в обеих локалях): «TERMINAL LOG / …». */
+  codes: { log: string; commands: string; travel: string; inspect: string };
+  /** Статус связи в шапке журнала. */
+  online: string;
+  /** Подсказка в поле ввода: дополнение и история. */
+  inputHint: string;
+  buttonsLead: string;
+  /** Короткие подписи кнопок команд. */
+  buttonHints: Record<SimpleCommandType, string>;
+  travelTitle: string;
+  inspectTitle: string;
+  inspectPlaceholder: string;
+  /** Подсказка внизу панели команд; во 2D — с примечанием про статичный кадр. */
+  footnote: string;
+  footnoteFlat: string;
 };
 
 /** Доступ к прогрессу, который нужен ответам: две операции стора, без самого стора. */

@@ -361,9 +361,17 @@ describe('App', () => {
   it('runs a command from its button', async () => {
     const wrapper = await mountAt('/terminal');
 
-    const help = wrapper.findAll('button').find((button) => button.text() === 'help');
+    const help = wrapper.findAll('button').find((button) => button.text().startsWith('help'));
     await help?.trigger('click');
     expect(wrapper.get('[role="log"]').text()).toContain('Доступные команды');
+  });
+
+  it('puts the chosen case into the input without leaving the screen', async () => {
+    const wrapper = await mountAt('/terminal');
+
+    await wrapper.get('main select').setValue('g-01');
+    expect(wrapper.get<HTMLInputElement>('main input').element.value).toBe('inspect g-01');
+    expect(wrapper.get('h1').text()).toBe('Терминал');
   });
 
   it.each(['/nowhere/at/all', '/sector/pluto', '/mission/G-99', '/station/lab/L99'])(

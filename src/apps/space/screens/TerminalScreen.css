@@ -1,52 +1,45 @@
-.terminal-screen,
-.terminal-screen__console,
-.terminal-screen__buttons {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Терминал на всю высоту окна (макет 1:65): слева шапка и консоль на стекле, справа панель
+   команд во всю высоту. Командный зал — фоном в расфокусе. */
 .terminal-screen {
-  gap: var(--dq-space-8);
+  display: grid;
+  grid-template:
+    'top commands' auto
+    'console commands' minmax(0, 1fr)
+    / minmax(0, 1fr) 420px;
+  gap: var(--dq-space-4);
+  height: calc(100svh - 80px);
+  min-height: 560px;
+  padding-block-end: var(--space-hud-inset);
 }
 
-.terminal-screen__console {
-  gap: var(--dq-space-3);
+.terminal-screen__heading,
+.terminal-screen__console,
+.terminal-screen__commands {
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
 }
 
-.terminal-screen__log-title {
-  margin: 0;
-}
-
-.terminal-screen__log {
-  max-height: 360px;
+.terminal-screen__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
   padding: var(--dq-space-4) var(--dq-space-5);
-  margin: 0;
-  overflow-y: auto;
-  list-style: none;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
 }
 
-.terminal-screen__line {
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+.terminal-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
 }
 
-.terminal-screen__line--input {
-  margin-top: var(--dq-space-3);
-  color: var(--dq-color-accent-base);
+.terminal-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
 }
 
-.terminal-screen__form {
-  display: flex;
-  gap: var(--dq-space-3);
-  align-items: center;
-}
-
-.terminal-screen__prompt {
-  color: var(--dq-color-accent-base);
+/* Окно сцены не занимает места: экран целиком на стекле, фон — слой сцены за ним. */
+.terminal-screen__scene {
+  position: absolute;
+  min-height: 0;
 }
 
 .terminal-screen__sr {
@@ -58,21 +51,320 @@
   clip-path: inset(50%);
 }
 
-.terminal-screen__input {
-  flex: 1;
+/* Коды над панелями: «TERMINAL LOG / ЖУРНАЛ ТЕРМИНАЛА» — моноширинные, с разрядкой. */
+.terminal-screen__code {
+  display: block;
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.terminal-screen__code--warm {
+  color: var(--dq-color-select-base);
+}
+
+/* Консоль: строка заголовка, журнал на всю оставшуюся высоту, ввод внизу. */
+.terminal-screen__console {
+  display: grid;
+  grid-area: console;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dq-space-3);
   min-width: 0;
-  padding: var(--dq-space-3) var(--dq-space-4);
+  padding: var(--dq-space-5);
+}
+
+.terminal-screen__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: var(--dq-space-3);
+  border-block-end: 1px solid var(--dq-color-line-soft);
+}
+
+.terminal-screen__online {
+  display: inline-flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  padding: 3px 10px;
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: color-mix(in srgb, var(--dq-color-accent-base) 12%, transparent);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+}
+
+.terminal-screen__dot {
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+  border-radius: 50%;
+}
+
+.terminal-screen__log {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.6;
+}
+
+.terminal-screen__line {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.terminal-screen__line--input {
+  margin-top: var(--dq-space-3);
   color: var(--dq-color-text-base);
-  background: var(--dq-color-bg-base);
+}
+
+.terminal-screen__line--input:first-child {
+  margin-top: 0;
+}
+
+.terminal-screen__line--error {
+  color: var(--dq-color-select-base);
+}
+
+.terminal-screen__form {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: stretch;
+}
+
+/* Поле ввода: приглашение, ввод и подсказка в одной рамке с подсветкой фокуса. */
+.terminal-screen__field {
+  display: flex;
+  flex: 1;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--dq-space-4);
+  background: color-mix(in srgb, var(--dq-color-bg-base) 70%, transparent);
   border: 1px solid var(--dq-color-line-base);
   border-radius: var(--dq-radius-md);
 }
 
-.terminal-screen__list {
+.terminal-screen__field:focus-within {
+  border-color: var(--dq-color-accent-base);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--dq-color-accent-base) 35%, transparent);
+}
+
+.terminal-screen__prompt {
+  color: var(--dq-color-accent-base);
+}
+
+.terminal-screen__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--dq-space-3) 0;
+  font-size: var(--dq-font-size-md);
+  color: var(--dq-color-text-base);
+  background: transparent;
+  border: 0;
+}
+
+/* Рамка поля уже показывает фокус ярче кольца: само поле кольцо не рисует. */
+.terminal-screen__input:focus-visible {
+  outline: none;
+}
+
+.terminal-screen__hint {
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+.terminal-screen__submit {
+  justify-content: center;
+  min-width: 140px;
+}
+
+/* Панель команд: подзаголовок, строки команд, чипы систем, выбор кейса, подсказка внизу. */
+.terminal-screen__commands {
+  display: flex;
+  flex-direction: column;
+  grid-area: commands;
+  gap: var(--dq-space-3);
+  min-width: 0;
+  padding: var(--dq-space-5);
+  overflow-y: auto;
+}
+
+.terminal-screen__lead {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-muted);
+}
+
+.terminal-screen__list,
+.terminal-screen__chips {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0 0 var(--dq-space-3);
+  list-style: none;
+}
+
+.terminal-screen__chips {
   display: flex;
   flex-wrap: wrap;
+}
+
+.terminal-screen__command,
+.terminal-screen__chip,
+.terminal-screen__select {
+  font: inherit;
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: color-mix(in srgb, var(--dq-color-surface-card) 70%, transparent);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+}
+
+.terminal-screen__command {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
   gap: var(--dq-space-3);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  text-align: start;
+}
+
+.terminal-screen__command:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.terminal-screen__name {
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-accent-base);
+}
+
+.terminal-screen__label {
+  font-size: var(--dq-font-size-sm);
+}
+
+.terminal-screen__arrow {
+  color: var(--dq-color-text-muted);
+}
+
+.terminal-screen__chip {
+  min-height: 32px;
+  padding: var(--dq-space-1) var(--dq-space-3);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+  border-color: color-mix(in srgb, var(--dq-color-select-base) 45%, transparent);
+}
+
+.terminal-screen__chip:hover {
+  border-color: var(--dq-color-select-base);
+}
+
+.terminal-screen__select {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+}
+
+.terminal-screen__select:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.terminal-screen__footnote {
+  padding-block-start: var(--dq-space-3);
+  margin: auto 0 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Планшет: панель команд уже. */
+@media (width <= 1100px) {
+  .terminal-screen {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .terminal-screen__hint {
+    display: none;
+  }
+}
+
+/* Мобильный (макет 1:67): шапка без вводного абзаца, консоль на всю ширину, под ней команды
+   рядом кнопок с прокруткой; чипы систем и выбор кейса — ниже. */
+@media (width <= 780px) {
+  .terminal-screen {
+    grid-template:
+      'top' auto
+      'console' auto
+      'commands' auto
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    height: auto;
+    min-height: 0;
+    padding-block-end: 0;
+  }
+
+  .terminal-screen__heading {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .terminal-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .terminal-screen__console {
+    padding: var(--dq-space-4);
+  }
+
+  .terminal-screen__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .terminal-screen__log {
+    height: 320px;
+  }
+
+  .terminal-screen__submit {
+    min-width: 0;
+  }
+
+  .terminal-screen__commands {
+    padding: var(--dq-space-4);
+    overflow: visible;
+  }
+
+  .terminal-screen__lead,
+  .terminal-screen__footnote,
+  .terminal-screen__label,
+  .terminal-screen__arrow {
+    display: none;
+  }
+
+  .terminal-screen__list {
+    display: flex;
+    padding-inline: var(--dq-space-4);
+    margin-inline: calc(-1 * var(--dq-space-4));
+    overflow-x: auto;
+  }
+
+  .terminal-screen__command {
+    display: block;
+    width: auto;
+    white-space: nowrap;
+  }
 }

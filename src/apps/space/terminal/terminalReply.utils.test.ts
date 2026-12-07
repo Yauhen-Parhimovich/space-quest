@@ -5,8 +5,8 @@ import { createCaseStudy, createContentBundle, createSector } from '@modules/con
 import { SPACE_TEXTS } from '../model';
 import { ProgressEventType } from '../progress';
 import { TRAVEL_SECTORS } from './terminal.constants.ts';
-import { TerminalCommandType } from './terminal.enums.ts';
-import { buildReply } from './terminalReply.utils.ts';
+import { TerminalCommandType, TerminalLineKind } from './terminal.enums.ts';
+import { buildReply, getReplyLineKind } from './terminalReply.utils.ts';
 import type { TerminalEnv } from './terminal.types.ts';
 
 function createEnv(visited: readonly string[] = [], secrets: readonly string[] = []): TerminalEnv {
@@ -86,5 +86,28 @@ describe('buildReply', () => {
     const repeat = buildReply(listen, createEnv([], [...four, 'echo-5']));
     expect(repeat.secret).toBeUndefined();
     expect(repeat.lines).toEqual([SPACE_TEXTS.ru.terminal.listen.repeat]);
+  });
+});
+
+function getKind(raw: Parameters<typeof buildReply>[0]): TerminalLineKind {
+  return getReplyLineKind(raw, buildReply(raw, createEnv()));
+}
+
+describe('getReplyLineKind', () => {
+  it('marks unknown commands, usage hints and missing cases as errors', () => {
+    expect(getKind({ type: TerminalCommandType.UNKNOWN })).toBe(TerminalLineKind.ERROR);
+    expect(getKind({ type: TerminalCommandType.USAGE, command: TerminalCommandType.TRAVEL })).toBe(
+      TerminalLineKind.ERROR,
+    );
+    expect(getKind({ type: TerminalCommandType.INSPECT, target: 'g-99' })).toBe(
+      TerminalLineKind.ERROR,
+    );
+  });
+
+  it('keeps regular replies as output', () => {
+    expect(getKind({ type: TerminalCommandType.INSPECT, target: 'g-01' })).toBe(
+      TerminalLineKind.OUTPUT,
+    );
+    expect(getKind({ type: TerminalCommandType.STATUS })).toBe(TerminalLineKind.OUTPUT);
   });
 });
