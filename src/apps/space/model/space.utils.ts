@@ -5,7 +5,7 @@ import type { LabDemo } from '@modules/lab-demos';
 
 import { NAV_BY_ROUTE, PROFESSIONAL_SECTION_BY_ROUTE } from './space.constants.ts';
 import { RouteName } from './space.enums.ts';
-import type { NavRouteName, SpaceLocation } from './space.types.ts';
+import type { NavRouteName, PluralForms, SpaceLocation } from './space.types.ts';
 
 const routeNames: readonly unknown[] = Object.values(RouteName);
 
@@ -85,4 +85,9 @@ export function buildProfessionalUrl(baseUrl: string, locale: Locale, path: stri
   const prefix = locale === Locale.RU ? '' : `/${locale}`;
   const tail = path === '/' && prefix !== '' ? '' : path;
   return `${base}${prefix}${tail}`;
+}
+
+/** Форма слова для числа по правилам локали: «1 эксперимент», «3 эксперимента», «12 экспериментов». */
+export function getPluralForm(locale: Locale, count: number, forms: PluralForms): string {
+  return forms[new Intl.PluralRules(locale).select(count)] ?? forms.other;
 }

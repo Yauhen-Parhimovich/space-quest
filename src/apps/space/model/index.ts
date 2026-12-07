@@ -10,6 +10,7 @@ export {
   getBayPath,
   getLabPath,
   getNavRouteName,
+  getPluralForm,
   getProfessionalPath,
   getRouteParam,
   getSectionPath,

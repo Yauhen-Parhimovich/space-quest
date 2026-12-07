@@ -214,6 +214,25 @@ describe('App', () => {
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
   });
 
+  it('shows the selected wing with its experiments and opens it on a repeated pick', async () => {
+    const wrapper = await mountAt('/station');
+    const panel = wrapper.get('.hud-selected-panel');
+
+    expect(panel.text()).toContain('2 эксперимента');
+    expect(panel.text()).toContain('1 песочница из 2 · остальные запланированы');
+    expect(panel.get('a[href="/station/engineering"]').text()).toContain('Открыть отсек');
+
+    const creative = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Творческая площадка · план'));
+    await creative?.trigger('click');
+    expect(panel.text()).toContain(SPACE_TEXTS.ru.station.empty);
+
+    await creative?.trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe('Творческая площадка');
+  });
+
   it('lists lab experiments of the wing with links to the station sandbox', async () => {
     const wrapper = await mountAt('/station/engineering');
 

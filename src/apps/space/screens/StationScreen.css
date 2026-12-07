@@ -1,30 +1,275 @@
-.station-screen,
-.station-screen__bays {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Экран на всю высоту окна (макеты 1:57–1:59): слева сверху шапка станции на стекле, в середине
+   окно сцены, внизу ряд отсеков. Панель отсека лежит поверх окна сцены справа снизу. */
 .station-screen {
-  gap: var(--dq-space-8);
+  display: grid;
+  grid-template-areas:
+    'top'
+    'scene'
+    'marks';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.station-screen__grid {
+.station-screen__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+
+/* Название станции длинное: мельче, чем у сектора, чтобы уместиться в одну строку (макет 1:57). */
+.station-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.station-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.station-screen__scene {
+  grid-area: scene;
+  min-height: 240px;
+}
+
+.station-screen__panel {
+  grid-area: scene;
+  place-self: end end;
+  width: min(340px, 100%);
+}
+
+/* Название отсека — словами, а не позывным: обычный шрифт без разрядки (макет 1:57). */
+.station-screen__panel :deep(.hud-selected-panel__title) {
+  font-family: var(--dq-font-family-sans);
+  font-size: var(--dq-font-size-xl);
+  font-weight: var(--dq-font-weight-bold);
+  letter-spacing: normal;
+}
+
+/* Метка: точка — центр купола отсека, подпись над ней справа (у правых — слева). */
+.station-screen__marker {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.station-screen__dot {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: var(--dq-color-accent-base);
+  border: 2px solid var(--dq-color-bg-base);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--dq-color-accent-base);
+}
+
+.station-screen__dot--selected {
+  background: var(--dq-color-select-base);
+  box-shadow: 0 0 12px var(--dq-color-select-base);
+}
+
+.station-screen__label {
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline-start: -14px;
+  white-space: nowrap;
+}
+
+.station-screen__label--start {
+  inset-inline: auto -14px;
+}
+
+/* Огонь награды: мягкое свечение в цвете награды, маяк крупнее и пульсирует (в 2D — ровно). */
+.station-screen__light {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, var(--dq-color-text-base) 0 30%, var(--station-light) 60%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--station-light) 40%, transparent),
+    0 0 14px 6px var(--station-light),
+    0 0 36px 12px color-mix(in srgb, var(--station-light) 50%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.station-screen__light--beacon {
+  width: 14px;
+  height: 14px;
+  animation: station-screen-beacon 2.4s var(--dq-motion-easing-standard) infinite alternate;
+}
+
+.station-screen__light--still {
+  animation: none;
+}
+
+@keyframes station-screen-beacon {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-screen__light--beacon {
+    animation: none;
+  }
+}
+
+/* Первые эксперименты отсека: id моноширинным, название, пометка справа; строки через линию. */
+.station-screen__experiments {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--dq-space-4);
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-/* Ссылка растягивается на всю карточку. */
-.station-screen__link::after {
-  position: absolute;
-  inset: 0;
-  content: '';
+.station-screen__experiment {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: baseline;
+  padding-block: var(--dq-space-2);
+  font-size: var(--dq-font-size-sm);
+  border-block-start: 1px solid var(--dq-color-line-base);
 }
 
-.station-screen__summary,
-.station-screen__count {
+.station-screen__experiment-id {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-accent-base);
+}
+
+.station-screen__experiment-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.station-screen__experiment-tag {
+  font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
+}
+
+.station-screen__experiment-tag--sandbox {
+  color: var(--dq-color-accent-base);
+}
+
+.station-screen__summary {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Ряд отсеков: стекло во всю ширину, чипы прокручиваются, подсказка справа. */
+.station-screen__marks {
+  display: flex;
+  grid-area: marks;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: blur(8px);
+}
+
+.station-screen__marks-title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.station-screen__row {
+  display: flex;
+  gap: var(--dq-space-2);
+  min-width: 0;
+  padding: 2px;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.station-screen__hint {
+  margin: 0 0 0 auto;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+/* Мобильный (макет 1:59): кадр держит выбранный отсек, подпись только у него; панель — своей
+   строкой под сценой, без списка экспериментов; ряд без заголовка и подсказки. */
+@media (width <= 780px) {
+  .station-screen {
+    grid-template-areas:
+      'top'
+      'scene'
+      'panel'
+      'marks';
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: var(--dq-space-3);
+    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    padding-block-end: 0;
+  }
+
+  .station-screen__panel {
+    grid-area: panel;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .station-screen__experiments {
+    display: none;
+  }
+
+  /* Кадр держит выбранный отсек у края: подпись всегда вправо от точки, внутрь кадра. */
+  .station-screen__label--start {
+    inset-inline: -14px auto;
+  }
+
+  .station-screen__dot:not(.station-screen__dot--selected) + .station-screen__label {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .station-screen__dot:not(.station-screen__dot--selected) + .station-screen__label:focus-visible {
+    opacity: 1;
+  }
+
+  .station-screen__marks {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  /* Шапка на мобильном видна только скринридерам: кадр остаётся станции. */
+  .station-screen__heading,
+  .station-screen__marks-title,
+  .station-screen__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

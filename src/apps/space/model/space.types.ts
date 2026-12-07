@@ -2,6 +2,7 @@ import type { ComputedRef } from 'vue';
 
 import type {
   ContentBundle,
+  LabTrack,
   Locale,
   ProfessionalSection,
   PublicationStatus,
@@ -44,6 +45,9 @@ export type NavRoute = { name: NavRouteName; path: string; glyph: string };
 export type SpaceLocation = { name: RouteName; id: string };
 
 type ScreenTexts = { eyebrow: string; title: string; lead: string };
+
+/** Формы слова по категориям `Intl.PluralRules`; `other` — запасная для любой категории. */
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 
 export type SpaceTexts = {
   skipLink: string;
@@ -125,8 +129,22 @@ export type SpaceTexts = {
   station: {
     baysTitle: string;
     openBay: string;
-    /** Подпись счётчика экспериментов отсека. */
-    experiments: string;
+    /** Надзаголовок панели отсека. */
+    bayEyebrow: string;
+    /** Позывные отсеков на метках станции. */
+    bayCodes: Record<LabTrack, string>;
+    /** «12 экспериментов» — чип панели отсека. */
+    experimentCount: PluralForms;
+    /** «6 песочниц из 12» — итог панели отсека. */
+    sandboxCount: PluralForms;
+    of: string;
+    restPlanned: string;
+    /** Пометки экспериментов в панели и в ряду: с песочницей / запланирован. */
+    sandboxTag: string;
+    plannedTag: string;
+    marksTitle: string;
+    hint: string;
+    hintFlat: string;
     experimentsTitle: string;
     /** Отсек без экспериментов в контенте. */
     empty: string;

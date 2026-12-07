@@ -16,6 +16,7 @@ import {
   getBayPath,
   getLabPath,
   getNavRouteName,
+  getPluralForm,
   getProfessionalPath,
   getRouteParam,
 } from './space.utils.ts';
@@ -94,5 +95,23 @@ describe('lab helpers', () => {
     expect(getLabPath('L01')).toBe('/station/lab/L01');
     expect(getBayPath('creative')).toBe('/station/creative');
     expect(getBayPath('engineering')).toBe('/station/engineering');
+  });
+});
+
+describe('getPluralForm', () => {
+  const ru = { one: 'песочница', few: 'песочницы', many: 'песочниц', other: 'песочницы' };
+
+  it('picks the Russian form by the count', () => {
+    expect([1, 3, 6, 21].map((count) => getPluralForm('ru', count, ru))).toEqual([
+      'песочница',
+      'песочницы',
+      'песочниц',
+      'песочница',
+    ]);
+  });
+
+  it('falls back to other for a missing form', () => {
+    expect(getPluralForm('en', 2, { one: 'sandbox', other: 'sandboxes' })).toBe('sandboxes');
+    expect(getPluralForm('ru', 5, { other: 'песочницы' })).toBe('песочницы');
   });
 });

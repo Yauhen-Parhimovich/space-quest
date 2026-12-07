@@ -10,15 +10,19 @@ export type RenderStorage = Pick<Storage, 'getItem' | 'setItem'>;
 /** Метка на нарисованном фоне: id содержимого (система, миссия, раздел) и точка кадра. */
 export type SceneAnchor = { id: string; point: FramePoint };
 
-/** Метка обзора сектора: миссия кейса или раздел Professional этого сектора. */
+/** Метка обзора сектора: миссия кейса, раздел Professional, канал, фрагмент или отсек. */
 export type SectorMark = {
   id: string;
-  /** Миссия, раздел Professional, канал RELAY или фрагмент сигнала ECHO. */
+  /** Миссия, раздел Professional, канал RELAY, фрагмент сигнала ECHO или отсек Asterion. */
   slot:
     | typeof BackdropSlot.MISSION
     | typeof BackdropSlot.SECTION
     | typeof BackdropSlot.CHANNEL
-    | typeof BackdropSlot.FRAGMENT;
+    | typeof BackdropSlot.FRAGMENT
+    | typeof BackdropSlot.BAY;
   /** Точка на станции; без свободной точки метка есть только в ряду. */
   point?: FramePoint;
 };
+
+/** Огонь награды на станции Asterion: точка кадра и CSS-цвет; маяк светит ярче и крупнее. */
+export type StationLightSpot = { id: string; point: FramePoint; color: string; beacon: boolean };

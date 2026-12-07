@@ -39,7 +39,7 @@ test.describe('space user journeys', () => {
     await expect(page).toHaveURL(/\/space\/station$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Исследовательская станция');
 
-    await page.getByRole('link', { name: 'Инженерная лаборатория' }).click();
+    await page.getByRole('link', { name: 'Открыть отсек' }).click();
     await page.getByRole('link', { name: 'Запустить песочницу' }).first().click();
     await expect(page.getByRole('region', { name: 'Песочница эксперимента' })).toBeVisible();
 
