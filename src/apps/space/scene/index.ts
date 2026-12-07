@@ -19,4 +19,6 @@ export {
   STATION_SECTOR_ID,
 } from './scene.constants.ts';
 export type { SectorMark, StationLightSpot } from './scene.types.ts';
+export { SceneNotice } from './scene.enums.ts';
 export { useRenderPreferenceStore } from './useRenderPreferenceStore.ts';
+export { useSceneNoticeStore } from './useSceneNoticeStore.ts';

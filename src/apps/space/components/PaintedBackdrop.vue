@@ -1,7 +1,8 @@
 <template>
-  <div ref="root" :class="classes">
+  <div ref="root" :class="classes" :style="rootStyle">
     <img
       v-if="isShown"
+      :key="attempt"
       class="painted-backdrop__image"
       :src="src"
       :style="imageStyle"
@@ -11,6 +12,18 @@
       @load="handleLoad"
       @error="handleError"
     />
+    <svg
+      v-if="hasSilhouette"
+      class="painted-backdrop__silhouette"
+      viewBox="0 0 400 240"
+      aria-hidden="true"
+    >
+      <ellipse cx="200" cy="120" rx="170" ry="54" />
+      <ellipse cx="200" cy="120" rx="118" ry="36" />
+      <path d="M 30 120 L 370 120 M 200 66 L 200 174 M 80 82 L 320 158 M 80 158 L 320 82" />
+      <rect x="176" y="70" width="48" height="100" rx="10" />
+      <path d="M 200 70 L 200 18 M 186 30 L 214 30" />
+    </svg>
     <div v-if="hasOverlay" class="painted-backdrop__overlay">
       <slot name="overlay" :project="project" />
     </div>
@@ -29,6 +42,11 @@
       >
         <slot name="anchor" :anchor="item.anchor" />
       </div>
+    </div>
+    <div class="painted-backdrop__status" role="status">
+      <p v-if="isIndicatorShown" class="painted-backdrop__loading">
+        <span class="painted-backdrop__spinner" aria-hidden="true" />{{ loadingLabel }}
+      </p>
     </div>
   </div>
 </template>
@@ -60,8 +78,10 @@ import type {
 /**
  * Нарисованный фон экрана (сцена-гибрид этапа 9.R): картинка из реестра в кадре макета, покрывает
  * область без полос, на узком экране держит фокус ближе к центру. Метки HUD встают по карте точек
- * и пересчитываются при смене размера; метка вне кадра не показывается. Пока картинка грузится —
- * тёмный фон-заглушка, ошибка — событие `failed`: экран показывает процедурный вид.
+ * и пересчитываются при смене размера; метка вне кадра не показывается. Состояния по 9.D3: пока
+ * картинка грузится — градиент в тон фона, метки приглушены, через 300 мс — плашка `loadingLabel`
+ * (`role=status`); ошибка — тот же градиент с процедурным силуэтом станции и событие `failed`,
+ * `retry()` пробует загрузить ещё раз.
  * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
  * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
  */
@@ -71,12 +91,19 @@ defineSlots<PaintedBackdropSlots>();
 
 /** Метку не ставят вплотную к краю: подпись должна помещаться в область. */
 const anchorInset = 12;
+/** Плашка загрузки появляется не сразу, чтобы не мигать на быстрой сети. */
+const indicatorDelayMs = 300;
 
 const root = useTemplateRef<HTMLElement>('root');
 const area = shallowRef<PixelSize>({ width: 0, height: 0 });
 const isLoaded = shallowRef(false);
 const isFailed = shallowRef(false);
+/** Плашку загрузки пора показать: картинка грузится дольше `indicatorDelayMs`. */
+const isSlow = shallowRef(false);
+/** Номер попытки загрузки: новая попытка — новый `<img>`. */
+const attempt = shallowRef(0);
 let observer: ResizeObserver | undefined;
+let slowTimer: ReturnType<typeof setTimeout> | undefined;
 
 const entry = computed(() => findBackdrop(SPACE_BACKDROPS, props.backdrop));
 
@@ -133,8 +160,18 @@ const anchorsRole = computed(() => (props.anchorsLabel ? 'list' : undefined));
 
 const anchorRole = computed(() => (props.anchorsLabel ? 'listitem' : undefined));
 
+const isLoading = computed(() => !isLoaded.value && !isFailed.value);
+const isIndicatorShown = computed(
+  () => isSlow.value && isLoading.value && !props.blurred && Boolean(props.loadingLabel),
+);
+/** Силуэт — только там, где фон сам и есть сцена; под расфокусом HUD-экранов хватит градиента. */
+const hasSilhouette = computed(() => isFailed.value && !props.blurred);
+
+const rootStyle = computed(() => (entry.value ? { '--backdrop-tone': entry.value.tone } : {}));
+
 const classes = computed(() => ({
   'painted-backdrop': true,
+  'painted-backdrop--loading': isLoading.value,
   'painted-backdrop--loaded': isLoaded.value,
   'painted-backdrop--blurred': Boolean(props.blurred),
 }));
@@ -156,12 +193,37 @@ function measure(): void {
   }
 }
 
+function stopSlowTimer(): void {
+  if (slowTimer !== undefined) {
+    clearTimeout(slowTimer);
+    slowTimer = undefined;
+  }
+}
+
+function startLoading(): void {
+  stopSlowTimer();
+  isLoaded.value = false;
+  isFailed.value = false;
+  isSlow.value = false;
+  slowTimer = setTimeout(() => {
+    isSlow.value = true;
+  }, indicatorDelayMs);
+}
+
 function fail(): void {
+  stopSlowTimer();
   isFailed.value = true;
   emit('failed');
 }
 
+/** Ещё одна попытка загрузить картинку (кнопка «Повторить» в уведомлении). */
+function retry(): void {
+  attempt.value += 1;
+  startLoading();
+}
+
 function handleLoad(): void {
+  stopSlowTimer();
   isLoaded.value = true;
 }
 
@@ -172,8 +234,7 @@ function handleError(): void {
 watch(
   () => props.backdrop,
   () => {
-    isLoaded.value = false;
-    isFailed.value = false;
+    startLoading();
     if (!isShown.value) {
       fail();
     }
@@ -182,6 +243,7 @@ watch(
 
 onMounted(() => {
   measure();
+  startLoading();
   if (!isShown.value) {
     fail();
   }
@@ -192,8 +254,11 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  stopSlowTimer();
   observer?.disconnect();
 });
+
+defineExpose({ retry });
 </script>
 
 <style scoped src="./PaintedBackdrop.css" />

@@ -15,6 +15,7 @@
         </li>
       </ul>
     </nav>
+    <hud-notice />
     <div class="space-shell__main">
       <header class="space-shell__controls">
         <hud-mode-switch />
@@ -40,23 +41,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
+
+import { detectCapabilities, RenderMode } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
+import { SceneNotice, useRenderPreferenceStore, useSceneNoticeStore } from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
+import HudNotice from './HudNotice.vue';
 import type { SpaceShellSlots } from './SpaceShell.types.ts';
 
 /**
  * Оболочка HUD Space (макеты 1:41 и 10:182): стеклянный рейл навигации слева (на мобильном —
- * таб-бар снизу), справа сверху режим сцены, звук и Professional; экран — под ними.
+ * таб-бар снизу), справа сверху режим сцены, звук и Professional; экран — под ними. Над всем —
+ * уведомление о состоянии сцены (9.D3).
  */
 defineSlots<SpaceShellSlots>();
 
 const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
+const render = useRenderPreferenceStore();
+const notices = useSceneNoticeStore();
 
 const galaxyPath = '/';
 
@@ -93,10 +101,24 @@ const navItems = computed(() =>
   }),
 );
 
+/**
+ * Сохранён явный выбор 3D или Lite, а WebGL на этом устройстве нет — сцены уйдут в 2D, о чём
+ * и сообщаем. При «Авто» без WebGL сообщать не о чем: переключатель и так помечает режимы.
+ */
+function checkWebglChoice(): void {
+  const isWebglChoice =
+    render.preference === RenderMode.FULL || render.preference === RenderMode.LITE;
+  if (isWebglChoice && !detectCapabilities().webgl) {
+    notices.show(SceneNotice.WEBGL_UNAVAILABLE);
+  }
+}
+
 /** Включение — действие пользователя, поэтому банк можно загрузить и запустить прямо здесь. */
 function handleSoundToggle(): void {
   void sound.toggle();
 }
+
+onMounted(checkWebglChoice);
 </script>
 
 <style scoped src="./SpaceShell.css" />

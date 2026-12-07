@@ -10,6 +10,7 @@ const backdrop: SpaceBackdrop = {
   id: 'galaxy',
   size: { width: 100, height: 100 },
   crop: { x: 0, y: 0, width: 1, height: 1 },
+  tone: '#000000',
   points: [
     { u: 0.2, v: 0.3, slot: BackdropSlot.STATION },
     { u: 0.5, v: 0.5, slot: BackdropSlot.MISSION },

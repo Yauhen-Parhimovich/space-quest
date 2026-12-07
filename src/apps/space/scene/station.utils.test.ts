@@ -9,6 +9,7 @@ const asterion: SpaceBackdrop = {
   id: 'asterion-test',
   size: { width: 100, height: 100 },
   crop: { x: 0, y: 0, width: 1, height: 1 },
+  tone: '#000000',
   points: [
     { u: 0.6, v: 0.6, slot: BackdropSlot.BAY },
     { u: 0.2, v: 0.5, slot: BackdropSlot.BAY },

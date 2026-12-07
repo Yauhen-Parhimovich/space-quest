@@ -18,6 +18,7 @@ import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { MissionLayer } from '../mission';
 import type { RelayTexts } from '../relay';
+import type { SceneNotice } from '../scene';
 import type { TerminalTexts } from '../terminal';
 import type { BayFilter, RouteName } from './space.enums.ts';
 
@@ -230,6 +231,13 @@ export type SpaceTexts = {
     /** «Сейчас на сценах: 3D» — режим, который выберут экраны. */
     current: string;
     modes: Record<RenderMode, string>;
+  };
+  /** Состояния сцены (9.D3): индикатор загрузки и уведомления HUD. */
+  sceneState: {
+    loading: string;
+    notices: Record<SceneNotice, { title: string; text: string }>;
+    retry: string;
+    close: string;
   };
   /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
   architecture: {

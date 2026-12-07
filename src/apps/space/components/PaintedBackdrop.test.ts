@@ -115,4 +115,54 @@ describe('PaintedBackdrop', () => {
     });
     expect(unknown.emitted('failed')).toHaveLength(1);
   });
+
+  it('tints the area and shows the loading plate only after a delay', async () => {
+    vi.useFakeTimers();
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: {
+        backdrop: StationBackdrop.FORGE,
+        quality: QualityPreset.HIGH,
+        loadingLabel: 'Загрузка сцены',
+      },
+    });
+    expect(
+      wrapper
+        .get<HTMLElement>('.painted-backdrop')
+        .element.style.getPropertyValue('--backdrop-tone'),
+    ).toMatch(/^#/);
+    expect(wrapper.classes()).toContain('painted-backdrop--loading');
+    expect(wrapper.find('.painted-backdrop__loading').exists()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(300);
+    expect(wrapper.get('[role="status"]').text()).toBe('Загрузка сцены');
+
+    await wrapper.get('img').trigger('load');
+    expect(wrapper.find('.painted-backdrop__loading').exists()).toBe(false);
+    expect(wrapper.classes()).not.toContain('painted-backdrop--loading');
+    vi.useRealTimers();
+  });
+
+  it('falls back to a silhouette on error and loads again on retry', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.FORGE, quality: QualityPreset.HIGH },
+    });
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.find('.painted-backdrop__silhouette').exists()).toBe(true);
+
+    wrapper.vm.retry();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.painted-backdrop__silhouette').exists()).toBe(false);
+    expect(wrapper.find('img').exists()).toBe(true);
+  });
+
+  it('keeps the blurred fallback plain', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.FORGE, quality: QualityPreset.HIGH, blurred: true },
+    });
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.find('.painted-backdrop__silhouette').exists()).toBe(false);
+  });
 });

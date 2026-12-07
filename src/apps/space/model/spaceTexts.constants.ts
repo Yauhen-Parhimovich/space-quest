@@ -325,6 +325,21 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       current: 'Сейчас на сценах',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
     },
+    sceneState: {
+      loading: 'Загрузка сцены',
+      notices: {
+        'backdrop-failed': {
+          title: 'Фон сцены не загрузился',
+          text: 'Показан упрощённый вид — всё работает как обычно.',
+        },
+        'webgl-unavailable': {
+          title: '3D недоступно на этом устройстве',
+          text: 'Сцена переключена в 2D — тот же кадр без живых объектов.',
+        },
+      },
+      retry: 'Повторить',
+      close: 'Закрыть',
+    },
     architecture: {
       note: 'Схема собрана из реальных границ репозитория; тест сверяет связи с импортами кода. Узлы с меткой «План» ещё не реализованы.',
       schemaLabel: 'Модули Dev Quest',
@@ -835,6 +850,21 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       unavailable: 'No WebGL',
       current: 'Scenes now use',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+    },
+    sceneState: {
+      loading: 'Loading the scene',
+      notices: {
+        'backdrop-failed': {
+          title: 'The scene backdrop did not load',
+          text: 'A simplified view is shown — everything works as usual.',
+        },
+        'webgl-unavailable': {
+          title: '3D is not available on this device',
+          text: 'The scene switched to 2D — the same frame without live objects.',
+        },
+      },
+      retry: 'Retry',
+      close: 'Close',
     },
     architecture: {
       note: 'The map is built from the real repository boundaries; a test checks the links against code imports. Nodes marked “Planned” are not built yet.',

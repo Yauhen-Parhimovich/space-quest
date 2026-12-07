@@ -1,9 +1,16 @@
-/* Область фона: тёмная заглушка, пока картинка грузится или если её нет. */
+/* Область фона: пока картинка грузится или если её нет — градиент в тон фона, а не «пустой
+   чёрный» (9.D3). Тон приходит из реестра (`--backdrop-tone`). */
 .painted-backdrop {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--dq-color-bg-deep);
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 55% 45%,
+      var(--backdrop-tone, var(--dq-color-surface-base)),
+      transparent 100%
+    ),
+    var(--dq-color-bg-deep);
 }
 
 /* Картинка в пикселях кадра: размер и сдвиг считает `getBackdropView`. */
@@ -64,8 +71,73 @@
   transform: translate(-50%, -50%);
 }
 
+/* Пока грузится: метки на местах, но приглушены — клик и клавиатура работают. */
+.painted-backdrop--loading .painted-backdrop__anchors {
+  opacity: 0.35;
+}
+
+/* Откат при ошибке: процедурный силуэт станции поверх градиента, метки — по той же карте точек. */
+.painted-backdrop__silhouette {
+  position: absolute;
+  inset-block-start: 45%;
+  inset-inline-start: 50%;
+  width: min(56vw, 640px);
+  pointer-events: none;
+  fill: none;
+  stroke: color-mix(in srgb, var(--dq-color-accent-base) 40%, transparent);
+  stroke-width: 1.5;
+  transform: translate(-50%, -50%);
+}
+
+.painted-backdrop__silhouette rect {
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 8%, transparent);
+}
+
+/* Плашка загрузки — маленькая, в центре сцены. */
+.painted-backdrop__status {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+
+.painted-backdrop__loading {
+  display: inline-flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.painted-backdrop__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--dq-color-line-base);
+  border-top-color: var(--dq-color-accent-base);
+  border-radius: 50%;
+  animation: painted-backdrop-spin 900ms linear infinite;
+}
+
+@keyframes painted-backdrop-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .painted-backdrop__image {
     transition: none;
+  }
+
+  .painted-backdrop__spinner {
+    animation: none;
   }
 }

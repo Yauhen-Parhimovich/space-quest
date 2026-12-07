@@ -9,6 +9,7 @@ const station: SpaceBackdrop = {
   id: 'station-test',
   size: { width: 100, height: 100 },
   crop: { x: 0, y: 0, width: 1, height: 1 },
+  tone: '#000000',
   points: [
     { u: 0.1, v: 0.1, slot: BackdropSlot.MISSION },
     { u: 0.2, v: 0.2, slot: BackdropSlot.SECTION },

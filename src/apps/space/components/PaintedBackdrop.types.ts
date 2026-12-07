@@ -20,6 +20,8 @@ export type PaintedBackdropProps = {
   blurred?: boolean;
   /** Доступное имя меток: с ним они — список (`list` / `listitem`). */
   anchorsLabel?: string;
+  /** Подпись плашки загрузки («Загрузка сцены»); без неё плашки нет. */
+  loadingLabel?: string;
 };
 
 export type PaintedBackdropEmits = { failed: [] };

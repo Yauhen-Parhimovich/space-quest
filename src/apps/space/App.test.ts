@@ -228,12 +228,12 @@ describe('App', () => {
     const wrong = buttons.find((button) => button.text() === 'Other trade-off');
     await wrong?.trigger('click');
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
-    expect(wrapper.get('[role="status"]').text()).toContain('попробуйте');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('попробуйте');
 
     const right = buttons.find((button) => button.text() === 'Fixture trade-off');
     await right?.trigger('click');
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
-    expect(wrapper.get('[role="status"]').text()).toContain('Челлендж пройден');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('Челлендж пройден');
   });
 
   it('shows the station hub with both wings', async () => {

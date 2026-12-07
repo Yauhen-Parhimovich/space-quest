@@ -90,7 +90,9 @@ import {
   GALAXY_SYSTEM_QUERY,
   getRenderSettings,
   recordRenderFailure,
+  SceneNotice,
   useRenderPreferenceStore,
+  useSceneNoticeStore,
 } from '../scene';
 import type { FlightSystem, ScanTarget } from '../flight';
 
@@ -104,6 +106,7 @@ import type { FlightSystem, ScanTarget } from '../flight';
 const { content, texts } = useSpaceContext();
 const router = useRouter();
 const progress = useProgressStore();
+const notices = useSceneNoticeStore();
 const sound = useSoundStore();
 const { shipLook } = useShipCosmetics();
 
@@ -262,8 +265,10 @@ function handleExit(): void {
   void router.push({ name: RouteName.GALAXY, query });
 }
 
+/** WebGL упал на ходу: хост сам ушёл в 2D, сообщаем об этом уведомлением HUD (9.D3). */
 function handleRenderError(): void {
   recordRenderFailure(settings.mode);
+  notices.show(SceneNotice.WEBGL_UNAVAILABLE);
 }
 
 watch(arrivedId, handleArrived);

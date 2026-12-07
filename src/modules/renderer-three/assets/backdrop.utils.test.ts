@@ -23,6 +23,7 @@ const wide: SpaceBackdrop = {
   id: 'wide',
   size: { width: 1600, height: 900 },
   crop: FULL_FRAME,
+  tone: '#000000',
   points: [
     { u: 0.5, v: 0.5, slot: BackdropSlot.MISSION },
     { u: 0.2, v: 0.4, slot: BackdropSlot.SECTION },

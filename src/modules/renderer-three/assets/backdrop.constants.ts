@@ -26,6 +26,7 @@ function point(u: number, v: number, slot: BackdropSlot): BackdropPoint {
 export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   {
     id: StationBackdrop.FORGE,
+    tone: '#3a2414',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -44,6 +45,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.HELIX,
+    tone: '#0f3238',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -59,6 +61,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.CHRONOS,
+    tone: '#271c40',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -74,6 +77,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.ASTERION,
+    tone: '#0f2444',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -89,6 +93,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.NEXUS,
+    tone: '#12301f',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -105,6 +110,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.RELAY,
+    tone: '#1c2c3c',
     size: STATION_SIZE,
     crop: FULL_FRAME,
     points: [
@@ -119,6 +125,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: StationBackdrop.ECHO,
+    tone: '#2a1438',
     size: { width: 1536, height: 864 },
     // Кадр как в макете: `CROP [[0.81,0,0],[0,0.9,0]]` — правый и нижний края срезаны.
     crop: { x: 0, y: 0, width: 0.81, height: 0.9 },
@@ -135,6 +142,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   },
   {
     id: GalaxyBackdrop.HOLOTABLE,
+    tone: '#0c1c3c',
     size: { width: 1440, height: 900 },
     crop: FULL_FRAME,
     points: [
@@ -155,6 +163,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     // `MissionLayer`: сводка — левый пульт, глубина — передний, исследование — правый край
     // центрального (правый пульт на узком десктопе уходит под панель слоя).
     id: RoomBackdrop.LAB,
+    tone: '#0d2a36',
     size: { width: 1536, height: 864 },
     crop: FULL_FRAME,
     points: [
@@ -167,6 +176,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   {
     // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет.
     id: VistaBackdrop.PLANET,
+    tone: '#1e1844',
     size: { width: 1536, height: 864 },
     crop: FULL_FRAME,
     points: [],
