@@ -88,6 +88,15 @@ export const GalaxyBackdrop = {
 export type GalaxyBackdrop = ValueOf<typeof GalaxyBackdrop>;
 
 /**
+ * Нарисованные фоны помещений (id в реестре). `LAB` — лаборатория станции (концепт G): фон
+ * песочниц, временный и для миссий до `lab-empty.png` — замена новым файлом под тем же id.
+ */
+export const RoomBackdrop = {
+  LAB: 'room-lab',
+} as const;
+export type RoomBackdrop = ValueOf<typeof RoomBackdrop>;
+
+/**
  * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
  * сигнала ECHO или отсек Asterion. Точки одного вида заполняются по порядку; лишние не видны.
  */

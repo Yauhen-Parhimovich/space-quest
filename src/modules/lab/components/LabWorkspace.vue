@@ -1,5 +1,20 @@
 <template>
-  <div class="lab-workspace">
+  <lab-split-workspace
+    v-if="isSplit"
+    v-model:tab="tab"
+    :definition="definition"
+    :snapshot="snapshot"
+    :presentation="presentation"
+    :labels="labels"
+    @control-change="handleControlChange"
+    @fixture-select="handleFixtureSelect"
+    @reset="handleReset"
+  >
+    <template v-if="hasVisual" #visual="{ snapshot: state }">
+      <slot name="visual" :snapshot="state" />
+    </template>
+  </lab-split-workspace>
+  <div v-else class="lab-workspace">
     <section class="lab-workspace__task" :aria-labelledby="taskId">
       <div class="lab-workspace__task-head">
         <h2 :id="taskId" class="dq-eyebrow">{{ labels.task }}</h2>
@@ -81,12 +96,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, defineAsyncComponent, useId } from 'vue';
 
 import { AppButton, AppStatusBadge, AppTabs, ButtonSize, ButtonVariant, Tone } from '@shared/ui';
 import type { TabItem } from '@shared/ui';
 
-import { IssueSeverity, WorkspaceTab } from '../model';
+import { useLabLayout } from '../composables';
+import { IssueSeverity, LabLayout, WorkspaceTab } from '../model';
 import LabControls from './LabControls.vue';
 import LabStateInspector from './LabStateInspector.vue';
 import type {
@@ -99,7 +115,8 @@ import type {
  * Рабочее пространство эксперимента: задача, выбор fixture и сброс, контролы, визуализация
  * (слот `visual`), инспектор состояния и вкладки «код» / «история». Состояние не хранит —
  * получает снимок из `useExperiment` и отдаёт действия событиями. Активная вкладка —
- * `v-model:tab`; для deep-link приложение связывает её с hash.
+ * `v-model:tab`; для deep-link приложение связывает её с hash. Раскладку задаёт экран
+ * (`provideLabLayout`): в `split` всё отдаётся двухколоночному `LabSplitWorkspace`.
  */
 const { definition, snapshot, presentation, labels } = defineProps<LabWorkspaceProps>();
 
@@ -108,6 +125,11 @@ const emit = defineEmits<LabWorkspaceEmits>();
 const slots = defineSlots<LabWorkspaceSlots>();
 
 const tab = defineModel<WorkspaceTab>('tab', { default: WorkspaceTab.DEMO });
+
+const layout = useLabLayout();
+
+// Раскладка `split` нужна только HUD Space: грузится лениво, в Professional её код не попадает.
+const LabSplitWorkspace = defineAsyncComponent(async () => import('./LabSplitWorkspace.vue'));
 
 const taskId = useId();
 const fixtureId = useId();
@@ -126,6 +148,8 @@ const activeTab = computed({
 });
 
 const tabs = computed<TabItem[]>(() => workspaceTabs.map((id) => ({ id, label: labels.tabs[id] })));
+
+const isSplit = layout === LabLayout.SPLIT;
 
 const isDemo = computed(() => tab.value === WorkspaceTab.DEMO);
 
@@ -158,6 +182,10 @@ function handleFixtureChange(event: Event): void {
   if (event.target instanceof HTMLSelectElement) {
     emit('fixture-select', event.target.value);
   }
+}
+
+function handleFixtureSelect(id: string): void {
+  emit('fixture-select', id);
 }
 
 function handleReset(): void {

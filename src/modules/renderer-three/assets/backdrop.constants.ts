@@ -1,4 +1,4 @@
-import { BackdropSlot, GalaxyBackdrop, StationBackdrop } from './assets.enums.ts';
+import { BackdropSlot, GalaxyBackdrop, RoomBackdrop, StationBackdrop } from './assets.enums.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from './assets.types.ts';
 
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
@@ -142,5 +142,12 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.359, 0.333, BackdropSlot.STATION),
       point(0.878, 0.333, BackdropSlot.STATION),
     ],
+  },
+  {
+    // Лаборатория (концепт G): на экранах песочниц — фоном в расфокусе, точек нет.
+    id: RoomBackdrop.LAB,
+    size: { width: 1536, height: 864 },
+    crop: FULL_FRAME,
+    points: [],
   },
 ];

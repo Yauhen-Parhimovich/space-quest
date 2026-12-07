@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { SPACE_ASSETS } from './assets.constants.ts';
-import { AssetKind, BackdropSlot, GalaxyBackdrop, StationBackdrop } from './assets.enums.ts';
+import {
+  AssetKind,
+  BackdropSlot,
+  GalaxyBackdrop,
+  RoomBackdrop,
+  StationBackdrop,
+} from './assets.enums.ts';
 import { FULL_FRAME, SPACE_BACKDROPS } from './backdrop.constants.ts';
 import {
   checkPointInArea,
@@ -24,13 +30,14 @@ const wide: SpaceBackdrop = {
 };
 
 describe('backdrop registry', () => {
-  it('has a painting asset for every backdrop and a backdrop for every station and the galaxy', () => {
+  it('has a painting asset for every backdrop and a backdrop for every station, galaxy and room', () => {
     for (const backdrop of SPACE_BACKDROPS) {
       expect(SPACE_ASSETS.find((asset) => asset.id === backdrop.id)?.kind).toBe(AssetKind.PAINTING);
     }
     expect(SPACE_BACKDROPS.map((backdrop) => backdrop.id)).toEqual([
       ...Object.values(StationBackdrop),
       ...Object.values(GalaxyBackdrop),
+      ...Object.values(RoomBackdrop),
     ]);
   });
 

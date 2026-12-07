@@ -267,7 +267,7 @@ describe('App', () => {
     await vi.waitFor(() => expect(wrapper.find('[role="tablist"]').exists()).toBe(true));
 
     expect(wrapper.get('h1').text()).toBe('Fixture lab');
-    expect(wrapper.get('a[href="/station/engineering"]').text()).toBe('К отсеку');
+    expect(wrapper.get('a[href="/station/engineering"]').text()).toBe('← К отсеку');
     expect(getProfessionalHrefs(wrapper)).toContain('/lab/plan-form');
 
     await mountAt('/station/lab/L01');

@@ -163,7 +163,7 @@ export type SpaceTexts = {
     toStation: string;
     toProfessional: string;
     /** Экран эксперимента. */
-    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string };
+    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string; navLabel: string };
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };

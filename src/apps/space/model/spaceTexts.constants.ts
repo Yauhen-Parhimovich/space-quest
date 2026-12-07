@@ -212,6 +212,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         eyebrow: 'Asterion / Experiment',
         plannedLead: 'Песочницы для этого эксперимента пока нет — он запланирован.',
         sandboxLabel: 'Песочница эксперимента',
+        navLabel: 'Переходы из лаборатории',
       },
       workspace: {
         tabs: { demo: 'Песочница', code: 'Код', story: 'История' },
@@ -698,6 +699,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         eyebrow: 'Asterion / Experiment',
         plannedLead: 'This experiment has no sandbox yet — it is planned.',
         sandboxLabel: 'Experiment sandbox',
+        navLabel: 'Leave the lab',
       },
       workspace: {
         tabs: { demo: 'Sandbox', code: 'Code', story: 'Story' },

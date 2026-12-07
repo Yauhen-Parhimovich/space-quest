@@ -5,6 +5,7 @@ import {
   GalaxyBackdrop,
   MoonMap,
   PlanetMap,
+  RoomBackdrop,
   SpaceModel,
   StationBackdrop,
 } from './assets.enums.ts';
@@ -94,6 +95,22 @@ function createGalaxyPainting(id: GalaxyBackdrop): SpaceAsset {
   };
 }
 
+/**
+ * Нарисованный фон помещения: концепт из дизайн-материалов (ChatGPT / Gemini), WebP — исходная
+ * ширина в полном наборе и 960 px в лёгком.
+ */
+function createRoomPainting(id: RoomBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.PAINTING,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Room backdrop — ${id.replace('room-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-05',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -149,6 +166,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createStationPainting(StationBackdrop.RELAY, 1672),
   createStationPainting(StationBackdrop.ECHO, 1536),
   createGalaxyPainting(GalaxyBackdrop.HOLOTABLE),
+  createRoomPainting(RoomBackdrop.LAB, 1536),
 ];
 
 /**
