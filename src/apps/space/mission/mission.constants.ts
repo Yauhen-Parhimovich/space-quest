@@ -1,6 +1,17 @@
 import type { FocusFraming, FramePoint } from '@modules/renderer-three';
 
-import CoreRuleTiers from './CoreRuleTiers.vue';
+import {
+  buildClientPathCore,
+  buildGenerationsCore,
+  buildIterationSpiralCore,
+  buildMetadataInterpreterCore,
+  buildMigrationFrontCore,
+  buildModelGatewayCore,
+  buildReuseNetworkCore,
+  buildRuleTiersCore,
+  buildScreenTimeClockCore,
+  buildSingleSourceCore,
+} from './cores';
 import type { CoreFrame, MissionCoreRegistry } from './mission.types.ts';
 
 /**
@@ -29,9 +40,18 @@ export const MISSION_CORE_FOCUS: FramePoint = { u: 0.5, v: 0.3 };
 export const CORE_STATIC_TIME = 0;
 
 /**
- * Реестр голо-ядер по id кейса (доска 23:390). Остальные 9 ядер — шаг 9.R8b; кейс без ядра
- * показывает нарисованное ядро фона.
+ * Реестр голо-ядер по id кейса (доска 23:390): у каждого кейса своя метафора его сути. Кейс без
+ * ядра показывает нарисованное ядро фона.
  */
 export const MISSION_CORES: MissionCoreRegistry = {
-  'G-02': CoreRuleTiers,
+  'G-01': buildModelGatewayCore,
+  'G-02': buildRuleTiersCore,
+  'G-03': buildMetadataInterpreterCore,
+  'G-04': buildMigrationFrontCore,
+  'G-05': buildReuseNetworkCore,
+  'G-06': buildGenerationsCore,
+  'H-01': buildIterationSpiralCore,
+  'H-02': buildClientPathCore,
+  'H-03': buildScreenTimeClockCore,
+  'H-04': buildSingleSourceCore,
 };

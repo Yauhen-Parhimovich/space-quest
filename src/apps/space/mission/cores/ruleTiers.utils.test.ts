@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildRuleTiers } from './ruleTiers.utils.ts';
+import { buildRuleTiers, buildRuleTiersCore } from './ruleTiers.utils.ts';
 
 describe('rule tiers core', () => {
   it('stacks five form steps with the second current and the third conditional', () => {
@@ -43,5 +43,17 @@ describe('rule tiers core', () => {
     expect(threads.map((thread) => thread.pulse)).toEqual([0, 0.25, 0.5, 0.75]);
     expect(threads[0]?.path).toMatch(/^M[\d.]+ [\d.]+ C/);
     expect(buildRuleTiers(2).threads[0]?.pulse).toBe(0.7);
+  });
+});
+
+describe('rule tiers core shapes', () => {
+  it('lights the bypass rule on the engineering layer and runs a pulse on every rule', () => {
+    const shapes = buildRuleTiersCore(0);
+
+    expect(shapes.filter((shape) => shape.lit !== undefined).map((shape) => shape.id)).toEqual([
+      'rule-2',
+    ]);
+    expect(shapes.filter((shape) => shape.styles.includes('pulse'))).toHaveLength(4);
+    expect(shapes.find((shape) => shape.id === 'ring-1')?.styles).toContain('glow');
   });
 });

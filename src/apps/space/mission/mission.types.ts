@@ -1,20 +1,28 @@
-import type { Component } from 'vue';
-
 import type { FramePoint } from '@modules/renderer-three';
 
-import type { MissionLayer } from './mission.enums.ts';
+import type { CoreStyle, CoreTag, CoreTone, MissionLayer } from './mission.enums.ts';
 
 /** Прямоугольник на фоне лаборатории в долях кадра: левый верхний и правый нижний углы. */
 export type CoreFrame = { from: FramePoint; to: FramePoint };
 
 /**
- * Голо-ядро кейса — компонент SVG в поле 300×400 (как ядра на доске 23:390). Он получает время
- * анимации в секундах (в статичном кадре — постоянное) и выбранный слой миссии.
+ * Фигура голо-ядра в поле SVG 300×400 (как ядра на доске 23:390): элемент, его атрибуты, тон и
+ * оформление. `lit` — слой миссии, на котором фигура подсвечена.
  */
-export type MissionCoreView = { time: number; layer: MissionLayer };
+export type CoreShape = {
+  id: string;
+  tag: CoreTag;
+  attrs: Readonly<Record<string, number | string>>;
+  tone: CoreTone;
+  styles: readonly CoreStyle[];
+  lit?: MissionLayer;
+};
 
-/** Реестр ядер: id кейса → компонент ядра; у кейса без ядра остаётся нарисованное ядро фона. */
-export type MissionCoreRegistry = Readonly<Partial<Record<string, Component>>>;
+/** Построитель кадра ядра по времени анимации в секундах (в статичном кадре — постоянное). */
+type CoreBuilder = (time: number) => CoreShape[];
+
+/** Реестр ядер: id кейса → построитель; у кейса без ядра остаётся нарисованное ядро фона. */
+export type MissionCoreRegistry = Readonly<Partial<Record<string, CoreBuilder>>>;
 
 /** Ярус-кольцо формы: центр по вертикали, текущий шаг ярче, условный — пунктир. */
 export type TierRing = { id: string; cy: number; current: boolean; conditional: boolean };

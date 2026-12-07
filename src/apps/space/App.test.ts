@@ -201,13 +201,14 @@ describe('App', () => {
     wrapper.unmount();
   });
 
-  it('puts the case holo core into the lab cylinder, the painted core stays for others', async () => {
-    const withCore = await mountAt('/mission/G-02');
-    expect(withCore.findAll('.core-rule-tiers__ring')).toHaveLength(5);
-    expect(withCore.get('.mission-core').attributes('aria-hidden')).toBe('true');
+  it('puts the case holo core into the lab cylinder and lights its shapes for the layer', async () => {
+    const wrapper = await mountAt('/mission/G-02');
+    expect(wrapper.get('.mission-core').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.findAll('ellipse.mission-core__shape')).toHaveLength(5);
+    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(false);
 
-    const withoutCore = await mountAt('/mission/G-01');
-    expect(withoutCore.find('.mission-core').exists()).toBe(false);
+    await wrapper.findAll('.mission-screen__row button')[1]?.trigger('click');
+    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(true);
   });
 
   it('counts the mission inspection once per case', async () => {
