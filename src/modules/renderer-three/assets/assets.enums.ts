@@ -98,7 +98,8 @@ export type RoomBackdrop = ValueOf<typeof RoomBackdrop>;
 
 /**
  * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
- * сигнала ECHO или отсек Asterion. Точки одного вида заполняются по порядку; лишние не видны.
+ * сигнала ECHO, отсек Asterion или слой миссии на пультах лаборатории. Точки одного вида
+ * заполняются по порядку; лишние не видны.
  */
 export const BackdropSlot = {
   MISSION: 'mission',
@@ -107,5 +108,6 @@ export const BackdropSlot = {
   FRAGMENT: 'fragment',
   BAY: 'bay',
   STATION: 'station',
+  LAYER: 'layer',
 } as const;
 export type BackdropSlot = ValueOf<typeof BackdropSlot>;

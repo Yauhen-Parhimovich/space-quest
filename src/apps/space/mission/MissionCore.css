@@ -1,0 +1,34 @@
+.mission-core {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Пустой цилиндр: гасит нарисованное ядро концепта G, стекло остаётся видно по краям. */
+.mission-core__glass {
+  position: absolute;
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      color-mix(in srgb, var(--dq-color-accent-base) 10%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--dq-color-bg-deep) 55%, transparent),
+      color-mix(in srgb, var(--dq-color-bg-deep) 92%, transparent) 18% 82%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 55%, transparent)
+    );
+  border-radius: 16% / 6%;
+  backdrop-filter: blur(6px);
+}
+
+.mission-core__field {
+  position: absolute;
+  overflow: visible;
+}
+
+.mission-core__base {
+  filter: blur(6px);
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 22%, transparent);
+}

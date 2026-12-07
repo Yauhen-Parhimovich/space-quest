@@ -168,21 +168,50 @@ describe('App', () => {
     expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
   });
 
-  it('shows the three layers of a case and counts the inspection once', async () => {
-    const wrapper = await mountAt('/mission/G-01');
+  it('shows one mission layer at a time, picked by chip or keys 1–3', async () => {
+    const wrapper = await mountAt('/mission/G-01', true);
+    function panelTitle() {
+      return wrapper.get('#mission-layer-title').text();
+    }
+    function chips() {
+      return wrapper.findAll('.mission-screen__row button');
+    }
 
-    const layers = wrapper.findAll('h2').map((heading) => heading.text());
-    expect(layers).toEqual([
-      'Слой 1 · Сводка',
-      'Слой 2 · Инженерная глубина',
-      'Слой 3 · Исследование',
-      'Челлендж · Выбери компромисс',
-    ]);
+    expect(panelTitle()).toBe('Слой 1 / Сводка');
     expect(wrapper.text()).toContain('Fixture problem');
+    expect(wrapper.text()).toContain('Слоёв изучено 1/3');
+    expect(chips().map((chip) => chip.text())).toEqual([
+      '1 · Сводка',
+      '2 · Инженерная глубина',
+      '3 · Исследование',
+      '⚑ Челлендж',
+    ]);
+
+    await chips()[1]?.trigger('click');
+    expect(panelTitle()).toBe('Слой 2 / Инженерная глубина');
     expect(wrapper.text()).toContain('Fixture trade-off');
     expect(wrapper.text()).toContain('Иллюстративно');
-    expect(wrapper.get('a[href="/sector/forge"]').text()).toBe('FORGE');
 
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }));
+    await flushPromises();
+    expect(panelTitle()).toBe('Слой 3 / Исследование');
+    expect(wrapper.get('.mission-screen__panel a[href="/sector/forge"]').text()).toBe('FORGE');
+    expect(wrapper.text()).toContain('Слоёв изучено 3/3');
+    expect(wrapper.text()).toContain('К системе FORGE');
+    wrapper.unmount();
+  });
+
+  it('puts the case holo core into the lab cylinder, the painted core stays for others', async () => {
+    const withCore = await mountAt('/mission/G-02');
+    expect(withCore.findAll('.core-rule-tiers__ring')).toHaveLength(5);
+    expect(withCore.get('.mission-core').attributes('aria-hidden')).toBe('true');
+
+    const withoutCore = await mountAt('/mission/G-01');
+    expect(withoutCore.find('.mission-core').exists()).toBe(false);
+  });
+
+  it('counts the mission inspection once per case', async () => {
+    await mountAt('/mission/G-01');
     await mountAt('/mission/G-01');
     await mountAt('/mission/G-99');
     const progress = useProgressStore();
@@ -192,6 +221,7 @@ describe('App', () => {
   it('counts the challenge once after the right trade-off, wrong picks do not block', async () => {
     const wrapper = await mountAt('/mission/G-01');
     const progress = useProgressStore();
+    await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
     const buttons = wrapper.findAll('.mission-challenge button');
 
     const wrong = buttons.find((button) => button.text() === 'Other trade-off');

@@ -16,6 +16,7 @@ import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
+import type { MissionLayer } from '../mission';
 import type { RelayTexts } from '../relay';
 import type { TerminalTexts } from '../terminal';
 import type { BayFilter, RouteName } from './space.enums.ts';
@@ -108,8 +109,19 @@ export type SpaceTexts = {
   mission: {
     eyebrow: string;
     toProfessional: string;
-    /** Три слоя кейса: сводка за 30 секунд, инженерная глубина, исследование. */
-    layers: { brief: string; engineering: string; explore: string };
+    /** Слои миссии: сводка за 30 секунд, инженерная глубина, исследование и челлендж. */
+    layers: Record<MissionLayer, string>;
+    /** «Слой» — номер слоя на метке, в заголовке панели и на кнопке следующего слоя. */
+    layerTag: string;
+    /** Подпись метки челленджа под названием. */
+    challengeHint: string;
+    /** «Слоёв изучено» — счётчик открытых за визит слоёв. */
+    studied: string;
+    /** Заголовок ряда слоёв и доступное имя меток. */
+    layersTitle: string;
+    toSystem: string;
+    hint: string;
+    hintFlat: string;
     problem: string;
     decision: string;
     outcome: string;

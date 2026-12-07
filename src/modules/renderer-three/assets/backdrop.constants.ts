@@ -144,10 +144,18 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
-    // Лаборатория (концепт G): на экранах песочниц — фоном в расфокусе, точек нет.
+    // Лаборатория (концепт G): на экранах песочниц — фоном в расфокусе, без меток; на миссии
+    // (макет 1:49) — метки слоёв на пультах вокруг цилиндра и челленджа на ядре, в порядке
+    // `MissionLayer`: сводка — левый пульт, глубина — передний, исследование — правый край
+    // центрального (правый пульт на узком десктопе уходит под панель слоя).
     id: RoomBackdrop.LAB,
     size: { width: 1536, height: 864 },
     crop: FULL_FRAME,
-    points: [],
+    points: [
+      point(0.335, 0.63, BackdropSlot.LAYER),
+      point(0.5, 0.715, BackdropSlot.LAYER),
+      point(0.625, 0.6, BackdropSlot.LAYER),
+      point(0.585, 0.25, BackdropSlot.LAYER),
+    ],
   },
 ];
