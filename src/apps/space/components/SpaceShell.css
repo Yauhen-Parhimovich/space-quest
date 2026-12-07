@@ -214,6 +214,12 @@
   margin: 0 auto;
 }
 
+/* Экран со сценой занимает окно ровно по высоте (`100svh - 80px`): нижний отступ области дал бы
+   лишнюю прокрутку на 64 px. Экран с блоками под сценой (корабль) держит этот отступ сам. */
+.space-shell__content:has(.scene-backdrop) {
+  padding-bottom: 0;
+}
+
 .space-shell__content:focus {
   outline: none;
 }
@@ -252,6 +258,16 @@
 
     padding-inline-start: var(--space-hud-inset);
     padding-bottom: calc(var(--space-tabbar-height) + var(--dq-space-4));
+  }
+
+  /* Колонка — окно без места под таб-бар: оно уже в нижнем отступе оболочки. */
+  .space-shell__main {
+    min-height: calc(100svh - var(--space-tabbar-height) - var(--dq-space-4));
+  }
+
+  /* Экраны со сценой считают высоту от строки управления в 64 px, а она здесь 56 px. */
+  .space-shell__content:has(.scene-backdrop) {
+    padding-top: var(--dq-space-2);
   }
 
   .space-shell__rail {
