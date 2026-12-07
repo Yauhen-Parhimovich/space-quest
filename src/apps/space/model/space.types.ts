@@ -15,6 +15,7 @@ import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
+import type { RelayTexts } from '../relay';
 import type { TerminalTexts } from '../terminal';
 import type { RouteName } from './space.enums.ts';
 
@@ -95,6 +96,8 @@ export type SpaceTexts = {
     sectionSubtitle: string;
     /** Метки разделов Professional на станциях (HELIX, CHRONOS, NEXUS): название и лид панели. */
     sections: Partial<Record<ProfessionalSection, { title: string; lead: string }>>;
+    /** Станция RELAY: каналы связи вместо миссий. */
+    relay: RelayTexts;
     hint: string;
     hintFlat: string;
   };

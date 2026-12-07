@@ -49,16 +49,10 @@
   min-height: 240px;
 }
 
-.sector-screen__panel,
-.sector-screen__echo {
+.sector-screen__panel {
   grid-area: scene;
   place-self: end end;
   width: min(300px, 100%);
-}
-
-/* Сигнал ECHO — над панелью сектора, в той же колонке. */
-.sector-screen__echo {
-  align-self: start;
 }
 
 /* Метка: точка кадра — центр точки на модуле станции, подпись справа от неё (макеты 9.D2.2). */
@@ -84,6 +78,67 @@
 .sector-screen__dot--selected {
   background: var(--dq-color-select-base);
   box-shadow: 0 0 12px var(--dq-color-select-base);
+}
+
+/* Непринятый фрагмент ECHO — тусклая точка без свечения (выбранная остаётся оранжевой). */
+.sector-screen__dot--signal:not(.sector-screen__dot--selected) {
+  background: var(--dq-color-text-faint);
+  box-shadow: none;
+}
+
+/* Маяк ECHO — живой объект: от точки расходятся кольца сигнала. */
+.sector-screen__dot--beacon::before,
+.sector-screen__dot--beacon::after {
+  position: absolute;
+  inset: -2px;
+  content: '';
+  border: 1px solid var(--dq-color-accent-base);
+  border-radius: 50%;
+  animation: sector-screen-beacon 2.4s var(--dq-motion-easing-standard) infinite;
+}
+
+.sector-screen__dot--beacon::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes sector-screen-beacon {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+/* Проигрывание фрагмента: текст панели проявляется сверху вниз, как приходящий сигнал. */
+.sector-screen__panel--playing :deep(.hud-selected-panel__lead) {
+  animation: sector-screen-play 2.4s steps(12, end);
+}
+
+@keyframes sector-screen-play {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sector-screen__dot--beacon::before,
+  .sector-screen__dot--beacon::after,
+  .sector-screen__panel--playing :deep(.hud-selected-panel__lead) {
+    animation: none;
+  }
+
+  .sector-screen__dot--beacon::before,
+  .sector-screen__dot--beacon::after {
+    opacity: 0;
+  }
 }
 
 .sector-screen__label {
@@ -166,10 +221,6 @@
   .sector-screen__panel {
     grid-area: panel;
     justify-self: stretch;
-    width: auto;
-  }
-
-  .sector-screen__echo {
     width: auto;
   }
 

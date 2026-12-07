@@ -51,7 +51,7 @@ export function getNavRouteName(name: RouteName): NavRouteName | undefined {
   return NAV_BY_ROUTE[name];
 }
 
-function getSectionPath(section: ProfessionalSection): string {
+export function getSectionPath(section: ProfessionalSection): string {
   return section === ProfessionalSection.HOME ? '/' : `/${section}`;
 }
 

@@ -14,18 +14,22 @@ export function buildSectorMarks(
   sectionId: string | undefined,
   backdrop?: SpaceBackdrop,
 ): SectorMark[] {
-  const missions = placeMarks(missionIds, BackdropSlot.MISSION, backdrop);
+  const missions = buildSlotMarks(missionIds, BackdropSlot.MISSION, backdrop);
   // Станция без точки раздела (FORGE, RELAY) метки раздела не даёт: его ведёт кнопка панели.
   const hasSection =
     backdrop !== undefined && getSlotPoints(backdrop, BackdropSlot.SECTION).length > 0;
   const sections =
     sectionId !== undefined && hasSection
-      ? placeMarks([sectionId], BackdropSlot.SECTION, backdrop)
+      ? buildSlotMarks([sectionId], BackdropSlot.SECTION, backdrop)
       : [];
   return [...missions, ...sections];
 }
 
-function placeMarks(
+/**
+ * Метки одного вида по порядку на точках этого вида: каналы RELAY, фрагменты ECHO, миссии.
+ * Метка без свободной точки остаётся только в ряду.
+ */
+export function buildSlotMarks(
   ids: readonly string[],
   slot: SectorMark['slot'],
   backdrop?: SpaceBackdrop,

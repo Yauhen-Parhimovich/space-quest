@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BackdropSlot } from '@modules/renderer-three';
 import type { SpaceBackdrop } from '@modules/renderer-three';
 
-import { buildSectorMarks } from './sector.utils.ts';
+import { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';
 
 const station: SpaceBackdrop = {
   id: 'station-test',
@@ -41,6 +41,22 @@ describe('buildSectorMarks', () => {
     expect(buildSectorMarks([], 'projects', forge)).toEqual([]);
     expect(buildSectorMarks(['G-01'], 'about')).toEqual([
       { id: 'G-01', slot: BackdropSlot.MISSION },
+    ]);
+  });
+});
+
+describe('buildSlotMarks', () => {
+  it('puts channels on channel points in order and keeps the extra one only in the row', () => {
+    const relay: SpaceBackdrop = {
+      ...station,
+      points: [
+        { u: 0.1, v: 0.1, slot: BackdropSlot.CHANNEL },
+        { u: 0.2, v: 0.2, slot: BackdropSlot.MISSION },
+      ],
+    };
+    expect(buildSlotMarks(['email', 'resume'], BackdropSlot.CHANNEL, relay)).toEqual([
+      { id: 'email', slot: BackdropSlot.CHANNEL, point: { u: 0.1, v: 0.1 } },
+      { id: 'resume', slot: BackdropSlot.CHANNEL },
     ]);
   });
 });

@@ -12,6 +12,7 @@ export {
   getNavRouteName,
   getProfessionalPath,
   getRouteParam,
+  getSectionPath,
 } from './space.utils.ts';
 export { SPACE_TEXTS } from './spaceTexts.constants.ts';
 export type { SpaceContext, SpaceLocation, SpaceNav } from './space.types.ts';

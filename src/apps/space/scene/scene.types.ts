@@ -13,7 +13,12 @@ export type SceneAnchor = { id: string; point: FramePoint };
 /** Метка обзора сектора: миссия кейса или раздел Professional этого сектора. */
 export type SectorMark = {
   id: string;
-  slot: typeof BackdropSlot.MISSION | typeof BackdropSlot.SECTION;
+  /** Миссия, раздел Professional, канал RELAY или фрагмент сигнала ECHO. */
+  slot:
+    | typeof BackdropSlot.MISSION
+    | typeof BackdropSlot.SECTION
+    | typeof BackdropSlot.CHANNEL
+    | typeof BackdropSlot.FRAGMENT;
   /** Точка на станции; без свободной точки метка есть только в ряду. */
   point?: FramePoint;
 };

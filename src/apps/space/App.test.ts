@@ -41,7 +41,16 @@ const content = createContentBundle({
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
 });
 
-async function mountAt(path: string, attached = false) {
+/** Набор со станцией RELAY — отдельно, чтобы не менять счёт систем в остальных сценариях. */
+const relayContent = {
+  ...content,
+  sectors: [
+    ...content.sectors,
+    createSector({ id: 'relay', name: 'RELAY', professionalSection: 'contact' }),
+  ],
+};
+
+async function mountAt(path: string, attached = false, bundle = content) {
   const router = createSpaceRouter(createMemoryHistory());
   await router.push(path);
   const wrapper = mount(App, {
@@ -51,7 +60,7 @@ async function mountAt(path: string, attached = false) {
       provide: {
         [spaceContextKey]: {
           locale: 'ru',
-          content,
+          content: bundle,
           texts: SPACE_TEXTS.ru,
           professionalUrl: '/',
         },
@@ -115,11 +124,17 @@ describe('App', () => {
     expect(wrapper.get('h1').text()).not.toBe('FORGE');
   });
 
-  it('shows a game-only sector without marks in the panel', async () => {
-    const wrapper = await mountAt('/sector/echo');
+  it('shows relay channels from the profile and opens the selected one', async () => {
+    const wrapper = await mountAt('/sector/relay', false, relayContent);
 
-    expect(wrapper.find('.hud-row-chip').exists()).toBe(false);
-    expect(wrapper.get('.hud-selected-panel').text()).toContain('Игровой сектор');
+    const chips = wrapper.findAll('.hud-row-chip').map((chip) => chip.text());
+    expect(chips).toEqual(['Email', 'Резюме']);
+    expect(wrapper.get('.hud-selected-panel').text()).toContain('fixture@example.com');
+    expect(wrapper.find('a[href="mailto:fixture@example.com"]').exists()).toBe(true);
+
+    await wrapper.findAll('.hud-row-chip')[1]?.trigger('click');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('Резюме');
+    expect(wrapper.find('a[href$="/resume"]').exists()).toBe(true);
   });
 
   it('opens the station for the asterion sector and counts the visit', async () => {
@@ -392,18 +407,27 @@ describe('App', () => {
   it('reveals the ECHO signal fragment by fragment and decodes it with listen', async () => {
     const wrapper = await mountAt('/sector/echo');
     const progress = useProgressStore();
-    function signal() {
-      return wrapper.get('.echo-signal');
+    function panel() {
+      return wrapper.get('.sector-screen__panel');
     }
 
-    expect(signal().text()).toContain('сканируйте край карты');
-    expect(signal().find('ol').exists()).toBe(false);
+    expect(wrapper.get('.sector-screen__marks-title').text()).toBe('Фрагменты · 0 / 5');
+    expect(panel().text()).toContain('сканируйте край карты');
+    expect(panel().text()).toContain('░▒▓ шум ▓▒░');
+    expect(wrapper.findAll('.hud-row-chip--visited')).toHaveLength(0);
 
     progress.recordEvent(ProgressEventType.SCAN, 'deep-space');
     await flushPromises();
     expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
-    expect(signal().text()).toContain('Фрагменты сигнала 1/5');
-    expect(signal().text()).toContain('Говорит зонд');
+    expect(wrapper.get('.sector-screen__marks-title').text()).toBe('Фрагменты · 1 / 5');
+    expect(panel().text()).toContain('Говорит зонд');
+    expect(panel().text()).toContain('принят · 1/5');
+    expect(wrapper.findAll('.hud-row-chip--visited')).toHaveLength(1);
+    const play = panel()
+      .findAll('button')
+      .find((button) => button.text().includes('Воспроизвести фрагмент'));
+    await play?.trigger('click');
+    expect(panel().classes()).toContain('sector-screen__panel--playing');
 
     const router = wrapper.vm.$router;
     async function listen(): Promise<string> {
@@ -424,7 +448,9 @@ describe('App', () => {
 
     await router.push('/sector/echo');
     await flushPromises();
-    expect(signal().get('h3').text()).toBe('Сигнал расшифрован');
+    expect(panel().get('h2').text()).toBe('Фрагмент 5');
+    expect(panel().text()).toContain('Сигнал расшифрован');
+    expect(wrapper.findAll('.hud-row-chip--visited')).toHaveLength(5);
   });
 
   it('keeps sound off until the switch and its volumes apart from the progress', async () => {

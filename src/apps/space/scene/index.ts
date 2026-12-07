@@ -6,7 +6,7 @@ export {
   recordRenderFailure,
 } from './scene.utils.ts';
 export { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
-export { buildSectorMarks } from './sector.utils.ts';
+export { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';
 export {
   GALAXY_CORE,
   GALAXY_FLIGHT_MS,

@@ -6,6 +6,7 @@ import { getScreenName, openScreen } from './screens.utils.ts';
 const routes = [
   '',
   'sector/forge',
+  'sector/relay',
   'sector/echo',
   'mission/G-01',
   'station',
