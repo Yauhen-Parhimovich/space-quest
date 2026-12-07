@@ -154,7 +154,7 @@ let nextId = 1;
 const header = computed(() => texts.planned.terminal);
 
 const painted = computed(() => ({
-  backdrop: GalaxyBackdrop.HOLOTABLE,
+  backdrop: GalaxyBackdrop.SYSTEM,
   quality: settings.quality,
   blurred: true,
 }));

@@ -81,17 +81,17 @@ function createStationPainting(id: StationBackdrop, width: number): SpaceAsset {
 }
 
 /**
- * Нарисованный фон карты галактики: голо-стол из утверждённого макета (Figma AI), WebP 1440 px
- * в полном наборе и 960 px в лёгком.
+ * Нарисованный фон карты галактики: звёздная система (ChatGPT), WebP 1672 px в полном наборе
+ * и 960 px в лёгком.
  */
 function createGalaxyPainting(id: GalaxyBackdrop): SpaceAsset {
   return {
     id,
     kind: AssetKind.PAINTING,
-    files: { [AssetTier.FULL]: `${id}-1440.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
-    title: 'Galaxy backdrop — holo table with stations',
-    author: 'Dev Quest author (Figma AI)',
-    source: 'AI art made for the project, 2026-12-05',
+    files: { [AssetTier.FULL]: `${id}-1672.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: 'Galaxy backdrop — star system with stations',
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-07',
     license: AssetLicense.PROJECT_ART,
   };
 }
@@ -177,8 +177,8 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createStationPainting(StationBackdrop.ASTERION, 1672),
   createStationPainting(StationBackdrop.NEXUS, 1672),
   createStationPainting(StationBackdrop.RELAY, 1672),
-  createStationPainting(StationBackdrop.ECHO, 1536),
-  createGalaxyPainting(GalaxyBackdrop.HOLOTABLE),
+  createStationPainting(StationBackdrop.ECHO, 1672),
+  createGalaxyPainting(GalaxyBackdrop.SYSTEM),
   createRoomPainting(RoomBackdrop.LAB, 1536),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
 ];

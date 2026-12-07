@@ -64,7 +64,7 @@ describe('backdrop registry', () => {
     expect(forge && getSlotPoints(forge, BackdropSlot.MISSION)).toHaveLength(9);
     expect(relay && getSlotPoints(relay, BackdropSlot.CHANNEL)).toHaveLength(5);
     expect(echo && getSlotPoints(echo, BackdropSlot.FRAGMENT)).toHaveLength(6);
-    const galaxy = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.HOLOTABLE);
+    const galaxy = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
     expect(galaxy && getSlotPoints(galaxy, BackdropSlot.STATION)).toHaveLength(7);
     expect(findBackdrop(SPACE_BACKDROPS, 'missing')).toBeUndefined();
   });

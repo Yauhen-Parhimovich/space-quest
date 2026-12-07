@@ -10,7 +10,7 @@ import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from './asset
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
 export const FULL_FRAME: FrameRect = { x: 0, y: 0, width: 1, height: 1 };
 
-/** Размер исходников станций, кроме ECHO. */
+/** Размер исходников станций. */
 const STATION_SIZE: PixelSize = { width: 1672, height: 941 };
 
 /** Точка карты: доли кадра и вид содержимого. */
@@ -128,35 +128,37 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
   {
     id: StationBackdrop.ECHO,
     tone: '#2a1438',
-    size: { width: 1536, height: 864 },
-    // Кадр как в макете: `CROP [[0.81,0,0],[0,0.9,0]]` — правый и нижний края срезаны.
-    crop: { x: 0, y: 0, width: 0.81, height: 0.9 },
+    size: STATION_SIZE,
+    // Снизу у картинки тёмная полоса-рамка — срезаем.
+    crop: { x: 0, y: 0, width: 1, height: 0.955 },
     points: [
-      // Фрагменты сигнала 1–5: левая консоль, нижний шпиль, правый шпиль, ангар, маяк.
-      point(0.127, 0.556, BackdropSlot.FRAGMENT),
-      point(0.381, 0.747, BackdropSlot.FRAGMENT),
-      point(0.586, 0.174, BackdropSlot.FRAGMENT),
-      point(0.557, 0.625, BackdropSlot.FRAGMENT),
-      point(0.381, 0.122, BackdropSlot.FRAGMENT),
-      // Свободная: сломанная стыковочная штанга.
-      point(0.7, 0.65, BackdropSlot.FRAGMENT),
+      // Фрагменты сигнала 1–5: левая консоль, нижний шпиль, правый шпиль, левый шпиль, маяк.
+      point(0.15, 0.44, BackdropSlot.FRAGMENT),
+      point(0.5, 0.86, BackdropSlot.FRAGMENT),
+      point(0.72, 0.3, BackdropSlot.FRAGMENT),
+      point(0.28, 0.24, BackdropSlot.FRAGMENT),
+      point(0.5, 0.37, BackdropSlot.FRAGMENT),
+      // Свободная: правый ангар кольца.
+      point(0.83, 0.45, BackdropSlot.FRAGMENT),
     ],
   },
   {
-    id: GalaxyBackdrop.HOLOTABLE,
+    id: GalaxyBackdrop.SYSTEM,
     tone: '#0c1c3c',
-    size: { width: 1440, height: 900 },
+    // Картинка автора уменьшена до 68%, сдвинута влево и дорисована космосом по
+    // краям: углы под HUD свободны.
+    size: { width: 2459, height: 1384 },
     crop: FULL_FRAME,
     points: [
-      // Площадки станций на голо-столе (макет 1:41) в порядке секторов: FORGE, HELIX, CHRONOS,
-      // ASTERION, NEXUS, RELAY, ECHO.
-      point(0.708, 0.748, BackdropSlot.STATION),
-      point(0.81, 0.454, BackdropSlot.STATION),
-      point(0.59, 0.342, BackdropSlot.STATION),
-      point(0.146, 0.469, BackdropSlot.STATION),
-      point(0.295, 0.759, BackdropSlot.STATION),
-      point(0.359, 0.333, BackdropSlot.STATION),
-      point(0.878, 0.333, BackdropSlot.STATION),
+      // Станции у своих планет в порядке секторов: FORGE, HELIX, CHRONOS, ASTERION, NEXUS,
+      // RELAY, ECHO (за внешней орбитой).
+      point(0.264, 0.327, BackdropSlot.STATION),
+      point(0.522, 0.296, BackdropSlot.STATION),
+      point(0.662, 0.422, BackdropSlot.STATION),
+      point(0.152, 0.514, BackdropSlot.STATION),
+      point(0.271, 0.684, BackdropSlot.STATION),
+      point(0.563, 0.602, BackdropSlot.STATION),
+      point(0.694, 0.725, BackdropSlot.STATION),
     ],
   },
   {

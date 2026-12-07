@@ -21,7 +21,7 @@ export function buildSlotAnchors(
   });
 }
 
-/** Метки систем на голо-столе: системы в порядке контента занимают точки станций. */
+/** Метки систем на карте галактики: системы в порядке контента занимают точки станций. */
 export function buildGalaxyAnchors(
   sectors: readonly Sector[],
   backdrop?: SpaceBackdrop,

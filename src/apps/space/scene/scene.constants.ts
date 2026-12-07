@@ -5,19 +5,20 @@ import type { ScenePoint } from '@modules/renderer';
 import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/renderer-three';
 
 /**
- * Положение систем на карте галактики (нормализованные координаты сцены). Раскладка x/y взята
- * из интерактивного макета; ECHO — на краю карты рядом с последней системой маршрута. Глубина z
+ * Положение систем на карте галактики (нормализованные координаты сцены). Раскладка x/y —
+ * станции на картинке фона карты (`GalaxyBackdrop.SYSTEM`, без дорисованных краёв), чтобы радар
+ * свободного полёта совпадал с картой; ECHO — у края, за внешней орбитой. Глубина z
  * видна только в 3D (2D её не использует): системы разнесены вперёд и назад от плоскости, ECHO
  * дальше всех.
  */
 export const GALAXY_POSITIONS: Readonly<Record<SectorId, ScenePoint>> = {
-  [SectorId.FORGE]: { x: 0.27, y: 0.34, z: 0.2 },
-  [SectorId.HELIX]: { x: 0.67, y: 0.27, z: -0.25 },
-  [SectorId.CHRONOS]: { x: 0.8, y: 0.54, z: 0.1 },
-  [SectorId.ASTERION]: { x: 0.23, y: 0.73, z: -0.15 },
-  [SectorId.NEXUS]: { x: 0.56, y: 0.8, z: 0.25 },
-  [SectorId.RELAY]: { x: 0.89, y: 0.79, z: -0.1 },
-  [SectorId.ECHO]: { x: 0.98, y: 0.98, z: -0.5 },
+  [SectorId.FORGE]: { x: 0.3, y: 0.245, z: 0.2 },
+  [SectorId.HELIX]: { x: 0.68, y: 0.2, z: -0.25 },
+  [SectorId.CHRONOS]: { x: 0.885, y: 0.385, z: 0.1 },
+  [SectorId.ASTERION]: { x: 0.135, y: 0.52, z: -0.15 },
+  [SectorId.NEXUS]: { x: 0.31, y: 0.77, z: 0.25 },
+  [SectorId.RELAY]: { x: 0.74, y: 0.65, z: -0.1 },
+  [SectorId.ECHO]: { x: 0.93, y: 0.83, z: -0.5 },
 };
 
 /**
@@ -46,29 +47,29 @@ export const RENDER_PREFERENCE_STORAGE_KEY = 'dev-quest:space:render';
 /** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
 export const GALAXY_SYSTEM_QUERY = 'system';
 
-/** Центр голо-стола на фоне галактики (доли кадра): отсюда начинается дуга перелёта. */
-export const GALAXY_CORE: FramePoint = { u: 0.5, v: 0.52 };
+/** Ядро звёздной системы на фоне карты (доли кадра): отсюда начинается дуга перелёта. */
+export const GALAXY_CORE: FramePoint = { u: 0.403, v: 0.436 };
 
 /**
- * Подпись станции на голо-столе: сдвиг левого верхнего угла метки от площадки станции в пикселях
- * (макет 1:41, кадр 1440×900). Подписи стоят там, где не закрывают соседние станции.
+ * Подпись станции на карте: сдвиг левого верхнего угла метки от станции в пикселях (кадр
+ * 1440×900). Подписи стоят в пустом космосе — не на планетах и не на соседних станциях.
  */
 export const DEFAULT_LABEL_OFFSET: ScreenPoint = { x: 48, y: -80 };
 
 /** Сдвиги подписей семи станций по макету. */
 export const GALAXY_LABEL_OFFSETS: Readonly<Record<SectorId, ScreenPoint>> = {
-  [SectorId.FORGE]: { x: -320, y: 27 },
+  [SectorId.FORGE]: { x: 60, y: 30 },
   [SectorId.HELIX]: { x: -106, y: 43 },
   [SectorId.CHRONOS]: { x: 64, y: -82 },
   [SectorId.ASTERION]: { x: 110, y: -50 },
-  [SectorId.NEXUS]: { x: 87, y: -83 },
-  // RELAY — справа от станции: выше подпись ушла бы под заголовок экрана.
-  [SectorId.RELAY]: { x: 72, y: 8 },
+  [SectorId.NEXUS]: { x: -250, y: 40 },
+  // RELAY — под станцией слева: справа подпись уходит под карточку системы.
+  [SectorId.RELAY]: { x: -150, y: 60 },
   [SectorId.ECHO]: { x: 37, y: 0 },
 };
 
 /**
- * Мобильный кадр голо-стола (макет 10:182): стол крупнее, выбранная станция — в верхней трети
+ * Мобильный кадр карты (макет 10:182): система крупнее, выбранная станция — в верхней трети
  * области, над карточкой системы и рядом систем.
  */
 export const GALAXY_PORTRAIT_FRAMING: FocusFraming = { at: { u: 0.5, v: 0.34 }, zoom: 1.8 };

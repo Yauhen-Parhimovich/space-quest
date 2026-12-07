@@ -79,11 +79,11 @@ export const StationBackdrop = {
 export type StationBackdrop = ValueOf<typeof StationBackdrop>;
 
 /**
- * Нарисованные фоны карты галактики (id в реестре). `HOLOTABLE` — голо-стол со станциями из
- * макета 9.D2.1 (Figma AI), временный до `galaxy-v2.png`: замена — новым файлом под тем же id.
+ * Нарисованные фоны карты галактики (id в реестре). `SYSTEM` — живая звёздная система (картинка
+ * автора 07.12): ядро с тремя орбитами-«атомом», семь планет со своими станциями.
  */
 export const GalaxyBackdrop = {
-  HOLOTABLE: 'galaxy-holotable',
+  SYSTEM: 'galaxy-system',
 } as const;
 export type GalaxyBackdrop = ValueOf<typeof GalaxyBackdrop>;
 

@@ -92,7 +92,8 @@ import {
 import type { ProjectPoint } from '../components';
 
 /**
- * Карта галактики — голо-стол (макеты 1:41 / 10:56 / 10:182): нарисованный фон, станции —
+ * Карта галактики — звёздная система (раскладка HUD по макетам 1:41 / 10:56 / 10:182, фон —
+ * картинка автора 07.12): нарисованный фон, станции —
  * метками по точкам кадра, кольцо выбора и дуга перелёта — живой слой поверх. Выбор метки или
  * чипа ряда показывает панель системы; «Лететь к системе» чертит дугу и открывает сектор. В 2D —
  * тот же кадр без кольца и дуги, переход сразу. На узком экране кадр держит выбранную станцию.
@@ -111,7 +112,7 @@ const isFlat = settings.mode === RenderMode.FLAT;
 /** Дуга не рисуется в 2D и при reduced motion: переход сразу. */
 const hasFlight = !isFlat && !settings.reducedMotion;
 const quiet = ButtonVariant.QUIET;
-const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.HOLOTABLE);
+const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 
 const selectedId = shallowRef(getInitialId());
 const flightId = shallowRef<string | undefined>();
@@ -139,7 +140,7 @@ const isFlying = computed(() => flightId.value !== undefined);
 const painted = computed(() => {
   const focus = findAnchor(selectedId.value)?.point;
   return {
-    backdrop: GalaxyBackdrop.HOLOTABLE,
+    backdrop: GalaxyBackdrop.SYSTEM,
     quality: settings.quality,
     anchors,
     anchorsLabel: texts.galaxy.sceneLabel,

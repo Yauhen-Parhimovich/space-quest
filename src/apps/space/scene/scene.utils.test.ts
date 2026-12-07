@@ -44,8 +44,8 @@ describe('buildGalaxyScene', () => {
       ['asterion', SceneNodeKind.SECTOR, 'ASTERION'],
       ['relay', SceneNodeKind.SECTOR, 'RELAY'],
     ]);
-    expect(scene.nodes[0]?.position).toEqual({ x: 0.27, y: 0.34, z: 0.2 });
-    expect(scene.nodes[2]?.position).toEqual({ x: 0.89, y: 0.79, z: -0.1 });
+    expect(scene.nodes[0]?.position).toEqual({ x: 0.3, y: 0.245, z: 0.2 });
+    expect(scene.nodes[2]?.position).toEqual({ x: 0.74, y: 0.65, z: -0.1 });
     expect(scene.nodes.every((node) => node.shape === undefined)).toBe(true);
   });
 
