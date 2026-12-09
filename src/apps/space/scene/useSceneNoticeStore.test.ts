@@ -12,8 +12,7 @@ describe('useSceneNoticeStore', () => {
   it('shows one notice at a time and dismisses it', () => {
     const store = useSceneNoticeStore();
     store.show(SceneNotice.BACKDROP_FAILED);
-    store.show(SceneNotice.WEBGL_UNAVAILABLE);
-    expect(store.notice).toBe(SceneNotice.WEBGL_UNAVAILABLE);
+    expect(store.notice).toBe(SceneNotice.BACKDROP_FAILED);
 
     store.dismiss();
     expect(store.notice).toBeUndefined();
@@ -27,12 +26,8 @@ describe('useSceneNoticeStore', () => {
     expect(store.notice).toBeUndefined();
   });
 
-  it('drops only the backdrop notice when a backdrop leaves', () => {
+  it('drops the backdrop notice when a backdrop leaves', () => {
     const store = useSceneNoticeStore();
-    store.show(SceneNotice.WEBGL_UNAVAILABLE);
-    store.dismissBackdrop();
-    expect(store.notice).toBe(SceneNotice.WEBGL_UNAVAILABLE);
-
     store.show(SceneNotice.BACKDROP_FAILED);
     store.dismissBackdrop();
     expect(store.notice).toBeUndefined();

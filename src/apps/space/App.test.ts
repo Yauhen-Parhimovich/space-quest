@@ -582,8 +582,11 @@ describe('App', () => {
     const wrapper = await mountAt('/journal');
     const modes = wrapper.findAll<HTMLInputElement>('.hud-mode-switch input');
     expect(modes.map((mode) => mode.element.value)).toEqual(['auto', '3d', 'lite', '2d']);
-    // В jsdom нет WebGL: 3D и Lite неактивны, как на устройстве без него.
-    expect(modes[1]?.attributes('disabled')).toBeDefined();
+    // В jsdom нет WebGL, но 3D и Lite доступны: сцены рисуются без него.
+    expect(modes[1]?.attributes('disabled')).toBeUndefined();
+    await modes[1]?.setValue(true);
+    expect(localStorage.getItem('dev-quest:space:render')).toBe('3d');
+    expect(wrapper.get('.journal-screen__graphics [role="status"]').text()).toContain('3D');
 
     await modes[3]?.setValue(true);
     expect(localStorage.getItem('dev-quest:space:render')).toBe('2d');

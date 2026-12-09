@@ -41,13 +41,9 @@ describe('HudNotice', () => {
     wrapper.unmount();
   });
 
-  it('offers a retry only for a failed backdrop', async () => {
+  it('offers a retry for a failed backdrop', async () => {
     const notices = useSceneNoticeStore();
     const wrapper = mount(HudNotice, { global });
-
-    notices.show(SceneNotice.WEBGL_UNAVAILABLE);
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('.hud-notice__retry').exists()).toBe(false);
 
     notices.show(SceneNotice.BACKDROP_FAILED);
     await wrapper.vm.$nextTick();
@@ -61,12 +57,12 @@ describe('HudNotice', () => {
     const notices = useSceneNoticeStore();
     const wrapper = mount(HudNotice, { global });
 
-    notices.show(SceneNotice.WEBGL_UNAVAILABLE);
+    notices.show(SceneNotice.BACKDROP_FAILED);
     await wrapper.vm.$nextTick();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(notices.notice).toBeUndefined();
 
-    notices.show(SceneNotice.WEBGL_UNAVAILABLE);
+    notices.show(SceneNotice.BACKDROP_FAILED);
     await wrapper.vm.$nextTick();
     await vi.advanceTimersByTimeAsync(8000);
     expect(notices.notice).toBeUndefined();

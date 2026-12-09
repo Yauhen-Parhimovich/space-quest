@@ -324,7 +324,6 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         lite: { name: 'Lite', hint: 'Облегчённое 3D' },
         '2d': { name: '2D', hint: 'Без WebGL, быстрее всего' },
       },
-      unavailable: 'Нет WebGL',
       current: 'Сейчас на сценах',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
     },
@@ -334,10 +333,6 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'backdrop-failed': {
           title: 'Фон сцены не загрузился',
           text: 'Показан упрощённый вид — всё работает как обычно.',
-        },
-        'webgl-unavailable': {
-          title: '3D недоступно на этом устройстве',
-          text: 'Сцена переключена в 2D — тот же кадр без живых объектов.',
         },
       },
       retry: 'Повторить',
@@ -863,7 +858,6 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         lite: { name: 'Lite', hint: 'Lighter 3D' },
         '2d': { name: '2D', hint: 'No WebGL, fastest' },
       },
-      unavailable: 'No WebGL',
       current: 'Scenes now use',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
     },
@@ -873,10 +867,6 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         'backdrop-failed': {
           title: 'The scene backdrop did not load',
           text: 'A simplified view is shown — everything works as usual.',
-        },
-        'webgl-unavailable': {
-          title: '3D is not available on this device',
-          text: 'The scene switched to 2D — the same frame without live objects.',
         },
       },
       retry: 'Retry',

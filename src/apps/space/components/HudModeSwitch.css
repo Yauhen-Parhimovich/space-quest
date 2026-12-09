@@ -35,12 +35,6 @@
   background: var(--dq-color-accent-base);
 }
 
-.hud-mode-switch__option--locked {
-  color: var(--dq-color-text-faint);
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-
 .hud-mode-switch__option:has(:focus-visible) {
   outline: 2px solid var(--dq-color-focus-ring);
   outline-offset: 2px;

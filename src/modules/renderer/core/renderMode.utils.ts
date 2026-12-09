@@ -37,15 +37,14 @@ function getDegradedMode(mode: RenderMode): RenderMode {
 }
 
 /**
- * Итоговый режим. Ручной выбор пользователя важнее автоматики, но WebGL-режим без WebGL не
- * включается. Упавший режим пропускается по цепочке 3D → lite → 2D; 2D доступен всегда.
+ * Итоговый режим. Ручной выбор пользователя важнее автоматики и без WebGL: сцены рисуются на
+ * 2D-холсте и картинками, WebGL им не нужен; отсутствие WebGL учитывает только автовыбор как
+ * признак слабого устройства. Упавший режим пропускается по цепочке 3D → lite → 2D; 2D доступен
+ * всегда.
  */
 export function resolveRenderMode(request: RenderModeRequest): RenderMode {
   const { preference, capabilities, failedModes = [] } = request;
   let mode = preference === RenderPreference.AUTO ? getAutoRenderMode(capabilities) : preference;
-  if (!capabilities.webgl) {
-    mode = RenderMode.FLAT;
-  }
   while (mode !== RenderMode.FLAT && failedModes.includes(mode)) {
     mode = getDegradedMode(mode);
   }

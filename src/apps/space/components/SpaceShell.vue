@@ -41,19 +41,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 
-import { detectCapabilities, QualityPreset, RenderMode } from '@modules/renderer';
+import { QualityPreset } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
-import {
-  getRenderSettings,
-  SceneNotice,
-  useRenderPreferenceStore,
-  useSceneNoticeStore,
-} from '../scene';
+import { getRenderSettings, useRenderPreferenceStore } from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
 import HudNotice from './HudNotice.vue';
 import type { SpaceShellSlots } from './SpaceShell.types.ts';
@@ -70,7 +65,6 @@ const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
 const render = useRenderPreferenceStore();
-const notices = useSceneNoticeStore();
 
 const galaxyPath = '/';
 
@@ -112,24 +106,10 @@ const navItems = computed(() =>
   }),
 );
 
-/**
- * Сохранён явный выбор 3D или Lite, а WebGL на этом устройстве нет — сцены уйдут в 2D, о чём
- * и сообщаем. При «Авто» без WebGL сообщать не о чем: переключатель и так помечает режимы.
- */
-function checkWebglChoice(): void {
-  const isWebglChoice =
-    render.preference === RenderMode.FULL || render.preference === RenderMode.LITE;
-  if (isWebglChoice && !detectCapabilities().webgl) {
-    notices.show(SceneNotice.WEBGL_UNAVAILABLE);
-  }
-}
-
 /** Включение — действие пользователя, поэтому банк можно загрузить и запустить прямо здесь. */
 function handleSoundToggle(): void {
   void sound.toggle();
 }
-
-onMounted(checkWebglChoice);
 </script>
 
 <style scoped src="./SpaceShell.css" />

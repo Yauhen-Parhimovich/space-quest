@@ -79,14 +79,14 @@ describe('getRenderSettings', () => {
     );
   });
 
-  it('follows a manual choice but never turns on WebGL without it', () => {
+  it('follows a manual choice even without WebGL', () => {
     expect(getRenderSettings(RenderPreference.FLAT, desktop).mode).toBe(RenderMode.FLAT);
     expect(getRenderSettings(RenderPreference.LITE, desktop)).toMatchObject({
       mode: RenderMode.LITE,
       quality: QualityPreset.LOW,
     });
     expect(getRenderSettings(RenderPreference.FULL, { ...desktop, webgl: false }).mode).toBe(
-      RenderMode.FLAT,
+      RenderMode.FULL,
     );
   });
 });

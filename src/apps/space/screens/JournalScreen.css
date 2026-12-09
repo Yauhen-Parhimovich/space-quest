@@ -424,11 +424,6 @@
   box-shadow: var(--dq-focus-ring-halo);
 }
 
-.journal-screen__option--locked {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
 .journal-screen__status {
   margin: 0;
   font-size: var(--dq-font-size-2xs);

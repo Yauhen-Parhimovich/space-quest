@@ -231,8 +231,6 @@ export type SpaceTexts = {
     title: string;
     lead: string;
     options: Record<RenderPreference, { name: string; hint: string }>;
-    /** Подпись у WebGL-режимов на устройстве без WebGL. */
-    unavailable: string;
     /** «Сейчас на сценах: 3D» — режим, который выберут экраны. */
     current: string;
     modes: Record<RenderMode, string>;

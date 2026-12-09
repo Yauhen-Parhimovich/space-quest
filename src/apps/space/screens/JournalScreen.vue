@@ -104,7 +104,6 @@
               name="render-preference"
               :value="option.id"
               :checked="option.selected"
-              :disabled="option.locked"
               @change="handleRenderChange(option.id)"
             />
             <span>{{ option.name }}</span>
@@ -122,7 +121,7 @@
 import { computed, ref } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
-import { detectCapabilities, RenderMode, RenderPreference } from '@modules/renderer';
+import { RenderPreference } from '@modules/renderer';
 import { VistaBackdrop } from '@modules/space-assets';
 
 import { SoundChannel, useSoundStore } from '../audio';
@@ -307,20 +306,15 @@ function handleVolumeInput(channel: SoundChannel, event: Event): void {
   }
 }
 
-/** WebGL проверяется один раз: без него 3D и Lite недоступны, экраны всё равно возьмут 2D. */
-const webgl = detectCapabilities().webgl;
-
 const renderOptions = computed(() =>
   Object.values(RenderPreference).map((preference) => {
-    const locked = !webgl && checkWebglMode(preference);
     const option = texts.graphics.options[preference];
     return {
       id: preference,
       name: option.name,
-      hint: locked ? texts.graphics.unavailable : option.hint,
+      hint: option.hint,
       selected: render.preference === preference,
-      locked,
-      classes: ['journal-screen__option', { 'journal-screen__option--locked': locked }],
+      classes: ['journal-screen__option'],
     };
   }),
 );
@@ -329,10 +323,6 @@ const renderOptions = computed(() =>
 const renderStatus = computed(
   () => `${texts.graphics.current}: ${texts.graphics.modes[settings.value.mode]}`,
 );
-
-function checkWebglMode(preference: RenderPreference): boolean {
-  return preference === RenderMode.FULL || preference === RenderMode.LITE;
-}
 
 function handleRenderChange(preference: RenderPreference): void {
   render.select(preference);
