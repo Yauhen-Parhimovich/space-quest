@@ -2,6 +2,7 @@ import {
   AssetKind,
   AssetLicense,
   AssetTier,
+  FlightLayer,
   GalaxyBackdrop,
   MoonMap,
   PlanetMap,
@@ -124,6 +125,24 @@ function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
   };
 }
 
+/** Слой полёта за кораблём (ChatGPT, 2026-12-09): полный и лёгкий файл, ширина в имени. */
+function createFlightLayer(
+  id: FlightLayer,
+  full: number,
+  light: number,
+  title: string,
+): SpaceAsset {
+  return {
+    id,
+    kind: AssetKind.PAINTING,
+    files: { [AssetTier.FULL]: `${id}-${full}.webp`, [AssetTier.LIGHT]: `${id}-${light}.webp` },
+    title,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-09',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createPlanetMap(PlanetMap.MOON, {
@@ -181,6 +200,9 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createGalaxyPainting(GalaxyBackdrop.SYSTEM),
   createRoomPainting(RoomBackdrop.LAB, 1536),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
+  createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
+  createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
+  createFlightLayer(FlightLayer.ASTEROIDS, 960, 480, 'Flight layer — asteroids'),
 ];
 
 /**

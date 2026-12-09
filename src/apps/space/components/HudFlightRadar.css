@@ -1,0 +1,100 @@
+/* Радар на стекле (макет 1:53, справа сверху): подпись моноширинным, карта — квадрат. */
+.hud-flight-radar {
+  display: grid;
+  gap: var(--dq-space-2);
+  width: 240px;
+  padding: var(--dq-space-3);
+  margin: 0;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.hud-flight-radar__title {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hud-flight-radar__map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--dq-color-bg-deep) 60%, transparent);
+  border-radius: var(--dq-radius-md);
+}
+
+.hud-flight-radar__grid {
+  fill: none;
+  stroke: var(--dq-color-line-soft);
+  stroke-width: 0.3;
+}
+
+.hud-flight-radar__view {
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 10%, transparent);
+  stroke: none;
+}
+
+.hud-flight-radar__course {
+  stroke: var(--dq-color-select-base);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.6;
+}
+
+.hud-flight-radar__scan {
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 8%, transparent);
+  stroke: var(--dq-color-accent-base);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.2 1;
+}
+
+.hud-flight-radar__system {
+  fill: var(--dq-color-text-muted);
+}
+
+.hud-flight-radar__system--near {
+  fill: var(--dq-color-accent-base);
+}
+
+.hud-flight-radar__system--course {
+  fill: var(--dq-color-select-base);
+}
+
+.hud-flight-radar__name {
+  font-family: var(--dq-font-family-mono);
+  font-size: 4.2px;
+  letter-spacing: 0.04em;
+}
+
+.hud-flight-radar__system--end .hud-flight-radar__name {
+  text-anchor: end;
+}
+
+.hud-flight-radar__ship {
+  fill: var(--dq-color-text-base);
+}
+
+/* Мобильный (макет 1:55): мини-радар без подписей и заголовка. */
+@media (width <= 780px) {
+  .hud-flight-radar {
+    width: 112px;
+    padding: var(--dq-space-2);
+  }
+
+  .hud-flight-radar__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hud-flight-radar__name {
+    display: none;
+  }
+}

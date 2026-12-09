@@ -264,23 +264,34 @@ export type SpaceTexts = {
   terminal: TerminalTexts;
   /** Свободный полёт `/ship` (GDD §7); шапка экрана — в `planned.ship`. */
   ship: {
-    sceneLabel: string;
+    radarTitle: string;
     hint: string;
+    hintFlat: string;
+    pilotLabel: string;
     padLabel: string;
     pad: Record<FlightDirection, string>;
     toMap: string;
     courseTitle: string;
-    courseLead: string;
     /** Начало строки статуса, к нему добавляется название системы. */
     courseActive: string;
     arrived: string;
+    freeFlight: string;
+    nearest: string;
+    /** Метка корабля в кадре: позывной, начало строки курса и единица расстояния. */
+    tagTitle: string;
+    tagCourse: string;
+    distanceUnit: string;
     /** Сканер: кнопка, её подпись на перезарядке и сводки находок (GDD §7). */
     scan: {
       button: string;
       charging: string;
-      title: string;
-      /** Начало заголовка сводки системы, к нему добавляются название и тема сектора. */
-      system: string;
+      eyebrow: string;
+      idleTitle: string;
+      idleText: string;
+      /** Чип статуса у найденной системы. */
+      inRange: string;
+      open: string;
+      toProfessional: string;
       deepSpaceTitle: string;
       deepSpaceText: string;
       emptyTitle: string;

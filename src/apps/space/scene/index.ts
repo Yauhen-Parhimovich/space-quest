@@ -1,10 +1,8 @@
 export {
-  buildCameraRequest,
   buildFlightScene,
   getRenderSettings,
   getRovingIndex,
   getSectorPath,
-  recordRenderFailure,
 } from './scene.utils.ts';
 export { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 export { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';

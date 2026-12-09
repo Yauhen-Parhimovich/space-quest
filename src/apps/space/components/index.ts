@@ -6,4 +6,5 @@ export { default as SpaceShell } from './SpaceShell.vue';
 export { default as HudRowChip } from './HudRowChip.vue';
 export { default as HudSceneLabel } from './HudSceneLabel.vue';
 export { default as HudSelectedPanel } from './HudSelectedPanel.vue';
+export { default as HudFlightRadar } from './HudFlightRadar.vue';
 export type { ProjectPoint } from './PaintedBackdrop.types.ts';

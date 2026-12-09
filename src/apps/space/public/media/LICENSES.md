@@ -12,6 +12,10 @@ Station backdrops are AI art generated for the project by its author (ChatGPT / 
 2026-12-06 (ECHO on 2026-12-07): WebP at the original width (`*-1672`) and 960 px wide (`*-960`).
 The galaxy star system is AI art generated for the project by its author (ChatGPT / Gemini) on
 2026-12-07: WebP 1672 px (`*-1672`) and 960 px wide (`*-960`).
+Flight layers (ship DQ-01 on a transparent background, a horizontally seamless sky panorama and
+a 3×2 sheet of asteroids) are AI art generated for the project by its author (ChatGPT) on
+2026-12-09; backgrounds cut out and the panorama seam crossfaded by a script. WebP, width in the
+file name.
 
 | Files                                                     | Original                                                                                                                                                   | Author                                                                                      | License              |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------- |
@@ -32,3 +36,6 @@ The galaxy star system is AI art generated for the project by its author (ChatGP
 | `galaxy-system-1672.webp`, `galaxy-system-960.webp`       | Galaxy backdrop — star system with stations                                                                                                                | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
 | `room-lab-1536.webp`, `room-lab-960.webp`                 | Room backdrop — lab                                                                                                                                        | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
 | `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                                                                                                                                    | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
+| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                                                                                                                                  | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
+| `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                                                                                                                                | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
+| `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |

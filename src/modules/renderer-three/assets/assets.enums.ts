@@ -106,6 +106,17 @@ export const VistaBackdrop = {
 export type VistaBackdrop = ValueOf<typeof VistaBackdrop>;
 
 /**
+ * Слои полёта за кораблём (9.R10, id в реестре): корабль DQ-01 на прозрачном фоне, небо-панорама
+ * (бесшовная по горизонтали) и лист из 6 астероидов сеткой 3×2.
+ */
+export const FlightLayer = {
+  SHIP: 'ship-dq01',
+  SKY: 'ship-sky',
+  ASTEROIDS: 'ship-asteroids',
+} as const;
+export type FlightLayer = ValueOf<typeof FlightLayer>;
+
+/**
  * Чем занимается точка фона: миссия сектора, раздел Professional, канал связи RELAY, фрагмент
  * сигнала ECHO, отсек Asterion или слой миссии на пультах лаборатории. Точки одного вида
  * заполняются по порядку; лишние не видны.

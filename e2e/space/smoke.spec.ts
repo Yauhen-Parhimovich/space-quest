@@ -68,14 +68,15 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
   await page.waitForTimeout(300);
   await page.keyboard.up('KeyD');
 
-  await page
-    .getByRole('region', { name: 'Проложить курс' })
-    .getByRole('button', { name: 'RELAY' })
-    .click();
+  await page.getByRole('region', { name: 'Курс' }).getByRole('button', { name: 'RELAY' }).click();
   await expect(page.getByText('Корабль у системы RELAY')).toBeVisible();
 
   await page.getByRole('button', { name: 'Скан' }).click();
-  await expect(page.getByText('Система RELAY · Communication Array')).toBeVisible();
+  await expect(page.getByText('Scanner / Данные сканера / Communication Array')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Открыть систему/ })).toHaveAttribute(
+    'href',
+    /\/sector\/relay$/,
+  );
 
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/space\/\?system=relay$/);

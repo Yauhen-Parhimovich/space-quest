@@ -12,6 +12,7 @@ import {
 import type { Sector } from '@modules/content';
 
 import App from './App.vue';
+import { ShipChaseView } from './chase';
 import { spaceContextKey } from './composables';
 import { SPACE_TEXTS } from './model';
 import { ProgressEventType, useProgressStore } from './progress';
@@ -405,8 +406,10 @@ describe('App', () => {
     const wrapper = await mountAt('/ship', true);
 
     expect(wrapper.get('h1').text()).toBe('Свободный полёт');
-    expect(wrapper.get('[aria-label="Карта полёта"]').text()).toContain('FORGE');
-    expect(wrapper.find('.flat-render-host__ship').exists()).toBe(true);
+    expect(wrapper.get('.hud-flight-radar').text()).toContain('FORGE');
+    expect(wrapper.find('.ship-chase-view canvas').exists()).toBe(true);
+    // 2D: статичный кадр без метки корабля.
+    expect(wrapper.find('.ship-chase-view__tag').exists()).toBe(false);
 
     const echoCourse = wrapper
       .findAll('.ship-screen__systems button')
@@ -455,9 +458,9 @@ describe('App', () => {
     journal.unmount();
 
     const flight = await mountAt('/ship');
-    const ship = flight.get<HTMLElement>('.flat-render-host__ship');
-    expect(ship.element.style.getPropertyValue('--flat-hull')).toBe('#a67d48');
-    expect(flight.find('.flat-render-host__trail').exists()).toBe(true);
+    const view = flight.findComponent(ShipChaseView);
+    expect(view.props('hull')).toBe('#a67d48');
+    expect(view.props('trail')).toBe(true);
     flight.unmount();
   });
 
@@ -471,10 +474,10 @@ describe('App', () => {
     const scanButton = wrapper.get('.ship-screen__scan-button');
 
     await scanButton.trigger('click');
-    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
-    expect(scanButton.text()).toBe('Перезарядка');
+    expect(wrapper.get('.ship-screen__scanner').text()).toContain('В радиусе пусто');
+    expect(scanButton.text()).toContain('Перезарядка');
     await scanButton.trigger('click');
-    expect(wrapper.get('.ship-screen__readout').text()).toContain('В радиусе пусто');
+    expect(wrapper.get('.ship-screen__scanner').text()).toContain('В радиусе пусто');
 
     async function courseTo(name: string): Promise<void> {
       await wrapper
@@ -486,16 +489,19 @@ describe('App', () => {
       await flushPromises();
     }
     await courseTo('FORGE');
-    expect(scanButton.text()).toBe('Скан');
+    expect(scanButton.text()).toContain('Скан');
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
     await flushPromises();
     expect(progress.checkRecorded(ProgressEventType.SCAN, 'forge')).toBe(true);
-    expect(wrapper.get('.ship-screen__readout').text()).toContain('Система FORGE');
+    const scanner = wrapper.get('.ship-screen__scanner');
+    expect(scanner.text()).toContain('FORGE');
+    expect(scanner.text()).toContain('в радиусе');
+    expect(scanner.get('a[href="/sector/forge"]').text()).toContain('Открыть систему');
 
     await courseTo('ECHO');
     await scanButton.trigger('click');
     expect(progress.checkRecorded(ProgressEventType.SCAN, 'deep-space')).toBe(true);
-    expect(wrapper.get('.ship-screen__readout').text()).toContain('Глубокий космос');
+    expect(wrapper.get('.ship-screen__scanner').text()).toContain('Глубокий космос');
     await flushPromises();
     expect(progress.checkRecorded(ProgressEventType.SECRET_FOUND, 'echo-1')).toBe(true);
     wrapper.unmount();
