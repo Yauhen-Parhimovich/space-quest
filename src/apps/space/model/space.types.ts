@@ -188,6 +188,11 @@ export type SpaceTexts = {
     percentLabel: string;
     stats: { sectors: string; cases: string; experiments: string; achievements: string };
     achievementsTitle: string;
+    /** «Открыто 5 из 12»: слова вокруг чисел. */
+    openedCount: { before: string; between: string };
+    ranksTitle: string;
+    /** Перед порогом ранга: «от 20%». */
+    rankFrom: string;
     opened: string;
     locked: string;
     achievements: Record<AchievementId, { title: string; description: string }>;

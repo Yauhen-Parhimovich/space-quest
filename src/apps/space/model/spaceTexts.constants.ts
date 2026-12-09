@@ -260,6 +260,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         achievements: 'Достижений',
       },
       achievementsTitle: 'Достижения',
+      openedCount: { before: 'Открыто', between: 'из' },
+      ranksTitle: 'Ранги',
+      rankFrom: 'от',
       opened: 'Открыто',
       locked: 'Закрыто',
       achievements: {
@@ -308,13 +311,13 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       toggle: 'Звук',
       on: 'вкл',
       off: 'выкл',
-      title: 'Настройки звука',
-      lead: 'Звук выключен по умолчанию и включается кнопкой ♪ в верхней панели. Он синтезируется в браузере и не сбрасывается вместе с прогрессом.',
+      title: 'Звук',
+      lead: 'Выключен по умолчанию; синтезируется в браузере.',
       channels: { fx: 'Сигналы', music: 'Эмбиент' },
     },
     graphics: {
       title: 'Графика',
-      lead: 'Режим сцен на карте, в секторах и в полёте. «Авто» выбирает по устройству; на слабом устройстве можно включить Lite или 2D вручную. Тот же выбор — в переключателе «Режим сцены» вверху; он хранится в этом браузере и применяется сразу.',
+      lead: 'Режим сцен; выбор хранится в этом браузере.',
       options: {
         auto: { name: 'Авто', hint: 'По возможностям устройства' },
         '3d': { name: '3D', hint: 'Полная сцена' },
@@ -799,6 +802,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         achievements: 'Achievements',
       },
       achievementsTitle: 'Achievements',
+      openedCount: { before: 'Unlocked', between: 'of' },
+      ranksTitle: 'Ranks',
+      rankFrom: 'from',
       opened: 'Unlocked',
       locked: 'Locked',
       achievements: {
@@ -844,13 +850,13 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       toggle: 'Sound',
       on: 'on',
       off: 'off',
-      title: 'Sound settings',
-      lead: 'Sound is off by default and turns on with the ♪ button in the top bar. It is synthesized in the browser and is not reset with the progress.',
+      title: 'Sound',
+      lead: 'Off by default; synthesized in the browser.',
       channels: { fx: 'Signals', music: 'Ambient' },
     },
     graphics: {
       title: 'Graphics',
-      lead: 'Scene mode on the map, in sectors and in flight. “Auto” picks by device; on a slow device switch to Lite or 2D by hand. The same choice sits in the “Scene mode” switch at the top; it is kept in this browser and applies at once.',
+      lead: 'Scene mode; the choice is kept in this browser.',
       options: {
         auto: { name: 'Auto', hint: 'By device capabilities' },
         '3d': { name: '3D', hint: 'Full scene' },

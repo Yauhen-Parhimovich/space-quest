@@ -1,4 +1,10 @@
-import type { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import type {
+  AchievementId,
+  EchoFragment,
+  ExplorerRank,
+  JournalMetric,
+  RankStepState,
+} from './journal.enums.ts';
 
 /** Сколько сделано и сколько всего; `total` 0 — у счётчика нет верхней границы (сканы, вылеты). */
 export type MetricCount = { done: number; total: number };
@@ -23,6 +29,9 @@ export type AchievementRule = {
 export type EchoFragmentRule = { fragment: EchoFragment; requires: AchievementCondition[] };
 
 export type RankThreshold = { rank: ExplorerRank; from: number };
+
+/** Ступень лестницы рангов в журнале: порог и положение относительно текущего ранга. */
+export type RankStep = RankThreshold & { state: RankStepState };
 
 export type ProgressWeight = { metric: JournalMetric; weight: number };
 

@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import {
+  AchievementId,
+  EchoFragment,
+  ExplorerRank,
+  JournalMetric,
+  RankStepState,
+} from './journal.enums.ts';
 import {
   buildJournalSummary,
   checkExplorationComplete,
   getEarnedFragments,
   getExplorationPercent,
   getExplorerRank,
+  getRankLadder,
 } from './journal.utils.ts';
 import type { JournalStats } from './journal.types.ts';
 
@@ -187,5 +194,28 @@ describe('getEarnedFragments', () => {
       [JournalMetric.ENGINEERING_EXPERIMENTS]: 3,
     });
     expect(getEarnedFragments(stats)).toEqual([]);
+  });
+});
+
+describe('getRankLadder', () => {
+  it('lists the ranks from the lowest and marks them around the current one', () => {
+    expect(getRankLadder(ExplorerRank.SECOND)).toEqual([
+      { rank: ExplorerRank.FIRST, from: 0, state: RankStepState.PASSED },
+      { rank: ExplorerRank.SECOND, from: 20, state: RankStepState.CURRENT },
+      { rank: ExplorerRank.THIRD, from: 42, state: RankStepState.AHEAD },
+      { rank: ExplorerRank.FOURTH, from: 70, state: RankStepState.AHEAD },
+      { rank: ExplorerRank.FIFTH, from: 100, state: RankStepState.AHEAD },
+    ]);
+  });
+
+  it('leaves nothing ahead on the last rank', () => {
+    const states = getRankLadder(ExplorerRank.FIFTH).map((step) => step.state);
+    expect(states).toEqual([
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.CURRENT,
+    ]);
   });
 });

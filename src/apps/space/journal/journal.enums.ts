@@ -15,6 +15,14 @@ export const ExplorerRank = {
 } as const;
 export type ExplorerRank = ValueOf<typeof ExplorerRank>;
 
+/** Положение ранга на лестнице относительно текущего: пройден, текущий, впереди. */
+export const RankStepState = {
+  PASSED: 'passed',
+  CURRENT: 'current',
+  AHEAD: 'ahead',
+} as const;
+export type RankStepState = ValueOf<typeof RankStepState>;
+
 /** Достижения (GDD §5); вычисляются из событий прогресса и отдельно не хранятся. */
 export const AchievementId = {
   FIRST_CONTACT: 'first-contact',
