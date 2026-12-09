@@ -64,6 +64,28 @@ describe('PaintedBackdrop', () => {
     expect(anchors[0]?.element.style.top).toBe('470.5px');
   });
 
+  it('holds its own landscape focus instead of the selected anchor', async () => {
+    mockArea(1000, 941);
+    const props = {
+      backdrop: StationBackdrop.FORGE,
+      quality: QualityPreset.HIGH,
+      anchors: [{ id: 'G-01', point: { u: 0.5, v: 0.5 } }],
+      focus: { u: 0.1, v: 0.5 },
+    };
+    const slots = { anchor: '<template #anchor="{ anchor }"><b>{{ anchor.id }}</b></template>' };
+    const selected = mount(PaintedBackdrop, { props, slots });
+    const centered = mount(PaintedBackdrop, {
+      props: { ...props, landscapeFocus: { u: 0.5, v: 0.5 } },
+      slots,
+    });
+    await selected.vm.$nextTick();
+    await centered.vm.$nextTick();
+
+    // Фокус на левой метке прижимает кадр к левому краю; свой фокус держит центр картинки.
+    expect(selected.get<HTMLElement>('.painted-backdrop__anchor').element.style.left).toBe('836px');
+    expect(centered.get<HTMLElement>('.painted-backdrop__anchor').element.style.left).toBe('500px');
+  });
+
   it('names the anchors as a list and projects frame points for the overlay', async () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {

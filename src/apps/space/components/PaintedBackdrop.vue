@@ -129,13 +129,20 @@ const src = computed(() => {
 
 const isShown = computed(() => Boolean(entry.value && src.value) && !isFailed.value);
 
+const isPortrait = computed(() => area.value.height > area.value.width);
+
 /** Подача фокуса — только в портретной области: на десктопе кадр как в макете. */
-const framing = computed(() =>
-  area.value.height > area.value.width ? props.portraitFraming : undefined,
+const framing = computed(() => (isPortrait.value ? props.portraitFraming : undefined));
+
+/** В альбомной области фон может держать свою точку, а не выбранную метку. */
+const focusPoint = computed(() =>
+  isPortrait.value ? props.focus : (props.landscapeFocus ?? props.focus),
 );
 
 const view = computed(() =>
-  entry.value ? getBackdropView(entry.value, area.value, props.focus, framing.value) : undefined,
+  entry.value
+    ? getBackdropView(entry.value, area.value, focusPoint.value, framing.value)
+    : undefined,
 );
 
 const imageStyle = computed(() => {

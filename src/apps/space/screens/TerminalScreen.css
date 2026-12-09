@@ -304,17 +304,18 @@
 }
 
 /* Мобильный (макет 1:67): шапка без вводного абзаца, консоль на всю ширину, под ней команды
-   рядом кнопок с прокруткой; чипы систем и выбор кейса — ниже. */
+   рядом кнопок с прокруткой; чипы систем и выбор кейса — ниже. Экран — ровно окно над таб-баром:
+   журнал берёт остаток высоты, панель команд, если не влезает, прокручивается внутри себя. */
 @media (width <= 780px) {
   .terminal-screen {
     grid-template:
       'top' auto
-      'console' auto
-      'commands' auto
+      'console' minmax(280px, 1fr)
+      'commands' minmax(0, max-content)
       / minmax(0, 1fr);
     gap: var(--dq-space-3);
-    height: auto;
-    min-height: 0;
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 520px;
     padding-block-end: 0;
   }
 
@@ -336,7 +337,7 @@
   }
 
   .terminal-screen__log {
-    height: 320px;
+    min-height: 96px;
   }
 
   .terminal-screen__submit {
@@ -345,7 +346,14 @@
 
   .terminal-screen__commands {
     padding: var(--dq-space-4);
-    overflow: visible;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Панель прокручивается целиком: блоки внутри не сжимаются (ряд кнопок со своей прокруткой
+     иначе сплющивается по высоте). */
+  .terminal-screen__commands > * {
+    flex-shrink: 0;
   }
 
   .terminal-screen__lead,

@@ -62,11 +62,19 @@ export const GALAXY_LABEL_OFFSETS: Readonly<Record<SectorId, ScreenPoint>> = {
   [SectorId.HELIX]: { x: -106, y: 43 },
   [SectorId.CHRONOS]: { x: 64, y: -82 },
   [SectorId.ASTERION]: { x: 110, y: -50 },
-  [SectorId.NEXUS]: { x: -250, y: 40 },
+  // NEXUS — слева у станции, но правее рельса: кадр по центру сдвинут влево (D-098).
+  [SectorId.NEXUS]: { x: -190, y: 40 },
   // RELAY — под станцией слева: справа подпись уходит под карточку системы.
   [SectorId.RELAY]: { x: -150, y: 60 },
-  [SectorId.ECHO]: { x: 37, y: 0 },
+  // ECHO — слева от станции: справа подпись уходит под карточку системы.
+  [SectorId.ECHO]: { x: -110, y: -20 },
 };
+
+/**
+ * Десктопный кадр карты — по центру картинки, а не на выбранной станции: иначе на 16:10 кадр
+ * прижат влево и ECHO у правого края уходит под карточку системы.
+ */
+export const GALAXY_LANDSCAPE_FOCUS: FramePoint = { u: 0.5, v: 0.5 };
 
 /**
  * Мобильный кадр карты (макет 10:182): система крупнее, выбранная станция — в верхней трети

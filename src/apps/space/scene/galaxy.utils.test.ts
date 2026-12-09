@@ -33,7 +33,7 @@ describe('galaxy anchors', () => {
   });
 
   it('places station labels by the mockup offsets', () => {
-    expect(getLabelOffset('echo')).toEqual({ x: 37, y: 0 });
+    expect(getLabelOffset('echo')).toEqual({ x: -110, y: -20 });
     expect(getLabelOffset('unknown')).toEqual({ x: 48, y: -80 });
   });
 });

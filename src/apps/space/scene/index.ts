@@ -10,6 +10,7 @@ export { buildStationLightSpots } from './station.utils.ts';
 export {
   GALAXY_CORE,
   GALAXY_FLIGHT_MS,
+  GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
   SECTOR_BACKDROPS,

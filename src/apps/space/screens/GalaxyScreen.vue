@@ -82,6 +82,7 @@ import {
   buildGalaxyAnchors,
   GALAXY_CORE,
   GALAXY_FLIGHT_MS,
+  GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
   getLabelOffset,
@@ -145,6 +146,7 @@ const painted = computed(() => {
     anchors,
     anchorsLabel: texts.galaxy.sceneLabel,
     portraitFraming: GALAXY_PORTRAIT_FRAMING,
+    landscapeFocus: GALAXY_LANDSCAPE_FOCUS,
     ...(focus === undefined ? {} : { focus }),
   };
 });
