@@ -1,5 +1,5 @@
 import type { QualityPreset, RenderMode } from '@modules/renderer';
-import type { BackdropSlot, FramePoint } from '@modules/renderer-three';
+import type { BackdropSlot, FramePoint } from '@modules/space-assets';
 
 /** Как рисовать сцену на этом устройстве. */
 export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reducedMotion: boolean };

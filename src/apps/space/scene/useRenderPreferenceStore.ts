@@ -4,7 +4,6 @@ import { shallowRef } from 'vue';
 import type { RenderPreference } from '@modules/renderer';
 
 import { getRenderStorage, loadRenderPreference, saveRenderPreference } from './scene.storage.ts';
-import { resetRenderFailures } from './scene.utils.ts';
 
 /**
  * Ручной выбор режима графики (IA §4, слабое устройство → manual override): «Авто», 3D, Lite или
@@ -19,7 +18,6 @@ export const useRenderPreferenceStore = defineStore('space-render', () => {
   function select(next: RenderPreference): void {
     preference.value = next;
     saveRenderPreference(storage, next);
-    resetRenderFailures();
   }
 
   return { preference, select };

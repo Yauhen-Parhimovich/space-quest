@@ -48,31 +48,27 @@ async function visitShip(page: Page, rounds: number): Promise<void> {
   }
   await page.getByRole('link', { name: 'Корабль' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свободный полёт');
-  await expect(page.locator('.three-render-host canvas')).toHaveCount(1);
+  await expect(page.locator('.ship-chase-view canvas')).toHaveCount(1);
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Карта галактики');
   await visitShip(page, rounds - 1);
 }
 
-// Экран корабля создаёт свою 3D-сцену и пробует WebGL (карта галактики и станции — нарисованные
-// кадры, без WebGL). Ушедшая сцена и проба должны сразу
-// отдавать контекст, иначе они копятся до сборки мусора, и после ~16 браузер начнёт отнимать
-// контексты у живых сцен.
+// Сцены Space — нарисованные кадры и 2D-холст полёта, WebGL берёт только проба возможностей
+// устройства при открытии экрана. Проба должна сразу отдавать контекст, иначе контексты копятся до
+// сборки мусора, и после ~16 браузер начнёт отнимать их у страницы.
 test('scene changes release webgl contexts', async ({ page }) => {
   const rounds = 10;
   await page.addInitScript(countWebglContexts);
-  // В CI WebGL программный, и автовыбор дал бы 2D: включаем 3D вручную, как в журнале.
-  await page.addInitScript(() => localStorage.setItem('dev-quest:space:render', '3d'));
   // Без перелётов: переходы мгновенные, тест быстрый.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
 
   await visitShip(page, rounds);
 
-  // Каждый заход на корабль был в 3D (холст проверен), отката на 2D не было.
   const created = await readCounter(page, 'created');
   const released = await readCounter(page, 'released');
-  expect(created).toBeGreaterThanOrEqual(rounds);
+  expect(created).toBeGreaterThan(0);
   // На карте галактики живых контекстов не остаётся.
   expect(created - released).toBeLessThanOrEqual(1);
 });

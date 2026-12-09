@@ -66,7 +66,6 @@ import {
 
 import { QualityPreset } from '@modules/renderer';
 import {
-  AssetKind,
   AssetTier,
   checkPointInArea,
   findAsset,
@@ -76,8 +75,8 @@ import {
   SPACE_ASSETS,
   SPACE_BACKDROPS,
   toScreenPoint,
-} from '@modules/renderer-three';
-import type { FramePoint, PixelSize, ScreenPoint } from '@modules/renderer-three';
+} from '@modules/space-assets';
+import type { FramePoint, PixelSize, ScreenPoint } from '@modules/space-assets';
 
 import { getRovingIndex } from '../scene';
 import type {
@@ -123,7 +122,7 @@ const entry = computed(() => findBackdrop(SPACE_BACKDROPS, props.backdrop));
 
 /** Лёгкий набор — только на `low`, как у текстур сцены. */
 const src = computed(() => {
-  const asset = findAsset(SPACE_ASSETS, props.backdrop, [AssetKind.PAINTING]);
+  const asset = findAsset(SPACE_ASSETS, props.backdrop);
   const tier = props.quality === QualityPreset.LOW ? AssetTier.LIGHT : AssetTier.FULL;
   return asset ? getAssetUrl(asset, tier, import.meta.env.BASE_URL) : '';
 });

@@ -46,7 +46,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
       ArchNodeId.CONTENT,
       ArchNodeId.LABS,
       ArchNodeId.RENDERER,
-      ArchNodeId.RENDERER_THREE,
+      ArchNodeId.SPACE_ASSETS,
       ArchNodeId.UI,
     ],
   },
@@ -91,12 +91,12 @@ export const ARCH_NODES: readonly ArchNode[] = [
     dependsOn: [],
   },
   {
-    id: ArchNodeId.RENDERER_THREE,
+    id: ArchNodeId.SPACE_ASSETS,
     layer: ArchLayer.MODULE,
     status: ArchStatus.LIVE,
-    paths: ['src/modules/renderer-three'],
-    aliases: ['@modules/renderer-three'],
-    dependsOn: [ArchNodeId.RENDERER, ArchNodeId.UI],
+    paths: ['src/modules/space-assets'],
+    aliases: ['@modules/space-assets'],
+    dependsOn: [],
   },
   {
     id: ArchNodeId.UI,
@@ -108,7 +108,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
   },
 ];
 
-/** Режимы в приложении: все три реализованы (3D и Lite — с этапа 6, откат — на 2D). */
+/** Режимы сцены в приложении: все три работают — задают качество фонов и движение полёта. */
 export const RENDER_MODE_STATUSES: readonly RenderModeStatus[] = [
   { mode: RenderMode.FULL, status: ArchStatus.LIVE },
   { mode: RenderMode.LITE, status: ArchStatus.LIVE },
@@ -140,7 +140,7 @@ export const ARCH_NODE_POSITIONS: Readonly<Record<ArchNodeId, SchemaPoint>> = {
   [ArchNodeId.CONTENT]: { x: 20, y: 225 },
   [ArchNodeId.LABS]: { x: 225, y: 225 },
   [ArchNodeId.RENDERER]: { x: 430, y: 225 },
-  [ArchNodeId.RENDERER_THREE]: { x: 635, y: 225 },
+  [ArchNodeId.SPACE_ASSETS]: { x: 635, y: 225 },
   [ArchNodeId.UI]: { x: 325, y: 410 },
 };
 

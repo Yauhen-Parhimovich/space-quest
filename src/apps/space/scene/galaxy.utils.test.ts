@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { BackdropSlot } from '@modules/renderer-three';
+import { BackdropSlot } from '@modules/space-assets';
 import type { Sector } from '@modules/content';
-import type { SpaceBackdrop } from '@modules/renderer-three';
+import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 

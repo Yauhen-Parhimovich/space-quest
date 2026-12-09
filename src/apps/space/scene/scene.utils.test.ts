@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { SectorId } from '@modules/content';
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
@@ -12,13 +12,10 @@ import {
 } from '@modules/renderer';
 
 import {
-  buildCameraRequest,
   buildGalaxyScene,
   getRenderSettings,
   getRovingIndex,
   parseRenderPreference,
-  recordRenderFailure,
-  resetRenderFailures,
 } from './scene.utils.ts';
 
 const content = createContentBundle({
@@ -62,13 +59,6 @@ describe('buildGalaxyScene', () => {
   });
 });
 
-describe('buildCameraRequest', () => {
-  it('asks for an overview without a target and a flight with it', () => {
-    expect(buildCameraRequest()).toEqual({ transition: 'flight' });
-    expect(buildCameraRequest('forge')).toEqual({ targetId: 'forge', transition: 'flight' });
-  });
-});
-
 describe('getRenderSettings', () => {
   const desktop = {
     webgl: true,
@@ -77,10 +67,6 @@ describe('getRenderSettings', () => {
     saveData: false,
     deviceMemoryGb: 8,
   };
-
-  afterEach(() => {
-    resetRenderFailures();
-  });
 
   it('picks 3D on a capable device and 2D without WebGL', () => {
     expect(getRenderSettings(RenderPreference.AUTO, desktop)).toEqual({
@@ -102,16 +88,6 @@ describe('getRenderSettings', () => {
     expect(getRenderSettings(RenderPreference.FULL, { ...desktop, webgl: false }).mode).toBe(
       RenderMode.FLAT,
     );
-  });
-
-  it('skips modes that already failed in this tab', () => {
-    recordRenderFailure(RenderMode.FULL);
-    expect(getRenderSettings(RenderPreference.AUTO, desktop).mode).toBe(RenderMode.LITE);
-    recordRenderFailure(RenderMode.LITE);
-    expect(getRenderSettings(RenderPreference.AUTO, desktop)).toMatchObject({
-      mode: RenderMode.FLAT,
-      quality: QualityPreset.LOW,
-    });
   });
 });
 

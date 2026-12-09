@@ -1,6 +1,6 @@
-import { BackdropSlot, getSlotPoints } from '@modules/renderer-three';
+import { BackdropSlot, getSlotPoints } from '@modules/space-assets';
 import type { SceneStationLights } from '@modules/renderer';
-import type { SpaceBackdrop } from '@modules/renderer-three';
+import type { SpaceBackdrop } from '@modules/space-assets';
 
 import type { StationLightSpot } from './scene.types.ts';
 

@@ -1,6 +1,6 @@
-import { BackdropSlot, getSlotPoints } from '@modules/renderer-three';
+import { BackdropSlot, getSlotPoints } from '@modules/space-assets';
 import type { Sector } from '@modules/content';
-import type { ScreenPoint, SpaceBackdrop } from '@modules/renderer-three';
+import type { ScreenPoint, SpaceBackdrop } from '@modules/space-assets';
 
 import { DEFAULT_LABEL_OFFSET, GALAXY_LABEL_OFFSETS } from './scene.constants.ts';
 import type { SceneAnchor } from './scene.types.ts';

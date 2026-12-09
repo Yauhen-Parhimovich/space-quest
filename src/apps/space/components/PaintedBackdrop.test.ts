@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { QualityPreset } from '@modules/renderer';
-import { StationBackdrop } from '@modules/renderer-three';
+import { StationBackdrop } from '@modules/space-assets';
 
 import PaintedBackdrop from './PaintedBackdrop.vue';
 

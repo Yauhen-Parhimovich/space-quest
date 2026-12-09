@@ -135,7 +135,7 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { QualityPreset, RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, RoomBackdrop, SPACE_BACKDROPS } from '@modules/renderer-three';
+import { BackdropSlot, findBackdrop, RoomBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { CaseStudy } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';

@@ -74,7 +74,7 @@ import { computed, shallowRef } from 'vue';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabTrack } from '@modules/content';
 import { RenderMode } from '@modules/renderer';
-import { findBackdrop, SPACE_BACKDROPS } from '@modules/renderer-three';
+import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext, useSpaceNav } from '../composables';

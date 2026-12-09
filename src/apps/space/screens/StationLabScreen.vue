@@ -39,7 +39,7 @@ import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabLayout, provideLabLayout, WorkspaceTab } from '@modules/lab';
 import { LabDemoHost } from '@modules/lab-demos';
 import { RenderMode } from '@modules/renderer';
-import { RoomBackdrop } from '@modules/renderer-three';
+import { RoomBackdrop } from '@modules/space-assets';
 import type { LabExperiment } from '@modules/content';
 
 import { SceneBackdrop, ScreenHeader } from '../components';

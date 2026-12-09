@@ -63,7 +63,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { SectorId } from '@modules/content';
 import { RenderMode } from '@modules/renderer';
-import { findBackdrop, GalaxyBackdrop, SPACE_BACKDROPS } from '@modules/renderer-three';
+import { findBackdrop, GalaxyBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { Sector } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';

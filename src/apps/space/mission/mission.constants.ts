@@ -1,4 +1,4 @@
-import type { FocusFraming, FramePoint } from '@modules/renderer-three';
+import type { FocusFraming, FramePoint } from '@modules/space-assets';
 
 import {
   buildClientPathCore,

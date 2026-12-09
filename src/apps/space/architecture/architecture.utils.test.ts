@@ -27,10 +27,7 @@ describe('architecture graph', () => {
 
   it('lists dependencies and dependents of the renderer contract', () => {
     expect(getIds(getDependencies(ArchNodeId.RENDERER))).toEqual([]);
-    expect(getIds(getDependents(ArchNodeId.RENDERER))).toEqual([
-      ArchNodeId.SPACE,
-      ArchNodeId.RENDERER_THREE,
-    ]);
+    expect(getIds(getDependents(ArchNodeId.RENDERER))).toEqual([ArchNodeId.SPACE]);
   });
 
   it('keeps Professional away from the renderer', () => {
@@ -90,17 +87,12 @@ describe('architecture schema', () => {
   it('draws one edge per dependency and lights the selected node edges', () => {
     const edges = buildArchEdges(ArchNodeId.RENDERER);
     expect(edges.length).toBe(ARCH_NODES.reduce((sum, node) => sum + node.dependsOn.length, 0));
-    expect(edges.filter((edge) => edge.hot).map((edge) => edge.id)).toEqual([
-      'space->renderer',
-      'renderer-three->renderer',
-    ]);
+    expect(edges.filter((edge) => edge.hot).map((edge) => edge.id)).toEqual(['space->renderer']);
   });
 
   it('routes same-row edges straight and cross-row edges as curves', () => {
     const edges = buildArchEdges(ArchNodeId.SPACE);
-    expect(edges.find((edge) => edge.id === 'renderer-three->renderer')?.path).toBe(
-      'M 635 267 L 620 267',
-    );
+    expect(edges.find((edge) => edge.id === 'labs->content')?.path).toBe('M 225 267 L 210 267');
     expect(edges.find((edge) => edge.id === 'space->ui')?.path).toBe(
       'M 420 124 C 420 267 420 267 420 410',
     );

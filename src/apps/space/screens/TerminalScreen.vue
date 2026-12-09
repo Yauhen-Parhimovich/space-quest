@@ -101,7 +101,7 @@ import { useRouter } from 'vue-router';
 
 import { AppButton } from '@shared/ui';
 import { RenderMode } from '@modules/renderer';
-import { GalaxyBackdrop } from '@modules/renderer-three';
+import { GalaxyBackdrop } from '@modules/space-assets';
 
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';

@@ -37,9 +37,6 @@ export const AUTOPILOT_SPEED = 0.35;
 /** Самый длинный учитываемый кадр: после паузы вкладки корабль не прыгает. */
 export const MAX_FRAME_SECONDS = 0.05;
 
-/** Высота корабля над плоскостью карты в 3D — над всеми системами. */
-export const SHIP_DEPTH = 0.4;
-
 /** Событие «Первый вылет» пишется с этим id (GDD §3). */
 export const FLIGHT_EVENT_ID = 'ship';
 

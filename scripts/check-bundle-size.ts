@@ -8,7 +8,7 @@ import {
   ASSET_TRAFFIC_BUDGET_KIB,
   AssetTier,
   SPACE_ASSETS,
-} from '@modules/renderer-three/assets';
+} from '@modules/space-assets/registry';
 
 /** Gzip-бюджеты сборки Professional в КиБ; поднимать только с обоснованием в PR. */
 const budgets = {
@@ -23,7 +23,7 @@ const budgets = {
   totalCss: 20,
 };
 
-/** Ассеты Space (текстуры, модели) лежат в `public/` приложения и попадают в сборку как есть. */
+/** Ассеты Space (нарисованные фоны и слои полёта) лежат в `public/` приложения и попадают в сборку как есть. */
 const spaceAssetDir = new URL(`../src/apps/space/public/${ASSET_DIR}`, import.meta.url).pathname;
 const publicDir = new URL('../src/apps/professional/.output/public/', import.meta.url).pathname;
 /** Скрипты, modulepreload и стили; фоновые ссылки `rel="prefetch"` к начальной загрузке не относятся. */

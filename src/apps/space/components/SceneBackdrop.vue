@@ -1,6 +1,6 @@
 <template>
-  <div ref="root" class="scene-backdrop">
-    <div class="scene-backdrop__layer" :style="layerStyle">
+  <div class="scene-backdrop">
+    <div class="scene-backdrop__layer">
       <painted-backdrop
         v-if="painted"
         ref="paintedElement"
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useSpaceContext } from '../composables';
 import { SceneNotice, useSceneNoticeStore } from '../scene';
@@ -36,8 +36,7 @@ import type {
  * Сцена экрана — фон всего приложения. Слой со сценой закреплён на весь экран за интерфейсом,
  * а в потоке страницы остаётся прозрачное «окно»: через него сцена видна и нажимается. Порядок
  * DOM не меняется, поэтому фокус и клавиатура идут как прежде: заголовок → сцена → карточки.
- * Сквозные нажатия через оболочку и экран настраивает `SpaceShell`. Объекты сцены начинаются от
- * верха окна (под заголовком экрана), выше — тот же космос слоя без объектов.
+ * Сквозные нажатия через оболочку и экран настраивает `SpaceShell`.
  *
  * Сцена-гибрид (9.R): `painted` кладёт нарисованный фон на весь слой под сцену слота, метки HUD
  * по карте точек приходят слотом `anchor`. Ошибка загрузки фона — `painted-failed` и уведомление
@@ -50,24 +49,12 @@ defineSlots<SceneBackdropSlots>();
 const { texts } = useSpaceContext();
 const notices = useSceneNoticeStore();
 
-const root = useTemplateRef<HTMLElement>('root');
 const paintedElement = useTemplateRef<InstanceType<typeof PaintedBackdrop>>('paintedElement');
-const top = shallowRef(0);
 /** Фон не загрузился и ждёт «Повторить»; после одной попытки уведомлений больше нет. */
 const isFailed = shallowRef(false);
 const hasRetried = shallowRef(false);
 
 const labels = computed(() => ({ loading: texts.sceneState.loading }));
-
-const layerStyle = computed(() => ({ '--scene-top': `${top.value}px` }));
-
-/** Положение окна от начала страницы: заголовок экрана меняет высоту при смене ширины. */
-function updateTop(): void {
-  const element = root.value;
-  if (element) {
-    top.value = Math.round(element.getBoundingClientRect().top + window.scrollY);
-  }
-}
 
 function handlePaintedFailed(): void {
   isFailed.value = true;
@@ -88,13 +75,7 @@ function handleRetryRequest(): void {
 
 watch(() => notices.retryRequest, handleRetryRequest);
 
-onMounted(() => {
-  updateTop();
-  window.addEventListener('resize', updateTop);
-});
-
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateTop);
   if (isFailed.value) {
     notices.dismissBackdrop();
   }

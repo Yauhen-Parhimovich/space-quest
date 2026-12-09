@@ -375,10 +375,10 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
           sub: '@modules/renderer',
           text: 'Типизированный контракт сцены: приложение описывает, что показать, реализация решает как. Внутри — 2D-реализация.',
         },
-        'renderer-three': {
-          name: 'Renderer Three',
-          sub: '@modules/renderer-three',
-          text: '3D-реализация того же контракта на Three.js. Экраны подключены через адаптивный хост: при сбое WebGL сцена сама уходит на 2D. Загружается лениво, поэтому Professional и 2D не тянут Three.js.',
+        'space-assets': {
+          name: 'Space Assets',
+          sub: '@modules/space-assets',
+          text: 'Реестр картинок Space: нарисованные фоны экранов и слои полёта, файлы по пресетам качества, источник и лицензия каждого, бюджет трафика. Без WebGL: фоны — обычные картинки, полёт — 2D-холст.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -394,11 +394,11 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       none: 'нет',
       rendererTitle: 'Сменный рендерер',
       rendererLead:
-        'Space описывает сцену, реализации её рисуют. Смена режима не меняет остальную логику.',
+        'Space описывает сцену, реализация её рисует. Режим сцены задаёт качество и движение и не меняет остальную логику.',
       contract: 'Контракт сцены',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
       notice:
-        'Three.js и TresJS — детали реализации сменного модуля, а не заявленная специализация.',
+        'Сцены Space — нарисованные кадры и 2D-холст; экспертиза в WebGL и Three.js не заявляется.',
       hint: 'Клик или Enter по узлу — подробности справа.',
       flatNote: '2D: статичный кадр, без WebGL',
     },
@@ -911,10 +911,10 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
           sub: '@modules/renderer',
           text: 'Typed scene contract: the app says what to show, an implementation decides how. Ships the 2D implementation.',
         },
-        'renderer-three': {
-          name: 'Renderer Three',
-          sub: '@modules/renderer-three',
-          text: 'A 3D implementation of the same contract on Three.js. Screens use it through an adaptive host: if WebGL fails, the scene falls back to 2D on its own. Loaded lazily, so Professional and 2D never pull in Three.js.',
+        'space-assets': {
+          name: 'Space Assets',
+          sub: '@modules/space-assets',
+          text: 'Registry of Space pictures: painted screen backdrops and flight layers, files per quality preset, the source and license of each, a traffic budget. No WebGL: backdrops are plain images, the flight is a 2D canvas.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -930,11 +930,11 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       none: 'none',
       rendererTitle: 'Swappable renderer',
       rendererLead:
-        'Space describes the scene, implementations draw it. Switching the mode changes nothing else.',
+        'Space describes the scene, an implementation draws it. The scene mode sets quality and motion and changes nothing else.',
       contract: 'Scene contract',
       modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
       notice:
-        'Three.js and TresJS are implementation details of a swappable module, not a claimed specialization.',
+        'Space scenes are painted frames and a 2D canvas; no WebGL or Three.js expertise is claimed.',
       hint: 'Click a node or press Enter on it for details on the right.',
       flatNote: '2D: static frame, no WebGL',
     },

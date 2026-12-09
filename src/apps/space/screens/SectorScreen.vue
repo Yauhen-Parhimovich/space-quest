@@ -59,7 +59,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { ProfessionalSection, SectorId } from '@modules/content';
 import { RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/renderer-three';
+import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { CaseStudy, Sector } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';

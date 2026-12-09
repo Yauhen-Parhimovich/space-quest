@@ -59,7 +59,7 @@ import { useRouter } from 'vue-router';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabTrack } from '@modules/content';
 import { RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/renderer-three';
+import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
 import {

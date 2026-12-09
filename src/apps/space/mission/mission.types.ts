@@ -1,4 +1,4 @@
-import type { FramePoint } from '@modules/renderer-three';
+import type { FramePoint } from '@modules/space-assets';
 
 import type { CoreStyle, CoreTag, CoreTone, MissionLayer } from './mission.enums.ts';
 

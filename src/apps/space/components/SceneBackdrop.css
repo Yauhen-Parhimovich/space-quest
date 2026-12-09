@@ -27,32 +27,3 @@
     color-mix(in srgb, var(--dq-color-bg-base) 70%, transparent)
   );
 }
-
-/* Render host (2D и 3D) — от верха окна до низа экрана: без рамки, скруглений и пропорций карточки;
-   фон берётся у слоя, чтобы область над сценой не отличалась от неё. Класс хоста в селекторе —
-   иначе его собственные стили, загруженные позже, перебивают эти. */
-.scene-backdrop__layer > :deep(.flat-render-host),
-.scene-backdrop__layer > :deep(.three-render-host) {
-  position: absolute;
-  inset: var(--scene-top, 0) 0 0;
-  min-height: 0;
-  aspect-ratio: auto;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-
-/* HUD сцены — над затемнением. */
-.scene-backdrop__layer :deep(.flat-render-host__overlay),
-.scene-backdrop__layer :deep(.three-render-host__overlay),
-.scene-backdrop__layer :deep(.flat-render-host__nodes),
-.scene-backdrop__layer :deep(.three-render-host__nodes) {
-  z-index: 1;
-}
-
-/* Сцена на весь экран, а её нижняя панель — правее рейла и выше таб-бара HUD (поля от оболочки). */
-.scene-backdrop__layer :deep(.flat-render-host__overlay),
-.scene-backdrop__layer :deep(.three-render-host__overlay) {
-  inset-block-end: var(--space-scene-bottom, 0);
-  inset-inline-start: var(--space-scene-start, 0);
-}

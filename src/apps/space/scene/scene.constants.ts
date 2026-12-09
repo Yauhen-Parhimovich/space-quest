@@ -1,8 +1,8 @@
 import { SectorId } from '@modules/content';
 import { NodeShape, RenderPreference } from '@modules/renderer';
-import { StationBackdrop } from '@modules/renderer-three';
+import { StationBackdrop } from '@modules/space-assets';
 import type { ScenePoint } from '@modules/renderer';
-import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/renderer-three';
+import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/space-assets';
 
 /**
  * Положение систем на карте галактики (нормализованные координаты сцены). Раскладка x/y —

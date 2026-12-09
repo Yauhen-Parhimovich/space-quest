@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createContentBundle } from '@modules/content/testing';
 import { QualityPreset } from '@modules/renderer';
-import { StationBackdrop } from '@modules/renderer-three';
+import { StationBackdrop } from '@modules/space-assets';
 
 import { spaceContextKey } from '../composables';
 import { SPACE_TEXTS } from '../model';
@@ -29,34 +29,12 @@ describe('SceneBackdrop', () => {
     setActivePinia(createPinia());
   });
 
-  it('puts the scene into the fixed layer and starts it at the window top', async () => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      DOMRect.fromRect({ y: 240.4 }),
-    );
+  it('puts the scene into the fixed layer', () => {
     const wrapper = mount(SceneBackdrop, { global, slots: { default: '<div class="scene" />' } });
-    await wrapper.vm.$nextTick();
 
-    const layer = wrapper.get<HTMLElement>('.scene-backdrop__layer');
+    const layer = wrapper.get('.scene-backdrop__layer');
     expect(layer.find('.scene').exists()).toBe(true);
-    expect(layer.element.style.getPropertyValue('--scene-top')).toBe('240px');
     wrapper.unmount();
-    vi.restoreAllMocks();
-  });
-
-  it('measures the window again after a resize', async () => {
-    const rect = vi
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockReturnValue(DOMRect.fromRect({ y: 100 }));
-    const wrapper = mount(SceneBackdrop, { global });
-
-    rect.mockReturnValue(DOMRect.fromRect({ y: 320 }));
-    window.dispatchEvent(new Event('resize'));
-    await wrapper.vm.$nextTick();
-
-    const layer = wrapper.get<HTMLElement>('.scene-backdrop__layer');
-    expect(layer.element.style.getPropertyValue('--scene-top')).toBe('320px');
-    wrapper.unmount();
-    vi.restoreAllMocks();
   });
 
   it('puts the painted backdrop under the scene and passes its failure on', async () => {

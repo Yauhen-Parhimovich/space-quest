@@ -1,5 +1,5 @@
-import { BackdropSlot, getSlotPoints } from '@modules/renderer-three';
-import type { SpaceBackdrop } from '@modules/renderer-three';
+import { BackdropSlot, getSlotPoints } from '@modules/space-assets';
+import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { buildSlotAnchors } from './galaxy.utils.ts';
 import type { SectorMark } from './scene.types.ts';

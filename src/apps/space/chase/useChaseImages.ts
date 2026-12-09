@@ -3,13 +3,12 @@ import type { ShallowRef } from 'vue';
 
 import { QualityPreset } from '@modules/renderer';
 import {
-  AssetKind,
   AssetTier,
   findAsset,
   FlightLayer,
   getAssetUrl,
   SPACE_ASSETS,
-} from '@modules/renderer-three';
+} from '@modules/space-assets';
 
 import type { ChaseImages } from './chase.types.ts';
 
@@ -19,7 +18,7 @@ const stationSpriteSize = 640;
 const hullTintAlpha = 0.28;
 
 function getLayerUrl(id: string, tier: AssetTier): string | undefined {
-  const asset = findAsset(SPACE_ASSETS, id, [AssetKind.PAINTING]);
+  const asset = findAsset(SPACE_ASSETS, id);
   return asset ? getAssetUrl(asset, tier, import.meta.env.BASE_URL) : undefined;
 }
 

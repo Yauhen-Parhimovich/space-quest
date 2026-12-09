@@ -124,7 +124,7 @@
 import { computed, ref } from 'vue';
 
 import { RenderMode } from '@modules/renderer';
-import { VistaBackdrop } from '@modules/renderer-three';
+import { VistaBackdrop } from '@modules/space-assets';
 
 import {
   ARCH_SCHEMA_BANDS,

@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue';
 
-import { MAX_FRAME_SECONDS, SHIP_DEPTH, SHIP_START } from './flight.constants.ts';
+import { MAX_FRAME_SECONDS, SHIP_START } from './flight.constants.ts';
 import {
   checkShipAtRest,
   getDirectionByKey,
@@ -44,11 +44,6 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
   const held = new Set<FlightDirection>();
   let frame: number | undefined;
   let lastTime: number | undefined;
-
-  const sceneShip = computed(() => ({
-    position: { ...ship.value.position, z: SHIP_DEPTH },
-    heading: ship.value.heading,
-  }));
 
   const nearestId = computed(() => getNearestSystem(ship.value.position, systems()));
 
@@ -191,5 +186,5 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     stopLoop();
   });
 
-  return { ship, sceneShip, courseId, arrivedId, nearestId, press, release, nudge, setCourse };
+  return { ship, courseId, arrivedId, nearestId, press, release, nudge, setCourse };
 }

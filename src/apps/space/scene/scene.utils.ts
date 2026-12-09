@@ -1,7 +1,6 @@
 import * as v from 'valibot';
 
 import {
-  CameraTransition,
   detectCapabilities,
   getQualityPreset,
   RenderPreference,
@@ -11,21 +10,10 @@ import {
   SceneView,
 } from '@modules/renderer';
 import type { Sector } from '@modules/content';
-import type {
-  CameraRequest,
-  RenderCapabilities,
-  RenderMode,
-  SceneDescriptor,
-} from '@modules/renderer';
+import type { RenderCapabilities, SceneDescriptor } from '@modules/renderer';
 
 import { DEFAULT_RENDER_PREFERENCE, GALAXY_POSITIONS, SECTOR_SHAPES } from './scene.constants.ts';
 import type { RenderSettings } from './scene.types.ts';
-
-/**
- * Режимы, которые упали в этой вкладке. Хранятся в памяти: следующий экран сразу берёт режим
- * ниже по цепочке, а перезагрузка страницы даёт 3D ещё одну попытку.
- */
-const failedRenderModes = new Set<RenderMode>();
 
 export function getSectorPath(sectorId: string): string {
   return `/sector/${sectorId}`;
@@ -56,22 +44,6 @@ export function buildFlightScene(sectors: readonly Sector[]): SceneDescriptor {
   return { ...buildGalaxyScene(sectors), view: SceneView.TOP };
 }
 
-/** Камера: без цели — общий план; выбор объекта — перелёт к нему (2D заменит его на `cut`). */
-export function buildCameraRequest(targetId?: string): CameraRequest {
-  return targetId === undefined
-    ? { transition: CameraTransition.FLIGHT }
-    : { targetId, transition: CameraTransition.FLIGHT };
-}
-
-/** Режим упал на экране (`error` render host): дальше в этой вкладке он не выбирается. */
-export function recordRenderFailure(mode: RenderMode): void {
-  failedRenderModes.add(mode);
-}
-
-export function resetRenderFailures(): void {
-  failedRenderModes.clear();
-}
-
 /** Сохранённый выбор режима: неизвестное или испорченное значение — автоматика. */
 export function parseRenderPreference(raw: string | null): RenderPreference {
   const result = v.safeParse(v.enum(RenderPreference), raw);
@@ -79,9 +51,8 @@ export function parseRenderPreference(raw: string | null): RenderPreference {
 }
 
 /**
- * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика), возможностям устройства и упавшим режимам,
- * качество под режим, reduced motion от устройства. Сбой на текущем экране переводит сцену на
- * 2D в `AdaptiveRenderHost`; следующие экраны учитывают его через `recordRenderFailure`.
+ * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика) и возможностям
+ * устройства, качество под режим, reduced motion от устройства.
  */
 export function getRenderSettings(
   preference: RenderPreference = DEFAULT_RENDER_PREFERENCE,
@@ -90,7 +61,7 @@ export function getRenderSettings(
   const mode = resolveRenderMode({
     preference,
     capabilities,
-    failedModes: [...failedRenderModes],
+    failedModes: [],
   });
   return {
     mode,

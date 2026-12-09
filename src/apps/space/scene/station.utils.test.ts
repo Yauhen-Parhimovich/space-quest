@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { BackdropSlot } from '@modules/renderer-three';
-import type { SpaceBackdrop } from '@modules/renderer-three';
+import { BackdropSlot } from '@modules/space-assets';
+import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { buildStationLightSpots } from './station.utils.ts';
 

@@ -1,0 +1,116 @@
+import {
+  AssetLicense,
+  AssetTier,
+  FlightLayer,
+  GalaxyBackdrop,
+  RoomBackdrop,
+  StationBackdrop,
+  VistaBackdrop,
+} from './assets.enums.ts';
+import type { SpaceAsset } from './assets.types.ts';
+
+/**
+ * Каталог ассетов внутри приложения Space (`src/apps/space/public/`), от его базового адреса.
+ * Не `assets/`: туда Vite кладёт чанки с хэшем, и хостинг кэширует их навсегда (`immutable`).
+ */
+export const ASSET_DIR = 'media/';
+
+/**
+ * Нарисованный фон станции: арт проекта (ChatGPT / Gemini по промптам из дизайн-материалов),
+ * WebP — исходная ширина в полном наборе и 960 px в лёгком.
+ */
+function createStationPainting(id: StationBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Station backdrop — ${id.replace('station-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-06',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+/**
+ * Нарисованный фон карты галактики: звёздная система (ChatGPT), WebP 1672 px в полном наборе
+ * и 960 px в лёгком.
+ */
+function createGalaxyPainting(id: GalaxyBackdrop): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-1672.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: 'Galaxy backdrop — star system with stations',
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-07',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+/**
+ * Нарисованный фон помещения: концепт из дизайн-материалов (ChatGPT / Gemini), WebP — исходная
+ * ширина в полном наборе и 960 px в лёгком.
+ */
+function createRoomPainting(id: RoomBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Room backdrop — ${id.replace('room-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-05',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-${width}.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
+    title: `Vista backdrop — ${id.replace('vista-', '')}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-05',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+/** Слой полёта за кораблём (ChatGPT, 2026-12-09): полный и лёгкий файл, ширина в имени. */
+function createFlightLayer(
+  id: FlightLayer,
+  full: number,
+  light: number,
+  title: string,
+): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-${full}.webp`, [AssetTier.LIGHT]: `${id}-${light}.webp` },
+    title,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: 'AI art made for the project, 2026-12-09',
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+/** Реестр ассетов Space: источник и лицензия каждого файла. */
+export const SPACE_ASSETS: readonly SpaceAsset[] = [
+  createStationPainting(StationBackdrop.FORGE, 1672),
+  createStationPainting(StationBackdrop.HELIX, 1672),
+  createStationPainting(StationBackdrop.CHRONOS, 1672),
+  createStationPainting(StationBackdrop.ASTERION, 1672),
+  createStationPainting(StationBackdrop.NEXUS, 1672),
+  createStationPainting(StationBackdrop.RELAY, 1672),
+  createStationPainting(StationBackdrop.ECHO, 1672),
+  createGalaxyPainting(GalaxyBackdrop.SYSTEM),
+  createRoomPainting(RoomBackdrop.LAB, 1536),
+  createVistaPainting(VistaBackdrop.PLANET, 1536),
+  createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
+  createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
+  createFlightLayer(FlightLayer.ASTEROIDS, 960, 480, 'Flight layer — asteroids'),
+];
+
+/**
+ * Бюджет трафика всех ассетов реестра по набору (КиБ, файлы как есть — WebP уже сжат).
+ * Проверяется `npm run size:check`; поднимать только с обоснованием в PR. 9.R12: NASA-текстуры
+ * и модели сняты — 4096 / 1536 → 3072 / 1280 (занято ~2563 / ~909, запас на 2–3 новых фона).
+ */
+export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
+  [AssetTier.FULL]: 3072,
+  [AssetTier.LIGHT]: 1280,
+};

@@ -1,13 +1,8 @@
 # Space media — sources and licenses
 
-Every file here is listed in the asset registry (`src/modules/renderer-three/assets`), which is
+Every file here is listed in the asset registry (`src/modules/space-assets/registry`), which is
 the source of truth; `assets.test.ts` checks that this list mentions every registry file. Only
-public domain and CC0 assets are allowed, plus art made for the project by its author. Planet maps are grayscale (luminance stretched to the
-full range) and resized to 2048×1024 (`*-2k`) and 1024×512 (`*-1k`); the app paints them in its
-own palette. Moon maps of small bodies are half that size: 1024×512 (`*-1k`) and 512×256 (`*-512`).
-Models are glTF binaries from NASA 3D Resources ("free and without copyright"): the Draco mesh
-compression of the originals is decoded into plain geometry (positions, normals, indices),
-materials and nodes are kept as they were; the app recolors them.
+public domain and CC0 assets are allowed, plus art made for the project by its author.
 Station backdrops are AI art generated for the project by its author (ChatGPT / Gemini) on
 2026-12-06 (ECHO on 2026-12-07): WebP at the original width (`*-1672`) and 960 px wide (`*-960`).
 The galaxy star system is AI art generated for the project by its author (ChatGPT / Gemini) on
@@ -17,25 +12,18 @@ a 3×2 sheet of asteroids) are AI art generated for the project by its author (C
 2026-12-09; backgrounds cut out and the panorama seam crossfaded by a script. WebP, width in the
 file name.
 
-| Files                                                     | Original                                                                                                                                                   | Author                                                                                      | License              |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------- |
-| `moon-2k.webp`, `moon-1k.webp`                            | [CGI Moon Kit — LROC color map](https://svs.gsfc.nasa.gov/4720/)                                                                                           | NASA's Scientific Visualization Studio                                                      | Public domain (NASA) |
-| `mercury-2k.webp`, `mercury-1k.webp`                      | [Enhanced Color Mercury Map, PIA17386](https://science.nasa.gov/photojournal/enhanced-color-mercury-map/)                                                  | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington | Public domain (NASA) |
-| `jupiter-2k.webp`, `jupiter-1k.webp`                      | [Cassini's Best Maps of Jupiter — Cylindrical Map, PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/)         | NASA/JPL/Space Science Institute                                                            | Public domain (NASA) |
-| `earth-2k.webp`, `earth-1k.webp`                          | [Blue Marble, 2048×1024](https://svs.gsfc.nasa.gov/2915/)                                                                                                  | NASA's Scientific Visualization Studio                                                      | Public domain (NASA) |
-| `mimas-1k.webp`, `mimas-512.webp`                         | [Mimas Global Map — June 2017, PIA17214](https://images.nasa.gov/details/PIA17214)                                                                         | NASA/JPL-Caltech/Space Science Institute                                                    | Public domain (NASA) |
-| `space-shuttle.glb`                                       | [Space Shuttle (B)](<https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Space%20Shuttle%20(B)>)                                             | NASA (NASA 3D Resources)                                                                    | Public domain (NASA) |
-| `iss.glb`                                                 | [International Space Station (ISS) (A)](<https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/International%20Space%20Station%20(ISS)%20(A)>) | NASA (NASA 3D Resources)                                                                    | Public domain (NASA) |
-| `station-forge-1672.webp`, `station-forge-960.webp`       | Station backdrop — forge                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-helix-1672.webp`, `station-helix-960.webp`       | Station backdrop — helix                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-chronos-1672.webp`, `station-chronos-960.webp`   | Station backdrop — chronos                                                                                                                                 | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-asterion-1672.webp`, `station-asterion-960.webp` | Station backdrop — asterion                                                                                                                                | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-nexus-1672.webp`, `station-nexus-960.webp`       | Station backdrop — nexus                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-relay-1672.webp`, `station-relay-960.webp`       | Station backdrop — relay                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `station-echo-1672.webp`, `station-echo-960.webp`         | Station backdrop — echo                                                                                                                                    | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `galaxy-system-1672.webp`, `galaxy-system-960.webp`       | Galaxy backdrop — star system with stations                                                                                                                | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `room-lab-1536.webp`, `room-lab-960.webp`                 | Room backdrop — lab                                                                                                                                        | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                                                                                                                                    | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                                                                                                                                  | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                                                                                                                                | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
-| `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                                                                                                                                   | Dev Quest author (ChatGPT / Gemini)                                                         | Project art          |
+| Files                                                     | Original                                    | Author                              | License     |
+| --------------------------------------------------------- | ------------------------------------------- | ----------------------------------- | ----------- |
+| `station-forge-1672.webp`, `station-forge-960.webp`       | Station backdrop — forge                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-helix-1672.webp`, `station-helix-960.webp`       | Station backdrop — helix                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-chronos-1672.webp`, `station-chronos-960.webp`   | Station backdrop — chronos                  | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-asterion-1672.webp`, `station-asterion-960.webp` | Station backdrop — asterion                 | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-nexus-1672.webp`, `station-nexus-960.webp`       | Station backdrop — nexus                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-relay-1672.webp`, `station-relay-960.webp`       | Station backdrop — relay                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-echo-1672.webp`, `station-echo-960.webp`         | Station backdrop — echo                     | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `galaxy-system-1672.webp`, `galaxy-system-960.webp`       | Galaxy backdrop — star system with stations | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-lab-1536.webp`, `room-lab-960.webp`                 | Room backdrop — lab                         | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                     | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                   | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                 | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                    | Dev Quest author (ChatGPT / Gemini) | Project art |

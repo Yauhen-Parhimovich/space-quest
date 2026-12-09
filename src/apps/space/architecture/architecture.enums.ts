@@ -10,7 +10,7 @@ export const ArchNodeId = {
   CONTENT: 'content',
   LABS: 'labs',
   RENDERER: 'renderer',
-  RENDERER_THREE: 'renderer-three',
+  SPACE_ASSETS: 'space-assets',
   UI: 'ui',
 } as const;
 export type ArchNodeId = ValueOf<typeof ArchNodeId>;

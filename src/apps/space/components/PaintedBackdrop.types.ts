@@ -1,5 +1,5 @@
 import type { QualityPreset } from '@modules/renderer';
-import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/renderer-three';
+import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/space-assets';
 
 /** Метка на фоне: id содержимого и точка кадра из карты точек. */
 export type BackdropAnchor = { id: string; point: FramePoint };

@@ -1,8 +1,9 @@
 # Renderer contract (`@modules/renderer`)
 
 Contract between Space and its scene renderers. The app describes _what_ to show; a
-renderer decides _how_. 3D (`@modules/renderer-three`), lite and 2D implementations take the
-same input and emit the same events, so switching between them changes nothing else.
+renderer decides _how_. The 2D implementation (`FlatRenderHost`) lives here; the render mode
+(`3d` / `lite` / `2d`) also sets the quality preset and motion of Space scenes (painted backdrops
+from `@modules/space-assets`, the 2D flight canvas).
 
 ## Layers
 
@@ -13,8 +14,7 @@ same input and emit the same events, so switching between them changes nothing e
 | `components/` | `FlatRenderHost` — the 2D implementation                                                       | `core/`, `model/` |
 | `testing/`    | synthetic scenes for tests and stories                                                         | `model/`          |
 
-No Vue, Three.js or DOM types leak into the contract (`model/`, `core/`); the 3D implementation
-lives in a separate module so Professional never loads Three.js.
+No Vue or DOM types leak into the contract (`model/`, `core/`).
 
 ## Render host
 
