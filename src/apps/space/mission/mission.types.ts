@@ -1,9 +1,27 @@
-import type { FramePoint } from '@modules/space-assets';
+import type { FocusFraming, FramePoint, RoomBackdrop } from '@modules/space-assets';
 
 import type { CoreStyle, CoreTag, CoreTone, MissionLayer } from './mission.enums.ts';
 
 /** Прямоугольник на фоне лаборатории в долях кадра: левый верхний и правый нижний углы. */
 export type CoreFrame = { from: FramePoint; to: FramePoint };
+
+/**
+ * Комната миссии: нарисованный фон и место голо-ядра на нём. `core` — поле SVG 300×400 над
+ * эмиттером комнаты; `glass` — затемнение нарисованного ядра фона (только у общей лаборатории
+ * концепта G); `veil` — мягкая тень за ядром, когда фон за ним светлый. Мобильный кадр держит
+ * ядро в фокусе (`focus`).
+ */
+export type MissionRoom = {
+  backdrop: RoomBackdrop;
+  core: CoreFrame;
+  glass?: CoreFrame;
+  veil?: boolean;
+  focus: FramePoint;
+  portraitFraming: FocusFraming;
+};
+
+/** Реестр комнат: id кейса → своя лаборатория; кейс без записи берёт общую. */
+export type MissionRoomRegistry = Readonly<Partial<Record<string, MissionRoom>>>;
 
 /**
  * Фигура голо-ядра в поле SVG 300×400 (как ядра на доске 23:390): элемент, его атрибуты, тон и

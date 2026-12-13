@@ -23,6 +23,16 @@
   backdrop-filter: var(--dq-glass-blur, blur(6px));
 }
 
+/* Тень за ядром: светлый фон комнаты не спорит со свечением фигур. */
+.mission-core__veil {
+  position: absolute;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--dq-color-bg-deep) 70%, transparent),
+    transparent 70%
+  );
+}
+
 .mission-core__field {
   position: absolute;
   overflow: visible;

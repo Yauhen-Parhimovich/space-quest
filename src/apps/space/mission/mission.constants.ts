@@ -1,4 +1,4 @@
-import type { FocusFraming, FramePoint } from '@modules/space-assets';
+import { RoomBackdrop } from '@modules/space-assets';
 
 import {
   buildClientPathCore,
@@ -12,29 +12,27 @@ import {
   buildScreenTimeClockCore,
   buildSingleSourceCore,
 } from './cores';
-import type { CoreFrame, MissionCoreRegistry } from './mission.types.ts';
+import type { MissionCoreRegistry, MissionRoom, MissionRoomRegistry } from './mission.types.ts';
 
 /**
- * Стеклянный цилиндр лаборатории на фоне `room-lab` (концепт G). Пока нет `lab-empty.png`, его
- * нарисованное ядро гасится затемнением, как «пустой цилиндр» на доске 23:390; с пустым фоном
- * затемнение можно снять.
+ * Общая лаборатория (концепт G, фон `room-lab`) — комната кейса без своей. Нарисованное ядро
+ * в её стеклянном цилиндре гасится затемнением `glass`, как «пустой цилиндр» на доске 23:390;
+ * поле ядра — внутри цилиндра с отступами доски. Мобильный кадр (макет 1:51): цилиндр по центру
+ * между шапкой и нижней панелью слоя, фокус — центр ядра.
  */
-export const MISSION_CYLINDER_FRAME: CoreFrame = {
-  from: { u: 0.388, v: 0.05 },
-  to: { u: 0.616, v: 0.56 },
+export const MISSION_LAB_ROOM: MissionRoom = {
+  backdrop: RoomBackdrop.LAB,
+  core: { from: { u: 0.4, v: 0.072 }, to: { u: 0.604, v: 0.545 } },
+  glass: { from: { u: 0.388, v: 0.05 }, to: { u: 0.616, v: 0.56 } },
+  focus: { u: 0.5, v: 0.3 },
+  portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
 };
 
-/** Поле голо-ядра (300×400) внутри цилиндра: отступы как на доске 23:390. */
-export const MISSION_CORE_FRAME: CoreFrame = {
-  from: { u: 0.4, v: 0.072 },
-  to: { u: 0.604, v: 0.545 },
-};
-
-/** Мобильный кадр (макет 1:51): цилиндр по центру между шапкой и нижней панелью слоя. */
-export const MISSION_PORTRAIT_FRAMING: FocusFraming = { at: { u: 0.5, v: 0.4 }, zoom: 1 };
-
-/** Центр ядра — точка фокуса мобильного кадра. */
-export const MISSION_CORE_FOCUS: FramePoint = { u: 0.5, v: 0.3 };
+/**
+ * Свои лаборатории кейсов (9.R15, `space-prompts.md` §4): фон, поле ядра над эмиттером комнаты
+ * и кадр. Заполняется по мере готовности картинок; остальные кейсы — в общей лаборатории.
+ */
+export const MISSION_ROOMS: MissionRoomRegistry = {};
 
 /** Время статичного кадра ядра (2D, low, reduced motion), с. */
 export const CORE_STATIC_TIME = 0;

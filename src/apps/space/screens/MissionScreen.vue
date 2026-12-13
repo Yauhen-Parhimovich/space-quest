@@ -26,7 +26,13 @@
         </div>
       </template>
       <template #overlay="{ project }">
-        <mission-core :case-id="view.id" :layer="layer" :project="project" :animated="animated" />
+        <mission-core
+          :case-id="view.id"
+          :room="room"
+          :layer="layer"
+          :project="project"
+          :animated="animated"
+        />
       </template>
     </scene-backdrop>
 
@@ -135,7 +141,7 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { QualityPreset, RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, RoomBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { CaseStudy } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';
@@ -148,12 +154,7 @@ import {
   ScreenHeader,
 } from '../components';
 import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
-import {
-  MISSION_CORE_FOCUS,
-  MISSION_PORTRAIT_FRAMING,
-  MissionCore,
-  MissionLayer,
-} from '../mission';
+import { getMissionRoom, MissionCore, MissionLayer } from '../mission';
 import { findCaseStudy, findSector } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
@@ -166,9 +167,9 @@ import NotFoundScreen from './NotFoundScreen.vue';
 import type { MissionLayerView, MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
- * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната лаборатории фоном, в цилиндре
- * голо-ядро кейса, на пультах метки слоёв 1–3 и челленджа. Выбранный слой — панель справа (на
- * мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
+ * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
+ * лаборатория, `getMissionRoom`), над её эмиттером голо-ядро кейса, на пультах метки слоёв 1–3
+ * и челленджа. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
  */
@@ -201,7 +202,8 @@ const layerKeys: Readonly<Record<string, MissionLayer>> = {
   '3': MissionLayer.EXPLORE,
 };
 
-const backdrop = findBackdrop(SPACE_BACKDROPS, RoomBackdrop.LAB);
+const room = computed(() => getMissionRoom(id));
+const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, room.value.backdrop));
 
 const layer = shallowRef<MissionLayer>(MissionLayer.BRIEF);
 const opened = shallowRef<ReadonlySet<MissionLayer>>(new Set([MissionLayer.BRIEF]));
@@ -226,7 +228,7 @@ const marks = computed(() =>
   buildSlotMarks(
     layers.value.map((item) => item.id),
     BackdropSlot.LAYER,
-    backdrop,
+    backdrop.value,
   ),
 );
 
@@ -259,12 +261,12 @@ const studied = computed(() => {
 });
 
 const painted = computed(() => ({
-  backdrop: backdrop?.id ?? '',
+  backdrop: backdrop.value?.id ?? '',
   quality: settings.quality,
   anchors: marks.value.flatMap((mark) => (mark.point ? [{ id: mark.id, point: mark.point }] : [])),
   anchorsLabel: texts.mission.layersTitle,
-  portraitFraming: MISSION_PORTRAIT_FRAMING,
-  focus: MISSION_CORE_FOCUS,
+  portraitFraming: room.value.portraitFraming,
+  focus: room.value.focus,
 }));
 
 const panel = computed(() => {

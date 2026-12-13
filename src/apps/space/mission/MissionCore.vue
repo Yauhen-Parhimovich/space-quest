@@ -1,6 +1,7 @@
 <template>
   <div v-if="build" class="mission-core" aria-hidden="true">
-    <span class="mission-core__glass" :style="glassStyle" />
+    <span v-if="room.glass" class="mission-core__glass" :style="glassStyle" />
+    <span v-if="room.veil" class="mission-core__veil" :style="fieldStyle" />
     <svg class="mission-core__field" :style="fieldStyle" viewBox="0 0 300 400">
       <ellipse class="mission-core__base" cx="150" cy="392" rx="140" ry="16" />
       <component
@@ -17,14 +18,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { MISSION_CORE_FRAME, MISSION_CORES, MISSION_CYLINDER_FRAME } from './mission.constants.ts';
+import { MISSION_CORES } from './mission.constants.ts';
 import { useCoreClock } from './useCoreClock.ts';
 import type { CoreFrame, CoreShape } from './mission.types.ts';
 import type { MissionCoreProps } from './MissionCore.types.ts';
 
 /**
- * Каркас голо-ядра миссии (гибрид 9.D2.3): поверх цилиндра лаборатории — затемнение «пустого
- * цилиндра» и поле SVG 300×400, в котором построитель кадра кейса из реестра рисует свою
+ * Каркас голо-ядра миссии (гибрид 9.D2.3): поверх комнаты кейса — поле SVG 300×400 на месте,
+ * которое задаёт комната (у общей лаборатории ещё затемнение «пустого цилиндра», у светлых
+ * комнат — тень за ядром); в поле построитель кадра кейса из реестра рисует свою
  * метафору фигурами: тон и оформление — классы, слой миссии подсвечивает свои фигуры. Ядро —
  * украшение: скринридеры его не видят, смысл миссии — в панели слоя. У кейса без ядра каркас
  * не рисуется, и в цилиндре остаётся нарисованное ядро фона.
@@ -36,8 +38,8 @@ const time = useCoreClock(props.animated);
 const build = computed(() => MISSION_CORES[props.caseId]);
 const shapes = computed(() => build.value?.(time.value) ?? []);
 
-const glassStyle = computed(() => getFrameStyle(MISSION_CYLINDER_FRAME));
-const fieldStyle = computed(() => getFrameStyle(MISSION_CORE_FRAME));
+const glassStyle = computed(() => (props.room.glass ? getFrameStyle(props.room.glass) : {}));
+const fieldStyle = computed(() => getFrameStyle(props.room.core));
 
 function getShapeClass(shape: CoreShape): string[] {
   const classes = ['mission-core__shape', `mission-core__shape--${shape.tone}`];
