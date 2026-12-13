@@ -32,7 +32,47 @@ export const MISSION_LAB_ROOM: MissionRoom = {
  * Свои лаборатории кейсов (9.R15, `space-prompts.md` §4): фон, поле ядра над эмиттером комнаты
  * и кадр. Заполняется по мере готовности картинок; остальные кейсы — в общей лаборатории.
  */
-export const MISSION_ROOMS: MissionRoomRegistry = {};
+export const MISSION_ROOMS: MissionRoomRegistry = {
+  // Пещера-серверная: ядро над кольцом в мостике, на тёмном воздухе пещеры.
+  'G-01': {
+    backdrop: RoomBackdrop.CASE_G01,
+    core: { from: { u: 0.173, v: 0.2 }, to: { u: 0.367, v: 0.66 } },
+    focus: { u: 0.27, v: 0.43 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Чистая комната: ядро над стеклянной плитой; за ним лазеры и колонна — с тенью.
+  'G-02': {
+    backdrop: RoomBackdrop.CASE_G02,
+    core: { from: { u: 0.22, v: 0.28 }, to: { u: 0.38, v: 0.66 } },
+    veil: true,
+    focus: { u: 0.3, v: 0.47 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Невесомость: ядро в рамке манипуляторов; фон плотный — с тенью.
+  'G-03': {
+    backdrop: RoomBackdrop.CASE_G03,
+    core: { from: { u: 0.299, v: 0.26 }, to: { u: 0.471, v: 0.67 } },
+    veil: true,
+    focus: { u: 0.385, v: 0.465 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Амфитеатр: ядро над круглым столом; за ним окно с планетой — с тенью.
+  'G-05': {
+    backdrop: RoomBackdrop.CASE_G05,
+    core: { from: { u: 0.393, v: 0.11 }, to: { u: 0.587, v: 0.57 } },
+    veil: true,
+    focus: { u: 0.49, v: 0.34 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Пульт над стадионом: ядро над линзой; за ним светлая арена — с тенью.
+  'G-06': {
+    backdrop: RoomBackdrop.CASE_G06,
+    core: { from: { u: 0.215, v: 0.18 }, to: { u: 0.426, v: 0.68 } },
+    veil: true,
+    focus: { u: 0.321, v: 0.43 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+};
 
 /** Время статичного кадра ядра (2D, low, reduced motion), с. */
 export const CORE_STATIC_TIME = 0;

@@ -46,10 +46,16 @@ export type GalaxyBackdrop = ValueOf<typeof GalaxyBackdrop>;
 
 /**
  * Нарисованные фоны помещений (id в реестре). `LAB` — лаборатория станции (концепт G): фон
- * песочниц, временный и для миссий до `lab-empty.png` — замена новым файлом под тем же id.
+ * песочниц и миссий кейсов без своей комнаты. `CASE_*` — свои лаборатории кейсов (9.R15): у
+ * каждой своё помещение, ракурс и эмиттер голо-ядра.
  */
 export const RoomBackdrop = {
   LAB: 'room-lab',
+  CASE_G01: 'room-g-01',
+  CASE_G02: 'room-g-02',
+  CASE_G03: 'room-g-03',
+  CASE_G05: 'room-g-05',
+  CASE_G06: 'room-g-06',
 } as const;
 export type RoomBackdrop = ValueOf<typeof RoomBackdrop>;
 

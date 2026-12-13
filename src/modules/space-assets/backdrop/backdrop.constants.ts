@@ -178,6 +178,73 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
+    // Метки — не правее u ≈ 0.55: на десктопе 1280 панель слоя начинается с u ≈ 0.65, подпись
+    // идёт вправо от точки.
+    // Лаборатория кейса G-01 (9.R15) — пещера-серверная: эмиттер — кольцо в мостике слева; пульты у кольца и мост, челлендж — башня реле. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G01,
+    tone: '#1a2237',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.125, 0.59, BackdropSlot.LAYER),
+      point(0.42, 0.6, BackdropSlot.LAYER),
+      point(0.47, 0.37, BackdropSlot.LAYER),
+      point(0.57, 0.27, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса G-02 (9.R15) — чистая комната: эмиттер — стеклянная плита на столе; планшеты и стойки стола, челлендж — манипулятор слева. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G02,
+    tone: '#1f3756',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.15, 0.53, BackdropSlot.LAYER),
+      point(0.47, 0.58, BackdropSlot.LAYER),
+      point(0.4, 0.69, BackdropSlot.LAYER),
+      point(0.1, 0.21, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса G-03 (9.R15) — сборка в невесомости: эмиттер — рамка в манипуляторах; мониторы платформы. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G03,
+    tone: '#363e2f',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.12, 0.625, BackdropSlot.LAYER),
+      point(0.25, 0.645, BackdropSlot.LAYER),
+      point(0.46, 0.72, BackdropSlot.LAYER),
+      point(0.5, 0.775, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса G-05 (9.R15) — амфитеатр ревью: эмиттер — круглый стол; планшеты стола и первого ряда, челлендж — лампа первого ряда. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G05,
+    tone: '#232a31',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.4, 0.565, BackdropSlot.LAYER),
+      point(0.54, 0.57, BackdropSlot.LAYER),
+      point(0.375, 0.74, BackdropSlot.LAYER),
+      point(0.5, 0.76, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса G-06 (9.R15) — пульт над стадионом: эмиттер — линза в пульте слева; экраны и клавиши пульта, челлендж — монитор слева. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G06,
+    tone: '#392824',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.18, 0.62, BackdropSlot.LAYER),
+      point(0.46, 0.61, BackdropSlot.LAYER),
+      point(0.5, 0.7, BackdropSlot.LAYER),
+      point(0.12, 0.42, BackdropSlot.LAYER),
+    ],
+  },
+  {
     // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет.
     id: VistaBackdrop.PLANET,
     tone: '#1e1844',
