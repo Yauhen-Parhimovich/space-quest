@@ -13,7 +13,20 @@ export type SpaceAsset = {
   /** Страница первоисточника, где указана лицензия; у арта проекта — чем и когда сделан. */
   source: string;
   license: AssetLicense;
+  /** Слои живого фона (9.R16): только полный набор, в лёгком и 2D не грузятся. */
+  layers?: LiveLayerFiles;
 };
+
+/**
+ * Файлы слоёв живого фона, производные от картинки (маски по карте глубины, фоны дорисованы
+ * LaMa), в половину ширины исходника. `mask` — lossless RGBA: R — глубина дальнего плана, G — маска
+ * ближнего, B — маска среднего. `plateMid` — фон без ближнего плана (нет — берётся `plateFar`),
+ * `plateFar` — без ближнего и среднего.
+ */
+export type LiveLayerFiles = { mask: string; plateMid?: string; plateFar: string };
+
+/** Адреса слоёв живого фона: у каждого плана свой файл (без среднего — общий с дальним). */
+export type LiveLayerUrls = { mask: string; plateMid: string; plateFar: string };
 
 /** Точка кадра в долях исходной картинки: `u` — слева направо, `v` — сверху вниз, 0…1. */
 export type FramePoint = { u: number; v: number };

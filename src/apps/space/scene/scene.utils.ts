@@ -1,8 +1,10 @@
 import * as v from 'valibot';
 
+import { LiveMode } from '@modules/live-backdrop';
 import {
   detectCapabilities,
   getQualityPreset,
+  RenderMode,
   RenderPreference,
   resolveRenderMode,
   SceneKind,
@@ -68,6 +70,17 @@ export function getRenderSettings(
     quality: getQualityPreset(mode, capabilities),
     reducedMotion: capabilities.reducedMotion,
   };
+}
+
+/**
+ * Режим живого фона (9.R16) по настройкам графики: 2D и reduced motion — статика, Lite — детали
+ * без параллакса, 3D — «Полный». Нет WebGL — решает сам холст: не создался — статика.
+ */
+export function getLiveMode(settings: RenderSettings): LiveMode {
+  if (settings.reducedMotion || settings.mode === RenderMode.FLAT) {
+    return LiveMode.OFF;
+  }
+  return settings.mode === RenderMode.LITE ? LiveMode.LITE : LiveMode.FULL;
 }
 
 /**

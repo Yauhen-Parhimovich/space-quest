@@ -103,16 +103,32 @@ function createFlightLayer(
   };
 }
 
+/**
+ * Слои живого фона (9.R16): маска и дорисованные фоны в половину ширины (836 px) — фоны видны
+ * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета FORGE).
+ */
+function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
+  const { id } = asset;
+  return {
+    ...asset,
+    layers: {
+      mask: `${id}-layers-836.webp`,
+      ...(withMid ? { plateMid: `${id}-plate-mid-836.webp` } : {}),
+      plateFar: `${id}-plate-far-836.webp`,
+    },
+  };
+}
+
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
-  createStationPainting(StationBackdrop.FORGE, 1672),
+  withLiveLayers(createStationPainting(StationBackdrop.FORGE, 1672), true),
   createStationPainting(StationBackdrop.HELIX, 1672),
   createStationPainting(StationBackdrop.CHRONOS, 1672),
   createStationPainting(StationBackdrop.ASTERION, 1672),
   createStationPainting(StationBackdrop.NEXUS, 1672),
   createStationPainting(StationBackdrop.RELAY, 1672),
   createStationPainting(StationBackdrop.ECHO, 1672),
-  createGalaxyPainting(GalaxyBackdrop.SYSTEM),
+  withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
   createRoomPainting(RoomBackdrop.LAB, 1536),
   createCaseRoomPainting(RoomBackdrop.CASE_G01),
   createCaseRoomPainting(RoomBackdrop.CASE_G02),
@@ -130,6 +146,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * Проверяется `npm run size:check`; поднимать только с обоснованием в PR. 9.R12: NASA-текстуры
  * и модели сняты — 4096 / 1536 → 3072 / 1280. 9.R15: лаборатории кейсов (~200 / ~70 КиБ каждая,
  * до 10 штук) — 3072 / 1280 → 4608 / 1792; посетитель за визит миссии грузит одну комнату.
+ * 9.R16: слои живого фона (~40–50 КиБ на сцену) входят в полный набор.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
   [AssetTier.FULL]: 4608,

@@ -1,3 +1,4 @@
+import type { LiveMode } from '@modules/live-backdrop';
 import type { QualityPreset } from '@modules/renderer';
 import type { FocusFraming, FramePoint, ScreenPoint } from '@modules/space-assets';
 
@@ -27,6 +28,8 @@ export type PaintedBackdropProps = {
   anchorsLabel?: string;
   /** Подпись плашки загрузки («Загрузка сцены»); без неё плашки нет. */
   loadingLabel?: string;
+  /** Живой фон (9.R16): действует только у фона со слоями; без него — статичная картинка. */
+  live?: LiveMode;
 };
 
 export type PaintedBackdropEmits = { failed: [] };

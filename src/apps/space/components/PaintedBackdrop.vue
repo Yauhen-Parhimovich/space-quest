@@ -12,6 +12,14 @@
       @load="handleLoad"
       @error="handleError"
     />
+    <live-backdrop
+      v-if="live"
+      :key="live.key"
+      v-bind="live.props"
+      @ready="handleLiveReady"
+      @shift="handleLiveShift"
+      @failed="handleLiveFailed"
+    />
     <svg
       v-if="hasSilhouette"
       class="painted-backdrop__silhouette"
@@ -56,6 +64,7 @@
 <script setup lang="ts">
 import {
   computed,
+  defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -64,6 +73,7 @@ import {
   watch,
 } from 'vue';
 
+import { FRAME_MARGIN, LiveMode, NEAR_DEPTH, REST_DEPTH } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
 import {
   AssetTier,
@@ -72,11 +82,20 @@ import {
   findBackdrop,
   getAssetUrl,
   getBackdropView,
+  getLayerUrls,
   SPACE_ASSETS,
   SPACE_BACKDROPS,
   toScreenPoint,
+  zoomView,
 } from '@modules/space-assets';
-import type { FramePoint, PixelSize, ScreenPoint } from '@modules/space-assets';
+import type { LiveVector, PlaneLookup } from '@modules/live-backdrop';
+import type {
+  BackdropView,
+  FramePoint,
+  PixelSize,
+  ScreenPoint,
+  SpaceBackdrop,
+} from '@modules/space-assets';
 
 import { getRovingIndex } from '../scene';
 import type {
@@ -96,10 +115,15 @@ import type {
  * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
  * Метки — одна остановка Tab (roving tabindex, 9.D3): в обходе выбранная метка, иначе последняя
  * с фокусом или первая; между метками — стрелки, Home/End, в порядке DOM.
+ * Живой фон (9.R16, `live`): у фона со слоями поверх картинки — WebGL-холст отдельным чанком.
+ * В «Полном» кадр увеличен на запас `FRAME_MARGIN`, метки едут со своим планом (план точки — по
+ * маске слоёв), слой `overlay` — с ближним планом. Ошибка холста — молча остаётся картинка.
  */
 const props = defineProps<PaintedBackdropProps>();
 const emit = defineEmits<PaintedBackdropEmits>();
 defineSlots<PaintedBackdropSlots>();
+
+const LiveBackdrop = defineAsyncComponent(() => import('./LiveBackdrop.vue'));
 
 /** Метку не ставят вплотную к краю: подпись должна помещаться в область. */
 const anchorInset = 12;
@@ -115,17 +139,27 @@ const isFailed = shallowRef(false);
 const isSlow = shallowRef(false);
 /** Номер попытки загрузки: новая попытка — новый `<img>`. */
 const attempt = shallowRef(0);
+/** Живой фон не поднялся (нет WebGL, ошибка шейдера, потеря контекста): дальше — статика. */
+const isLiveFailed = shallowRef(false);
+/** План точки кадра по маске слоёв — после загрузки живого фона в «Полном». */
+const planes = shallowRef<PlaneLookup>();
 let observer: ResizeObserver | undefined;
 let slowTimer: ReturnType<typeof setTimeout> | undefined;
 
 const entry = computed(() => findBackdrop(SPACE_BACKDROPS, props.backdrop));
 
+const asset = computed(() => findAsset(SPACE_ASSETS, props.backdrop));
+
 /** Лёгкий набор — только на `low`, как у текстур сцены. */
 const src = computed(() => {
-  const asset = findAsset(SPACE_ASSETS, props.backdrop);
   const tier = props.quality === QualityPreset.LOW ? AssetTier.LIGHT : AssetTier.FULL;
-  return asset ? getAssetUrl(asset, tier, import.meta.env.BASE_URL) : '';
+  return asset.value ? getAssetUrl(asset.value, tier, import.meta.env.BASE_URL) : '';
 });
+
+/** Запрошенный режим живого фона: только у фона со слоями и не под расфокусом. */
+const liveMode = computed(() =>
+  asset.value?.layers && !props.blurred ? (props.live ?? LiveMode.OFF) : LiveMode.OFF,
+);
 
 const isShown = computed(() => Boolean(entry.value && src.value) && !isFailed.value);
 
@@ -139,11 +173,10 @@ const focusPoint = computed(() =>
   isPortrait.value ? props.focus : (props.landscapeFocus ?? props.focus),
 );
 
-const view = computed(() =>
-  entry.value
-    ? getBackdropView(entry.value, area.value, focusPoint.value, framing.value)
-    : undefined,
-);
+/** В «Полном» кадр с запасом — и при ошибке холста: картинка не прыгает. */
+const view = computed(() => (entry.value ? getView(entry.value) : undefined));
+
+const live = computed(buildLive);
 
 const imageStyle = computed(() => {
   if (!entry.value || !view.value) {
@@ -168,7 +201,11 @@ const placedAnchors = computed(() => {
     .filter((item) => checkPointInArea(item.position, area.value, anchorInset))
     .map(({ anchor, position }) => ({
       anchor,
-      style: { left: `${position.x}px`, top: `${position.y}px` },
+      style: {
+        left: `${position.x}px`,
+        top: `${position.y}px`,
+        ...(planes.value ? { '--live-plane': planes.value(anchor.point.u, anchor.point.v) } : {}),
+      },
     }));
 });
 
@@ -187,7 +224,12 @@ const isIndicatorShown = computed(
 /** Силуэт — только там, где фон сам и есть сцена; под расфокусом HUD-экранов хватит градиента. */
 const hasSilhouette = computed(() => isFailed.value && !props.blurred);
 
-const rootStyle = computed(() => (entry.value ? { '--backdrop-tone': entry.value.tone } : {}));
+/** Слой `overlay` (дуга перелёта, огни, голо-ядро) едет с ближним планом. */
+const rootStyle = computed(() =>
+  entry.value
+    ? { '--backdrop-tone': entry.value.tone, '--live-overlay-plane': NEAR_DEPTH - REST_DEPTH }
+    : {},
+);
 
 const classes = computed(() => ({
   'painted-backdrop': true,
@@ -196,6 +238,35 @@ const classes = computed(() => ({
   'painted-backdrop--blurred': Boolean(props.blurred),
   'painted-backdrop--bright': Boolean(entry.value?.bright),
 }));
+
+function getView(backdrop: SpaceBackdrop): BackdropView {
+  const base = getBackdropView(backdrop, area.value, focusPoint.value, framing.value);
+  return liveMode.value === LiveMode.FULL ? zoomView(base, area.value, FRAME_MARGIN) : base;
+}
+
+/** Холст живого фона: ключ (новая сцена, режим или попытка — новый холст) и его props. */
+function buildLive() {
+  const backdrop = entry.value;
+  const current = view.value;
+  const mode = liveMode.value;
+  if (!backdrop || !current || !asset.value || mode === LiveMode.OFF || isLiveFailed.value) {
+    return;
+  }
+  const layers =
+    mode === LiveMode.FULL ? getLayerUrls(asset.value, import.meta.env.BASE_URL) : undefined;
+  return {
+    key: `${backdrop.id}:${mode}:${attempt.value}`,
+    props: {
+      backdrop: backdrop.id,
+      mode,
+      src: src.value,
+      size: backdrop.size,
+      view: current,
+      area: area.value,
+      ...(layers ? { layers } : {}),
+    },
+  };
+}
 
 /** Точка кадра в пикселях области; до замера или без фона — `undefined`. */
 function project(point: FramePoint): ScreenPoint | undefined {
@@ -290,9 +361,28 @@ function handleError(): void {
   fail();
 }
 
+function handleLiveReady(lookup: PlaneLookup | undefined): void {
+  planes.value = lookup;
+}
+
+/** Сдвиг планов за кадр — прямо в стиль, мимо реактивности: 60 раз в секунду. */
+function handleLiveShift(offset: LiveVector): void {
+  root.value?.style.setProperty('--live-shift-x', `${offset.x}px`);
+  root.value?.style.setProperty('--live-shift-y', `${offset.y}px`);
+}
+
+function handleLiveFailed(): void {
+  isLiveFailed.value = true;
+  planes.value = undefined;
+  root.value?.style.removeProperty('--live-shift-x');
+  root.value?.style.removeProperty('--live-shift-y');
+}
+
 watch(
   () => props.backdrop,
   () => {
+    isLiveFailed.value = false;
+    planes.value = undefined;
     startLoading();
     if (!isShown.value) {
       fail();

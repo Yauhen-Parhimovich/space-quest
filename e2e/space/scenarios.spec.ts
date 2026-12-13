@@ -113,3 +113,30 @@ test.describe('space user journeys', () => {
     await expect(page.getByText(/Систем посещено\s*1\//)).toBeVisible();
   });
 });
+
+/** Режим графики до открытия страницы — как ручной выбор посетителя в прошлый визит. */
+async function preferRenderMode(page: Page, preference: string): Promise<void> {
+  await page.addInitScript((value) => {
+    localStorage.setItem('dev-quest:space:render', value);
+  }, preference);
+}
+
+// Живой фон (9.R16): в «Полном» карта рисуется WebGL-холстом поверх картинки, в 2D — статика.
+test.describe('live backdrop', () => {
+  test('the full mode draws the map on a live canvas', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('./');
+
+    await expect(page.locator('.painted-backdrop canvas')).toHaveClass(/live-backdrop--ready/, {
+      timeout: 15_000,
+    });
+  });
+
+  test('2d keeps the static picture without a canvas', async ({ page }) => {
+    await preferRenderMode(page, '2d');
+    await page.goto('./');
+
+    await expect(page.locator('.painted-backdrop--loaded')).toBeVisible();
+    await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
+  });
+});

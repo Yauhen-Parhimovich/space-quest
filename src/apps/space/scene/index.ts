@@ -1,5 +1,6 @@
 export {
   buildFlightScene,
+  getLiveMode,
   getRenderSettings,
   getRovingIndex,
   getSectorPath,

@@ -13,24 +13,30 @@ a 3×2 sheet of asteroids) are AI art generated for the project by its author (C
 file name.
 Mission labs (one room per case, `room-g-*`) are AI art generated for the project by its author
 (ChatGPT) on 2026-12-13: WebP 1672 px (`*-1672`) and 960 px wide (`*-960`).
+Live backdrop layers (`*-layers-836`, `*-plate-*-836`, 2026-12-13) are derived from the project
+art above: a depth map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks, the
+plates are the picture with the near / mid objects removed and inpainted (LaMa). WebP 836 px
+wide; the mask is lossless RGBA.
 
-| Files                                                     | Original                                    | Author                              | License     |
-| --------------------------------------------------------- | ------------------------------------------- | ----------------------------------- | ----------- |
-| `station-forge-1672.webp`, `station-forge-960.webp`       | Station backdrop — forge                    | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-helix-1672.webp`, `station-helix-960.webp`       | Station backdrop — helix                    | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-chronos-1672.webp`, `station-chronos-960.webp`   | Station backdrop — chronos                  | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-asterion-1672.webp`, `station-asterion-960.webp` | Station backdrop — asterion                 | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-nexus-1672.webp`, `station-nexus-960.webp`       | Station backdrop — nexus                    | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-relay-1672.webp`, `station-relay-960.webp`       | Station backdrop — relay                    | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `station-echo-1672.webp`, `station-echo-960.webp`         | Station backdrop — echo                     | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `galaxy-system-1672.webp`, `galaxy-system-960.webp`       | Galaxy backdrop — star system with stations | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-lab-1536.webp`, `room-lab-960.webp`                 | Room backdrop — lab                         | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-g-01-1672.webp`, `room-g-01-960.webp`               | Mission lab — G-01                          | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-g-02-1672.webp`, `room-g-02-960.webp`               | Mission lab — G-02                          | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-g-03-1672.webp`, `room-g-03-960.webp`               | Mission lab — G-03                          | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-g-05-1672.webp`, `room-g-05-960.webp`               | Mission lab — G-05                          | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `room-g-06-1672.webp`, `room-g-06-960.webp`               | Mission lab — G-06                          | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                     | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                   | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                 | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| Files                                                                                                   | Original                                                        | Author                              | License     |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------- | ----------- |
+| `station-forge-1672.webp`, `station-forge-960.webp`                                                     | Station backdrop — forge                                        | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-helix-1672.webp`, `station-helix-960.webp`                                                     | Station backdrop — helix                                        | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-chronos-1672.webp`, `station-chronos-960.webp`                                                 | Station backdrop — chronos                                      | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-asterion-1672.webp`, `station-asterion-960.webp`                                               | Station backdrop — asterion                                     | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-nexus-1672.webp`, `station-nexus-960.webp`                                                     | Station backdrop — nexus                                        | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-relay-1672.webp`, `station-relay-960.webp`                                                     | Station backdrop — relay                                        | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-echo-1672.webp`, `station-echo-960.webp`                                                       | Station backdrop — echo                                         | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `galaxy-system-1672.webp`, `galaxy-system-960.webp`                                                     | Galaxy backdrop — star system with stations                     | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `galaxy-system-layers-836.webp`, `galaxy-system-plate-far-836.webp`                                     | Live layers — derived from `galaxy-system-1672.webp`, inpainted | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `station-forge-layers-836.webp`, `station-forge-plate-mid-836.webp`, `station-forge-plate-far-836.webp` | Live layers — derived from `station-forge-1672.webp`, inpainted | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-lab-1536.webp`, `room-lab-960.webp`                                                               | Room backdrop — lab                                             | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-g-01-1672.webp`, `room-g-01-960.webp`                                                             | Mission lab — G-01                                              | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-g-02-1672.webp`, `room-g-02-960.webp`                                                             | Mission lab — G-02                                              | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-g-03-1672.webp`, `room-g-03-960.webp`                                                             | Mission lab — G-03                                              | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-g-05-1672.webp`, `room-g-05-960.webp`                                                             | Mission lab — G-05                                              | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `room-g-06-1672.webp`, `room-g-06-960.webp`                                                             | Mission lab — G-06                                              | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `vista-planet-1536.webp`, `vista-planet-960.webp`                                                       | Vista backdrop — planet                                         | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-dq01-1280.webp`, `ship-dq01-800.webp`                                                             | Flight layer — ship DQ-01                                       | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-sky-1763.webp`, `ship-sky-960.webp`                                                               | Flight layer — sky panorama                                     | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-asteroids-960.webp`, `ship-asteroids-480.webp`                                                    | Flight layer — asteroids                                        | Dev Quest author (ChatGPT / Gemini) | Project art |

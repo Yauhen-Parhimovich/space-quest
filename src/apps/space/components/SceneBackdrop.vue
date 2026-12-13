@@ -5,6 +5,7 @@
         v-if="painted"
         ref="paintedElement"
         v-bind="painted"
+        :live="liveMode"
         :loading-label="labels.loading"
         @failed="handlePaintedFailed"
       >
@@ -24,7 +25,13 @@
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useSpaceContext } from '../composables';
-import { SceneNotice, useSceneNoticeStore } from '../scene';
+import {
+  getLiveMode,
+  getRenderSettings,
+  SceneNotice,
+  useRenderPreferenceStore,
+  useSceneNoticeStore,
+} from '../scene';
 import PaintedBackdrop from './PaintedBackdrop.vue';
 import type {
   SceneBackdropEmits,
@@ -40,7 +47,9 @@ import type {
  *
  * Сцена-гибрид (9.R): `painted` кладёт нарисованный фон на весь слой под сцену слота, метки HUD
  * по карте точек приходят слотом `anchor`. Ошибка загрузки фона — `painted-failed` и уведомление
- * HUD с одной попыткой «Повторить» (9.D3); повторная ошибка — без уведомления.
+ * HUD с одной попыткой «Повторить» (9.D3); повторная ошибка — без уведомления. Режим живого фона
+ * (9.R16) — из режима графики при открытии экрана: 3D — «Полный», Lite — детали, 2D и reduced
+ * motion — статика.
  */
 defineProps<SceneBackdropProps>();
 const emit = defineEmits<SceneBackdropEmits>();
@@ -53,6 +62,9 @@ const paintedElement = useTemplateRef<InstanceType<typeof PaintedBackdrop>>('pai
 /** Фон не загрузился и ждёт «Повторить»; после одной попытки уведомлений больше нет. */
 const isFailed = shallowRef(false);
 const hasRetried = shallowRef(false);
+
+const settings = getRenderSettings(useRenderPreferenceStore().preference);
+const liveMode = getLiveMode(settings);
 
 const labels = computed(() => ({ loading: texts.sceneState.loading }));
 

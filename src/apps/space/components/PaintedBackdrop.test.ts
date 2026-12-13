@@ -1,6 +1,7 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { LiveMode } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
 import { StationBackdrop } from '@modules/space-assets';
 
@@ -40,6 +41,32 @@ describe('PaintedBackdrop', () => {
       props: { backdrop: StationBackdrop.ECHO, quality: QualityPreset.LOW },
     });
     expect(wrapper.get('img').attributes('src')).toMatch(/station-echo-960\.webp$/);
+  });
+
+  it('zooms the full live frame and keeps the picture when webgl is missing', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.FORGE, quality: QualityPreset.HIGH, live: LiveMode.FULL },
+    });
+    await flushPromises();
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    // Запас кадра 1.08 под параллакс; холст без WebGL снят, картинка на месте и не прыгает.
+    const image = wrapper.get<HTMLImageElement>('.painted-backdrop__image');
+    expect(image.element.style.width).toBe('1805.76px');
+    expect(wrapper.find('canvas').exists()).toBe(false);
+  });
+
+  it('keeps a backdrop without live layers static', async () => {
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.HELIX, quality: QualityPreset.HIGH, live: LiveMode.FULL },
+    });
+    await flushPromises();
+
+    expect(wrapper.get<HTMLImageElement>('img').element.style.width).toBe('1672px');
+    expect(wrapper.find('canvas').exists()).toBe(false);
   });
 
   it('places anchors by frame points and hides those outside the area', async () => {

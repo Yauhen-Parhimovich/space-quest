@@ -77,6 +77,20 @@ export function getBackdropView(
   };
 }
 
+/**
+ * Кадр, увеличенный в `factor` раз вокруг центра области: запас по краям для параллакса живого
+ * фона (9.R16) — при сдвиге планов за край картинки не заглянуть.
+ */
+export function zoomView(view: BackdropView, area: PixelSize, factor: number): BackdropView {
+  const centerX = area.width / 2;
+  const centerY = area.height / 2;
+  return {
+    scale: view.scale * factor,
+    offsetX: centerX - (centerX - view.offsetX) * factor,
+    offsetY: centerY - (centerY - view.offsetY) * factor,
+  };
+}
+
 /** Доли кадра → пиксели области фона. */
 export function toScreenPoint(
   backdrop: SpaceBackdrop,

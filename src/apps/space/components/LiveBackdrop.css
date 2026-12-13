@@ -1,0 +1,15 @@
+/* Холст живого фона точно поверх картинки: проявляется после первого кадра, нажатия не ловит. */
+.live-backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+.live-backdrop--ready {
+  opacity: 1;
+}

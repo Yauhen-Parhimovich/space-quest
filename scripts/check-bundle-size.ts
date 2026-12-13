@@ -7,6 +7,7 @@ import {
   ASSET_DIR,
   ASSET_TRAFFIC_BUDGET_KIB,
   AssetTier,
+  listAssetFiles,
   SPACE_ASSETS,
 } from '@modules/space-assets/registry';
 
@@ -129,13 +130,13 @@ function getAssetTraffic(tier: AssetTier): { size: number; missing: string[] } {
   let size = 0;
   const missing: string[] = [];
 
-  for (const asset of SPACE_ASSETS) {
-    const file = join(spaceAssetDir, asset.files[tier]);
+  for (const name of SPACE_ASSETS.flatMap((asset) => listAssetFiles(asset, tier))) {
+    const file = join(spaceAssetDir, name);
 
     if (existsSync(file)) {
       size += statSync(file).size;
     } else {
-      missing.push(asset.files[tier]);
+      missing.push(name);
     }
   }
 

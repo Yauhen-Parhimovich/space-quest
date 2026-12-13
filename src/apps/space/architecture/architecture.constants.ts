@@ -94,8 +94,9 @@ export const ARCH_NODES: readonly ArchNode[] = [
     id: ArchNodeId.SPACE_ASSETS,
     layer: ArchLayer.MODULE,
     status: ArchStatus.LIVE,
-    paths: ['src/modules/space-assets'],
-    aliases: ['@modules/space-assets'],
+    // Живой фон (9.R16) — те же нарисованные кадры, ожившие в шейдере: часть узла ассетов.
+    paths: ['src/modules/space-assets', 'src/modules/live-backdrop'],
+    aliases: ['@modules/space-assets', '@modules/live-backdrop'],
     dependsOn: [],
   },
   {

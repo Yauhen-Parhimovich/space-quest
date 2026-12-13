@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SectorId } from '@modules/content';
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
+import { LiveMode } from '@modules/live-backdrop';
 import {
   NodeShape,
   QualityPreset,
@@ -13,6 +14,7 @@ import {
 
 import {
   buildGalaxyScene,
+  getLiveMode,
   getRenderSettings,
   getRovingIndex,
   parseRenderPreference,
@@ -87,6 +89,22 @@ describe('getRenderSettings', () => {
     });
     expect(getRenderSettings(RenderPreference.FULL, { ...desktop, webgl: false }).mode).toBe(
       RenderMode.FULL,
+    );
+  });
+});
+
+describe('getLiveMode', () => {
+  const settings = { quality: QualityPreset.HIGH, reducedMotion: false };
+
+  it('follows the render mode', () => {
+    expect(getLiveMode({ ...settings, mode: RenderMode.FULL })).toBe(LiveMode.FULL);
+    expect(getLiveMode({ ...settings, mode: RenderMode.LITE })).toBe(LiveMode.LITE);
+    expect(getLiveMode({ ...settings, mode: RenderMode.FLAT })).toBe(LiveMode.OFF);
+  });
+
+  it('stays static with reduced motion', () => {
+    expect(getLiveMode({ ...settings, mode: RenderMode.FULL, reducedMotion: true })).toBe(
+      LiveMode.OFF,
     );
   });
 });
