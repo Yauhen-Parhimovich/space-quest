@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { GalaxyBackdrop, StationBackdrop } from '@modules/space-assets';
+import { GalaxyBackdrop, StationBackdrop, VistaBackdrop } from '@modules/space-assets';
 
 import { LIVE_SCENES } from './scenes.constants.ts';
 import { buildFragmentShader } from './shader.utils.ts';
@@ -14,6 +14,8 @@ describe('live shader', () => {
       StationBackdrop.HELIX,
       StationBackdrop.CHRONOS,
       StationBackdrop.ASTERION,
+      StationBackdrop.NEXUS,
+      StationBackdrop.RELAY,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');
@@ -27,7 +29,7 @@ describe('live shader', () => {
   });
 
   it('leaves other backdrops static', () => {
-    expect(buildFragmentShader(StationBackdrop.NEXUS)).toBeUndefined();
+    expect(buildFragmentShader(VistaBackdrop.PLANET)).toBeUndefined();
   });
 
   it('describes each scene with both scene functions', () => {

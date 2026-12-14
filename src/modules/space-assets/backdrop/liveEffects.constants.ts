@@ -312,3 +312,59 @@ export const ASTERION_EFFECTS: readonly LiveEffect[] = [
     tint: WARM_TINT,
   }),
 ];
+
+const CRYSTAL_TINT: LiveTint = [0.65, 0.5, 1];
+
+/** Сигнал бежит по лучу связи от спутника к тарелке: дальний план, как сами спутники. */
+function signal(from: FramePoint, to: FramePoint, period: number, phase: number): LiveEffect {
+  const via = at((from.u + to.u) / 2, (from.v + to.v) / 2);
+  return shuttle(from, via, to, { period, phase, depth: 0.3, tint: CYAN_TINT });
+}
+
+/** NEXUS (9.R16c): кристаллы дышат светом, кольцо вокруг главного, площадки доков, маяки, челноки. */
+export const NEXUS_EFFECTS: readonly LiveEffect[] = [
+  windowGlow(at(0.487, 0.24), 70, 150, CRYSTAL_TINT),
+  windowGlow(at(0.208, 0.315), 35, 50, CRYSTAL_TINT),
+  windowGlow(at(0.328, 0.417), 30, 40, CRYSTAL_TINT),
+  windowGlow(at(0.696, 0.556), 40, 55, CRYSTAL_TINT),
+  // Дальний кристалл стоит на фоне планеты — средний план.
+  { ...windowGlow(at(0.771, 0.306), 35, 45, CRYSTAL_TINT), depth: 0.42 },
+  runningRing(at(0.485, 0.263), 139, 21, CRYSTAL_TINT),
+  runningRing(at(0.19, 0.625), 122, 26, CRYSTAL_TINT),
+  runningRing(at(0.88, 0.476), 87, 17),
+  spireBeacon(at(0.348, 0.17), 0, BEACON_TINT),
+  spireBeacon(at(0.603, 0.17), 0.4, BEACON_TINT),
+  shuttle(at(1.04, 0.6), at(0.95, 0.52), at(0.88, 0.48), {
+    period: 10,
+    phase: 0,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+  shuttle(at(-0.04, 0.8), at(0.08, 0.7), at(0.19, 0.63), {
+    period: 12,
+    phase: 0.5,
+    depth: 0.75,
+    tint: WARM_TINT,
+  }),
+];
+
+/** RELAY (9.R16c): маяки тарелок и шпиля, кольца площадок, окно модуля, сигналы по лучам связи. */
+export const RELAY_EFFECTS: readonly LiveEffect[] = [
+  spireBeacon(at(0.518, 0.209), 0, CYAN_TINT),
+  spireBeacon(at(0.231, 0.339), 0.25, CYAN_TINT),
+  spireBeacon(at(0.752, 0.411), 0.5, CYAN_TINT),
+  spireBeacon(at(0.586, 0.537), 0.75, CYAN_TINT),
+  spireBeacon(at(0.455, 0.012), 0.1, BEACON_TINT),
+  runningRing(at(0.849, 0.587), 70, 14),
+  runningRing(at(0.62, 0.709), 87, 17),
+  windowGlow(at(0.222, 0.712), 44, 44, CYAN_TINT),
+  signal(at(0.123, 0.139), at(0.38, 0.27), 6, 0),
+  signal(at(0.776, 0.056), at(0.535, 0.2), 7, 0.3),
+  signal(at(0.036, 0.444), at(0.215, 0.39), 5.5, 0.6),
+  shuttle(at(1.04, 0.66), at(0.96, 0.62), at(0.88, 0.6), {
+    period: 11,
+    phase: 0.2,
+    depth: 0.75,
+    tint: WARM_TINT,
+  }),
+];

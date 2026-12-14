@@ -12,6 +12,8 @@ import {
   FORGE_EFFECTS,
   GALAXY_EFFECTS,
   HELIX_EFFECTS,
+  NEXUS_EFFECTS,
+  RELAY_EFFECTS,
 } from './liveEffects.constants.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from '../registry';
 
@@ -109,6 +111,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#12301f',
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: NEXUS_EFFECTS,
     points: [
       // H-04 — центральный кристалл; «Профиль» — правый кристалл.
       point(0.469, 0.243, BackdropSlot.MISSION),
@@ -127,6 +130,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     bright: true,
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: RELAY_EFFECTS,
     points: [
       // Каналы: Email — средняя антенна, Telegram — правая, Резюме — верхняя.
       point(0.586, 0.538, BackdropSlot.CHANNEL),

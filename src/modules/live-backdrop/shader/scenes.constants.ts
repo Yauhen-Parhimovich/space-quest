@@ -137,4 +137,6 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [StationBackdrop.ECHO]: buildStationScene([0.5, 0.8, 1]),
   [StationBackdrop.CHRONOS]: buildStationScene([1, 0.65, 0.35]),
   [StationBackdrop.ASTERION]: buildStationScene([0.5, 0.75, 1]),
+  [StationBackdrop.NEXUS]: buildStationScene([0.75, 0.5, 1]),
+  [StationBackdrop.RELAY]: buildStationScene([0.45, 0.75, 1]),
 };

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LiveMode } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
-import { StationBackdrop } from '@modules/space-assets';
+import { RoomBackdrop, StationBackdrop } from '@modules/space-assets';
 
 import PaintedBackdrop from './PaintedBackdrop.vue';
 
@@ -62,7 +62,7 @@ describe('PaintedBackdrop', () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
       props: {
-        backdrop: StationBackdrop.NEXUS,
+        backdrop: RoomBackdrop.CASE_G01,
         quality: QualityPreset.HIGH,
         live: LiveMode.FULL,
       },
