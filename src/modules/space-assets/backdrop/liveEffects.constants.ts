@@ -392,7 +392,13 @@ function laser(from: FramePoint, to: FramePoint, phase: number, depth: number): 
 }
 
 /** Экран: полоса обновления проходит его за ~2.9 с; `phase` разводит экраны. */
-function screen(from: FramePoint, to: FramePoint, phase: number, depth: number): LiveEffect {
+function screen(
+  from: FramePoint,
+  to: FramePoint,
+  phase: number,
+  depth: number,
+  tint: LiveTint = LAB_TINT,
+): LiveEffect {
   return {
     kind: LiveEffectKind.SCREEN,
     area: rect(from, to),
@@ -400,7 +406,7 @@ function screen(from: FramePoint, to: FramePoint, phase: number, depth: number):
     period: 1 / 0.35,
     phase,
     depth,
-    tint: LAB_TINT,
+    tint,
   };
 }
 
@@ -653,5 +659,137 @@ export const CASE_G05_EFFECTS: readonly LiveEffect[] = [
     at(0.385, 0.03),
     { x: 250, y: 25 },
     { strength: 0.2, depth: 0.05, tint: DESK_LAMP_TINT },
+  ),
+];
+
+/** Бегущее кольцо эмиттера (1.6 рад/с, как в G-01). */
+function ring(
+  point: FramePoint,
+  radii: { x: number; y: number },
+  look: { strength: number; depth: number; tint: LiveTint },
+): LiveEffect {
+  return {
+    kind: LiveEffectKind.RING,
+    at: point,
+    radiusX: radii.x,
+    radiusY: radii.y,
+    period: (2 * Math.PI) / 1.6,
+    phase: 0,
+    ...look,
+  };
+}
+
+/** Оранжевый свет пультовой над ареной G-06. */
+const ARENA_TINT: LiveTint = [1, 0.6, 0.25];
+/** Латунь и лампы оранжереи H-01. */
+const BRASS_TINT: LiveTint = [1, 0.65, 0.3];
+/** Бирюзовые кристаллы оранжереи H-01. */
+const GREENHOUSE_TINT: LiveTint = [0.35, 1, 0.8];
+/** Тёплый белый свет ламп ателье H-02 и детской H-03. */
+const WARM_LAMP_TINT: LiveTint = [1, 0.78, 0.55];
+/** Розовые кристаллы и подсветка ателье H-02. */
+const ROSE_TINT: LiveTint = [1, 0.55, 0.65];
+/** Бирюзовый свет детской лаборатории H-03. */
+const TREE_TINT: LiveTint = [0.4, 1, 0.9];
+
+/**
+ * G-06 — пультовая над ареной (9.R16d3): бегущее кольцо эмиттера и экраны пультов (стол — средний
+ * план), настольная лампа; за стеклом — подвесные экраны арены, кольцо огней и сцена (дальний).
+ */
+export const CASE_G06_EFFECTS: readonly LiveEffect[] = [
+  ring(at(0.3, 0.675), { x: 150, y: 22 }, { strength: 0.6, depth: 0.42, tint: ARENA_TINT }),
+  softGlow(at(0.3, 0.66), { x: 90, y: 40 }, { strength: 0.2, depth: 0.42, tint: ARENA_TINT }),
+  screen(at(0.01, 0.56), at(0.15, 0.66), 0, 0.42),
+  screen(at(0.16, 0.63), at(0.2, 0.68), 0.2, 0.42),
+  screen(at(0.07, 0.355), at(0.155, 0.445), 0.4, 0.42),
+  screen(at(0.44, 0.63), at(0.48, 0.68), 0.1, 0.42),
+  screen(at(0.53, 0.6), at(0.565, 0.665), 0.8, 0.42),
+  screen(at(0.6, 0.565), at(0.695, 0.67), 0.6, 0.42),
+  screen(at(0.915, 0.51), at(0.995, 0.6), 0.3, 0.42),
+  lamp(at(0.82, 0.62), at(0.87, 0.65), 0.42, ARENA_TINT),
+  {
+    kind: LiveEffectKind.SCREEN,
+    area: rect(at(0.465, 0.3), at(0.73, 0.39)),
+    strength: 0.25,
+    period: 1 / 0.35,
+    phase: 0.5,
+    depth: 0.05,
+    tint: [0.7, 0.6, 1],
+  },
+  softGlow(at(0.6, 0.27), { x: 330, y: 20 }, { strength: 0.15, depth: 0.05, tint: ARENA_TINT }),
+  softGlow(at(0.6, 0.55), { x: 300, y: 25 }, { strength: 0.15, depth: 0.05, tint: ARENA_TINT }),
+];
+
+/**
+ * H-01 — оранжерея-библиотека (9.R16d3): латунная сфера-эмиттер, планшет, настольная лампа и
+ * террариум на столе (средний план), кристаллы на полках, лампы под куполом, огни лестницы.
+ */
+export const CASE_H01_EFFECTS: readonly LiveEffect[] = [
+  softGlow(at(0.305, 0.535), { x: 60, y: 60 }, { strength: 0.3, depth: 0.42, tint: BRASS_TINT }),
+  screen(at(0.39, 0.63), at(0.48, 0.69), 0, 0.42),
+  lamp(at(0.11, 0.44), at(0.2, 0.49), 0.42, BRASS_TINT),
+  softGlow(
+    at(0.53, 0.645),
+    { x: 60, y: 40 },
+    { strength: 0.12, depth: 0.42, tint: GREENHOUSE_TINT },
+  ),
+  softGlow(
+    at(0.175, 0.575),
+    { x: 40, y: 25 },
+    { strength: 0.3, depth: 0.42, tint: GREENHOUSE_TINT },
+  ),
+  softGlow(
+    at(0.115, 0.21),
+    { x: 45, y: 35 },
+    { strength: 0.3, depth: 0.05, tint: GREENHOUSE_TINT },
+  ),
+  softGlow(at(0.41, 0.46), { x: 30, y: 30 }, { strength: 0.3, depth: 0.05, tint: GREENHOUSE_TINT }),
+  softGlow(at(0.45, 0.55), { x: 30, y: 25 }, { strength: 0.3, depth: 0.05, tint: GREENHOUSE_TINT }),
+  softGlow(at(0.96, 0.12), { x: 40, y: 30 }, { strength: 0.3, depth: 0.05, tint: GREENHOUSE_TINT }),
+  lamp(at(0.205, 0.08), at(0.27, 0.11), 0.05, BRASS_TINT),
+  lamp(at(0.66, 0.08), at(0.74, 0.12), 0.05, BRASS_TINT),
+  lamp(at(0.69, 0.2), at(0.74, 0.23), 0.05, BRASS_TINT),
+  lightBar(at(0.8, 0.3), at(0.93, 0.68), 0.05, BRASS_TINT),
+];
+
+/**
+ * H-02 — ателье (9.R16d3): кольцевая лампа и платформа-эмиттер на верстаке (ближний план),
+ * кристаллы на полках (средний), витрина, лампы, колонна и стойка в глубине (дальний).
+ */
+export const CASE_H02_EFFECTS: readonly LiveEffect[] = [
+  ring(at(0.34, 0.27), { x: 165, y: 22 }, { strength: 0.5, depth: 0.8, tint: WARM_LAMP_TINT }),
+  ring(at(0.34, 0.615), { x: 110, y: 20 }, { strength: 0.45, depth: 0.8, tint: WARM_LAMP_TINT }),
+  screen(at(0, 0.47), at(0.025, 0.55), 0.2, 0.42),
+  softGlow(at(0.11, 0.145), { x: 40, y: 35 }, { strength: 0.3, depth: 0.42, tint: ROSE_TINT }),
+  softGlow(at(0.115, 0.27), { x: 30, y: 30 }, { strength: 0.3, depth: 0.42, tint: ROSE_TINT }),
+  softGlow(at(0.045, 0.375), { x: 40, y: 35 }, { strength: 0.3, depth: 0.42, tint: ROSE_TINT }),
+  softGlow(at(0.465, 0.24), { x: 30, y: 25 }, { strength: 0.3, depth: 0.42, tint: ROSE_TINT }),
+  softGlow(at(0.58, 0.3), { x: 60, y: 120 }, { strength: 0.12, depth: 0.05, tint: WARM_LAMP_TINT }),
+  lamp(at(0.925, 0.465), at(0.955, 0.49), 0.05, WARM_LAMP_TINT),
+  lamp(at(0.785, 0.53), at(0.8, 0.56), 0.05, WARM_LAMP_TINT),
+  lightBar(at(0.955, 0.3), at(0.965, 0.39), 0.05, WARM_LAMP_TINT),
+  softGlow(at(0.86, 0.67), { x: 110, y: 15 }, { strength: 0.15, depth: 0.05, tint: ROSE_TINT }),
+  softGlow(at(0.72, 0.035), { x: 110, y: 12 }, { strength: 0.15, depth: 0.05, tint: ROSE_TINT }),
+];
+
+/**
+ * H-03 — детская лаборатория-дерево (9.R16d3): кольцо-эмиттер в полу и кольцевая лампа на
+ * потолке, голо-глобус и монитор на верстаке, фонарик на полу, лампочки и подсветка полок.
+ */
+export const CASE_H03_EFFECTS: readonly LiveEffect[] = [
+  ring(at(0.42, 0.74), { x: 450, y: 47 }, { strength: 0.45, depth: 0.1, tint: WARM_LAMP_TINT }),
+  ring(at(0.355, 0.075), { x: 145, y: 40 }, { strength: 0.5, depth: 0.05, tint: TREE_TINT }),
+  hologram(at(0.885, 0.43), { x: 55, y: 55 }, 0, { strength: 0.4, depth: 0.05 }),
+  screen(at(0.79, 0.46), at(0.84, 0.495), 0.3, 0.05, TREE_TINT),
+  lightBar(at(0.41, 0.58), at(0.45, 0.64), 0.05, TREE_TINT),
+  lamp(at(0.78, 0.415), at(0.8, 0.435), 0.05, WARM_LAMP_TINT),
+  lamp(at(0.715, 0.055), at(0.735, 0.075), 0.05, WARM_LAMP_TINT),
+  lamp(at(0.465, 0.165), at(0.48, 0.185), 0.05, WARM_LAMP_TINT),
+  softGlow(at(0.88, 0.07), { x: 80, y: 12 }, { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT }),
+  softGlow(at(0.6, 0.2), { x: 110, y: 12 }, { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT }),
+  softGlow(
+    at(0.17, 0.48),
+    { x: 120, y: 15 },
+    { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT },
   ),
 ];

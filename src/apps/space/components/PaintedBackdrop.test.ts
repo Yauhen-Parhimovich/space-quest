@@ -4,8 +4,29 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LiveMode } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
 import { RoomBackdrop, StationBackdrop, VistaBackdrop } from '@modules/space-assets';
+import type * as SpaceAssets from '@modules/space-assets';
+import type { SpaceAsset } from '@modules/space-assets';
 
 import PaintedBackdrop from './PaintedBackdrop.vue';
+
+/*
+ * После 9.R16d3 слои есть у всех фонов комнат: H-03 без слоёв — как новая комната до разметки
+ * (G-04, H-04), чтобы проверить статичный фон.
+ */
+vi.mock('@modules/space-assets', async (importOriginal) => {
+  const original = await importOriginal<typeof SpaceAssets>();
+  return {
+    ...original,
+    SPACE_ASSETS: original.SPACE_ASSETS.map((asset) =>
+      asset.id === original.RoomBackdrop.CASE_H03 ? dropLayers(asset) : asset,
+    ),
+  };
+});
+
+/** Ассет без слоёв живого фона. */
+function dropLayers({ layers: _layers, ...asset }: SpaceAsset): SpaceAsset {
+  return asset;
+}
 
 /** Область фона 1672×941 — масштаб 1 для станций без обрезки. */
 function mockArea(width: number, height: number): void {
@@ -80,7 +101,7 @@ describe('PaintedBackdrop', () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
       props: {
-        backdrop: RoomBackdrop.CASE_G06,
+        backdrop: RoomBackdrop.CASE_H03,
         quality: QualityPreset.HIGH,
         live: LiveMode.FULL,
       },

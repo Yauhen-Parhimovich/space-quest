@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  FlightLayer,
   GalaxyBackdrop,
   RoomBackdrop,
   SPACE_ASSETS,
@@ -29,6 +30,10 @@ describe('live shader', () => {
       RoomBackdrop.CASE_G02,
       RoomBackdrop.CASE_G03,
       RoomBackdrop.CASE_G05,
+      RoomBackdrop.CASE_G06,
+      RoomBackdrop.CASE_H01,
+      RoomBackdrop.CASE_H02,
+      RoomBackdrop.CASE_H03,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');
@@ -41,8 +46,9 @@ describe('live shader', () => {
     }
   });
 
-  it('leaves other backdrops static', () => {
-    expect(buildFragmentShader(RoomBackdrop.CASE_G06)).toBeUndefined();
+  it('leaves ids without a scene static', () => {
+    // Все фоны 9.R16 живые; без сцены — новые комнаты до разметки слоёв и не фоны.
+    expect(buildFragmentShader(FlightLayer.SKY)).toBeUndefined();
   });
 
   it('has a scene exactly for backdrops with layers or a flat live scene', () => {

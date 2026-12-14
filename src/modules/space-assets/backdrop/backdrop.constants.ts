@@ -11,6 +11,10 @@ import {
   CASE_G02_EFFECTS,
   CASE_G03_EFFECTS,
   CASE_G05_EFFECTS,
+  CASE_G06_EFFECTS,
+  CASE_H01_EFFECTS,
+  CASE_H02_EFFECTS,
+  CASE_H03_EFFECTS,
   CHRONOS_EFFECTS,
   ECHO_EFFECTS,
   FORGE_EFFECTS,
@@ -265,6 +269,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#392824',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_G06_EFFECTS,
     points: [
       point(0.18, 0.62, BackdropSlot.LAYER),
       point(0.46, 0.61, BackdropSlot.LAYER),
@@ -280,6 +285,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#261b12',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_H01_EFFECTS,
     points: [
       point(0.13, 0.66, BackdropSlot.LAYER),
       point(0.43, 0.665, BackdropSlot.LAYER),
@@ -295,6 +301,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#3a2018',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_H02_EFFECTS,
     points: [
       point(0.1, 0.62, BackdropSlot.LAYER),
       point(0.5, 0.6, BackdropSlot.LAYER),
@@ -310,6 +317,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#3a2e20',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_H03_EFFECTS,
     points: [
       point(0.19, 0.55, BackdropSlot.LAYER),
       point(0.14, 0.39, BackdropSlot.LAYER),

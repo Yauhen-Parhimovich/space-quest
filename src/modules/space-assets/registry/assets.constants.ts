@@ -135,10 +135,10 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'), true),
   withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'), true),
   withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'), true),
-  createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'),
-  createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14'),
-  createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14'),
-  createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14'),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'), true),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14'), true),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14'), true),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14'), true),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
   createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
   createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
@@ -156,8 +156,10 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * слоями (~120 КиБ на комнату) — запаса 5120 хватает на G-02 и `room-lab`, дальше поднимать.
  * 9.R16d2: слои G-01, G-03, G-05 (~130 КиБ на комнату, занято 5344) — full 5120 → 5632;
  * посетитель за визит грузит одну комнату со слоями, остальные комнаты 9.R16d3 — поднять там.
+ * 9.R16d3: слои G-06, H-01, H-02, H-03 (~140 КиБ на комнату, занято ≈5900) — full 5632 → 6144;
+ * за визит по-прежнему грузится одна комната со слоями.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
-  [AssetTier.FULL]: 5632,
+  [AssetTier.FULL]: 6144,
   [AssetTier.LIGHT]: 1792,
 };
