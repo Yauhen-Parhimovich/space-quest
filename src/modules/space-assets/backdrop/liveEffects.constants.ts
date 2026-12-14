@@ -519,3 +519,139 @@ export const LAB_EFFECTS: readonly LiveEffect[] = [
   hologram(at(0.062, 0.475), { x: 61, y: 46 }, 0),
   hologram(at(0.935, 0.507), { x: 61, y: 54 }, 0.5),
 ];
+
+/** Лампа: решает, подмигнуть ли, 7 раз в секунду, темнеет с вероятностью 0.1. */
+function lamp(from: FramePoint, to: FramePoint, depth: number, tint: LiveTint): LiveEffect {
+  return {
+    kind: LiveEffectKind.FLICKER,
+    area: rect(from, to),
+    strength: 0.45,
+    chance: 0.1,
+    period: 1 / 7,
+    phase: 0,
+    depth,
+    tint,
+  };
+}
+
+/** Световая полоса: мерцание поднимается, как в колонне G-02. */
+function lightBar(from: FramePoint, to: FramePoint, depth: number, tint: LiveTint): LiveEffect {
+  return {
+    kind: LiveEffectKind.BEAM,
+    area: rect(from, to),
+    strength: 0.3,
+    period: BEAM_PERIOD,
+    phase: 0,
+    depth,
+    tint,
+  };
+}
+
+/** Медленное свечение (1.3 рад/с, как планка стола G-02). */
+function softGlow(
+  point: FramePoint,
+  radii: { x: number; y: number },
+  look: { strength: number; depth: number; tint: LiveTint },
+): LiveEffect {
+  return {
+    kind: LiveEffectKind.GLOW,
+    at: point,
+    radiusX: radii.x,
+    radiusY: radii.y,
+    period: (2 * Math.PI) / 1.3,
+    phase: 0,
+    ...look,
+  };
+}
+
+/** Фиолетовый свет башен пещеры G-01. */
+const CAVE_TINT: LiveTint = [0.7, 0.45, 1];
+/** Салатовый свет сборочного цеха G-03. */
+const ASSEMBLY_TINT: LiveTint = [0.7, 1, 0.35];
+/** Тёплый свет настольных ламп амфитеатра G-05. */
+const DESK_LAMP_TINT: LiveTint = [1, 0.7, 0.35];
+
+/**
+ * G-01 — пещера-серверная (9.R16d2): кольцо эмиттера на платформе, экраны пультов (ближний план),
+ * огни дальней башни, палуба и фиолетовая полоса правой башни (средний план).
+ */
+export const CASE_G01_EFFECTS: readonly LiveEffect[] = [
+  {
+    kind: LiveEffectKind.RING,
+    at: at(0.265, 0.64),
+    radiusX: 300,
+    radiusY: 40,
+    strength: 0.6,
+    period: (2 * Math.PI) / 1.6,
+    phase: 0,
+    depth: 0.8,
+    tint: LAB_TINT,
+  },
+  screen(at(0.016, 0.574), at(0.075, 0.619), 0, 0.8),
+  screen(at(0.099, 0.561), at(0.146, 0.601), 0.2, 0.8),
+  screen(at(0.399, 0.583), at(0.443, 0.619), 0.4, 0.8),
+  screen(at(0.458, 0.568), at(0.481, 0.597), 0.6, 0.8),
+  screen(at(0.479, 0.601), at(0.518, 0.628), 0.8, 0.8),
+  lamp(at(0.31, 0.325), at(0.36, 0.345), 0.05, LAB_TINT),
+  lightBar(at(0.851, 0.4), at(0.869, 0.53), 0.42, CAVE_TINT),
+  softGlow(at(0.855, 0.25), { x: 170, y: 20 }, { strength: 0.25, depth: 0.42, tint: LAB_TINT }),
+];
+
+/**
+ * G-03 — сборка в невесомости (9.R16d2): свечение вокруг рамки-эмиттера, искры на захвате левого
+ * манипулятора, мониторы и кромка платформы (ближний план), лампы потолка и световые полосы.
+ */
+export const CASE_G03_EFFECTS: readonly LiveEffect[] = [
+  softGlow(
+    at(0.385, 0.415),
+    { x: 140, y: 120 },
+    { strength: 0.15, depth: 0.07, tint: ASSEMBLY_TINT },
+  ),
+  {
+    kind: LiveEffectKind.SPARKS,
+    area: rect(at(0.31, 0.385), at(0.33, 0.41)),
+    cell: 12,
+    density: 0.45,
+    // Сварочная головка вспыхивает 14 раз в секунду, как в G-02.
+    period: 1 / 14,
+    phase: 0,
+    depth: 0.42,
+    tint: [0.85, 1, 0.7],
+  },
+  screen(at(0.096, 0.601), at(0.146, 0.656), 0, 0.8),
+  screen(at(0.224, 0.63), at(0.269, 0.667), 0.25, 0.8),
+  screen(at(0.44, 0.698), at(0.484, 0.747), 0.5, 0.8),
+  screen(at(0.519, 0.743), at(0.563, 0.787), 0.75, 0.8),
+  softGlow(at(0.25, 0.72), { x: 330, y: 55 }, { strength: 0.12, depth: 0.8, tint: ASSEMBLY_TINT }),
+  lamp(at(0.245, 0.055), at(0.31, 0.075), 0.15, ASSEMBLY_TINT),
+  lamp(at(0.36, 0.09), at(0.45, 0.135), 0.15, ASSEMBLY_TINT),
+  lightBar(at(0.005, 0.27), at(0.022, 0.39), 0.2, ASSEMBLY_TINT),
+  lightBar(at(0.458, 0.875), at(0.48, 0.975), 0.8, ASSEMBLY_TINT),
+];
+
+/**
+ * G-05 — амфитеатр ревью (9.R16d2): большой экран с галактикой, голограмма над круглым столом,
+ * планшеты первого и второго рядов, настольные лампы и кольцо света под потолком.
+ */
+export const CASE_G05_EFFECTS: readonly LiveEffect[] = [
+  {
+    kind: LiveEffectKind.SCREEN,
+    area: rect(at(0.075, 0.1), at(0.345, 0.42)),
+    strength: 0.25,
+    period: 1 / 0.35,
+    phase: 0,
+    depth: 0.06,
+    tint: LAB_TINT,
+  },
+  hologram(at(0.49, 0.54), { x: 190, y: 50 }, 0, { strength: 0.3, depth: 0.12 }),
+  screen(at(0.6, 0.856), at(0.672, 0.929), 0, 0.8),
+  screen(at(0.349, 0.72), at(0.386, 0.761), 0.3, 0.42),
+  screen(at(0.571, 0.729), at(0.609, 0.761), 0.6, 0.42),
+  lamp(at(0.469, 0.765), at(0.51, 0.787), 0.42, DESK_LAMP_TINT),
+  lamp(at(0.873, 0.847), at(0.927, 0.878), 0.8, DESK_LAMP_TINT),
+  softGlow(
+    at(0.385, 0.03),
+    { x: 250, y: 25 },
+    { strength: 0.2, depth: 0.05, tint: DESK_LAMP_TINT },
+  ),
+];

@@ -131,10 +131,10 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),
   withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
   withLiveLayers(createRoomPainting(RoomBackdrop.LAB, 1536), true),
-  createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13'),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13'), true),
   withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'), true),
-  createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'),
-  createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'), true),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'), true),
   createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'),
   createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14'),
   createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14'),
@@ -154,8 +154,10 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * 4608 → 5120 под оставшиеся G-04 и H-04; light не меняется.
  * 9.R16: слои живого фона (~40–50 КиБ на сцену) входят в полный набор. 9.R16d: лаборатории со
  * слоями (~120 КиБ на комнату) — запаса 5120 хватает на G-02 и `room-lab`, дальше поднимать.
+ * 9.R16d2: слои G-01, G-03, G-05 (~130 КиБ на комнату, занято 5344) — full 5120 → 5632;
+ * посетитель за визит грузит одну комнату со слоями, остальные комнаты 9.R16d3 — поднять там.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
-  [AssetTier.FULL]: 5120,
+  [AssetTier.FULL]: 5632,
   [AssetTier.LIGHT]: 1792,
 };

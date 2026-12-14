@@ -25,7 +25,10 @@ describe('live shader', () => {
       StationBackdrop.RELAY,
       VistaBackdrop.PLANET,
       RoomBackdrop.LAB,
+      RoomBackdrop.CASE_G01,
       RoomBackdrop.CASE_G02,
+      RoomBackdrop.CASE_G03,
+      RoomBackdrop.CASE_G05,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');
@@ -39,7 +42,7 @@ describe('live shader', () => {
   });
 
   it('leaves other backdrops static', () => {
-    expect(buildFragmentShader(RoomBackdrop.CASE_G01)).toBeUndefined();
+    expect(buildFragmentShader(RoomBackdrop.CASE_G06)).toBeUndefined();
   });
 
   it('has a scene exactly for backdrops with layers or a flat live scene', () => {

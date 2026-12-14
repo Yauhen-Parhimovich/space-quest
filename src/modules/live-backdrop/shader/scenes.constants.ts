@@ -214,5 +214,8 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [StationBackdrop.RELAY]: buildStationScene([0.45, 0.75, 1]),
   [VistaBackdrop.PLANET]: VISTA_SCENE,
   [RoomBackdrop.LAB]: buildLabScene(true),
+  [RoomBackdrop.CASE_G01]: buildLabScene(false),
   [RoomBackdrop.CASE_G02]: buildLabScene(false),
+  [RoomBackdrop.CASE_G03]: buildLabScene(false),
+  [RoomBackdrop.CASE_G05]: buildLabScene(false),
 };

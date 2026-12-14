@@ -7,7 +7,10 @@ import {
 } from '../registry';
 import {
   ASTERION_EFFECTS,
+  CASE_G01_EFFECTS,
   CASE_G02_EFFECTS,
+  CASE_G03_EFFECTS,
+  CASE_G05_EFFECTS,
   CHRONOS_EFFECTS,
   ECHO_EFFECTS,
   FORGE_EFFECTS,
@@ -206,6 +209,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#1a2237',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_G01_EFFECTS,
     points: [
       point(0.125, 0.59, BackdropSlot.LAYER),
       point(0.42, 0.6, BackdropSlot.LAYER),
@@ -233,6 +237,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#363e2f',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_G03_EFFECTS,
     points: [
       point(0.12, 0.625, BackdropSlot.LAYER),
       point(0.25, 0.645, BackdropSlot.LAYER),
@@ -246,6 +251,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#232a31',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_G05_EFFECTS,
     points: [
       point(0.4, 0.565, BackdropSlot.LAYER),
       point(0.54, 0.57, BackdropSlot.LAYER),
