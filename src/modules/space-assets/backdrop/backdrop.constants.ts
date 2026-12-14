@@ -6,6 +6,8 @@ import {
   VistaBackdrop,
 } from '../registry';
 import {
+  ASTERION_EFFECTS,
+  CHRONOS_EFFECTS,
   ECHO_EFFECTS,
   FORGE_EFFECTS,
   GALAXY_EFFECTS,
@@ -73,6 +75,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#271c40',
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: CHRONOS_EFFECTS,
     points: [
       // G-04 — нижние диски; «Архив» — верхний диск.
       point(0.42, 0.59, BackdropSlot.MISSION),
@@ -89,6 +92,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#0f2444',
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: ASTERION_EFFECTS,
     points: [
       // Инженерный и творческий отсеки.
       point(0.625, 0.625, BackdropSlot.BAY),

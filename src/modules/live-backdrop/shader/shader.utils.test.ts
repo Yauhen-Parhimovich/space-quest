@@ -12,6 +12,8 @@ describe('live shader', () => {
       StationBackdrop.FORGE,
       StationBackdrop.ECHO,
       StationBackdrop.HELIX,
+      StationBackdrop.CHRONOS,
+      StationBackdrop.ASTERION,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');
@@ -25,7 +27,7 @@ describe('live shader', () => {
   });
 
   it('leaves other backdrops static', () => {
-    expect(buildFragmentShader(StationBackdrop.CHRONOS)).toBeUndefined();
+    expect(buildFragmentShader(StationBackdrop.NEXUS)).toBeUndefined();
   });
 
   it('describes each scene with both scene functions', () => {

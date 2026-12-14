@@ -135,4 +135,6 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [StationBackdrop.FORGE]: FORGE_SCENE,
   [StationBackdrop.HELIX]: buildStationScene([0.45, 0.85, 1]),
   [StationBackdrop.ECHO]: buildStationScene([0.5, 0.8, 1]),
+  [StationBackdrop.CHRONOS]: buildStationScene([1, 0.65, 0.35]),
+  [StationBackdrop.ASTERION]: buildStationScene([0.5, 0.75, 1]),
 };

@@ -123,8 +123,8 @@ function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createStationPainting(StationBackdrop.FORGE, 1672), true),
   withLiveLayers(createStationPainting(StationBackdrop.HELIX, 1672), true),
-  createStationPainting(StationBackdrop.CHRONOS, 1672),
-  createStationPainting(StationBackdrop.ASTERION, 1672),
+  withLiveLayers(createStationPainting(StationBackdrop.CHRONOS, 1672), true),
+  withLiveLayers(createStationPainting(StationBackdrop.ASTERION, 1672), true),
   createStationPainting(StationBackdrop.NEXUS, 1672),
   createStationPainting(StationBackdrop.RELAY, 1672),
   withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),

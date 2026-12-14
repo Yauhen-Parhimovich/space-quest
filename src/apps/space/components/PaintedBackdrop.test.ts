@@ -62,7 +62,7 @@ describe('PaintedBackdrop', () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
       props: {
-        backdrop: StationBackdrop.CHRONOS,
+        backdrop: StationBackdrop.NEXUS,
         quality: QualityPreset.HIGH,
         live: LiveMode.FULL,
       },

@@ -166,7 +166,12 @@ function spireBeacon(point: FramePoint, phase: number, tint: LiveTint): LiveEffe
 }
 
 /** Огонь бежит по кольцу посадочной площадки или шпиля. */
-function runningRing(center: FramePoint, radiusX: number, radiusY: number): LiveEffect {
+function runningRing(
+  center: FramePoint,
+  radiusX: number,
+  radiusY: number,
+  tint: LiveTint = CYAN_TINT,
+): LiveEffect {
   return {
     kind: LiveEffectKind.RING,
     at: center,
@@ -176,7 +181,7 @@ function runningRing(center: FramePoint, radiusX: number, radiusY: number): Live
     period: (2 * Math.PI) / 1.4,
     phase: 0,
     depth: 0.8,
-    tint: CYAN_TINT,
+    tint,
   };
 }
 
@@ -242,5 +247,68 @@ export const ECHO_EFFECTS: readonly LiveEffect[] = [
     phase: 0.45,
     depth: 0.75,
     tint: CYAN_TINT,
+  }),
+];
+
+/** Свечение окна или купола станции: ближний план, дыхание с периодом `period`. */
+function windowGlow(
+  center: FramePoint,
+  radiusX: number,
+  radiusY: number,
+  tint: LiveTint,
+): LiveEffect {
+  return {
+    kind: LiveEffectKind.GLOW,
+    at: center,
+    radiusX,
+    radiusY,
+    strength: 0.25,
+    period: (2 * Math.PI) / 0.9,
+    phase: 0,
+    depth: 0.8,
+    tint,
+  };
+}
+
+/** CHRONOS (9.R16c): огонь бежит по кольцу шпиля и площадкам, дышит купол, маяки, челноки. */
+export const CHRONOS_EFFECTS: readonly LiveEffect[] = [
+  runningRing(at(0.39, 0.148), 113, 15, WARM_TINT),
+  runningRing(at(0.781, 0.583), 146, 30, WARM_TINT),
+  runningRing(at(0.11, 0.555), 128, 24, WARM_TINT),
+  windowGlow(at(0.59, 0.45), 70, 30, WARM_TINT),
+  spireBeacon(at(0.383, 0.008), 0, BEACON_TINT),
+  spireBeacon(at(0.687, 0.31), 0.4, BEACON_TINT),
+  shuttle(at(1.04, 0.42), at(0.94, 0.5), at(0.8, 0.57), {
+    period: 10,
+    phase: 0,
+    depth: 0.75,
+    tint: WARM_TINT,
+  }),
+  shuttle(at(-0.04, 0.3), at(0.05, 0.42), at(0.11, 0.54), {
+    period: 12,
+    phase: 0.5,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+];
+
+/** ASTERION (9.R16c): вращаются голо-ядро хаба и эмблема купола, кольцо дока, маяк, челноки. */
+export const ASTERION_EFFECTS: readonly LiveEffect[] = [
+  rotor(at(0.502, 0.36), 78, 38, 9),
+  rotor(at(0.625, 0.6), 44, 35, 11),
+  runningRing(at(0.779, 0.805), 61, 16),
+  windowGlow(at(0.375, 0.685), 95, 12, CYAN_TINT),
+  spireBeacon(at(0.502, 0.02), 0, BEACON_TINT),
+  shuttle(at(1.04, 0.75), at(0.92, 0.8), at(0.8, 0.8), {
+    period: 11,
+    phase: 0,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+  shuttle(at(0.3, -0.04), at(0.38, 0.12), at(0.46, 0.22), {
+    period: 13,
+    phase: 0.45,
+    depth: 0.75,
+    tint: WARM_TINT,
   }),
 ];
