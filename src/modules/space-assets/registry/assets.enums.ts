@@ -94,3 +94,21 @@ export const BackdropSlot = {
   LAYER: 'layer',
 } as const;
 export type BackdropSlot = ValueOf<typeof BackdropSlot>;
+
+/**
+ * Виды живых деталей нарисованного фона (9.R16b): точечные детали с разметкой в долях кадра.
+ * Детали без разметки (звёзды, пыль, течение туманности, свечение по цвету) считает шейдер сцены.
+ */
+export const LiveEffectKind = {
+  /** Челнок по кривой Безье: огонь двигателя и след. */
+  SHUTTLE: 'shuttle',
+  /** Маяк или мигающая лампа: короткий яркий импульс с ореолом. */
+  BEACON: 'beacon',
+  /** Свечение эллипсом: медленно дышит. */
+  GLOW: 'glow',
+  /** Кольцо (эллипс): по нему бежит огонь. */
+  RING: 'ring',
+  /** Искры (сварка): короткие вспышки в случайных точках прямоугольника. */
+  SPARKS: 'sparks',
+} as const;
+export type LiveEffectKind = ValueOf<typeof LiveEffectKind>;

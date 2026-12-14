@@ -1,9 +1,11 @@
 import type { LiveMode, LiveVector, PlaneLookup } from '@modules/live-backdrop';
-import type { BackdropView, LiveLayerUrls, PixelSize } from '@modules/space-assets';
+import type { BackdropView, LiveEffect, LiveLayerUrls, PixelSize } from '@modules/space-assets';
 
 export type LiveBackdropProps = {
   /** id фона: по нему берутся живые детали сцены. */
   backdrop: string;
+  /** Живые детали с разметкой из записи фона. */
+  effects: readonly LiveEffect[];
   /** `full` — планы со сдвигом и детали, `lite` — только детали (`off` сюда не приходит). */
   mode: LiveMode;
   /** Адрес картинки — та же, что у `<img>` под холстом. */

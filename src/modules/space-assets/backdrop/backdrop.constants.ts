@@ -5,6 +5,7 @@ import {
   StationBackdrop,
   VistaBackdrop,
 } from '../registry';
+import { FORGE_EFFECTS, GALAXY_EFFECTS } from './liveEffects.constants.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from '../registry';
 
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
@@ -29,6 +30,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#3a2414',
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: FORGE_EFFECTS,
     points: [
       // 7 стапелей: G-01, G-02, G-03, G-06, H-01, H-02, H-03.
       point(0.244, 0.476, BackdropSlot.MISSION),
@@ -149,6 +151,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     // краям: углы под HUD свободны.
     size: { width: 2459, height: 1384 },
     crop: FULL_FRAME,
+    effects: GALAXY_EFFECTS,
     points: [
       // Станции у своих планет в порядке секторов: FORGE, HELIX, CHRONOS, ASTERION, NEXUS,
       // RELAY, ECHO (за внешней орбитой).

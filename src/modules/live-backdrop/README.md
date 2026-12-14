@@ -10,7 +10,7 @@ lights, shuttles, dust). Space only; Professional never imports it.
 | --------- | ----------------------------------------------------------------------------- | ------------------------ |
 | `model/`  | live mode (`full` / `lite` / `off`), plane depths, strength, input constants  | —                        |
 | `core/`   | pure math: mode from the render mode, shift inputs and smoothing, plane masks | `model/`, `renderer`     |
-| `shader/` | GLSL: common helpers, frame assembly, per-scene details keyed by backdrop id  | `model/`, `space-assets` |
+| `shader/` | GLSL: common helpers, frame assembly, scene details, markup details as data   | `model/`, `space-assets` |
 | `engine/` | WebGL renderer and `loadLiveEngine()` — the shader chunk is loaded lazily     | `model/`, `shader/`      |
 
 The public entry exports `model/`, `core/` and the engine types and loader only: shaders and the
@@ -28,6 +28,15 @@ the plates, at half width.
 A plane with depth `d` moves by `offset × (d − 0.3)`; HUD anchors read their plane from the mask
 on the CPU once and move with it. Inputs: the pointer (smoothed), the device tilt where no
 permission prompt is needed, and a slow camera drift.
+
+## Details
+
+Markup details (shuttles, beacons, glows, running rings, sparks) are data: `SpaceBackdrop.effects`
+in `@modules/space-assets` — kind, points in frame fractions, sizes in source pixels, plane depth,
+tint, period and phase. The renderer packs them once into the `uFx` uniform array (3 `vec4` per
+detail, up to `LIVE_EFFECT_LIMIT`), and each detail moves with its own plane. Details without
+markup — twinkling stars, dust, nebula flow, colour-driven glow — stay in the scene GLSL keyed by
+backdrop id (`LIVE_SCENES`); a backdrop without one stays static.
 
 ## Modes
 

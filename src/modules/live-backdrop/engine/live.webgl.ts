@@ -1,5 +1,7 @@
+import type { LiveEffect } from '@modules/space-assets';
+
 import { REST_DEPTH } from '../model';
-import { LIVE_VERTEX_SHADER } from '../shader';
+import { LIVE_VERTEX_SHADER, packLiveEffects } from '../shader';
 import type { LiveFrame, LiveImages, LiveRenderer } from './engine.types.ts';
 
 /** Порядок текстур: номер блока = индекс в списке. */
@@ -14,6 +16,8 @@ const uniformNames = [
   'uOff',
   'uTime',
   'uDust',
+  'uFx',
+  'uFxCount',
 ] as const;
 
 type UniformName = (typeof uniformNames)[number];
@@ -94,11 +98,13 @@ function getUniforms(
 /**
  * Рисовальщик живого фона на холсте: WebGL 1 без библиотек, один прямоугольник и фрагментный
  * шейдер сцены. Нет контекста или шейдер не собрался — `undefined` сразу, до загрузки картинок:
- * экран оставляет статичную картинку без уведомления. Кадры рисуются после `setImages`.
+ * экран оставляет статичную картинку без уведомления. Кадры рисуются после `setImages`; детали с
+ * разметкой загружаются в uniform один раз.
  */
 export function createLiveRenderer(
   canvas: HTMLCanvasElement,
   fragmentSource: string,
+  effects: readonly LiveEffect[],
 ): LiveRenderer | undefined {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false });
   if (!gl) {
@@ -109,11 +115,15 @@ export function createLiveRenderer(
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return undefined;
   }
-  return startRenderer(gl, program);
+  return startRenderer(gl, program, effects);
 }
 
 /** Буфер, текстуры и uniform собранной программы; кадр — `draw`, освобождение — `dispose`. */
-function startRenderer(gl: WebGLRenderingContext, program: WebGLProgram): LiveRenderer {
+function startRenderer(
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+  effects: readonly LiveEffect[],
+): LiveRenderer {
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -126,6 +136,9 @@ function startRenderer(gl: WebGLRenderingContext, program: WebGLProgram): LiveRe
   for (const [unit, name] of samplerNames.entries()) {
     gl.uniform1i(uniforms.get(name) ?? null, unit);
   }
+  const packed = packLiveEffects(effects);
+  gl.uniform4fv(uniforms.get('uFx') ?? null, packed.data);
+  gl.uniform1f(uniforms.get('uFxCount') ?? null, packed.count);
 
   function setImages(images: LiveImages): void {
     const room = createImageTexture(gl, images.room);

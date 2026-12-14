@@ -26,3 +26,9 @@ export const ORIENTATION_REST_BETA_DEG = 45;
 /** Предел плотности пикселей холста: «Полный» — 1.5, Lite — 1. */
 export const MAX_PIXEL_RATIO = 1.5;
 export const LITE_PIXEL_RATIO = 1;
+
+/** Предел живых деталей с разметкой на сцену: массив uniform шейдера, по 3 vec4 на деталь. */
+export const LIVE_EFFECT_LIMIT = 16;
+
+/** Число vec4 на одну деталь в массиве uniform `uFx`. */
+export const LIVE_EFFECT_VECTORS = 3;

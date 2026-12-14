@@ -1,3 +1,5 @@
+import type { LiveEffect } from '@modules/space-assets';
+
 import type { LiveVector } from '../model';
 
 /**
@@ -39,5 +41,10 @@ export type LiveRenderer = {
 export type LiveEngine = {
   /** Фрагментный шейдер сцены по id фона; нет живой сцены — `undefined`. */
   buildFragmentShader(backdrop: string): string | undefined;
-  createLiveRenderer(canvas: HTMLCanvasElement, fragmentSource: string): LiveRenderer | undefined;
+  /** Рисовальщик: шейдер сцены и её детали с разметкой (`SpaceBackdrop.effects`). */
+  createLiveRenderer(
+    canvas: HTMLCanvasElement,
+    fragmentSource: string,
+    effects: readonly LiveEffect[],
+  ): LiveRenderer | undefined;
 };

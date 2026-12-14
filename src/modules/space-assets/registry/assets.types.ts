@@ -1,4 +1,4 @@
-import type { AssetLicense, AssetTier, BackdropSlot } from './assets.enums.ts';
+import type { AssetLicense, AssetTier, BackdropSlot, LiveEffectKind } from './assets.enums.ts';
 
 /**
  * Запись реестра ассетов: файлы по наборам качества и происхождение. Лицензия проверяется по
@@ -60,7 +60,46 @@ export type SpaceBackdrop = {
    * текст HUD держал контраст (9.D3).
    */
   bright?: boolean;
+  /** Живые детали с разметкой (9.R16b): рисуются, только если у фона есть живая сцена. */
+  effects?: readonly LiveEffect[];
 };
+
+/** Цвет живой детали: каналы RGB в долях 0…1. */
+export type LiveTint = readonly [red: number, green: number, blue: number];
+
+/**
+ * Общее у живых деталей: глубина плана, с которым деталь едет при сдвиге (ближний 0.8, средний
+ * 0.42, точка покоя 0.3; 0…1), цвет, период в секундах и фаза в долях периода.
+ */
+type LiveEffectBase = { depth: number; tint: LiveTint; period: number; phase: number };
+
+/**
+ * Живая деталь фона: координаты — в долях кадра исходника, размеры — в его пикселях. Челнок
+ * летит из `from` в `to` через `via` за период; маяк мигает раз за период; свечение и кольцо
+ * описаны центром и полуосями; искры вспыхивают в `area`, `cell` — шаг сетки искр в пикселях,
+ * `density` — доля ячеек со вспышкой.
+ */
+export type LiveEffect =
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.SHUTTLE;
+      from: FramePoint;
+      via: FramePoint;
+      to: FramePoint;
+    })
+  | (LiveEffectBase & { kind: typeof LiveEffectKind.BEACON; at: FramePoint; radius: number })
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.GLOW | typeof LiveEffectKind.RING;
+      at: FramePoint;
+      radiusX: number;
+      radiusY: number;
+      strength: number;
+    })
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.SPARKS;
+      area: FrameRect;
+      cell: number;
+      density: number;
+    });
 
 /**
  * Как картинка лежит на экране: масштаб исходника и сдвиг его левого верхнего угла в пикселях

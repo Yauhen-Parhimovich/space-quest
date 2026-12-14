@@ -194,7 +194,9 @@ function handleContextLost(): void {
 async function createRenderer(canvas: HTMLCanvasElement): Promise<LiveRenderer | undefined> {
   const engine = await loadLiveEngine();
   const source = engine.buildFragmentShader(props.backdrop);
-  return source === undefined || isDisposed ? undefined : engine.createLiveRenderer(canvas, source);
+  return source === undefined || isDisposed
+    ? undefined
+    : engine.createLiveRenderer(canvas, source, props.effects);
 }
 
 async function start(): Promise<void> {

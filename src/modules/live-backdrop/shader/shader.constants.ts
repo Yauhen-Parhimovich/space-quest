@@ -1,4 +1,5 @@
 import { MID_DEPTH, NEAR_DEPTH, REST_DEPTH } from '../model';
+import { toGlslFloat } from './glsl.utils.ts';
 
 /*
  * Шейдер живого фона (9.R16, прототип `live-backdrop-space`, одобрен 13.12): сцена — 2–3 плана.
@@ -7,11 +8,6 @@ import { MID_DEPTH, NEAR_DEPTH, REST_DEPTH } from '../model';
  * сцены, а не растяжка. Живые детали считаются в координатах видимой поверхности.
  */
 
-/** Число для GLSL: всегда с точкой (`0.8`, `1.0`). */
-function toGlslFloat(value: number): string {
-  return Number.isInteger(value) ? `${value}.0` : String(value);
-}
-
 /** Вершинный шейдер: один прямоугольник на весь холст, `vPos` — доли холста сверху вниз. */
 export const LIVE_VERTEX_SHADER = `
 attribute vec2 aPos;
@@ -19,7 +15,7 @@ varying vec2 vPos;
 void main() { vPos = vec2(aPos.x * .5 + .5, .5 - aPos.y * .5); gl_Position = vec4(aPos, 0., 1.); }
 `;
 
-/** Общее: шум, мерцание звёзд, челноки по кривым Безье, пыль. */
+/** Общее: шум, мерцание звёзд, пыль. */
 export const LIVE_COMMON_SHADER = `
 precision highp float;
 uniform sampler2D uRoom;
@@ -56,20 +52,6 @@ vec3 twinkleStars(vec3 col, vec2 uv, float depth) {
   return col * (1. + star * (tw * 1.6 - .5));
 }
 
-// челнок по кривой Безье: огонь двигателя и след; глубина своя — едет с параллаксом своего плана
-vec3 shuttle(vec3 col, vec2 uv, vec2 a, vec2 c, vec2 b, float period, float phase, float depth, vec3 tint) {
-  float t = fract(uTime / period + phase);
-  vec2 pos = mix(mix(a, c, t), mix(c, b, t), t) - gOff * (depth - .3);
-  vec2 dir = normalize(((c - a) * (1. - t) + (b - c) * t) * uImg);
-  vec2 dp = (uv - pos) * uImg;
-  float fade = sin(PI * t);
-  float head = exp(-dot(dp, dp) / 3.);
-  float s = dot(dp, -dir);
-  float perp = length(dp + dir * s);
-  float trail = step(0., s) * step(s, 70.) * exp(-perp * perp / 1.6) * (1. - s / 70.);
-  return col + tint * fade * (head * 1.8 + trail * .55);
-}
-
 // пыль: три слоя, ближние крупнее и сдвигаются сильнее
 vec3 dust(vec3 col, vec2 p, float density, vec3 tint) {
   for (int k = 0; k < 3; k++) {
@@ -87,7 +69,10 @@ vec3 dust(vec3 col, vec2 p, float density, vec3 tint) {
 }
 `;
 
-/** Сборка кадра: три плана, затем живые детали сцены (`sceneWarp`, `sceneFx`). */
+/**
+ * Сборка кадра: три плана, затем детали сцены без разметки (`sceneWarp`, `sceneFx`) и детали с
+ * разметкой из данных фона (`liveEffects`).
+ */
 export const LIVE_MAIN_SHADER = `
 const float NEAR = ${toGlslFloat(NEAR_DEPTH)};
 const float MID = ${toGlslFloat(MID_DEPTH)};
@@ -117,7 +102,8 @@ void main() {
   vec2 uv2 = aN > .5 ? uvN : (lm.b > .5 ? uvM : uvF);
   float depth = aN > .5 ? NEAR : (lm.b > .5 ? MID : depthF);
   col = twinkleStars(col, uv2, depth);
-  col = sceneFx(col, uv2, uv, depth);
+  col = sceneFx(col, uv2, depth);
+  col = liveEffects(col, uv);
   if (uDust > .5) col = dust(col, uv2 * uImg, .08, vec3(.6, .75, 1.));
   gl_FragColor = vec4(col, 1.);
 }

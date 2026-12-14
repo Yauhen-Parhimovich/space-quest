@@ -258,6 +258,7 @@ function buildLive() {
     key: `${backdrop.id}:${mode}:${attempt.value}`,
     props: {
       backdrop: backdrop.id,
+      effects: backdrop.effects ?? [],
       mode,
       src: src.value,
       size: backdrop.size,

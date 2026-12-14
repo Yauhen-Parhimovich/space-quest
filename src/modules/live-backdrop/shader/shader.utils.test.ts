@@ -12,6 +12,8 @@ describe('live shader', () => {
       expect(source).toContain('vec2 sceneWarp(');
       expect(source).toContain('vec3 sceneFx(');
       expect(source).toContain('void main()');
+      expect(source).toContain('vec3 liveEffects(');
+      expect(source).toContain('uniform vec4 uFx[48];');
       // Глубины планов подставлены из констант числами GLSL.
       expect(source).toContain('const float NEAR = 0.8;');
     }
@@ -24,7 +26,7 @@ describe('live shader', () => {
   it('describes each scene with both scene functions', () => {
     for (const scene of Object.values(LIVE_SCENES)) {
       expect(scene).toMatch(/vec2 sceneWarp\(vec2 uv, float depth\)/);
-      expect(scene).toMatch(/vec3 sceneFx\(vec3 col, vec2 uv, vec2 screenUv, float depth\)/);
+      expect(scene).toMatch(/vec3 sceneFx\(vec3 col, vec2 uv, float depth\)/);
     }
   });
 });
