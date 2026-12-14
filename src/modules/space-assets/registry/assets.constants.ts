@@ -105,7 +105,8 @@ function createFlightLayer(
 
 /**
  * Слои живого фона (9.R16): маска и дорисованные фоны в половину ширины (836 px) — фоны видны
- * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета у станции).
+ * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета у станции,
+ * дальние роботы и столы лаборатории).
  */
 function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
   const { id } = asset;
@@ -129,9 +130,9 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createStationPainting(StationBackdrop.RELAY, 1672), true),
   withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),
   withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
-  createRoomPainting(RoomBackdrop.LAB, 1536),
+  withLiveLayers(createRoomPainting(RoomBackdrop.LAB, 1536), true),
   createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13'),
-  createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'),
+  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'), true),
   createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'),
   createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'),
   createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'),
@@ -151,7 +152,8 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * до 10 штук) — 3072 / 1280 → 4608 / 1792; посетитель за визит миссии грузит одну комнату.
  * 9.R15b: слои живых фонов 9.R16 (~500 КиБ) съели запас, H-01…H-03 плотнее (~210 КиБ) — full
  * 4608 → 5120 под оставшиеся G-04 и H-04; light не меняется.
- * 9.R16: слои живого фона (~40–50 КиБ на сцену) входят в полный набор.
+ * 9.R16: слои живого фона (~40–50 КиБ на сцену) входят в полный набор. 9.R16d: лаборатории со
+ * слоями (~120 КиБ на комнату) — запаса 5120 хватает на G-02 и `room-lab`, дальше поднимать.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
   [AssetTier.FULL]: 5120,

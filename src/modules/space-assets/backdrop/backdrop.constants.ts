@@ -7,11 +7,13 @@ import {
 } from '../registry';
 import {
   ASTERION_EFFECTS,
+  CASE_G02_EFFECTS,
   CHRONOS_EFFECTS,
   ECHO_EFFECTS,
   FORGE_EFFECTS,
   GALAXY_EFFECTS,
   HELIX_EFFECTS,
+  LAB_EFFECTS,
   NEXUS_EFFECTS,
   RELAY_EFFECTS,
 } from './liveEffects.constants.ts';
@@ -188,6 +190,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#0d2a36',
     size: { width: 1536, height: 864 },
     crop: FULL_FRAME,
+    effects: LAB_EFFECTS,
     points: [
       point(0.335, 0.63, BackdropSlot.LAYER),
       point(0.5, 0.715, BackdropSlot.LAYER),
@@ -216,6 +219,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     tone: '#1f3756',
     size: { width: 1672, height: 941 },
     crop: FULL_FRAME,
+    effects: CASE_G02_EFFECTS,
     points: [
       point(0.15, 0.53, BackdropSlot.LAYER),
       point(0.47, 0.58, BackdropSlot.LAYER),

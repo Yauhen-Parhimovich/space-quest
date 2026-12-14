@@ -18,8 +18,8 @@ WebGL code stay out of the main bundle and load when a screen needs a live canva
 
 ## Planes
 
-A scene has 2–3 planes. The near plane (stations, map planets) and the mid plane (the FORGE
-planet) are cut out by masks and move rigidly; the far plane moves by its own smooth depth.
+A scene has 2–3 planes. The near plane (stations, map planets, a lab table with its manipulators)
+and the mid plane (the FORGE planet, far robots and desks of a lab) are cut out by masks and move rigidly; the far plane moves by its own smooth depth.
 Under the cut-out objects the plates are the picture with those objects inpainted, so a shift
 reveals the scene behind them instead of a stretch. Assets per scene (full tier only, listed in
 `@modules/space-assets`): a lossless RGBA mask (R — far depth, G — near mask, B — mid mask) and
@@ -31,7 +31,8 @@ permission prompt is needed, and a slow camera drift.
 
 ## Details
 
-Markup details (shuttles, beacons, glows, running rings, sparks) are data: `SpaceBackdrop.effects`
+Markup details (shuttles, beacons, glows, running rings, sparks; in labs lasers, screens, light
+beams and flickering lamps) are data: `SpaceBackdrop.effects`
 in `@modules/space-assets` — kind, points in frame fractions, sizes in source pixels, plane depth,
 tint, period and phase. The renderer packs them once into the `uFx` uniform array (3 `vec4` per
 detail, up to `LIVE_EFFECT_LIMIT`), and each detail moves with its own plane. Details without

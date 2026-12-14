@@ -11,6 +11,10 @@ export const LIVE_EFFECT_CODES: Readonly<Record<LiveEffectKind, number>> = {
   [LiveEffectKind.RING]: 4,
   [LiveEffectKind.SPARKS]: 5,
   [LiveEffectKind.ROTOR]: 6,
+  [LiveEffectKind.LASER]: 7,
+  [LiveEffectKind.SCREEN]: 8,
+  [LiveEffectKind.BEAM]: 9,
+  [LiveEffectKind.FLICKER]: 10,
 };
 
 function getCode(kind: LiveEffectKind): string {
@@ -88,6 +92,53 @@ vec3 fxRotor(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
   return col + (tint * .45 + col * lines) * disc * arcs * b.x;
 }
 
+// мягкий прямоугольник r (x0, y0, x1, y1) в пикселях исходника
+float fxBox(vec2 p, vec4 r, float soft) {
+  return smoothstep(r.x - soft, r.x + soft, p.x) * smoothstep(r.z + soft, r.z - soft, p.x)
+       * smoothstep(r.y - soft, r.y + soft, p.y) * smoothstep(r.w + soft, r.w - soft, p.y);
+}
+
+// лазер: отрезок a.xy → a.zw пульсирует, блик пробегает его за период, сила b.x
+vec3 fxLaser(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
+  vec2 p = q * uImg;
+  vec2 s = a.xy * uImg;
+  vec2 ba = a.zw * uImg - s;
+  float t = clamp(dot(p - s, ba) / dot(ba, ba), 0., 1.);
+  float d = length(p - s - ba * t);
+  float line = exp(-d * d / 3.) + exp(-d * d / 70.) * .3;
+  float pulse = .5 + .5 * sin(uTime * 2.1 + b.w * 2. * PI);
+  float glint = exp(-pow((t - fract(fxCycle(b))) * length(ba) / 55., 2.));
+  return col + tint * line * (.25 * pulse + 1.3 * glint) * b.x;
+}
+
+// экран в прямоугольнике a: мерцание и редкие провалы, строки, полоса обновления за период (сила b.x)
+vec3 fxScreen(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
+  vec2 p = q * uImg;
+  vec4 r = a * uImg.xyxy;
+  float id = b.w * 17.;
+  float flick = .07 * sin(uTime * 23. + id * 7.) - .25 * step(.94, hash(vec2(floor(uTime * 9.), id)));
+  float band = exp(-pow((fract((p.y - r.y) / (r.w - r.y) - fxCycle(b)) - .5) * 9., 2.));
+  float scan = .05 * sin(p.y * 2.2 - uTime * 30.);
+  return col * (1. + fxBox(p, r, 2.) * (flick + scan + band * b.x));
+}
+
+// луч или колонна в прямоугольнике a: мерцание поднимается за период, края по высоте мягкие (сила b.x)
+vec3 fxBeam(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
+  vec2 p = q * uImg;
+  vec4 r = a * uImg.xyxy;
+  float h = r.w - r.y;
+  float across = exp(-pow((p.x - (r.x + r.z) * .5) / ((r.z - r.x) * .5), 2.));
+  float along = smoothstep(r.y, r.y + h * .25, p.y) * smoothstep(r.w, r.w - h * .25, p.y);
+  return col + tint * across * along * noise(vec2(p.x * .09, p.y * .025 + fxCycle(b))) * b.x;
+}
+
+// лампа в прямоугольнике a: раз в период с вероятностью b.y темнеет на долю b.x
+vec3 fxFlicker(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
+  vec2 p = q * uImg;
+  float off = step(1. - b.y, hash(vec2(floor(fxCycle(b)), b.w * 13. + 9.)));
+  return col * (1. - fxBox(p, a * uImg.xyxy, 3.) * b.x * off);
+}
+
 vec3 liveEffects(vec3 col, vec2 uv) {
   for (int i = 0; i < FX_LIMIT; i++) {
     if (float(i) >= uFxCount) break;
@@ -102,6 +153,10 @@ vec3 liveEffects(vec3 col, vec2 uv) {
     else if (kind == ${getCode(LiveEffectKind.RING)}) col = fxRing(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.SPARKS)}) col = fxSparks(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.ROTOR)}) col = fxRotor(col, q, a, b, c.rgb);
+    else if (kind == ${getCode(LiveEffectKind.LASER)}) col = fxLaser(col, q, a, b, c.rgb);
+    else if (kind == ${getCode(LiveEffectKind.SCREEN)}) col = fxScreen(col, q, a, b, c.rgb);
+    else if (kind == ${getCode(LiveEffectKind.BEAM)}) col = fxBeam(col, q, a, b, c.rgb);
+    else if (kind == ${getCode(LiveEffectKind.FLICKER)}) col = fxFlicker(col, q, a, b, c.rgb);
   }
   return col;
 }

@@ -1,5 +1,5 @@
 import { LiveEffectKind } from '../registry';
-import type { FramePoint, LiveEffect, LiveTint } from '../registry';
+import type { FramePoint, FrameRect, LiveEffect, LiveTint } from '../registry';
 
 /*
  * Живые детали с разметкой (9.R16b) — перенесены из прототипа `live-backdrop-space` (одобрен
@@ -367,4 +367,155 @@ export const RELAY_EFFECTS: readonly LiveEffect[] = [
     depth: 0.75,
     tint: WARM_TINT,
   }),
+];
+
+/** Голубой свет лабораторий (концепт G). */
+const LAB_TINT: LiveTint = [0.35, 0.65, 1];
+
+/** Прямоугольник кадра по углам в долях исходника. */
+function rect(from: FramePoint, to: FramePoint): FrameRect {
+  return { x: from.u, y: from.v, width: to.u - from.u, height: to.v - from.v };
+}
+
+/** Лазер: пульс 2.1 рад/с, блик пробегает отрезок за 4.5 с; `phase` разводит лазеры. */
+function laser(from: FramePoint, to: FramePoint, phase: number, depth: number): LiveEffect {
+  return {
+    kind: LiveEffectKind.LASER,
+    from,
+    to,
+    strength: 0.55,
+    period: 1 / 0.22,
+    phase,
+    depth,
+    tint: LAB_TINT,
+  };
+}
+
+/** Экран: полоса обновления проходит его за ~2.9 с; `phase` разводит экраны. */
+function screen(from: FramePoint, to: FramePoint, phase: number, depth: number): LiveEffect {
+  return {
+    kind: LiveEffectKind.SCREEN,
+    area: rect(from, to),
+    strength: 0.55,
+    period: 1 / 0.35,
+    phase,
+    depth,
+    tint: LAB_TINT,
+  };
+}
+
+/** Мерцание колонны поднимается со скоростью прототипа: 0.7 клетки шума в секунду. */
+const BEAM_PERIOD = 1 / 0.7;
+
+/**
+ * G-02 — чистая комната (9.R16d, из прототипа `live-backdrop-g02`, одобрен 13.12): лазеры зала,
+ * искра на головке ближнего манипулятора, планшеты стола и мониторы, световая планка стола и
+ * стеклянная плита, колонна в глубине и лампа под потолком.
+ */
+export const CASE_G02_EFFECTS: readonly LiveEffect[] = [
+  laser(at(0, 0.367), at(0.721, 0.367), 0, 0.15),
+  laser(at(0.257, 0.487), at(0.772, 0.489), 0.27, 0.3),
+  laser(at(0.622, 0.308), at(0.984, 0.332), 0.49, 0.2),
+  laser(at(0.789, 0.499), at(0.984, 0.332), 0.7, 0.3),
+  {
+    kind: LiveEffectKind.SPARKS,
+    area: rect(at(0.231, 0.445), at(0.238, 0.458)),
+    cell: 12,
+    density: 0.45,
+    // Сварочная головка вспыхивает 14 раз в секунду.
+    period: 1 / 14,
+    phase: 0,
+    depth: 0.8,
+    tint: [0.7, 0.85, 1],
+  },
+  screen(at(0.013, 0.553), at(0.12, 0.638), 0.06, 0.8),
+  screen(at(0.525, 0.56), at(0.619, 0.638), 0.12, 0.8),
+  screen(at(0.136, 0.446), at(0.171, 0.531), 0.18, 0.42),
+  screen(at(0.795, 0.46), at(0.833, 0.516), 0.24, 0.42),
+  {
+    kind: LiveEffectKind.GLOW,
+    at: at(0.697, 0.848),
+    radiusX: 118,
+    radiusY: 11,
+    strength: 0.3,
+    period: (2 * Math.PI) / 1.3,
+    phase: 0,
+    depth: 0.8,
+    tint: LAB_TINT,
+  },
+  {
+    kind: LiveEffectKind.GLOW,
+    at: at(0.307, 0.659),
+    radiusX: 258,
+    radiusY: 40,
+    strength: 0.12,
+    period: (2 * Math.PI) / 1.7,
+    phase: 0,
+    depth: 0.8,
+    tint: LAB_TINT,
+  },
+  {
+    kind: LiveEffectKind.BEAM,
+    area: rect(at(0.472, 0.266), at(0.53, 0.553)),
+    strength: 0.3,
+    period: BEAM_PERIOD,
+    phase: 0,
+    depth: 0.05,
+    tint: LAB_TINT,
+  },
+  {
+    kind: LiveEffectKind.FLICKER,
+    area: rect(at(0.123, 0.066), at(0.172, 0.108)),
+    strength: 0.45,
+    chance: 0.1,
+    // Лампа решает, подмигнуть ли, 7 раз в секунду.
+    period: 1 / 7,
+    phase: 0,
+    depth: 0.2,
+    tint: LAB_TINT,
+  },
+];
+
+/** Голограмма: дуги делают оборот за 8 с; по умолчанию — на столе среднего плана. */
+function hologram(
+  point: FramePoint,
+  radii: { x: number; y: number },
+  phase: number,
+  look: { strength: number; depth: number } = { strength: 0.5, depth: 0.42 },
+): LiveEffect {
+  return {
+    kind: LiveEffectKind.ROTOR,
+    at: point,
+    radiusX: radii.x,
+    radiusY: radii.y,
+    period: 8,
+    phase,
+    tint: LAB_TINT,
+    ...look,
+  };
+}
+
+/**
+ * Общая лаборатория `room-lab` (9.R16d): голограмма и луч в цилиндре, экраны пультов, мониторы и
+ * голограммы боковых столов (огни стоек мерцают как звёзды, туманность в окнах течёт — в сцене).
+ * Кольцо пола не размечено: деталь рисуется поверх планов и легла бы на пульты.
+ */
+export const LAB_EFFECTS: readonly LiveEffect[] = [
+  hologram(at(0.5, 0.365), { x: 115, y: 115 }, 0, { strength: 0.35, depth: 0.8 }),
+  {
+    kind: LiveEffectKind.BEAM,
+    area: rect(at(0.48, 0.107), at(0.52, 0.534)),
+    strength: 0.35,
+    period: BEAM_PERIOD,
+    phase: 0,
+    depth: 0.8,
+    tint: LAB_TINT,
+  },
+  screen(at(0.3, 0.578), at(0.4, 0.673), 0, 0.8),
+  screen(at(0.405, 0.6), at(0.6, 0.712), 0.3, 0.8),
+  screen(at(0.603, 0.575), at(0.7, 0.68), 0.6, 0.8),
+  screen(at(0.135, 0.448), at(0.185, 0.52), 0.15, 0.42),
+  screen(at(0.9, 0.46), at(0.99, 0.543), 0.45, 0.42),
+  hologram(at(0.062, 0.475), { x: 61, y: 46 }, 0),
+  hologram(at(0.935, 0.507), { x: 61, y: 54 }, 0.5),
 ];

@@ -18,9 +18,24 @@ function toVectors(effect: LiveEffect): number[] {
   if (effect.kind === LiveEffectKind.BEACON) {
     return [effect.at.u, effect.at.v, effect.radius, 0, 0, 0];
   }
-  if (effect.kind === LiveEffectKind.SPARKS) {
-    const { area } = effect;
-    return [area.x, area.y, area.x + area.width, area.y + area.height, effect.cell, effect.density];
+  if (effect.kind === LiveEffectKind.LASER) {
+    return [effect.from.u, effect.from.v, effect.to.u, effect.to.v, effect.strength, 0];
+  }
+  if ('area' in effect) {
+    const corners = [
+      effect.area.x,
+      effect.area.y,
+      effect.area.x + effect.area.width,
+      effect.area.y + effect.area.height,
+    ];
+    if (effect.kind === LiveEffectKind.SPARKS) {
+      return [...corners, effect.cell, effect.density];
+    }
+    return [
+      ...corners,
+      effect.strength,
+      effect.kind === LiveEffectKind.FLICKER ? effect.chance : 0,
+    ];
   }
   return [effect.at.u, effect.at.v, effect.radiusX, effect.radiusY, effect.strength, 0];
 }

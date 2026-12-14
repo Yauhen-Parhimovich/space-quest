@@ -14,7 +14,10 @@ function getPoints(effect: LiveEffect): FramePoint[] {
   if (effect.kind === LiveEffectKind.SHUTTLE) {
     return [effect.from, effect.via, effect.to];
   }
-  if (effect.kind === LiveEffectKind.SPARKS) {
+  if (effect.kind === LiveEffectKind.LASER) {
+    return [effect.from, effect.to];
+  }
+  if ('area' in effect) {
     const { area } = effect;
     return [
       { u: area.x, v: area.y },
@@ -80,6 +83,27 @@ describe('live effects', () => {
       Math.fround(LIVE_EFFECT_CODES[LiveEffectKind.BEACON] + 0.8),
     ]);
     expect(data.slice(12).every((value) => value === 0)).toBe(true);
+  });
+
+  it('packs a laser by its ends and a lamp by its corners and chance', () => {
+    const { data } = packLiveEffects([
+      {
+        ...beacon,
+        kind: LiveEffectKind.LASER,
+        from: { u: 0, v: 0.5 },
+        to: { u: 1, v: 0.25 },
+        strength: 0.5,
+      },
+      {
+        ...beacon,
+        kind: LiveEffectKind.FLICKER,
+        area: { x: 0.25, y: 0.5, width: 0.25, height: 0.125 },
+        strength: 0.5,
+        chance: 0.125,
+      },
+    ]);
+    expect(Array.from(data.slice(0, 6))).toEqual([0, 0.5, 1, 0.25, 0.5, 0]);
+    expect(Array.from(data.slice(12, 18))).toEqual([0.25, 0.5, 0.5, 0.625, 0.5, 0.125]);
   });
 
   it('drops effects over the limit', () => {

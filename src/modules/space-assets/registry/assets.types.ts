@@ -81,8 +81,11 @@ type LiveEffectBase = { depth: number; tint: LiveTint; period: number; phase: nu
 /**
  * Живая деталь фона: координаты — в долях кадра исходника, размеры — в его пикселях. Челнок
  * летит из `from` в `to` через `via` за период; маяк мигает раз за период; свечение и кольцо
- * описаны центром и полуосями, эмблема — тоже (дуги делают оборот за период); искры вспыхивают в `area`, `cell` — шаг сетки искр в пикселях,
- * `density` — доля ячеек со вспышкой.
+ * описаны центром и полуосями, эмблема — тоже (дуги делают оборот за период); искры вспыхивают в
+ * `area`, `cell` — шаг сетки искр в пикселях, `density` — доля ячеек со вспышкой. Лазер — отрезок
+ * `from` → `to`, блик пробегает его за период; экран, луч и лампа — прямоугольник `area` (полоса
+ * экрана и мерцание луча проходят его за период, лампа раз в период темнеет с вероятностью
+ * `chance`); `strength` — сила детали.
  */
 export type LiveEffect =
   | (LiveEffectBase & {
@@ -104,6 +107,23 @@ export type LiveEffect =
       area: FrameRect;
       cell: number;
       density: number;
+    })
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.LASER;
+      from: FramePoint;
+      to: FramePoint;
+      strength: number;
+    })
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.SCREEN | typeof LiveEffectKind.BEAM;
+      area: FrameRect;
+      strength: number;
+    })
+  | (LiveEffectBase & {
+      kind: typeof LiveEffectKind.FLICKER;
+      area: FrameRect;
+      strength: number;
+      chance: number;
     });
 
 /**

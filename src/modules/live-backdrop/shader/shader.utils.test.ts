@@ -24,6 +24,8 @@ describe('live shader', () => {
       StationBackdrop.NEXUS,
       StationBackdrop.RELAY,
       VistaBackdrop.PLANET,
+      RoomBackdrop.LAB,
+      RoomBackdrop.CASE_G02,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');

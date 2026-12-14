@@ -1,4 +1,9 @@
-import { GalaxyBackdrop, StationBackdrop, VistaBackdrop } from '@modules/space-assets';
+import {
+  GalaxyBackdrop,
+  RoomBackdrop,
+  StationBackdrop,
+  VistaBackdrop,
+} from '@modules/space-assets';
 
 import { MID_DEPTH, NEAR_DEPTH } from '../model';
 import { toGlslFloat } from './glsl.utils.ts';
@@ -170,6 +175,30 @@ vec3 sceneFx(vec3 col, vec2 uv, float depth) {
 `;
 
 /**
+ * Лаборатория (9.R16d): стены, пол и столы — дальний план с плавной глубиной, детали с разметкой —
+ * в данных фона. В окнах (`hasWindows`, общая лаборатория) туманность течёт и звёзды мерцают;
+ * без окон мерцание «звёзд» выключено — иначе мигали бы блики ламп и пола.
+ */
+function buildLabScene(hasWindows: boolean): string {
+  const stars = hasWindows
+    ? ''
+    : `
+#define SCENE_STAR_DEPTH
+float sceneStarDepth(vec2 uv, float depth) { return 1.; }`;
+  return `${stars}
+vec2 sceneWarp(vec2 uv, float depth) {
+  // космос в окнах — самое дальнее: течёт только он
+  float space = ${hasWindows ? 'smoothstep(.06, .02, depth)' : '0.'};
+  vec2 n = vec2(noise(uv * 5. + uTime * .03), noise(uv * 5. + 13.1 - uTime * .025)) - .5;
+  return uv + n * space * 2.5 / uImg;
+}
+vec3 sceneFx(vec3 col, vec2 uv, float depth) {
+  return col;
+}
+`;
+}
+
+/**
  * Детали сцен без разметки по id фона: GLSL с функциями `sceneWarp` (течение дальнего плана) и
  * `sceneFx` (детали по цвету и глубине поверх кадра). Фона нет в списке — он остаётся статичной
  * картинкой; детали с разметкой — в `SpaceBackdrop.effects`.
@@ -184,4 +213,6 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [StationBackdrop.NEXUS]: buildStationScene([0.75, 0.5, 1]),
   [StationBackdrop.RELAY]: buildStationScene([0.45, 0.75, 1]),
   [VistaBackdrop.PLANET]: VISTA_SCENE,
+  [RoomBackdrop.LAB]: buildLabScene(true),
+  [RoomBackdrop.CASE_G02]: buildLabScene(false),
 };
