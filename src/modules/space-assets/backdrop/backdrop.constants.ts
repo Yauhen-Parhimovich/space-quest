@@ -263,6 +263,51 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
+    // Лаборатория кейса H-01 (9.R15b) — оранжерея-библиотека: эмиттер — латунная сфера на
+    // столе слева; книги и планшет стола, открытая книга, челлендж — кристаллы на полке. Метки в
+    // порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_H01,
+    tone: '#261b12',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.13, 0.66, BackdropSlot.LAYER),
+      point(0.43, 0.665, BackdropSlot.LAYER),
+      point(0.49, 0.755, BackdropSlot.LAYER),
+      point(0.11, 0.22, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса H-02 (9.R15b) — ателье: эмиттер — круглая платформа на верстаке под
+    // кольцевой лампой слева; планшет, инструменты и лоток верстака, челлендж — кристалл на
+    // витрине. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_H02,
+    tone: '#3a2018',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.1, 0.62, BackdropSlot.LAYER),
+      point(0.5, 0.6, BackdropSlot.LAYER),
+      point(0.45, 0.69, BackdropSlot.LAYER),
+      point(0.11, 0.16, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса H-03 (9.R15b) — детская лаборатория-дерево: эмиттер — светящееся кольцо
+    // в полу по центру слева; мишка на лежанке, ящик на полке, телескоп, челлендж — кольцевая
+    // лампа на потолке. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_H03,
+    tone: '#3a2e20',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    points: [
+      point(0.19, 0.55, BackdropSlot.LAYER),
+      point(0.14, 0.39, BackdropSlot.LAYER),
+      point(0.27, 0.41, BackdropSlot.LAYER),
+      point(0.3, 0.09, BackdropSlot.LAYER),
+    ],
+  },
+  {
     // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет; живая
     // сцена без слоёв — облака и край атмосферы.
     id: VistaBackdrop.PLANET,

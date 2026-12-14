@@ -61,16 +61,16 @@ function createRoomPainting(id: RoomBackdrop, width: number): SpaceAsset {
 }
 
 /**
- * Лаборатория кейса (ChatGPT, 2026-12-13, `space-prompts.md` §4): WebP 1672 px в полном наборе
- * и 960 px в лёгком.
+ * Лаборатория кейса (ChatGPT, `space-prompts.md` §4; `madeOn` — дата картинки): WebP 1672 px в
+ * полном наборе и 960 px в лёгком.
  */
-function createCaseRoomPainting(id: RoomBackdrop): SpaceAsset {
+function createCaseRoomPainting(id: RoomBackdrop, madeOn: string): SpaceAsset {
   return {
     id,
     files: { [AssetTier.FULL]: `${id}-1672.webp`, [AssetTier.LIGHT]: `${id}-960.webp` },
     title: `Mission lab — ${id.replace('room-', '').toUpperCase()}`,
     author: 'Dev Quest author (ChatGPT / Gemini)',
-    source: 'AI art made for the project, 2026-12-13',
+    source: `AI art made for the project, ${madeOn}`,
     license: AssetLicense.PROJECT_ART,
   };
 }
@@ -130,11 +130,14 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),
   withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
   createRoomPainting(RoomBackdrop.LAB, 1536),
-  createCaseRoomPainting(RoomBackdrop.CASE_G01),
-  createCaseRoomPainting(RoomBackdrop.CASE_G02),
-  createCaseRoomPainting(RoomBackdrop.CASE_G03),
-  createCaseRoomPainting(RoomBackdrop.CASE_G05),
-  createCaseRoomPainting(RoomBackdrop.CASE_G06),
+  createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13'),
+  createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'),
+  createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'),
+  createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'),
+  createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'),
+  createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14'),
+  createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14'),
+  createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14'),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
   createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
   createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
@@ -146,9 +149,11 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * Проверяется `npm run size:check`; поднимать только с обоснованием в PR. 9.R12: NASA-текстуры
  * и модели сняты — 4096 / 1536 → 3072 / 1280. 9.R15: лаборатории кейсов (~200 / ~70 КиБ каждая,
  * до 10 штук) — 3072 / 1280 → 4608 / 1792; посетитель за визит миссии грузит одну комнату.
+ * 9.R15b: слои живых фонов 9.R16 (~500 КиБ) съели запас, H-01…H-03 плотнее (~210 КиБ) — full
+ * 4608 → 5120 под оставшиеся G-04 и H-04; light не меняется.
  * 9.R16: слои живого фона (~40–50 КиБ на сцену) входят в полный набор.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
-  [AssetTier.FULL]: 4608,
+  [AssetTier.FULL]: 5120,
   [AssetTier.LIGHT]: 1792,
 };

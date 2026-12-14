@@ -72,6 +72,30 @@ export const MISSION_ROOMS: MissionRoomRegistry = {
     focus: { u: 0.321, v: 0.43 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
+  // Оранжерея-библиотека: ядро над латунной сферой; за ним лампа и купол — с тенью.
+  'H-01': {
+    backdrop: RoomBackdrop.CASE_H01,
+    core: { from: { u: 0.2, v: 0.12 }, to: { u: 0.39, v: 0.56 } },
+    veil: true,
+    focus: { u: 0.295, v: 0.34 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Ателье: ядро между платформой и кольцевой лампой; за ним стена инструментов — с тенью.
+  'H-02': {
+    backdrop: RoomBackdrop.CASE_H02,
+    core: { from: { u: 0.265, v: 0.28 }, to: { u: 0.43, v: 0.64 } },
+    veil: true,
+    focus: { u: 0.347, v: 0.46 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Детская лаборатория: ядро над кольцом в полу; за ним окно с планетой и стеллажи — с тенью.
+  'H-03': {
+    backdrop: RoomBackdrop.CASE_H03,
+    core: { from: { u: 0.3, v: 0.28 }, to: { u: 0.49, v: 0.72 } },
+    veil: true,
+    focus: { u: 0.395, v: 0.5 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
 };
 
 /** Время статичного кадра ядра (2D, low, reduced motion), с. */
