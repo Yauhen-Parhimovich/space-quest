@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LiveEffectKind, SPACE_BACKDROPS, StationBackdrop } from '@modules/space-assets';
+import { LiveEffectKind, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { FramePoint, LiveEffect } from '@modules/space-assets';
 
 import { LIVE_EFFECT_LIMIT } from '../model';
@@ -55,9 +55,10 @@ describe('live effects', () => {
     }
   });
 
-  it('gives FORGE its markup details', () => {
-    const forge = SPACE_BACKDROPS.find((backdrop) => backdrop.id === StationBackdrop.FORGE);
-    const kinds = new Set(forge?.effects?.map((effect) => effect.kind));
+  it('uses every effect kind in some scene', () => {
+    const kinds = new Set(
+      SPACE_BACKDROPS.flatMap(({ effects = [] }) => effects.map((effect) => effect.kind)),
+    );
     expect(kinds).toEqual(new Set(Object.values(LiveEffectKind)));
   });
 

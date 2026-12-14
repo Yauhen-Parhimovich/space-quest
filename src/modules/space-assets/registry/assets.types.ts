@@ -76,7 +76,7 @@ type LiveEffectBase = { depth: number; tint: LiveTint; period: number; phase: nu
 /**
  * Живая деталь фона: координаты — в долях кадра исходника, размеры — в его пикселях. Челнок
  * летит из `from` в `to` через `via` за период; маяк мигает раз за период; свечение и кольцо
- * описаны центром и полуосями; искры вспыхивают в `area`, `cell` — шаг сетки искр в пикселях,
+ * описаны центром и полуосями, эмблема — тоже (дуги делают оборот за период); искры вспыхивают в `area`, `cell` — шаг сетки искр в пикселях,
  * `density` — доля ячеек со вспышкой.
  */
 export type LiveEffect =
@@ -88,7 +88,7 @@ export type LiveEffect =
     })
   | (LiveEffectBase & { kind: typeof LiveEffectKind.BEACON; at: FramePoint; radius: number })
   | (LiveEffectBase & {
-      kind: typeof LiveEffectKind.GLOW | typeof LiveEffectKind.RING;
+      kind: typeof LiveEffectKind.GLOW | typeof LiveEffectKind.RING | typeof LiveEffectKind.ROTOR;
       at: FramePoint;
       radiusX: number;
       radiusY: number;

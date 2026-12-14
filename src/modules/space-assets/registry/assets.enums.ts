@@ -110,5 +110,7 @@ export const LiveEffectKind = {
   RING: 'ring',
   /** Искры (сварка): короткие вспышки в случайных точках прямоугольника. */
   SPARKS: 'sparks',
+  /** Голо-эмблема (эллипс): по кольцам эмблемы вращаются световые дуги. */
+  ROTOR: 'rotor',
 } as const;
 export type LiveEffectKind = ValueOf<typeof LiveEffectKind>;

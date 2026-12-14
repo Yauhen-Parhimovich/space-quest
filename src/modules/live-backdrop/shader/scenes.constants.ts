@@ -1,5 +1,8 @@
 import { GalaxyBackdrop, StationBackdrop } from '@modules/space-assets';
 
+import { MID_DEPTH, NEAR_DEPTH } from '../model';
+import { toGlslFloat } from './glsl.utils.ts';
+
 /**
  * Карта галактики: ядро, бегущие по кольцам импульсы, течение диска, огни станций (челноки — в
  * данных фона).
@@ -87,6 +90,41 @@ vec3 sceneFx(vec3 col, vec2 uv, float depth) {
 }
 `;
 
+/** Цвет края атмосферы планеты у станции: RGB 0…1 числами GLSL. */
+type RimTint = readonly [red: number, green: number, blue: number];
+
+/**
+ * Станция у планеты (9.R16c, по образцу FORGE): туманность течёт, край атмосферы планеты
+ * переливается, облака медленно дышат, огни станции мерцают и изредка гаснут (эмблемы, маяки,
+ * кольца и челноки — в данных фона).
+ */
+function buildStationScene(rim: RimTint): string {
+  const tint = rim.map((channel) => toGlslFloat(channel)).join(', ');
+  return `
+vec2 sceneWarp(vec2 uv, float depth) {
+  float far = smoothstep(.3, .15, depth);
+  vec2 n = vec2(noise(uv * 5. + uTime * .03), noise(uv * 5. + 13.1 - uTime * .025)) - .5;
+  return uv + n * far * 2.5 / uImg;
+}
+vec3 sceneFx(vec3 col, vec2 uv, float depth) {
+  vec2 p = uv * uImg;
+  float planet = 1. - step(.01, abs(depth - ${toGlslFloat(MID_DEPTH)}));
+  float station = step(${toGlslFloat(NEAR_DEPTH - 0.01)}, depth);
+  // облака планеты медленно дышат, яркий край атмосферы переливается
+  col *= 1. + planet * .12 * (noise(p * .008 + vec2(uTime * .04, 0.)) - .5);
+  float rim = smoothstep(.55, .85, lum(col)) * planet;
+  col += vec3(${tint}) * rim * .3 * noise(vec2(p.x * .02 - uTime * .4, p.y * .02));
+  // огни станции: тёплые и циановые точки мерцают
+  float warm = smoothstep(.4, .75, col.r) * smoothstep(.05, .3, col.r - col.b);
+  float cyan = smoothstep(.35, .7, col.b) * smoothstep(.05, .25, col.b - col.r);
+  float blink = sin(uTime * 2.5 + noise(p * .25) * 25.);
+  float outage = smoothstep(.8, .9, noise(p * .05 + uTime * .7));
+  col *= 1. + station * (warm + cyan) * (.3 * blink - .5 * outage);
+  return col;
+}
+`;
+}
+
 /**
  * Детали сцен без разметки по id фона: GLSL с функциями `sceneWarp` (течение дальнего плана) и
  * `sceneFx` (детали по цвету и глубине поверх кадра). Фона нет в списке — он остаётся статичной
@@ -95,4 +133,6 @@ vec3 sceneFx(vec3 col, vec2 uv, float depth) {
 export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [GalaxyBackdrop.SYSTEM]: GALAXY_SCENE,
   [StationBackdrop.FORGE]: FORGE_SCENE,
+  [StationBackdrop.HELIX]: buildStationScene([0.45, 0.85, 1]),
+  [StationBackdrop.ECHO]: buildStationScene([0.5, 0.8, 1]),
 };

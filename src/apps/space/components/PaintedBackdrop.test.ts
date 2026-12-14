@@ -61,7 +61,11 @@ describe('PaintedBackdrop', () => {
   it('keeps a backdrop without live layers static', async () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
-      props: { backdrop: StationBackdrop.HELIX, quality: QualityPreset.HIGH, live: LiveMode.FULL },
+      props: {
+        backdrop: StationBackdrop.CHRONOS,
+        quality: QualityPreset.HIGH,
+        live: LiveMode.FULL,
+      },
     });
     await flushPromises();
 

@@ -10,6 +10,7 @@ export const LIVE_EFFECT_CODES: Readonly<Record<LiveEffectKind, number>> = {
   [LiveEffectKind.GLOW]: 3,
   [LiveEffectKind.RING]: 4,
   [LiveEffectKind.SPARKS]: 5,
+  [LiveEffectKind.ROTOR]: 6,
 };
 
 function getCode(kind: LiveEffectKind): string {
@@ -75,6 +76,18 @@ vec3 fxSparks(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
   return col + tint * inArea * fire * (exp(-dot(sp, sp) / 3.) * 2. + exp(-dot(sp, sp) / 60.) * .5);
 }
 
+// голо-эмблема: в эллипсе с полуосями a.zw по кольцам вращаются дуги (оборот за период), сила b.x;
+// нарисованные линии эмблемы под дугой вспыхивают сильнее тёмного фона
+vec3 fxRotor(vec3 col, vec2 q, vec4 a, vec4 b, vec3 tint) {
+  vec2 e = (q - a.xy) * uImg / a.zw;
+  float r = length(e);
+  float ang = atan(e.y, e.x) - 2. * PI * fxCycle(b);
+  float disc = smoothstep(1.08, .9, r);
+  float arcs = pow(.5 + .5 * cos(ang * 2.), 10.) + pow(.5 + .5 * cos(ang * 3. + r * 5.), 18.) * .7;
+  float lines = smoothstep(.25, .6, lum(col));
+  return col + (tint * .45 + col * lines) * disc * arcs * b.x;
+}
+
 vec3 liveEffects(vec3 col, vec2 uv) {
   for (int i = 0; i < FX_LIMIT; i++) {
     if (float(i) >= uFxCount) break;
@@ -88,6 +101,7 @@ vec3 liveEffects(vec3 col, vec2 uv) {
     else if (kind == ${getCode(LiveEffectKind.GLOW)}) col = fxGlow(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.RING)}) col = fxRing(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.SPARKS)}) col = fxSparks(col, q, a, b, c.rgb);
+    else if (kind == ${getCode(LiveEffectKind.ROTOR)}) col = fxRotor(col, q, a, b, c.rgb);
   }
   return col;
 }

@@ -105,7 +105,7 @@ function createFlightLayer(
 
 /**
  * Слои живого фона (9.R16): маска и дорисованные фоны в половину ширины (836 px) — фоны видны
- * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета FORGE).
+ * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета у станции).
  */
 function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
   const { id } = asset;
@@ -122,12 +122,12 @@ function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveLayers(createStationPainting(StationBackdrop.FORGE, 1672), true),
-  createStationPainting(StationBackdrop.HELIX, 1672),
+  withLiveLayers(createStationPainting(StationBackdrop.HELIX, 1672), true),
   createStationPainting(StationBackdrop.CHRONOS, 1672),
   createStationPainting(StationBackdrop.ASTERION, 1672),
   createStationPainting(StationBackdrop.NEXUS, 1672),
   createStationPainting(StationBackdrop.RELAY, 1672),
-  createStationPainting(StationBackdrop.ECHO, 1672),
+  withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),
   withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
   createRoomPainting(RoomBackdrop.LAB, 1536),
   createCaseRoomPainting(RoomBackdrop.CASE_G01),

@@ -5,7 +5,12 @@ import {
   StationBackdrop,
   VistaBackdrop,
 } from '../registry';
-import { FORGE_EFFECTS, GALAXY_EFFECTS } from './liveEffects.constants.ts';
+import {
+  ECHO_EFFECTS,
+  FORGE_EFFECTS,
+  GALAXY_EFFECTS,
+  HELIX_EFFECTS,
+} from './liveEffects.constants.ts';
 import type { BackdropPoint, FrameRect, PixelSize, SpaceBackdrop } from '../registry';
 
 /** Кадр без обрезки — вся картинка (`FILL` в макетах). */
@@ -51,6 +56,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     bright: true,
     size: STATION_SIZE,
     crop: FULL_FRAME,
+    effects: HELIX_EFFECTS,
     points: [
       // G-05 — центральный купол; «Компетенции» — левый купол.
       point(0.498, 0.33, BackdropSlot.MISSION),
@@ -133,6 +139,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     size: STATION_SIZE,
     // Снизу у картинки тёмная полоса-рамка — срезаем.
     crop: { x: 0, y: 0, width: 1, height: 0.955 },
+    effects: ECHO_EFFECTS,
     points: [
       // Фрагменты сигнала 1–5: левая консоль, нижний шпиль, правый шпиль, левый шпиль, маяк.
       point(0.15, 0.44, BackdropSlot.FRAGMENT),

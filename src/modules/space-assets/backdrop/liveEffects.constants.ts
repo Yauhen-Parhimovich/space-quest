@@ -136,3 +136,111 @@ export const FORGE_EFFECTS: readonly LiveEffect[] = [
     tint: WARM_TINT,
   }),
 ];
+
+/** Голо-эмблема: эллипс с центром `center` и полуосями в пикселях исходника, оборот за `period`. */
+function rotor(center: FramePoint, radiusX: number, radiusY: number, period: number): LiveEffect {
+  return {
+    kind: LiveEffectKind.ROTOR,
+    at: center,
+    radiusX,
+    radiusY,
+    strength: 0.9,
+    period,
+    phase: 0,
+    depth: 0.8,
+    tint: CYAN_TINT,
+  };
+}
+
+/** Маяк на шпиле станции: ближний план, общий ритм со сдвигом фазы. */
+function spireBeacon(point: FramePoint, phase: number, tint: LiveTint): LiveEffect {
+  return {
+    kind: LiveEffectKind.BEACON,
+    at: point,
+    radius: 3.2,
+    period: BEACON_PERIOD,
+    phase,
+    depth: 0.8,
+    tint,
+  };
+}
+
+/** Огонь бежит по кольцу посадочной площадки или шпиля. */
+function runningRing(center: FramePoint, radiusX: number, radiusY: number): LiveEffect {
+  return {
+    kind: LiveEffectKind.RING,
+    at: center,
+    radiusX,
+    radiusY,
+    strength: 0.8,
+    period: (2 * Math.PI) / 1.4,
+    phase: 0,
+    depth: 0.8,
+    tint: CYAN_TINT,
+  };
+}
+
+/** HELIX (9.R16c): вращаются эмблема центрального купола и глобус левого, кольца, маяк, челноки. */
+export const HELIX_EFFECTS: readonly LiveEffect[] = [
+  rotor(at(0.503, 0.355), 70, 31, 9),
+  rotor(at(0.297, 0.503), 44, 44, 12),
+  runningRing(at(0.482, 0.185), 82, 12),
+  runningRing(at(0.083, 0.595), 52, 10),
+  runningRing(at(0.917, 0.712), 49, 10),
+  spireBeacon(at(0.482, 0.012), 0, BEACON_TINT),
+  {
+    kind: LiveEffectKind.GLOW,
+    at: at(0.688, 0.564),
+    radiusX: 50,
+    radiusY: 25,
+    strength: 0.2,
+    period: (2 * Math.PI) / 0.9,
+    phase: 0,
+    depth: 0.8,
+    tint: CYAN_TINT,
+  },
+  shuttle(at(1.04, 0.3), at(0.93, 0.36), at(0.86, 0.42), {
+    period: 10,
+    phase: 0,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+  shuttle(at(0.36, 0.4), at(0.42, 0.28), at(0.6, 0.27), {
+    period: 12,
+    phase: 0.5,
+    depth: 0.8,
+    tint: WARM_TINT,
+  }),
+];
+
+/** ECHO (9.R16c): вращаются кольца голо-эмблемы, дышит луч башни, маяки шпилей, челноки. */
+export const ECHO_EFFECTS: readonly LiveEffect[] = [
+  rotor(at(0.505, 0.37), 122, 78, 8),
+  {
+    kind: LiveEffectKind.GLOW,
+    at: at(0.495, 0.06),
+    radiusX: 8,
+    radiusY: 70,
+    strength: 0.35,
+    period: (2 * Math.PI) / 1.2,
+    phase: 0,
+    depth: 0.8,
+    tint: CYAN_TINT,
+  },
+  spireBeacon(at(0.294, 0.2), 0, CYAN_TINT),
+  spireBeacon(at(0.589, 0.207), 0.3, CYAN_TINT),
+  spireBeacon(at(0.722, 0.25), 0.6, CYAN_TINT),
+  spireBeacon(at(0.455, 0.083), 0.15, BEACON_TINT),
+  shuttle(at(-0.04, 0.35), at(0.1, 0.3), at(0.2, 0.4), {
+    period: 11,
+    phase: 0,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+  shuttle(at(1.04, 0.62), at(0.93, 0.55), at(0.86, 0.52), {
+    period: 9,
+    phase: 0.45,
+    depth: 0.75,
+    tint: CYAN_TINT,
+  }),
+];

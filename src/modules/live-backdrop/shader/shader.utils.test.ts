@@ -7,7 +7,12 @@ import { buildFragmentShader } from './shader.utils.ts';
 
 describe('live shader', () => {
   it('builds the fragment shader of a live scene', () => {
-    for (const backdrop of [GalaxyBackdrop.SYSTEM, StationBackdrop.FORGE]) {
+    for (const backdrop of [
+      GalaxyBackdrop.SYSTEM,
+      StationBackdrop.FORGE,
+      StationBackdrop.ECHO,
+      StationBackdrop.HELIX,
+    ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');
       expect(source).toContain('vec3 sceneFx(');
@@ -20,7 +25,7 @@ describe('live shader', () => {
   });
 
   it('leaves other backdrops static', () => {
-    expect(buildFragmentShader(StationBackdrop.HELIX)).toBeUndefined();
+    expect(buildFragmentShader(StationBackdrop.CHRONOS)).toBeUndefined();
   });
 
   it('describes each scene with both scene functions', () => {
