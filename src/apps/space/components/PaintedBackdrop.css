@@ -31,8 +31,10 @@
   opacity: 1;
 }
 
-/* Расфокус под HUD-экранами: фон приглушён и размыт, читаются только панели. */
-.painted-backdrop--blurred .painted-backdrop__image {
+/* Расфокус под HUD-экранами: фон приглушён и размыт, читаются только панели; живой холст —
+   вместе с картинкой. */
+.painted-backdrop--blurred .painted-backdrop__image,
+.painted-backdrop--blurred :deep(.live-backdrop) {
   filter: blur(12px) brightness(0.6);
 }
 

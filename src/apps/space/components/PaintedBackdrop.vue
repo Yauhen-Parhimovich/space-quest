@@ -115,9 +115,10 @@ import type {
  * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
  * Метки — одна остановка Tab (roving tabindex, 9.D3): в обходе выбранная метка, иначе последняя
  * с фокусом или первая; между метками — стрелки, Home/End, в порядке DOM.
- * Живой фон (9.R16, `live`): у фона со слоями поверх картинки — WebGL-холст отдельным чанком.
- * В «Полном» кадр увеличен на запас `FRAME_MARGIN`, метки едут со своим планом (план точки — по
- * маске слоёв), слой `overlay` — с ближним планом. Ошибка холста — молча остаётся картинка.
+ * Живой фон (9.R16, `live`): у фона с живой сценой поверх картинки — WebGL-холст отдельным
+ * чанком. В «Полном» кадр увеличен на запас `FRAME_MARGIN`, метки едут со своим планом (план точки
+ * — по маске слоёв), слой `overlay` — с ближним планом. Под расфокусом и у фона без слоёв — только
+ * детали (Lite), холст размыт вместе с картинкой. Ошибка холста — молча остаётся картинка.
  */
 const props = defineProps<PaintedBackdropProps>();
 const emit = defineEmits<PaintedBackdropEmits>();
@@ -156,10 +157,7 @@ const src = computed(() => {
   return asset.value ? getAssetUrl(asset.value, tier, import.meta.env.BASE_URL) : '';
 });
 
-/** Запрошенный режим живого фона: только у фона со слоями и не под расфокусом. */
-const liveMode = computed(() =>
-  asset.value?.layers && !props.blurred ? (props.live ?? LiveMode.OFF) : LiveMode.OFF,
-);
+const liveMode = computed(getLiveMode);
 
 const isShown = computed(() => Boolean(entry.value && src.value) && !isFailed.value);
 
@@ -242,6 +240,19 @@ const classes = computed(() => ({
 function getView(backdrop: SpaceBackdrop): BackdropView {
   const base = getBackdropView(backdrop, area.value, focusPoint.value, framing.value);
   return liveMode.value === LiveMode.FULL ? zoomView(base, area.value, FRAME_MARGIN) : base;
+}
+
+/**
+ * Режим живого фона: только у фона с живой сценой (слои или `live`). Без слоёв и под расфокусом —
+ * не выше Lite: параллакса нет или он не виден, кадр без запаса и холст дешевле.
+ */
+function getLiveMode(): LiveMode {
+  const requested = props.live ?? LiveMode.OFF;
+  const hasLayers = Boolean(asset.value?.layers);
+  if (!hasLayers && !entry.value?.live) {
+    return LiveMode.OFF;
+  }
+  return requested === LiveMode.FULL && (props.blurred || !hasLayers) ? LiveMode.LITE : requested;
 }
 
 /** Холст живого фона: ключ (новая сцена, режим или попытка — новый холст) и его props. */

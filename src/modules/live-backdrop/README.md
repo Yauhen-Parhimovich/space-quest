@@ -36,11 +36,13 @@ in `@modules/space-assets` — kind, points in frame fractions, sizes in source 
 tint, period and phase. The renderer packs them once into the `uFx` uniform array (3 `vec4` per
 detail, up to `LIVE_EFFECT_LIMIT`), and each detail moves with its own plane. Details without
 markup — twinkling stars, dust, nebula flow, colour-driven glow — stay in the scene GLSL keyed by
-backdrop id (`LIVE_SCENES`); a backdrop without one stays static.
+backdrop id (`LIVE_SCENES`); a backdrop without one stays static. A scene without layers
+(`SpaceBackdrop.live`, the `vista-planet` behind HUD screens) has details only.
 
 ## Modes
 
 `full` (render mode 3D) — planes and details, frame zoomed by `FRAME_MARGIN`, pixel ratio ≤ 1.5.
 `lite` — details only, no parallax and dust, layers are not loaded, pixel ratio 1. `off` (2D,
 reduced motion) — the static picture. No WebGL, a shader error or a lost context — the static
-picture, silently. The loop pauses while the tab is hidden.
+picture, silently. The loop pauses while the tab is hidden. A backdrop without layers and a
+blurred one (under HUD screens) go no higher than `lite`; the canvas blurs with the picture.

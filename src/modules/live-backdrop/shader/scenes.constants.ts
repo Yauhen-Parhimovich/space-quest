@@ -1,4 +1,4 @@
-import { GalaxyBackdrop, StationBackdrop } from '@modules/space-assets';
+import { GalaxyBackdrop, StationBackdrop, VistaBackdrop } from '@modules/space-assets';
 
 import { MID_DEPTH, NEAR_DEPTH } from '../model';
 import { toGlslFloat } from './glsl.utils.ts';
@@ -126,6 +126,50 @@ vec3 sceneFx(vec3 col, vec2 uv, float depth) {
 }
 
 /**
+ * Планета на туманности (9.R16c4, фон HUD-экранов в расфокусе): слоёв нет, всё на одной глубине.
+ * Туманность течёт, облака планеты медленно плывут и дышат, край атмосферы переливается, огни
+ * городов на ночной стороне мерцают. Диск планеты — окружность по краю атмосферы (доли кадра).
+ */
+const VISTA_SCENE = `
+const vec2 PLANET_C = vec2(.738, .535);
+const float PLANET_R = .258;
+float planetDist(vec2 p) { return length(p - PLANET_C * uImg) / (PLANET_R * uImg.x); }
+// без слоёв всё на дальней глубине: на диске планеты мерцание звёзд выключено
+#define SCENE_STAR_DEPTH
+float sceneStarDepth(vec2 uv, float depth) {
+  return max(depth, 1. - smoothstep(1., 1.03, planetDist(uv * uImg)));
+}
+vec2 sceneWarp(vec2 uv, float depth) {
+  float disc = 1. - smoothstep(.94, .99, planetDist(uv * uImg));
+  vec2 n = vec2(noise(uv * 5. + uTime * .03), noise(uv * 5. + 13.1 - uTime * .025)) - .5;
+  vec2 c = vec2(noise(uv * 9. + vec2(uTime * .05, 0.)), noise(uv * 9. + 7.7 - uTime * .04)) - .5;
+  // туманность течёт за диском, облака дрейфуют по диску — колебание, без накопления
+  return uv + mix(n * 2.5, c * 1.6, disc) / uImg;
+}
+vec3 sceneFx(vec3 col, vec2 uv, float depth) {
+  vec2 p = uv * uImg;
+  float d = planetDist(p);
+  float disc = 1. - smoothstep(.97, 1., d);
+  // облака: светлые несочные пиксели диска медленно дышат
+  float sat = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
+  float cloud = smoothstep(.45, .8, lum(col)) * smoothstep(.3, .1, sat) * disc;
+  float breath = noise(p * .006 + vec2(uTime * .05, uTime * .02)) - .5;
+  col *= 1. + cloud * (.22 * breath + .05 * sin(uTime * .6));
+  // край атмосферы: бегущий отблеск по окружности
+  vec2 dc = p - PLANET_C * uImg;
+  float rim = smoothstep(.93, .99, d) * (1. - smoothstep(1., 1.04, d));
+  col += vec3(.4, .8, 1.) * rim * .35 * noise(vec2(atan(dc.y, dc.x) * 14. - uTime * .5, uTime * .1));
+  // огни городов: тёплые точки на тёмной ночной стороне мерцают, блики облаков не трогаем
+  vec2 px = 4. / uImg;
+  float around = (lum(room(uv + vec2(px.x, 0.))) + lum(room(uv - vec2(px.x, 0.)))
+                + lum(room(uv + vec2(0., px.y))) + lum(room(uv - vec2(0., px.y)))) * .25;
+  float warm = smoothstep(.35, .7, col.r) * smoothstep(.1, .3, col.r - col.b) * smoothstep(.3, .12, around) * disc;
+  col *= 1. + warm * .35 * sin(uTime * 2. + noise(p * .3) * 25.);
+  return col;
+}
+`;
+
+/**
  * Детали сцен без разметки по id фона: GLSL с функциями `sceneWarp` (течение дальнего плана) и
  * `sceneFx` (детали по цвету и глубине поверх кадра). Фона нет в списке — он остаётся статичной
  * картинкой; детали с разметкой — в `SpaceBackdrop.effects`.
@@ -139,4 +183,5 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [StationBackdrop.ASTERION]: buildStationScene([0.5, 0.75, 1]),
   [StationBackdrop.NEXUS]: buildStationScene([0.75, 0.5, 1]),
   [StationBackdrop.RELAY]: buildStationScene([0.45, 0.75, 1]),
+  [VistaBackdrop.PLANET]: VISTA_SCENE,
 };

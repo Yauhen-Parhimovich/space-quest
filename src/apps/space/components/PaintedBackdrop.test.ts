@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LiveMode } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
-import { RoomBackdrop, StationBackdrop } from '@modules/space-assets';
+import { RoomBackdrop, StationBackdrop, VistaBackdrop } from '@modules/space-assets';
 
 import PaintedBackdrop from './PaintedBackdrop.vue';
 
@@ -58,7 +58,25 @@ describe('PaintedBackdrop', () => {
     expect(wrapper.find('canvas').exists()).toBe(false);
   });
 
-  it('keeps a backdrop without live layers static', async () => {
+  it.each([
+    { backdrop: VistaBackdrop.PLANET, blurred: true },
+    { backdrop: StationBackdrop.FORGE, blurred: true },
+  ])('brings $backdrop to life with details only under the blur', async (props) => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    mockArea(1672, 941);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { ...props, quality: QualityPreset.HIGH, live: LiveMode.FULL },
+    });
+    await flushPromises();
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    // Холст запрошен (Lite), но кадр без запаса «Полного»: параллакса нет.
+    expect(getContext).toHaveBeenCalledWith('webgl', expect.anything());
+    expect(wrapper.get<HTMLImageElement>('img').element.style.width).not.toBe('1805.76px');
+  });
+
+  it('keeps a backdrop without a live scene static', async () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
       props: {

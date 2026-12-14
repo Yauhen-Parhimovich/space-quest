@@ -71,7 +71,8 @@ vec3 dust(vec3 col, vec2 p, float density, vec3 tint) {
 
 /**
  * Сборка кадра: три плана, затем детали сцены без разметки (`sceneWarp`, `sceneFx`) и детали с
- * разметкой из данных фона (`liveEffects`).
+ * разметкой из данных фона (`liveEffects`). Сцена с `#define SCENE_STAR_DEPTH` задаёт глубину для
+ * мерцания звёзд своей функцией `sceneStarDepth`.
  */
 export const LIVE_MAIN_SHADER = `
 const float NEAR = ${toGlslFloat(NEAR_DEPTH)};
@@ -101,7 +102,12 @@ void main() {
   // видимая поверхность — для живых деталей: они едут со своим планом
   vec2 uv2 = aN > .5 ? uvN : (lm.b > .5 ? uvM : uvF);
   float depth = aN > .5 ? NEAR : (lm.b > .5 ? MID : depthF);
+  // сцена без слоёв может сама сказать, где не звёзды (SCENE_STAR_DEPTH: диск планеты vista)
+#ifdef SCENE_STAR_DEPTH
+  col = twinkleStars(col, uv2, sceneStarDepth(uv2, depth));
+#else
   col = twinkleStars(col, uv2, depth);
+#endif
   col = sceneFx(col, uv2, depth);
   col = liveEffects(col, uv);
   if (uDust > .5) col = dust(col, uv2 * uImg, .08, vec3(.6, .75, 1.));

@@ -263,11 +263,13 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
-    // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет.
+    // Планета на туманности (концепт E): только фон HUD-экранов в расфокусе, меток нет; живая
+    // сцена без слоёв — облака и край атмосферы.
     id: VistaBackdrop.PLANET,
     tone: '#1e1844',
     size: { width: 1536, height: 864 },
     crop: FULL_FRAME,
     points: [],
+    live: true,
   },
 ];

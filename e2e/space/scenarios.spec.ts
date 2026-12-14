@@ -132,6 +132,16 @@ test.describe('live backdrop', () => {
     });
   });
 
+  test('the journal blurs its live planet under the panels', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('./journal');
+
+    await expect(page.locator('.painted-backdrop--blurred canvas')).toHaveClass(
+      /live-backdrop--ready/,
+      { timeout: 15_000 },
+    );
+  });
+
   test('2d keeps the static picture without a canvas', async ({ page }) => {
     await preferRenderMode(page, '2d');
     await page.goto('./');
