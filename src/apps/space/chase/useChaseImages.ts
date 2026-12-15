@@ -22,7 +22,7 @@ function getLayerUrl(id: string, tier: AssetTier): string | undefined {
   return asset ? getAssetUrl(asset, tier, import.meta.env.BASE_URL) : undefined;
 }
 
-/** Картинка по адресу; без адреса или при ошибке — `undefined` (слой просто не рисуется). */
+/** Картинка по адресу; без адреса или при ошибке рендерер использует процедурный запасной слой. */
 async function loadImage(url: string | undefined): Promise<HTMLImageElement | undefined> {
   if (url === undefined) {
     return undefined;

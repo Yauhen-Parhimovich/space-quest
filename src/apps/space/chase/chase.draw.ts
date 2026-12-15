@@ -59,6 +59,36 @@ function drawSky(context: CanvasRenderingContext2D, frame: ChaseFrame): void {
   }
 }
 
+function drawCourseReticle(
+  context: CanvasRenderingContext2D,
+  frame: ChaseFrame,
+  view: StationView,
+): void {
+  if (view.id !== frame.courseId) {
+    return;
+  }
+  const radius = Math.min(Math.max(view.size * 0.55, 18), frame.height * 0.16);
+  context.save();
+  context.strokeStyle = frame.palette.select;
+  context.globalAlpha = 0.75;
+  context.lineWidth = 1;
+  context.setLineDash([4, 6]);
+  context.beginPath();
+  context.arc(view.x, view.y, radius, 0, Math.PI * 2);
+  context.stroke();
+  context.setLineDash([]);
+  for (let index = 0; index < 4; index += 1) {
+    const angle = (index * Math.PI) / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    context.beginPath();
+    context.moveTo(view.x + cos * (radius + 3), view.y + sin * (radius + 3));
+    context.lineTo(view.x + cos * (radius + 9), view.y + sin * (radius + 9));
+    context.stroke();
+  }
+  context.restore();
+}
+
 function drawStation(
   context: CanvasRenderingContext2D,
   frame: ChaseFrame,
@@ -79,6 +109,7 @@ function drawStation(
     context.fillStyle = gradient;
     context.fillRect(view.x - glow, view.y - glow, glow * 2, glow * 2);
   }
+  drawCourseReticle(context, frame, view);
   const isCourse = view.id === frame.courseId;
   context.font = `12px ${frame.palette.font}`;
   context.textAlign = 'center';
@@ -106,9 +137,46 @@ function drawDust(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: 
   }
 }
 
+function drawProceduralRock(
+  context: CanvasRenderingContext2D,
+  item: FieldItem,
+  size: number,
+): void {
+  const gradient = context.createRadialGradient(
+    -size * 0.2,
+    -size * 0.25,
+    size * 0.04,
+    0,
+    0,
+    size * 0.65,
+  );
+  gradient.addColorStop(0, 'rgba(108, 151, 188, 0.95)');
+  gradient.addColorStop(0.45, 'rgba(40, 55, 82, 0.95)');
+  gradient.addColorStop(1, 'rgba(9, 13, 28, 0.98)');
+  context.fillStyle = gradient;
+  context.strokeStyle = 'rgba(127, 214, 255, 0.35)';
+  context.lineWidth = Math.max(0.5, size * 0.015);
+  context.beginPath();
+  const vertices = 11;
+  for (let index = 0; index < vertices; index += 1) {
+    const angle = (index / vertices) * Math.PI * 2;
+    const roughness = 0.8 + 0.17 * Math.sin((index + 1) * (item.sprite + 3) * 2.17);
+    const x = Math.cos(angle) * size * 0.5 * roughness;
+    const y = Math.sin(angle) * size * 0.43 * roughness;
+    if (index === 0) {
+      context.moveTo(x, y);
+    } else {
+      context.lineTo(x, y);
+    }
+  }
+  context.closePath();
+  context.fill();
+  context.stroke();
+}
+
 function drawRock(
   context: CanvasRenderingContext2D,
-  sheet: CanvasImageSource,
+  sheet: CanvasImageSource | undefined,
   item: FieldItem,
   layout: ChaseLayout,
 ): void {
@@ -116,27 +184,31 @@ function drawRock(
   if (size < 2) {
     return;
   }
-  const sheetSize = getImageSize(sheet);
-  const cellWidth = sheetSize.width / ASTEROID_COLUMNS;
-  const cellHeight = sheetSize.height / ASTEROID_ROWS;
-  const column = item.sprite % ASTEROID_COLUMNS;
-  const row = Math.floor(item.sprite / ASTEROID_COLUMNS) % ASTEROID_ROWS;
   const point = projectItem(item, layout);
   context.save();
   context.translate(point.x, point.y);
   context.rotate(item.rotation);
   context.globalAlpha = Math.min(1, (13 - item.z) / 4);
-  context.drawImage(
-    sheet,
-    column * cellWidth,
-    row * cellHeight,
-    cellWidth,
-    cellHeight,
-    -size / 2,
-    -size / 2,
-    size,
-    size,
-  );
+  if (sheet) {
+    const sheetSize = getImageSize(sheet);
+    const cellWidth = sheetSize.width / ASTEROID_COLUMNS;
+    const cellHeight = sheetSize.height / ASTEROID_ROWS;
+    const column = item.sprite % ASTEROID_COLUMNS;
+    const row = Math.floor(item.sprite / ASTEROID_COLUMNS) % ASTEROID_ROWS;
+    context.drawImage(
+      sheet,
+      column * cellWidth,
+      row * cellHeight,
+      cellWidth,
+      cellHeight,
+      -size / 2,
+      -size / 2,
+      size,
+      size,
+    );
+  } else {
+    drawProceduralRock(context, item, size);
+  }
   context.restore();
 }
 
@@ -147,9 +219,6 @@ function drawRocks(
   front: boolean,
 ): void {
   const sheet = frame.images.asteroids;
-  if (!sheet) {
-    return;
-  }
   const items = frame.field.rocks
     .filter((item) => item.z < ROCK_FRONT_DEPTH === front)
     .toSorted((first, second) => second.z - first.z);
@@ -184,6 +253,26 @@ function drawPlume(
       context.moveTo(x, y);
       context.lineTo(endX, endY);
       context.stroke();
+    }
+  }
+  if (frame.animated && thrust > 0.02) {
+    const perpendicular = { x: -forward.y, y: forward.x };
+    const particleCount = 12;
+    for (const [nozzleIndex, nozzle] of SHIP_NOZZLES.entries()) {
+      const originX = layout.shipX + nozzle.u * layout.shipWidth;
+      const originY = layout.shipY + nozzle.v * layout.shipHeight;
+      for (let index = 0; index < particleCount; index += 1) {
+        const phase = (frame.time / 900 + index / particleCount + nozzleIndex * 0.31) % 1;
+        const spread = Math.sin(index * 4.17 + nozzleIndex) * layout.shipWidth * 0.018 * phase;
+        const distance = reach * 1.45 * phase;
+        const x = originX - forward.x * distance + perpendicular.x * spread;
+        const y = originY - forward.y * distance + perpendicular.y * spread;
+        const alpha = (1 - phase) * 0.45 * Math.min(thrust, 1);
+        context.fillStyle = `rgba(160, 225, 255, ${alpha})`;
+        context.beginPath();
+        context.arc(x, y, layout.shipWidth * (0.002 + (1 - phase) * 0.004), 0, Math.PI * 2);
+        context.fill();
+      }
     }
   }
   context.globalCompositeOperation = 'source-over';
@@ -242,6 +331,68 @@ function drawScanRing(
   context.stroke();
 }
 
+function drawFallbackShip(
+  context: CanvasRenderingContext2D,
+  frame: ChaseFrame,
+  layout: ChaseLayout,
+): void {
+  const { shipX, shipY, shipWidth, shipHeight } = layout;
+  const outline = [
+    [0.03, 0.38],
+    [0.12, 0.18],
+    [0.3, 0.22],
+    [0.42, 0.08],
+    [0.58, 0.18],
+    [0.68, 0.25],
+    [0.9, 0.5],
+    [0.98, 0.72],
+    [0.78, 0.77],
+    [0.62, 0.9],
+    [0.45, 0.82],
+    [0.25, 0.72],
+    [0.1, 0.62],
+  ] as const;
+  const hull = context.createLinearGradient(shipX, shipY, shipX + shipWidth, shipY + shipHeight);
+  hull.addColorStop(0, '#26354c');
+  hull.addColorStop(0.55, '#101b2d');
+  hull.addColorStop(1, '#33445d');
+  context.save();
+  context.fillStyle = hull;
+  context.strokeStyle = frame.palette.accent;
+  context.lineWidth = 1.2;
+  context.beginPath();
+  for (const [index, [u, v]] of outline.entries()) {
+    const x = shipX + u * shipWidth;
+    const y = shipY + v * shipHeight;
+    if (index === 0) {
+      context.moveTo(x, y);
+    } else {
+      context.lineTo(x, y);
+    }
+  }
+  context.closePath();
+  context.fill();
+  context.globalAlpha = 0.35;
+  context.stroke();
+  context.globalAlpha = 0.7;
+  context.fillStyle = frame.palette.select;
+  context.beginPath();
+  context.moveTo(shipX + shipWidth * 0.61, shipY + shipHeight * 0.3);
+  context.lineTo(shipX + shipWidth * 0.79, shipY + shipHeight * 0.48);
+  context.lineTo(shipX + shipWidth * 0.87, shipY + shipHeight * 0.61);
+  context.lineTo(shipX + shipWidth * 0.69, shipY + shipHeight * 0.52);
+  context.closePath();
+  context.fill();
+  context.globalAlpha = 0.85;
+  context.strokeStyle = frame.palette.accent;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(shipX + shipWidth * 0.24, shipY + shipHeight * 0.46);
+  context.lineTo(shipX + shipWidth * 0.72, shipY + shipHeight * 0.66);
+  context.stroke();
+  context.restore();
+}
+
 function drawShip(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: ChaseLayout): void {
   const sway = frame.animated
     ? Math.sin(((frame.time / 1000) * Math.PI * 2) / SHIP_SWAY_SECONDS) * SHIP_SWAY_PX
@@ -252,6 +403,8 @@ function drawShip(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: 
   const { ship } = frame.images;
   if (ship) {
     context.drawImage(ship, layout.shipX, layout.shipY, layout.shipWidth, layout.shipHeight);
+  } else {
+    drawFallbackShip(context, frame, layout);
   }
   drawNozzleGlow(context, frame, layout);
   drawScanRing(context, frame, layout);

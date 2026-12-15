@@ -84,3 +84,34 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
     page.getByRole('region', { name: 'Системы' }).getByRole('button', { name: 'RELAY' }),
   ).toBeFocused();
 });
+
+test('free flight fits a mobile viewport and keeps the course above navigation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('ship');
+
+  const course = page.getByRole('region', { name: 'Курс' });
+  const navigation = page.getByRole('navigation', { name: 'Навигация по Space' });
+  await expect(course).toBeVisible();
+  const courseBox = await course.boundingBox();
+  const navigationBox = await navigation.boundingBox();
+  if (courseBox === null || navigationBox === null) {
+    throw new Error('Flight controls or navigation are missing');
+  }
+  expect(courseBox.y + courseBox.height).toBeLessThanOrEqual(navigationBox.y);
+
+  const size = await page.evaluate(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    scrollWidth: document.body.scrollWidth,
+    scrollHeight: document.body.scrollHeight,
+  }));
+  expect(size.scrollWidth).toBe(size.width);
+  expect(size.scrollHeight).toBe(size.height);
+
+  await course.getByRole('button', { name: 'FORGE' }).click();
+  await expect(page.getByText('Корабль у системы FORGE')).toBeVisible();
+  await page.getByRole('button', { name: 'Скан' }).click();
+  await expect(page.getByRole('link', { name: /Открыть систему/ })).toBeVisible();
+});

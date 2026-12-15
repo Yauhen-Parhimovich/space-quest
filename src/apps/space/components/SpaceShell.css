@@ -288,9 +288,16 @@
     justify-content: space-between;
   }
 
+  /* Одна строка на 360–390 px: перенос Professional сдвигает экраны со сценой под таб-бар. */
   .space-shell__controls {
+    flex-wrap: nowrap;
+    gap: 6px;
     justify-content: flex-start;
     padding-top: var(--dq-space-3);
+  }
+
+  .space-shell__control {
+    padding-inline: 10px;
   }
 
   .space-shell__professional {
@@ -298,6 +305,7 @@
   }
 
   .space-shell__controls :deep(.hud-mode-switch__option) {
-    padding-inline: var(--dq-space-2);
+    padding-inline: 6px;
+    font-size: var(--dq-font-size-xs);
   }
 }
