@@ -586,7 +586,7 @@ describe('App', () => {
     expect(modes[1]?.attributes('disabled')).toBeUndefined();
     await modes[1]?.setValue(true);
     expect(localStorage.getItem('dev-quest:space:render')).toBe('3d');
-    expect(wrapper.get('.journal-screen__graphics [role="status"]').text()).toContain('3D');
+    expect(wrapper.get('.journal-screen__graphics [role="status"]').text()).toContain('Полный');
 
     await modes[3]?.setValue(true);
     expect(localStorage.getItem('dev-quest:space:render')).toBe('2d');

@@ -38,7 +38,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
     galaxy: {
       eyebrow: 'Navigation / Research / Discovery',
       title: 'Карта галактики',
-      lead: 'Каждая система раскрывает одну сторону инженерного опыта. Основные сведения доступны сразу, без полёта и 3D.',
+      lead: 'Каждая система раскрывает одну сторону инженерного опыта. Основные сведения доступны сразу, без полёта и живых сцен.',
       sectorsTitle: 'Системы',
       sectorEyebrow: 'Sector',
       sceneLabel: 'Карта галактики',
@@ -320,12 +320,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       lead: 'Режим сцен; выбор хранится в этом браузере.',
       options: {
         auto: { name: 'Авто', hint: 'По возможностям устройства' },
-        '3d': { name: '3D', hint: 'Полная сцена' },
-        lite: { name: 'Lite', hint: 'Облегчённое 3D' },
+        '3d': { name: 'Полный', hint: 'Живые фоны и полёт целиком' },
+        lite: { name: 'Lite', hint: 'Облегчённые фоны' },
         '2d': { name: '2D', hint: 'Без WebGL, быстрее всего' },
       },
       current: 'Сейчас на сценах',
-      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      modes: { '3d': 'Полный', lite: 'Lite', '2d': '2D' },
     },
     sceneState: {
       loading: 'Загрузка сцены',
@@ -346,7 +346,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         professional: {
           name: 'Professional',
           sub: 'Nuxt-приложение',
-          text: 'Портфолио для рекрутеров и техлидов. Не зависит от рендерера и не загружает 3D.',
+          text: 'Портфолио для рекрутеров и техлидов. Не зависит от рендерера и не загружает графику Space.',
         },
         space: {
           name: 'Space',
@@ -371,12 +371,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         renderer: {
           name: 'Renderer API',
           sub: '@modules/renderer',
-          text: 'Типизированный контракт сцены: приложение описывает, что показать, реализация решает как. Внутри — 2D-реализация.',
+          text: 'Типизированный контракт сцены: приложение описывает, что показать, реализация решает как. Режим сцены — Полный, Lite или 2D — задаёт качество фонов и движение.',
         },
         'space-assets': {
           name: 'Space Assets',
           sub: '@modules/space-assets',
-          text: 'Реестр картинок Space: нарисованные фоны экранов и слои полёта, файлы по пресетам качества, источник и лицензия каждого, бюджет трафика. Без WebGL: фоны — обычные картинки, полёт — 2D-холст.',
+          text: 'Реестр картинок Space: нарисованные фоны экранов и слои полёта, файлы по пресетам качества, источник и лицензия каждого, бюджет трафика. Живые фоны — WebGL-шейдер без библиотек, полёт — 2D-холст; без WebGL фоны остаются картинками.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -394,9 +394,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       rendererLead:
         'Space описывает сцену, реализация её рисует. Режим сцены задаёт качество и движение и не меняет остальную логику.',
       contract: 'Контракт сцены',
-      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      modes: { '3d': 'Полный', lite: 'Lite', '2d': '2D' },
       notice:
-        'Сцены Space — нарисованные кадры и 2D-холст; экспертиза в WebGL и Three.js не заявляется.',
+        'Сцены Space — нарисованные кадры, WebGL-шейдер живых фонов без библиотек и 2D-холст; экспертиза в WebGL и Three.js не заявляется.',
       hint: 'Клик или Enter по узлу — подробности справа.',
       flatNote: '2D: статичный кадр, без WebGL',
     },
@@ -854,12 +854,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       lead: 'Scene mode; the choice is kept in this browser.',
       options: {
         auto: { name: 'Auto', hint: 'By device capabilities' },
-        '3d': { name: '3D', hint: 'Full scene' },
-        lite: { name: 'Lite', hint: 'Lighter 3D' },
+        '3d': { name: 'Full', hint: 'Live backdrops and the full flight' },
+        lite: { name: 'Lite', hint: 'Lighter backdrops' },
         '2d': { name: '2D', hint: 'No WebGL, fastest' },
       },
       current: 'Scenes now use',
-      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      modes: { '3d': 'Full', lite: 'Lite', '2d': '2D' },
     },
     sceneState: {
       loading: 'Loading the scene',
@@ -880,7 +880,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         professional: {
           name: 'Professional',
           sub: 'Nuxt app',
-          text: 'Portfolio for recruiters and tech leads. Has no renderer dependency and loads no 3D.',
+          text: 'Portfolio for recruiters and tech leads. Has no renderer dependency and loads no Space graphics.',
         },
         space: {
           name: 'Space',
@@ -905,12 +905,12 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         renderer: {
           name: 'Renderer API',
           sub: '@modules/renderer',
-          text: 'Typed scene contract: the app says what to show, an implementation decides how. Ships the 2D implementation.',
+          text: 'Typed scene contract: the app says what to show, an implementation decides how. The scene mode — Full, Lite or 2D — sets backdrop quality and motion.',
         },
         'space-assets': {
           name: 'Space Assets',
           sub: '@modules/space-assets',
-          text: 'Registry of Space pictures: painted screen backdrops and flight layers, files per quality preset, the source and license of each, a traffic budget. No WebGL: backdrops are plain images, the flight is a 2D canvas.',
+          text: 'Registry of Space pictures: painted screen backdrops and flight layers, files per quality preset, the source and license of each, a traffic budget. Live backdrops are a library-free WebGL shader, the flight is a 2D canvas; without WebGL backdrops stay plain images.',
         },
         ui: {
           name: 'UI Kit & Tokens',
@@ -928,9 +928,9 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       rendererLead:
         'Space describes the scene, an implementation draws it. The scene mode sets quality and motion and changes nothing else.',
       contract: 'Scene contract',
-      modes: { '3d': '3D', lite: 'Lite', '2d': '2D' },
+      modes: { '3d': 'Full', lite: 'Lite', '2d': '2D' },
       notice:
-        'Space scenes are painted frames and a 2D canvas; no WebGL or Three.js expertise is claimed.',
+        'Space scenes are painted frames, a library-free WebGL shader for live backdrops and a 2D canvas; no WebGL or Three.js expertise is claimed.',
       hint: 'Click a node or press Enter on it for details on the right.',
       flatNote: '2D: static frame, no WebGL',
     },

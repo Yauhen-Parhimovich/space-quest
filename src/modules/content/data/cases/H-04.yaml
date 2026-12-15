@@ -9,11 +9,11 @@ summary:
 stack: [Vue 3, TypeScript, Nuxt, Vite, Valibot]
 brief:
   problem:
-    ru: Портфолио должно быть быстрым и понятным рекрутеру, а интерактивная вселенная — не мешать ему и не тянуть 3D в основной сайт.
-    en: The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull 3D into the main site.
+    ru: Портфолио должно быть быстрым и понятным рекрутеру, а интерактивная вселенная — не мешать ему и не тянуть тяжёлую графику в основной сайт.
+    en: The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull heavy graphics into the main site.
   decision:
-    ru: Разделить приложения, связать их общими типизированными контрактами данных и вынести 3D-слой в отдельный заменяемый модуль.
-    en: Split the applications, connect them through shared typed data contracts and keep the 3D layer in a separate, replaceable module.
+    ru: Разделить приложения, связать их общими типизированными контрактами данных и вынести графику сцен за контракт рендерера.
+    en: Split the applications, connect them through shared typed data contracts and keep scene graphics behind a renderer contract.
   outcome:
     ru: Проект в разработке — сайт, который вы читаете, создаётся по этому плану.
     en: Work in progress — the site you are reading is being built to this plan.
@@ -23,9 +23,9 @@ engineering:
     en: Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.
   tradeoffs:
     ru:
-      - 3D-слой — отдельный модуль с контрактом; экспертиза в WebGL и Three.js не заявляется.
+      - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ; экспертиза в WebGL и Three.js не заявляется.
     en:
-      - The 3D layer is a separate module behind a contract; no WebGL or Three.js expertise is claimed.
+      - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed.
   claims:
     - statement:
         ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.
