@@ -10,11 +10,13 @@ import {
   CASE_G01_EFFECTS,
   CASE_G02_EFFECTS,
   CASE_G03_EFFECTS,
+  CASE_G04_EFFECTS,
   CASE_G05_EFFECTS,
   CASE_G06_EFFECTS,
   CASE_H01_EFFECTS,
   CASE_H02_EFFECTS,
   CASE_H03_EFFECTS,
+  CASE_H04_EFFECTS,
   CHRONOS_EFFECTS,
   ECHO_EFFECTS,
   FORGE_EFFECTS,
@@ -250,6 +252,22 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
+    // Лаборатория кейса G-04 (9.R15c) — заводской цех, ставший лабораторией: эмиттер — латунная
+    // линза на старой машине слева; бирюзовая колонна, маховик машины, решётка вентилятора,
+    // челлендж — высокий бак на машине. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_G04,
+    tone: '#221a14',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    effects: CASE_G04_EFFECTS,
+    points: [
+      point(0.17, 0.6, BackdropSlot.LAYER),
+      point(0.43, 0.72, BackdropSlot.LAYER),
+      point(0.32, 0.78, BackdropSlot.LAYER),
+      point(0.48, 0.58, BackdropSlot.LAYER),
+    ],
+  },
+  {
     // Лаборатория кейса G-05 (9.R15) — амфитеатр ревью: эмиттер — круглый стол; планшеты стола и первого ряда, челлендж — лампа первого ряда. Метки в порядке `MissionLayer`.
     id: RoomBackdrop.CASE_G05,
     tone: '#232a31',
@@ -323,6 +341,22 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.14, 0.39, BackdropSlot.LAYER),
       point(0.27, 0.41, BackdropSlot.LAYER),
       point(0.3, 0.09, BackdropSlot.LAYER),
+    ],
+  },
+  {
+    // Лаборатория кейса H-04 (9.R15c) — обсерватория над архивом: эмиттер — хрустальный
+    // постамент под открытым куполом слева; армиллярная сфера, светящаяся колба на столе, глобус,
+    // челлендж — синяя ниша на галерее. Метки в порядке `MissionLayer`.
+    id: RoomBackdrop.CASE_H04,
+    tone: '#1a2033',
+    size: { width: 1672, height: 941 },
+    crop: FULL_FRAME,
+    effects: CASE_H04_EFFECTS,
+    points: [
+      point(0.11, 0.5, BackdropSlot.LAYER),
+      point(0.245, 0.69, BackdropSlot.LAYER),
+      point(0.515, 0.7, BackdropSlot.LAYER),
+      point(0.5, 0.5, BackdropSlot.LAYER),
     ],
   },
   {

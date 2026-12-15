@@ -793,3 +793,52 @@ export const CASE_H03_EFFECTS: readonly LiveEffect[] = [
     { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT },
   ),
 ];
+
+/** Янтарный свет латуни старого цеха G-04. */
+const AMBER_TINT: LiveTint = [1, 0.62, 0.28];
+/** Бирюзовые панели нового цеха G-04. */
+const FACTORY_CYAN_TINT: LiveTint = [0.35, 0.9, 1];
+/** Ледяной свет кристалла обсерватории H-04. */
+const CRYSTAL_ICE_TINT: LiveTint = [0.6, 0.78, 1];
+
+/**
+ * G-04 — старый цех (9.R15c): линза-эмиттер и огни основания машины (средний план), бирюзовые
+ * колонны и полосы стен, лампы под балконом, мониторы столов и фонарь у окна (дальний).
+ */
+export const CASE_G04_EFFECTS: readonly LiveEffect[] = [
+  softGlow(at(0.362, 0.485), { x: 55, y: 55 }, { strength: 0.35, depth: 0.42, tint: AMBER_TINT }),
+  lamp(at(0.27, 0.86), at(0.285, 0.875), 0.42, AMBER_TINT),
+  lamp(at(0.355, 0.86), at(0.37, 0.875), 0.42, AMBER_TINT),
+  lightBar(at(0.155, 0.53), at(0.18, 0.7), 0.05, FACTORY_CYAN_TINT),
+  lightBar(at(0.548, 0.6), at(0.556, 0.745), 0.05, FACTORY_CYAN_TINT),
+  lightBar(at(0.9, 0.2), at(0.912, 0.36), 0.05, FACTORY_CYAN_TINT),
+  lamp(at(0.04, 0.49), at(0.09, 0.505), 0.05, AMBER_TINT),
+  lamp(at(0.02, 0.07), at(0.09, 0.1), 0.05, AMBER_TINT),
+  screen(at(0.675, 0.69), at(0.697, 0.715), 0.2, 0.05, FACTORY_CYAN_TINT),
+  screen(at(0.81, 0.69), at(0.832, 0.715), 0.6, 0.05, FACTORY_CYAN_TINT),
+  lamp(at(0.763, 0.612), at(0.776, 0.64), 0.05, AMBER_TINT),
+];
+
+/**
+ * H-04 — обсерватория над архивом (9.R15c): хрустальный постамент-эмиттер (средний план), кольцо
+ * в полу, экран и стеклянная сфера справа, синяя ниша, колба и огни галереи (дальний).
+ */
+export const CASE_H04_EFFECTS: readonly LiveEffect[] = [
+  softGlow(
+    at(0.33, 0.55),
+    { x: 60, y: 130 },
+    { strength: 0.3, depth: 0.42, tint: CRYSTAL_ICE_TINT },
+  ),
+  ring(at(0.32, 0.885), { x: 400, y: 35 }, { strength: 0.4, depth: 0.05, tint: CRYSTAL_ICE_TINT }),
+  screen(at(0.835, 0.575), at(0.885, 0.64), 0.4, 0.05),
+  softGlow(
+    at(0.96, 0.63),
+    { x: 40, y: 45 },
+    { strength: 0.2, depth: 0.05, tint: CRYSTAL_ICE_TINT },
+  ),
+  softGlow(at(0.5, 0.5), { x: 25, y: 30 }, { strength: 0.3, depth: 0.05, tint: CRYSTAL_ICE_TINT }),
+  lightBar(at(0.24, 0.65), at(0.25, 0.73), 0.05, CRYSTAL_ICE_TINT),
+  softGlow(at(0.02, 0.62), { x: 30, y: 30 }, { strength: 0.3, depth: 0.05, tint: WARM_LAMP_TINT }),
+  softGlow(at(0.5, 0.42), { x: 300, y: 10 }, { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT }),
+  softGlow(at(0.8, 0.6), { x: 140, y: 10 }, { strength: 0.15, depth: 0.05, tint: WARM_LAMP_TINT }),
+];

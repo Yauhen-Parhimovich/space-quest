@@ -56,6 +56,14 @@ export const MISSION_ROOMS: MissionRoomRegistry = {
     focus: { u: 0.385, v: 0.465 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
+  // Старый цех: ядро на латунной линзе машины, верх — в тёмной колонне; за линзой машина — с тенью.
+  'G-04': {
+    backdrop: RoomBackdrop.CASE_G04,
+    core: { from: { u: 0.25, v: 0.27 }, to: { u: 0.43, v: 0.68 } },
+    veil: true,
+    focus: { u: 0.34, v: 0.475 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
   // Амфитеатр: ядро над круглым столом; за ним окно с планетой — с тенью.
   'G-05': {
     backdrop: RoomBackdrop.CASE_G05,
@@ -94,6 +102,14 @@ export const MISSION_ROOMS: MissionRoomRegistry = {
     core: { from: { u: 0.3, v: 0.28 }, to: { u: 0.49, v: 0.72 } },
     veil: true,
     focus: { u: 0.395, v: 0.5 },
+    portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
+  },
+  // Обсерватория: ядро на хрустальном постаменте — кристалл светит сквозь него; с тенью.
+  'H-04': {
+    backdrop: RoomBackdrop.CASE_H04,
+    core: { from: { u: 0.24, v: 0.28 }, to: { u: 0.42, v: 0.7 } },
+    veil: true,
+    focus: { u: 0.33, v: 0.49 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
 };

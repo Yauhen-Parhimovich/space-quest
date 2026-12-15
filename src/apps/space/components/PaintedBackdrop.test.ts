@@ -10,8 +10,8 @@ import type { SpaceAsset } from '@modules/space-assets';
 import PaintedBackdrop from './PaintedBackdrop.vue';
 
 /*
- * После 9.R16d3 слои есть у всех фонов комнат: H-03 без слоёв — как новая комната до разметки
- * (G-04, H-04), чтобы проверить статичный фон.
+ * Слои есть у всех фонов комнат (9.R16d3, G-04 и H-04 — 9.R15c): H-03 без слоёв — как новая
+ * комната до разметки, чтобы проверить статичный фон.
  */
 vi.mock('@modules/space-assets', async (importOriginal) => {
   const original = await importOriginal<typeof SpaceAssets>();

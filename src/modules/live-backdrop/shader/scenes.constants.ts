@@ -217,9 +217,11 @@ export const LIVE_SCENES: Readonly<Record<string, string>> = {
   [RoomBackdrop.CASE_G01]: buildLabScene(false),
   [RoomBackdrop.CASE_G02]: buildLabScene(false),
   [RoomBackdrop.CASE_G03]: buildLabScene(false),
+  [RoomBackdrop.CASE_G04]: buildLabScene(true),
   [RoomBackdrop.CASE_G05]: buildLabScene(false),
   [RoomBackdrop.CASE_G06]: buildLabScene(false),
   [RoomBackdrop.CASE_H01]: buildLabScene(false),
   [RoomBackdrop.CASE_H02]: buildLabScene(false),
   [RoomBackdrop.CASE_H03]: buildLabScene(false),
+  [RoomBackdrop.CASE_H04]: buildLabScene(true),
 };

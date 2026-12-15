@@ -29,11 +29,13 @@ describe('live shader', () => {
       RoomBackdrop.CASE_G01,
       RoomBackdrop.CASE_G02,
       RoomBackdrop.CASE_G03,
+      RoomBackdrop.CASE_G04,
       RoomBackdrop.CASE_G05,
       RoomBackdrop.CASE_G06,
       RoomBackdrop.CASE_H01,
       RoomBackdrop.CASE_H02,
       RoomBackdrop.CASE_H03,
+      RoomBackdrop.CASE_H04,
     ]) {
       const source = buildFragmentShader(backdrop) ?? '';
       expect(source).toContain('vec2 sceneWarp(');

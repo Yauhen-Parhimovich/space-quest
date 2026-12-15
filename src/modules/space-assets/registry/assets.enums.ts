@@ -54,11 +54,13 @@ export const RoomBackdrop = {
   CASE_G01: 'room-g-01',
   CASE_G02: 'room-g-02',
   CASE_G03: 'room-g-03',
+  CASE_G04: 'room-g-04',
   CASE_G05: 'room-g-05',
   CASE_G06: 'room-g-06',
   CASE_H01: 'room-h-01',
   CASE_H02: 'room-h-02',
   CASE_H03: 'room-h-03',
+  CASE_H04: 'room-h-04',
 } as const;
 export type RoomBackdrop = ValueOf<typeof RoomBackdrop>;
 
