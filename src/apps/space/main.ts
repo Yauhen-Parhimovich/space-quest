@@ -9,7 +9,7 @@ import { loadContentBundle, Locale } from '@modules/content';
 import App from './App.vue';
 import { spaceContextKey } from './composables';
 import { PROFESSIONAL_URL, SPACE_TEXTS } from './model';
-import { createSpaceRouter } from './router';
+import { createSpaceRouter, prefetchScreens } from './router';
 
 /** Пока Space только на русском; переключатель языка появится вместе с EN-редактурой. */
 const locale = Locale.RU;
@@ -27,6 +27,7 @@ async function mountSpace(): Promise<void> {
     app.use(createPinia());
     app.use(createSpaceRouter(createWebHistory(import.meta.env.BASE_URL)));
     app.mount('#app');
+    prefetchScreens();
   } catch (error: unknown) {
     console.error('Space failed to start', error);
   }

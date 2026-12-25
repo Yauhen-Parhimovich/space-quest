@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
 import {
@@ -16,7 +16,9 @@ import { ShipChaseView } from './chase';
 import { spaceContextKey } from './composables';
 import { SPACE_TEXTS } from './model';
 import { ProgressEventType, useProgressStore } from './progress';
-import { createSpaceRouter } from './router';
+import { createSpaceRouter, loadScreens } from './router';
+
+beforeAll(loadScreens);
 
 // У игрового сектора нет раздела в Professional.
 const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
