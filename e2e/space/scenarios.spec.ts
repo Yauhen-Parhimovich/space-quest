@@ -204,3 +204,23 @@ test.describe('mobile mission', () => {
     );
   });
 });
+
+// 10.A5: на десктопе панели свободного полёта стоят в полях экрана — не на рейле и не у края окна.
+test('the ship panels stay inside the screen in 2d on desktop', async ({ page }) => {
+  await preferRenderMode(page, '2d');
+  await page.goto('ship');
+  await expect(page.locator('.ship-screen--flat')).toBeVisible();
+
+  const screen = await page.locator('.ship-screen').boundingBox();
+  const panels = ['.ship-screen__pilot', '.ship-screen__scanner', '.ship-screen__course'];
+  const boxes = await Promise.all(panels.map((selector) => page.locator(selector).boundingBox()));
+  expect(screen).not.toBeNull();
+  for (const box of boxes) {
+    expect(box).not.toBeNull();
+    if (screen !== null && box !== null) {
+      expect(box.x).toBeGreaterThanOrEqual(screen.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(screen.x + screen.width);
+    }
+  }
+  expect((await checkOnTop(page, '.ship-screen__console .app-button')).every(Boolean)).toBe(true);
+});
