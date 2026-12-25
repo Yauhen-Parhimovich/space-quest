@@ -57,10 +57,9 @@
 import { computed, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
-import { ProfessionalSection, SectorId } from '@modules/content';
+import { SectorId } from '@modules/content';
 import { RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
-import type { CaseStudy, Sector } from '@modules/content';
+import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
 import {
@@ -71,48 +70,37 @@ import {
   ScreenHeader,
 } from '../components';
 import { useEscapeBack, useSpaceContext } from '../composables';
-import {
-  ECHO_FRAGMENTS,
-  EchoStage,
-  getEchoStage,
-  getFoundFragments,
-  LISTEN_FRAGMENT,
-} from '../echo';
-import {
-  buildProfessionalUrl,
-  findSector,
-  getProfessionalPath,
-  getSectionPath,
-  RouteName,
-} from '../model';
+import { findSector, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { checkRelayChannel, findChannelContact, getContactHref, getRelayChannels } from '../relay';
 import {
-  buildSectorMarks,
-  buildSlotMarks,
   GALAXY_SYSTEM_QUERY,
   SECTOR_BACKDROPS,
   STATION_PORTRAIT_FRAMING,
   useRenderSettings,
 } from '../scene';
+import {
+  buildBaseView,
+  buildSectorPanel,
+  useEchoSector,
+  useMissionSector,
+  useRelaySector,
+} from '../sector';
 import NotFoundScreen from './NotFoundScreen.vue';
-import type { EchoFragment } from '../journal';
-import type { RelayChannel } from '../relay';
 import type { SectorMark } from '../scene';
-import type { MarkView, SectorPanelView, SectorScreenProps } from './SectorScreen.types.ts';
+import type { MarkView, SectorPanelView, SectorView } from '../sector';
+import type { SectorScreenProps } from './SectorScreen.types.ts';
 
 /**
  * Обзор сектора — станция крупно (макеты 9.D2.2): нарисованный фон станции и метки по карте
- * точек (свободные точки не видны). Миссии кейсов — в порядке кейсов, раздел Professional — на
- * своей точке (HELIX, CHRONOS, NEXUS); RELAY — опубликованные каналы связи и резюме; ECHO — пять
- * фрагментов сигнала: принятые светятся, остальные — тусклый «шум», фрагмент на маяке пульсирует.
- * Метка или чип ряда выбирают объект, панель справа открывает миссию, раздел или канал; Esc —
- * назад на карту к этой системе. На узком экране кадр держит выбранную метку. Неизвестный
- * сектор — экран «сигнал потерян».
+ * точек (свободные точки не видны). Что за метки и что в панели, решает тип сектора (`../sector`):
+ * миссии и раздел Professional, каналы RELAY или фрагменты ECHO. Метка или чип ряда выбирают
+ * объект, панель справа открывает миссию, раздел или канал; Esc — назад на карту к этой системе.
+ * На узком экране кадр держит выбранную метку. Неизвестный сектор — экран «сигнал потерян».
  */
 const { id } = defineProps<SectorScreenProps>();
 
-const { content, texts, locale, professionalUrl } = useSpaceContext();
+const context = useSpaceContext();
+const { content, texts } = context;
 /** Esc — назад на карту к этой системе. */
 useEscapeBack(() => (sector.value ? backTarget.value : undefined));
 const progress = useProgressStore();
@@ -132,42 +120,20 @@ const playCount = shallowRef(0);
 
 const sector = computed(() => findSector(content, id));
 
-const isRelay = computed(() => sector.value?.id === SectorId.RELAY);
-
-const isEcho = computed(() => sector.value?.id === SectorId.ECHO);
-
-const missions = computed(() =>
-  content.caseStudies.filter((item) => item.explore.sectorId === sector.value?.id),
-);
-
-const channels = computed(() => getRelayChannels(content.profile.contacts));
-
-const found = computed(() =>
-  getFoundFragments((fragment) => progress.checkRecorded(ProgressEventType.SECRET_FOUND, fragment)),
-);
-
-const echoStage = computed(() => getEchoStage(found.value.length));
-
 const backdrop = computed(() =>
   sector.value ? findBackdrop(SPACE_BACKDROPS, SECTOR_BACKDROPS[sector.value.id]) : undefined,
 );
 
-const marks = computed(() => {
-  if (isRelay.value) {
-    return buildSlotMarks(channels.value, BackdropSlot.CHANNEL, backdrop.value);
-  }
-  if (isEcho.value) {
-    return buildSlotMarks(ECHO_FRAGMENTS, BackdropSlot.FRAGMENT, backdrop.value);
-  }
-  return buildSectorMarks(
-    missions.value.map((item) => item.id),
-    sector.value?.professionalSection,
-    backdrop.value,
-  );
-});
+const relayView = useRelaySector(backdrop);
+const echoView = useEchoSector(backdrop);
+const missionView = useMissionSector(sector, backdrop);
+
+const sectorView = computed(() => getSectorView(sector.value?.id));
+
+const marks = computed(() => sectorView.value.getMarks());
 
 const markViews = computed(
-  () => new Map(marks.value.map((mark) => [mark.id, buildMarkView(mark)])),
+  () => new Map(marks.value.map((mark) => [mark.id, sectorView.value.buildMarkView(mark)])),
 );
 
 const hasMarks = computed(() => marks.value.length > 0);
@@ -181,7 +147,7 @@ const header = computed(() => ({
 const labels = computed(() => ({
   back: texts.sector.back,
   openMission: texts.sector.openMission,
-  marksTitle: getMarksTitle(),
+  marksTitle: sectorView.value.getMarksTitle(),
   hint: isFlat.value ? texts.sector.hintFlat : texts.sector.hint,
 }));
 
@@ -224,219 +190,33 @@ const chips = computed(() =>
   }),
 );
 
+function getSectorView(sectorId: string | undefined): SectorView {
+  if (sectorId === SectorId.RELAY) {
+    return relayView;
+  }
+  if (sectorId === SectorId.ECHO) {
+    return echoView;
+  }
+  return missionView;
+}
+
 function findMark(markId: string | undefined): SectorMark | undefined {
   return marks.value.find((mark) => mark.id === markId);
-}
-
-function findMission(missionId: string): CaseStudy | undefined {
-  return missions.value.find((item) => item.id === missionId);
-}
-
-function findFragment(markId: string | undefined): EchoFragment | undefined {
-  return ECHO_FRAGMENTS.find((fragment) => fragment === markId);
-}
-
-function checkPassed(missionId: string): boolean {
-  return progress.checkRecorded(ProgressEventType.CASE_INSPECTED, missionId);
-}
-
-function getSectionTexts(section: string): { title: string; lead: string } | undefined {
-  const sections: Readonly<Record<string, { title: string; lead: string } | undefined>> =
-    texts.sector.sections;
-  return sections[section];
-}
-
-function getMarksTitle(): string {
-  if (isRelay.value) {
-    return `${texts.sector.relay.marksTitle} · ${channels.value.length}`;
-  }
-  if (isEcho.value) {
-    return `${texts.echo.marksTitle} · ${found.value.length} / ${ECHO_FRAGMENTS.length}`;
-  }
-  return `${texts.sector.marksTitle} · ${missions.value.length}`;
 }
 
 function getMarkView(markId: string): MarkView {
   return markViews.value.get(markId) ?? buildBaseView(markId, markId, '');
 }
 
-function buildBaseView(title: string, chip: string, subtitle: string): MarkView {
-  return { title, subtitle, chip, visited: true, signal: false, beacon: false };
-}
-
-/** Подписи метки и чипа ряда, отметка «посещено» и вид метки по типу точки. */
-function buildMarkView(mark: SectorMark): MarkView {
-  if (mark.slot === BackdropSlot.SECTION) {
-    const title = getSectionTexts(mark.id)?.title ?? mark.id;
-    return buildBaseView(title, title, texts.sector.sectionSubtitle);
-  }
-  if (mark.slot === BackdropSlot.CHANNEL && checkRelayChannel(mark.id)) {
-    const channel = texts.sector.relay.channels[mark.id];
-    return buildBaseView(channel.title, channel.title, channel.subtitle);
-  }
-  const fragment = findFragment(mark.id);
-  if (mark.slot === BackdropSlot.FRAGMENT && fragment) {
-    return buildFragmentView(fragment);
-  }
-  return {
-    ...buildBaseView(mark.id, mark.id, findMission(mark.id)?.label ?? ''),
-    visited: checkPassed(mark.id),
-  };
-}
-
-/** Принятый фрагмент — обычная метка, непринятый — тусклый «шум»; последний висит на маяке. */
-function buildFragmentView(fragment: EchoFragment): MarkView {
-  const number = ECHO_FRAGMENTS.indexOf(fragment) + 1;
-  const isFound = found.value.includes(fragment);
-  const isBeacon = fragment === LISTEN_FRAGMENT;
-  const state = isFound ? texts.echo.received : texts.echo.noiseLabel;
-  return {
-    title: `${texts.echo.fragment} ${number}`,
-    subtitle: isBeacon ? `${state} · ${texts.echo.beacon}` : state,
-    chip: `${texts.echo.chip}${number}`,
-    visited: isFound,
-    signal: !isFound,
-    beacon: isBeacon,
-  };
-}
-
-function getSectorHref(current: Sector): string {
-  const path = getProfessionalPath({ name: RouteName.SECTOR, id: current.id }, content);
-  return buildProfessionalUrl(professionalUrl, locale, path);
-}
-
 function buildPanel(): SectorPanelView {
   const current = sector.value;
-  const mark = findMark(selectedId.value);
   if (!current) {
     return { info: { eyebrow: '', title: '', lead: '' } };
   }
-  const mission = mark && findMission(mark.id);
-  if (mission) {
-    return buildMissionPanel(mission);
-  }
-  if (mark?.slot === BackdropSlot.SECTION) {
-    return buildSectionPanel(current, mark.id);
-  }
-  if (mark && checkRelayChannel(mark.id)) {
-    return buildChannelPanel(current, mark.id);
-  }
-  const fragment = findFragment(mark?.id);
-  if (fragment) {
-    return buildFragmentPanel(fragment);
-  }
-  return buildSectorPanel(current);
-}
-
-function buildSectionPanel(current: Sector, section: string): SectorPanelView {
-  return {
-    info: {
-      eyebrow: `${texts.professional} / ${current.topic}`,
-      title: getSectionTexts(section)?.title ?? section,
-      lead: getSectionTexts(section)?.lead ?? current.summary,
-    },
-    professional: {
-      href: getSectorHref(current),
-      label: texts.sector.toProfessional,
-      variant: ButtonVariant.PRIMARY,
-    },
-  };
-}
-
-function buildMissionPanel(mission: CaseStudy): SectorPanelView {
-  const path = getProfessionalPath({ name: RouteName.MISSION, id: mission.id }, content);
-  return {
-    info: {
-      eyebrow: `${texts.sector.missionEyebrow} / ${mission.label}`,
-      title: mission.id,
-      lead: mission.summary,
-      status: checkPassed(mission.id) ? texts.sector.statusPassed : texts.sector.statusNew,
-    },
-    path: `/mission/${mission.id}`,
-    professional: {
-      href: buildProfessionalUrl(professionalUrl, locale, path),
-      label: texts.mission.toProfessional,
-      variant: ButtonVariant.QUIET,
-    },
-  };
-}
-
-/**
- * Канал RELAY: адрес из профиля и кнопка, которая его открывает (почта, Telegram); у резюме —
- * страница резюме в Professional. Вторая кнопка — раздел контактов.
- */
-function buildChannelPanel(current: Sector, channel: RelayChannel): SectorPanelView {
-  const channelTexts = texts.sector.relay.channels[channel];
-  const contact = findChannelContact(content.profile.contacts, channel);
-  const resumePath = getSectionPath(ProfessionalSection.RESUME);
-  return {
-    info: {
-      eyebrow: `${texts.sector.relay.eyebrow} / ${channelTexts.title}`,
-      title: channelTexts.title,
-      lead: contact ? `${contact.value} — ${channelTexts.lead}` : channelTexts.lead,
-    },
-    action: {
-      href: contact
-        ? getContactHref(contact)
-        : buildProfessionalUrl(professionalUrl, locale, resumePath),
-      label: channelTexts.action,
-      icon: contact?.kind === 'email' ? '→' : '↗',
-    },
-    professional: {
-      href: getSectorHref(current),
-      label: texts.sector.relay.toContacts,
-      variant: ButtonVariant.QUIET,
-    },
-  };
-}
-
-/**
- * Фрагмент ECHO: принятый — его текст и кнопка проигрывания, непринятый — «шум»; ниже — стадия
- * сигнала (подсказка, где искать). Пятый фрагмент после расшифровки несёт финальную главу.
- */
-function buildFragmentPanel(fragment: EchoFragment): SectorPanelView {
-  const view = buildFragmentView(fragment);
-  const total = ECHO_FRAGMENTS.length;
-  const { open, close } = texts.echo.quote;
-  const text = view.visited
-    ? `${open}${texts.echo.fragments[fragment].join(' ')}${close}`
-    : texts.echo.noise;
-  const isFinal = fragment === LISTEN_FRAGMENT && echoStage.value === EchoStage.DECODED;
-  const tail = isFinal
-    ? `${texts.echo.finalTitle}. ${texts.echo.final.join(' ')}`
-    : texts.echo.status[echoStage.value];
-  return {
-    info: {
-      eyebrow: `${texts.echo.eyebrow} / ${view.title} ${texts.echo.of} ${total}`,
-      title: view.title,
-      lead: `${text} ${tail}`,
-      status: view.visited
-        ? `${texts.echo.received} · ${found.value.length}/${total}`
-        : texts.echo.noiseLabel,
-    },
-    ...(view.visited ? { play: texts.echo.play } : {}),
-  };
-}
-
-/** Станция без меток: панель о самом секторе; игровой сектор — без ссылки в Professional. */
-function buildSectorPanel(current: Sector): SectorPanelView {
-  const isGameOnly = current.professionalSection === undefined;
-  return {
-    info: {
-      eyebrow: `${texts.galaxy.sectorEyebrow} / ${current.topic}`,
-      title: current.name,
-      lead: isGameOnly ? texts.sector.gameOnly : current.summary,
-    },
-    ...(isGameOnly
-      ? {}
-      : {
-          professional: {
-            href: getSectorHref(current),
-            label: texts.sector.toProfessional,
-            variant: ButtonVariant.PRIMARY,
-          },
-        }),
-  };
+  return (
+    sectorView.value.buildPanel(current, findMark(selectedId.value)) ??
+    buildSectorPanel(context, current)
+  );
 }
 
 function getSceneLabel(markId: string): {
@@ -497,11 +277,11 @@ function handlePlay(): void {
 }
 
 /**
- * Визит засчитывается один раз на сектор. Выбрана первая метка, на ECHO — последний принятый
- * фрагмент. Неизвестный ID не считается.
+ * Визит засчитывается один раз на сектор. Выбрана метка входа типа сектора (на ECHO — последний
+ * принятый фрагмент), иначе первая. Неизвестный ID не считается.
  */
 function handleSectorOpen(sectorId: string | undefined): void {
-  selectedId.value = (isEcho.value ? found.value.at(-1) : undefined) ?? marks.value[0]?.id;
+  selectedId.value = sectorView.value.getInitialMarkId?.() ?? marks.value[0]?.id;
   playCount.value = 0;
   if (sectorId !== undefined) {
     progress.recordEvent(ProgressEventType.SECTOR_VISIT, sectorId);

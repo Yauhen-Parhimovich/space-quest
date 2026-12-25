@@ -83,6 +83,8 @@ export default defineConfig(
       'vue/no-static-inline-styles': 'error',
       'vue/padding-line-between-blocks': ['error', 'always'],
       'vue/multi-word-component-names': 'error',
+      // 10.E4: «божественные» экраны — логику по типам выносить в composables и компоненты.
+      'vue/max-lines-per-block': ['error', { script: 250 }],
       'vue/attributes-order': [
         'error',
         {
@@ -103,6 +105,15 @@ export default defineConfig(
         },
       ],
     },
+  },
+  {
+    // 10.E4: ещё не разбитые файлы; каждый PR разбивки убирает свой файл из списка.
+    files: [
+      'src/apps/space/screens/MissionScreen.vue',
+      'src/apps/space/screens/ShipScreen.vue',
+      'src/apps/space/components/PaintedBackdrop.vue',
+    ],
+    rules: { 'vue/max-lines-per-block': 'off' },
   },
   {
     // Nuxt выводит имена маршрутов и лейаутов из имён файлов (`index.vue`, `default.vue`).
