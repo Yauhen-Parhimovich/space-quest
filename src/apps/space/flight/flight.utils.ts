@@ -15,7 +15,7 @@ import {
   SHIP_REST_SPEED,
   SHIP_STEP,
 } from './flight.constants.ts';
-import { ScanTargetKind } from './flight.enums.ts';
+import { FlightState, ScanTargetKind } from './flight.enums.ts';
 import type { FlightDirection } from './flight.enums.ts';
 import type {
   AutopilotStep,
@@ -104,6 +104,21 @@ export function checkShipAtRest(ship: ShipState): boolean {
     ship.position.y >= MAP_BOUNDS.min &&
     ship.position.y <= MAP_BOUNDS.max;
   return inside && getLength(ship.velocity) < SHIP_REST_SPEED;
+}
+
+/** Состояние полёта: курс автопилота важнее прибытия, движение по инерции — ручной полёт. */
+export function getFlightState(
+  ship: ShipState,
+  courseId?: string,
+  arrivedId?: string,
+): FlightState {
+  if (courseId !== undefined) {
+    return FlightState.AUTOPILOT;
+  }
+  if (arrivedId !== undefined) {
+    return FlightState.ARRIVED;
+  }
+  return checkShipAtRest(ship) ? FlightState.IDLE : FlightState.MANUAL;
 }
 
 /** Шаг без анимации (reduced motion): сдвиг на `SHIP_STEP` внутри границ, без инерции. */

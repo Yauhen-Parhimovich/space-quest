@@ -1,5 +1,5 @@
 <template>
-  <div :class="classes">
+  <div :class="classes" :data-flight="flightState">
     <screen-header class="ship-screen__heading" v-bind="header" />
     <hud-flight-radar class="ship-screen__radar" v-bind="radar" />
     <scene-backdrop class="ship-screen__scene">
@@ -123,7 +123,17 @@ const isAnimated = computed(() => !isFlat.value && !settings.value.reducedMotion
 const quiet = ButtonVariant.QUIET;
 const systems = buildShipSystems(context);
 
-const { ship, courseId, arrivedId, nearestId, press, release, nudge, setCourse } = useShipFlight({
+const {
+  ship,
+  courseId,
+  arrivedId,
+  nearestId,
+  state: flightState,
+  press,
+  release,
+  nudge,
+  setCourse,
+} = useShipFlight({
   systems: getFlightSystems,
   reducedMotion: settings.value.reducedMotion,
   onExit: handleExit,

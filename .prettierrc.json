@@ -19,7 +19,8 @@
     "",
     "^@shared/(.*)$",
     "^@modules/(.*)$",
-    "<TYPES>^@(shared|modules)/",
+    "^@apps/(.*)$",
+    "<TYPES>^@(shared|modules|apps)/",
     "",
     "^[.]",
     "<TYPES>^[.]"

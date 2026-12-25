@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { TEXTS } from './space.constants.ts';
+
 /** Панель выбранной системы: в 3D и Lite — перелёт, в 2D — переход. */
 async function openSelectedSystem(page: Page): Promise<void> {
   await page
-    .getByRole('button', { name: 'Лететь к системе' })
-    .or(page.getByRole('link', { name: 'Перейти к системе' }))
+    .getByRole('button', { name: TEXTS.galaxy.fly })
+    .or(page.getByRole('link', { name: TEXTS.galaxy.go }))
     .click();
 }
 
@@ -31,26 +33,28 @@ test.describe('space user journeys', () => {
   }) => {
     await page.goto('./');
     await page
-      .getByRole('list', { name: 'Карта галактики' })
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
       .getByRole('button', { name: 'ASTERION' })
       .click();
     await openSelectedSystem(page);
     // Один экран для Asterion: сектор станции открывает саму станцию.
     await expect(page).toHaveURL(/\/space\/station$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Исследовательская станция');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.planned.station.title);
 
-    await page.getByRole('link', { name: 'Открыть отсек' }).click();
-    await page.getByRole('link', { name: 'Запустить песочницу' }).first().click();
-    await expect(page.getByRole('region', { name: 'Песочница эксперимента' })).toBeVisible();
+    await page.getByRole('link', { name: TEXTS.station.openBay }).click();
+    await page.getByRole('link', { name: TEXTS.station.openExperiment }).first().click();
+    await expect(page.getByRole('region', { name: TEXTS.station.lab.sandboxLabel })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Архитектура' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Архитектура Dev Quest');
+    await page.getByRole('link', { name: TEXTS.nav.architecture }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      TEXTS.planned.architecture.title,
+    );
   });
 
   test('a mission switches to the same case in professional', async ({ page }) => {
     await page.goto('mission/G-01');
 
-    await expect(page.getByRole('link', { name: 'Открыть кейс в Professional' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: TEXTS.mission.toProfessional })).toHaveAttribute(
       'href',
       /\/projects\/[\w-]+$/,
     );
@@ -61,26 +65,28 @@ test.describe('space user journeys', () => {
     await page.goto('./');
 
     // Карта — нарисованный кадр: без WebGL она та же, только без кольца и дуги перелёта.
-    await expect(page.getByText(/Статичный кадр, без WebGL/)).toBeVisible();
+    await expect(page.getByText(TEXTS.galaxy.hintFlat)).toBeVisible();
     await page
-      .getByRole('list', { name: 'Карта галактики' })
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
       .getByRole('button', { name: 'HELIX' })
       .click();
-    await page.getByRole('link', { name: 'Перейти к системе' }).click();
+    await page.getByRole('link', { name: TEXTS.galaxy.go }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
   });
 
   test('on a slow device the visitor switches the scenes to 2d by hand', async ({ page }) => {
     await page.goto('journal');
-    const graphics = page.getByRole('group', { name: 'Графика' });
+    const graphics = page.getByRole('group', { name: TEXTS.graphics.title });
     await graphics.getByRole('radio', { name: /^2D/ }).check({ force: true });
-    await expect(graphics.getByRole('status')).toHaveText('Сейчас на сценах: 2D');
+    await expect(graphics.getByRole('status')).toHaveText(
+      `${TEXTS.graphics.current}: ${TEXTS.graphics.modes['2d']}`,
+    );
 
     await page.goto('./');
-    await expect(page.getByRole('link', { name: 'Перейти к системе' })).toBeVisible();
+    await expect(page.getByRole('link', { name: TEXTS.galaxy.go })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('link', { name: 'Перейти к системе' })).toBeVisible();
+    await expect(page.getByRole('link', { name: TEXTS.galaxy.go })).toBeVisible();
     await page.goto('journal');
     await expect(graphics.getByRole('radio', { name: /^2D/ })).toBeChecked();
   });
@@ -90,15 +96,15 @@ test.describe('space user journeys', () => {
     await page.goto('./');
 
     const nexus = page
-      .getByRole('list', { name: 'Карта галактики' })
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
       .getByRole('button', { name: 'NEXUS' });
     await nexus.focus();
     await page.keyboard.press('Enter');
     await expect(nexus).toHaveAttribute('aria-pressed', 'true');
     // reduced motion: дуга не рисуется, система открывается сразу (в 2D — ссылкой).
     await page
-      .getByRole('button', { name: 'Лететь к системе' })
-      .or(page.getByRole('link', { name: 'Перейти к системе' }))
+      .getByRole('button', { name: TEXTS.galaxy.fly })
+      .or(page.getByRole('link', { name: TEXTS.galaxy.go }))
       .focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('NEXUS');
@@ -110,7 +116,7 @@ test.describe('space user journeys', () => {
 
     await page.goto('./');
     await page.reload();
-    await expect(page.getByText(/Систем посещено\s*1\//)).toBeVisible();
+    await expect(page.getByText(new RegExp(`${TEXTS.galaxy.visited}\\s*1/`))).toBeVisible();
   });
 });
 
@@ -155,15 +161,15 @@ test.describe('live backdrop', () => {
     await preferRenderMode(page, '3d');
     await page.goto('station');
     const hint = page.locator('.station-screen__hint');
-    await expect(hint).not.toContainText('Статичный кадр');
+    await expect(hint).not.toContainText(TEXTS.station.hintFlat);
 
     await page
-      .getByRole('group', { name: 'Режим сцены' })
+      .getByRole('group', { name: TEXTS.sceneMode })
       .getByRole('radio', { name: '2D', exact: true })
       .check({ force: true });
 
     await expect(page).toHaveURL(/\/station$/);
-    await expect(hint).toContainText('Статичный кадр');
+    await expect(hint).toContainText(TEXTS.station.hintFlat);
     await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
   });
 });
@@ -194,7 +200,7 @@ test.describe('mobile mission', () => {
     await page.locator(chips).nth(1).click();
 
     const panel = page.locator('.mission-screen__panel');
-    await expect(panel).toContainText('Инженерная глубина');
+    await expect(panel).toContainText(TEXTS.mission.layers.engineering);
     expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
     expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
       true,

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { TEXTS } from './space.constants.ts';
+
 /**
  * Считает WebGL-контексты страницы: созданные и освобождённые (событие `webglcontextlost`).
  * Счётчики пишутся в `data-webgl-created` / `data-webgl-released` корневого элемента.
@@ -46,11 +48,11 @@ async function visitShip(page: Page, rounds: number): Promise<void> {
   if (rounds === 0) {
     return;
   }
-  await page.getByRole('link', { name: 'Корабль' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Свободный полёт');
+  await page.getByRole('link', { name: TEXTS.nav.ship }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.planned.ship.title);
   await expect(page.locator('.ship-chase-view canvas')).toHaveCount(1);
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Карта галактики');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
   await visitShip(page, rounds - 1);
 }
 

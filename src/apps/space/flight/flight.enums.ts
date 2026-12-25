@@ -18,3 +18,12 @@ export const ScanTargetKind = {
   NONE: 'none',
 } as const;
 export type ScanTargetKind = ValueOf<typeof ScanTargetKind>;
+
+/** Состояние полёта для экрана и e2e (`data-flight`): стоит, летит вручную, ведёт автопилот, прибыл. */
+export const FlightState = {
+  IDLE: 'idle',
+  MANUAL: 'manual',
+  AUTOPILOT: 'autopilot',
+  ARRIVED: 'arrived',
+} as const;
+export type FlightState = ValueOf<typeof FlightState>;

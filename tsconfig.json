@@ -3,13 +3,21 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023"],
-    "types": ["node"]
+    "types": ["node"],
+    // `@apps/*` — только для e2e и скриптов: тесты берут строки из словарей приложений.
+    // В `src/` алиаса нет (src/tsconfig.json берёт paths из base), приложения друг друга не видят.
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@apps/*": ["./src/apps/*"]
+    }
   },
   "include": [
     "*.ts",
     ".storybook/**/*.ts",
     "scripts/**/*.ts",
     "e2e/**/*.ts",
-    "src/apps/space/vite.config.ts"
+    "src/apps/space/vite.config.ts",
+    "src/vue-shim.d.ts"
   ]
 }
