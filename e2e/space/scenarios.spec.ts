@@ -167,3 +167,40 @@ test.describe('live backdrop', () => {
     await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
   });
 });
+
+/** Элемент не перекрыт: точка в его центре попадает в него самого, а не в таб-бар поверх. */
+async function checkOnTop(page: Page, selector: string): Promise<boolean[]> {
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit !== null && element.contains(hit);
+    }),
+  );
+}
+
+// 10.A4: на телефоне экран миссии — ровно окно над таб-баром, ряд слоёв не уходит под него.
+test.describe('mobile mission', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
+
+  test('the layer chips stay above the tab bar, a long layer scrolls in its panel', async ({
+    page,
+  }) => {
+    await page.goto('mission/G-01');
+    const chips = '.mission-screen__row .hud-row-chip';
+    await expect(page.locator(chips).first()).toBeVisible();
+    expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
+
+    await page.locator(chips).nth(1).click();
+
+    const panel = page.locator('.mission-screen__panel');
+    await expect(panel).toContainText('Инженерная глубина');
+    expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
+    expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+      true,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+      await page.evaluate(() => window.innerHeight),
+    );
+  });
+});

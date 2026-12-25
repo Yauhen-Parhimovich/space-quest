@@ -252,7 +252,10 @@
 @media (width <= 780px) {
   .space-shell {
     --space-hud-inset: var(--dq-space-3);
-    --space-tabbar-height: 72px;
+
+    /* Место под таб-баром: сам бар и полоса системного жеста (`safe-area`), над которой он стоит.
+       Все экраны Space считают свою высоту и нижний отступ от этой переменной. */
+    --space-tabbar-height: calc(72px + env(safe-area-inset-bottom, 0px));
     --space-scene-start: 0px;
     --space-scene-bottom: calc(var(--space-tabbar-height) + var(--dq-space-2));
 
@@ -271,7 +274,7 @@
   }
 
   .space-shell__rail {
-    inset: auto var(--dq-space-2) var(--dq-space-2);
+    inset: auto var(--dq-space-2) calc(var(--dq-space-2) + env(safe-area-inset-bottom, 0px));
     flex-direction: row;
     width: auto;
     padding: 6px var(--dq-space-2);

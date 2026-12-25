@@ -300,19 +300,25 @@
 }
 
 /* Мобильный (макет 1:51): шапка сверху, сцена с ядром, панель слоя снизу с кнопками
-   «Слой N →» и Professional, под ней ряд слоёв без заголовка, подсказки и переходов. */
+   «Слой N →» и Professional, под ней ряд слоёв без заголовка, подсказки и переходов.
+   Экран ровно по окну над таб-баром: длинный слой прокручивается в панели, а ряд слоёв
+   всегда виден, а не уходит под таб-бар. Сцена уступает панели место до 160 px. */
 @media (width <= 780px) {
   .mission-screen {
     grid-template:
       'top' auto
-      'scene' minmax(200px, 1fr)
-      'panel' auto
+      'scene' minmax(160px, 1fr)
+      'panel' minmax(0, auto)
       'layers' auto
       / minmax(0, 1fr);
     gap: var(--dq-space-3);
-    height: auto;
-    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 480px;
     padding-block-end: 0;
+  }
+
+  .mission-screen__scene {
+    min-height: 0;
   }
 
   /* Шапка и счётчик — отдельные ячейки сетки: счётчик ложится на сцену справа сверху. */
@@ -356,10 +362,6 @@
     border: 1px solid var(--dq-color-line-base);
     border-radius: var(--dq-radius-md);
     backdrop-filter: var(--dq-glass-blur, blur(8px));
-  }
-
-  .mission-screen__panel {
-    overflow: visible;
   }
 
   .mission-screen__panel-actions {
