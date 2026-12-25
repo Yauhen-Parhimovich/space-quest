@@ -12,8 +12,11 @@ export type MetricCount = { done: number; total: number };
 /** Счётчики прогресса по всем метрикам журнала. */
 export type JournalStats = Record<JournalMetric, MetricCount>;
 
-/** Порог условия: число или «всё» (только для метрик с `total` > 0). */
-type MetricThreshold = number | 'all';
+/**
+ * Порог условия: число, «всё» (только для метрик с `total` > 0) или «хотя бы одно, если есть»
+ * (пустой трек контента не блокирует условие).
+ */
+type MetricThreshold = number | 'all' | 'any';
 
 export type AchievementCondition = { metric: JournalMetric; min: MetricThreshold };
 

@@ -1,6 +1,7 @@
 import {
   ACHIEVEMENT_RULES,
   ALL,
+  ANY,
   ECHO_FRAGMENT_RULES,
   INCOMPLETE_PERCENT_CAP,
   PROGRESS_WEIGHTS,
@@ -70,7 +71,13 @@ function getStepState(position: number, current: number): RankStepState {
 
 function checkCondition(stats: JournalStats, condition: AchievementCondition): boolean {
   const count = stats[condition.metric];
-  return condition.min === ALL ? checkMetricComplete(count) : count.done >= condition.min;
+  if (condition.min === ALL) {
+    return checkMetricComplete(count);
+  }
+  if (condition.min === ANY) {
+    return count.total === 0 || count.done > 0;
+  }
+  return count.done >= condition.min;
 }
 
 function getAchievements(stats: JournalStats): JournalAchievement[] {

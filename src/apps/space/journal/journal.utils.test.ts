@@ -153,6 +153,14 @@ describe('buildJournalSummary', () => {
     expect(getDoneIds(both)).toContain(AchievementId.FULL_LAB);
   });
 
+  it('does not let an empty bay block the full lab', () => {
+    const stats = withDone({ [JournalMetric.ENGINEERING_EXPERIMENTS]: 1 });
+    stats[JournalMetric.CREATIVE_EXPERIMENTS] = { done: 0, total: 0 };
+    expect(getDoneIds(stats)).toContain(AchievementId.FULL_LAB);
+    stats[JournalMetric.ENGINEERING_EXPERIMENTS] = { done: 0, total: 5 };
+    expect(getDoneIds(stats)).not.toContain(AchievementId.FULL_LAB);
+  });
+
   it('opens pilot and echo achievements', () => {
     const stats = withDone({ [JournalMetric.FLIGHTS]: 1, [JournalMetric.ECHO]: 5 });
     expect(getDoneIds(stats)).toEqual([
@@ -194,6 +202,12 @@ describe('getEarnedFragments', () => {
       [JournalMetric.ENGINEERING_EXPERIMENTS]: 3,
     });
     expect(getEarnedFragments(stats)).toEqual([]);
+  });
+
+  it('выдаёт четвёртый фрагмент, когда творческий отсек пуст', () => {
+    const stats = withDone({ [JournalMetric.ENGINEERING_EXPERIMENTS]: 1 });
+    stats[JournalMetric.CREATIVE_EXPERIMENTS] = { done: 0, total: 0 };
+    expect(getEarnedFragments(stats)).toEqual([EchoFragment.FOURTH]);
   });
 });
 
