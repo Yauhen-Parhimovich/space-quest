@@ -6,7 +6,7 @@
         <span class="space-shell__sigil" aria-hidden="true">⬡</span>
         <span class="space-shell__brand-code">{{ labels.brandCode }}</span>
       </router-link>
-      <ul class="space-shell__nav">
+      <ul ref="nav" :class="navClasses">
         <li v-for="item in navItems" :key="item.id">
           <router-link :class="item.classes" :to="item.href" :aria-current="item.ariaCurrent">
             <span class="space-shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
@@ -41,12 +41,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 import { QualityPreset } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
-import { useSpaceContext, useSpaceNav } from '../composables';
+import { useNavScroll, useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
 import { useRenderSettings } from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
@@ -58,6 +58,8 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
  * таб-бар снизу), справа сверху режим сцены, звук и Professional; экран — под ними. Над всем —
  * уведомление о состоянии сцены (9.D3). На пресете `low` стекло HUD без размытия — плотный
  * navy 92 % (9.D3): размытие под панелями — самая дорогая часть кадра на слабых устройствах.
+ * Таб-бар, который не помещается в ширину, прокручивается: края с
+ * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6).
  */
 defineSlots<SpaceShellSlots>();
 
@@ -65,6 +67,8 @@ const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
 const settings = useRenderSettings();
+const nav = useTemplateRef<HTMLElement>('nav');
+const navEdges = useNavScroll(nav, currentNav);
 
 const galaxyPath = '/';
 
@@ -80,6 +84,13 @@ const labels = computed(() => ({
 const shellClasses = computed(() => ({
   'space-shell': true,
   'space-shell--solid-glass': settings.value.quality === QualityPreset.LOW,
+}));
+
+// Маска-градиент у края, за которым спрятаны пункты таб-бара (10.A6).
+const navClasses = computed(() => ({
+  'space-shell__nav': true,
+  'space-shell__nav--fade-start': navEdges.value.start,
+  'space-shell__nav--fade-end': navEdges.value.end,
 }));
 
 const soundTitle = computed(

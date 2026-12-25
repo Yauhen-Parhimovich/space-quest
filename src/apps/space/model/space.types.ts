@@ -320,3 +320,16 @@ export type SpaceNav = {
   currentNav: ComputedRef<string>;
   professionalHref: ComputedRef<string>;
 };
+
+/** Размеры блока с горизонтальной прокруткой (подмножество `HTMLElement`). */
+export type ScrollBox = {
+  scrollLeft: number;
+  scrollWidth: number;
+  clientWidth: number;
+};
+
+/** Есть ли скрытое содержимое за левым (`start`) и правым (`end`) краем прокрутки. */
+export type ScrollEdges = {
+  start: boolean;
+  end: boolean;
+};

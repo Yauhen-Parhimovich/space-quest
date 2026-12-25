@@ -273,22 +273,50 @@
     padding-top: var(--dq-space-2);
   }
 
+  /* Прокручивается не рейл, а список внутри: маска гасит пункты, а не стекло и рамку бара. */
   .space-shell__rail {
     inset: auto var(--dq-space-2) calc(var(--dq-space-2) + env(safe-area-inset-bottom, 0px));
     flex-direction: row;
     width: auto;
     padding: 6px var(--dq-space-2);
-    overflow: auto hidden;
+    overflow: visible;
   }
 
   .space-shell__brand {
     display: none;
   }
 
+  /* 10.A6: шесть пунктов не входят в 360–390 px. Край, за которым есть пункты, гаснет
+     (классы ставит `useNavScroll`), полоса прокрутки не нужна — её роль играет маска. */
   .space-shell__nav {
+    --space-nav-fade-start: 0px;
+    --space-nav-fade-end: 0px;
+
     display: flex;
     flex: 1;
     justify-content: space-between;
+    min-width: 0;
+    overflow: auto hidden;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    /* Маске важна только альфа: подойдёт любой непрозрачный токен цвета. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--dq-color-text-base) var(--space-nav-fade-start),
+      var(--dq-color-text-base) calc(100% - var(--space-nav-fade-end)),
+      transparent
+    );
+  }
+
+  .space-shell__nav--fade-start {
+    --space-nav-fade-start: 32px;
+  }
+
+  .space-shell__nav--fade-end {
+    --space-nav-fade-end: 32px;
   }
 
   /* Одна строка на 360–390 px: перенос Professional сдвигает экраны со сценой под таб-бар. */
@@ -310,5 +338,11 @@
   .space-shell__controls :deep(.hud-mode-switch__option) {
     padding-inline: 6px;
     font-size: var(--dq-font-size-xs);
+  }
+}
+
+@media (width <= 780px) and (prefers-reduced-motion: reduce) {
+  .space-shell__nav {
+    scroll-behavior: auto;
   }
 }

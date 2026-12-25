@@ -205,6 +205,31 @@ test.describe('mobile mission', () => {
   });
 });
 
+// 10.A6: таб-бар не входит в 390 px — край со скрытыми пунктами гаснет, активный пункт виден.
+test.describe('mobile nav', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
+
+  test('the tab bar fades its hidden edge and scrolls to the current section', async ({ page }) => {
+    const nav = page.locator('.space-shell__nav');
+    await page.goto('./');
+    await expect(nav).toHaveClass(/space-shell__nav--fade-end/);
+    await expect(nav).not.toHaveClass(/space-shell__nav--fade-start/);
+
+    await page.goto('architecture');
+    await expect(nav).toHaveClass(/space-shell__nav--fade-start/);
+    await expect
+      .poll(() =>
+        nav.evaluate((element) => {
+          const current = element.querySelector('[aria-current="page"]');
+          const strip = element.getBoundingClientRect();
+          const item = current?.getBoundingClientRect();
+          return item !== undefined && item.left >= strip.left - 1 && item.right <= strip.right + 1;
+        }),
+      )
+      .toBe(true);
+  });
+});
+
 // 10.A5: на десктопе панели свободного полёта стоят в полях экрана — не на рейле и не у края окна.
 test('the ship panels stay inside the screen in 2d on desktop', async ({ page }) => {
   await preferRenderMode(page, '2d');
