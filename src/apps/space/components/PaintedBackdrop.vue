@@ -60,7 +60,6 @@ import {
   defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
-  onUpdated,
   shallowRef,
   useTemplateRef,
   watch,
@@ -70,7 +69,6 @@ import { LiveMode } from '@modules/live-backdrop';
 import { QualityPreset } from '@modules/renderer';
 import {
   AssetTier,
-  checkPointInArea,
   findAsset,
   findBackdrop,
   getAssetUrl,
@@ -82,7 +80,13 @@ import {
 } from '@modules/space-assets';
 import type { FramePoint, PixelSize, ScreenPoint } from '@modules/space-assets';
 
-import { getRovingIndex } from '../scene';
+import {
+  buildImageStyle,
+  getBackdropLiveMode,
+  placeAnchors,
+  useAnchorRoving,
+  useBackdropLoading,
+} from '../backdrop';
 import type {
   PaintedBackdropEmits,
   PaintedBackdropProps,
@@ -95,11 +99,10 @@ import type {
  * и пересчитываются при смене размера; метка вне кадра не показывается. Состояния по 9.D3: пока
  * картинка грузится — градиент в тон фона, метки приглушены, через 300 мс — плашка `loadingLabel`
  * (`role=status`); ошибка — тот же градиент с процедурным силуэтом станции и событие `failed`,
- * `retry()` пробует загрузить ещё раз.
+ * `retry()` пробует загрузить ещё раз (`useBackdropLoading`).
  * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
  * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
- * Метки — одна остановка Tab (roving tabindex, 9.D3): в обходе выбранная метка, иначе последняя
- * с фокусом или первая; между метками — стрелки, Home/End, в порядке DOM.
+ * Метки — одна остановка Tab (roving tabindex, 9.D3, `useAnchorRoving`).
  * Живой фон (9.R16, `live`): у фона с живой сценой поверх картинки — WebGL-холст отдельным
  * чанком: свечения, огни, мерцание; сцена и метки стоят на месте. Под расфокусом и у фона без
  * маски — Lite, холст размыт вместе с картинкой. Ошибка холста — молча остаётся картинка.
@@ -110,24 +113,19 @@ defineSlots<PaintedBackdropSlots>();
 
 const LiveBackdrop = defineAsyncComponent(() => import('./LiveBackdrop.vue'));
 
-/** Метку не ставят вплотную к краю: подпись должна помещаться в область. */
-const anchorInset = 12;
-/** Плашка загрузки появляется не сразу, чтобы не мигать на быстрой сети. */
-const indicatorDelayMs = 300;
-
 const root = useTemplateRef<HTMLElement>('root');
 const anchorsElement = useTemplateRef<HTMLElement>('anchorsElement');
+const { isLoaded, isFailed, isSlow, attempt, load, retry, handleLoad, handleError } =
+  useBackdropLoading(handleFailed);
+const { handleKeydown: handleAnchorsKeydown } = useAnchorRoving(
+  anchorsElement,
+  '.painted-backdrop__anchor',
+);
+
 const area = shallowRef<PixelSize>({ width: 0, height: 0 });
-const isLoaded = shallowRef(false);
-const isFailed = shallowRef(false);
-/** Плашку загрузки пора показать: картинка грузится дольше `indicatorDelayMs`. */
-const isSlow = shallowRef(false);
-/** Номер попытки загрузки: новая попытка — новый `<img>`. */
-const attempt = shallowRef(0);
 /** Живой фон не поднялся (нет WebGL, ошибка шейдера, потеря контекста): дальше — статика. */
 const isLiveFailed = shallowRef(false);
 let observer: ResizeObserver | undefined;
-let slowTimer: ReturnType<typeof setTimeout> | undefined;
 
 const entry = computed(() => findBackdrop(SPACE_BACKDROPS, props.backdrop));
 
@@ -139,7 +137,14 @@ const src = computed(() => {
   return asset.value ? getAssetUrl(asset.value, tier, import.meta.env.BASE_URL) : '';
 });
 
-const liveMode = computed(getLiveMode);
+const liveMode = computed(() =>
+  getBackdropLiveMode({
+    requested: props.live,
+    hasMask: Boolean(asset.value?.liveMask),
+    isLiveScene: Boolean(entry.value?.live),
+    blurred: Boolean(props.blurred),
+  }),
+);
 
 const isShown = computed(() => Boolean(entry.value && src.value) && !isFailed.value);
 
@@ -161,35 +166,11 @@ const view = computed(() =>
 
 const live = computed(buildLive);
 
-const imageStyle = computed(() => {
-  if (!entry.value || !view.value) {
-    return {};
-  }
-  const { scale, offsetX, offsetY } = view.value;
-  return {
-    width: `${entry.value.size.width * scale}px`,
-    height: `${entry.value.size.height * scale}px`,
-    transform: `translate(${offsetX}px, ${offsetY}px)`,
-  };
-});
+const imageStyle = computed(() => buildImageStyle(entry.value, view.value));
 
-const placedAnchors = computed(() => {
-  const backdrop = entry.value;
-  const current = view.value;
-  if (!backdrop || !current || current.scale === 0) {
-    return [];
-  }
-  return (props.anchors ?? [])
-    .map((anchor) => ({ anchor, position: toScreenPoint(backdrop, current, anchor.point) }))
-    .filter((item) => checkPointInArea(item.position, area.value, anchorInset))
-    .map(({ anchor, position }) => ({
-      anchor,
-      style: {
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-      },
-    }));
-});
+const placedAnchors = computed(() =>
+  placeAnchors(entry.value, view.value, area.value, props.anchors ?? []),
+);
 
 const hasAnchors = computed(() => !props.blurred && placedAnchors.value.length > 0);
 
@@ -215,19 +196,6 @@ const classes = computed(() => ({
   'painted-backdrop--blurred': Boolean(props.blurred),
   'painted-backdrop--bright': Boolean(entry.value?.bright),
 }));
-
-/**
- * Режим живого фона: только у фона с живой сценой (маска или `live`). Без маски и под
- * расфокусом — не выше Lite: деталей по планам не видно, холст дешевле.
- */
-function getLiveMode(): LiveMode {
-  const requested = props.live ?? LiveMode.OFF;
-  const hasMask = Boolean(asset.value?.liveMask);
-  if (!hasMask && !entry.value?.live) {
-    return LiveMode.OFF;
-  }
-  return requested === LiveMode.FULL && (props.blurred || !hasMask) ? LiveMode.LITE : requested;
-}
 
 /** Холст живого фона: ключ (новая сцена, режим или попытка — новый холст) и его props. */
 function buildLive() {
@@ -271,80 +239,8 @@ function measure(): void {
   }
 }
 
-/** Первый фокусируемый элемент каждой метки — в порядке DOM. */
-function getAnchorTargets(): HTMLElement[] {
-  const anchors = anchorsElement.value?.querySelectorAll('.painted-backdrop__anchor') ?? [];
-  return [...anchors].flatMap((anchor) => {
-    const target = anchor.querySelector<HTMLElement>('button, a[href]');
-    return target ? [target] : [];
-  });
-}
-
-/** Метка в обходе Tab: выбранная, иначе та, что держит фокус сейчас или держала последней. */
-function updateRoving(): void {
-  const targets = getAnchorTargets();
-  const selected = targets.findIndex((target) => target.getAttribute('aria-pressed') === 'true');
-  const current = targets.findIndex((target) => target.tabIndex === 0);
-  const stop = selected >= 0 ? selected : Math.max(current, 0);
-  setTabStop(targets, targets[stop]);
-}
-
-/** В обходе Tab остаётся только `stop`, остальные метки — по стрелкам. */
-function setTabStop(targets: HTMLElement[], stop: HTMLElement | undefined): void {
-  for (const target of targets) {
-    target.tabIndex = target === stop ? 0 : -1;
-  }
-}
-
-function handleAnchorsKeydown(event: KeyboardEvent): void {
-  const targets = getAnchorTargets();
-  const current = targets.findIndex((target) => target === document.activeElement);
-  const next = current < 0 ? undefined : getRovingIndex(event.key, current, targets.length);
-  const target = next === undefined ? undefined : targets[next];
-  if (!target) {
-    return;
-  }
-  event.preventDefault();
-  setTabStop(targets, target);
-  target.focus();
-}
-
-function stopSlowTimer(): void {
-  if (slowTimer !== undefined) {
-    clearTimeout(slowTimer);
-    slowTimer = undefined;
-  }
-}
-
-function startLoading(): void {
-  stopSlowTimer();
-  isLoaded.value = false;
-  isFailed.value = false;
-  isSlow.value = false;
-  slowTimer = setTimeout(() => {
-    isSlow.value = true;
-  }, indicatorDelayMs);
-}
-
-function fail(): void {
-  stopSlowTimer();
-  isFailed.value = true;
+function handleFailed(): void {
   emit('failed');
-}
-
-/** Ещё одна попытка загрузить картинку (кнопка «Повторить» в уведомлении). */
-function retry(): void {
-  attempt.value += 1;
-  startLoading();
-}
-
-function handleLoad(): void {
-  stopSlowTimer();
-  isLoaded.value = true;
-}
-
-function handleError(): void {
-  fail();
 }
 
 function handleLiveFailed(): void {
@@ -355,30 +251,20 @@ watch(
   () => props.backdrop,
   () => {
     isLiveFailed.value = false;
-    startLoading();
-    if (!isShown.value) {
-      fail();
-    }
+    load(isShown.value);
   },
 );
 
 onMounted(() => {
   measure();
-  updateRoving();
-  startLoading();
-  if (!isShown.value) {
-    fail();
-  }
+  load(isShown.value);
   if (typeof ResizeObserver !== 'undefined' && root.value) {
     observer = new ResizeObserver(measure);
     observer.observe(root.value);
   }
 });
 
-onUpdated(updateRoving);
-
 onBeforeUnmount(() => {
-  stopSlowTimer();
   observer?.disconnect();
 });
 

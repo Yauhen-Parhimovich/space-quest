@@ -107,11 +107,6 @@ export default defineConfig(
     },
   },
   {
-    // 10.E4: ещё не разбитые файлы; каждый PR разбивки убирает свой файл из списка.
-    files: ['src/apps/space/components/PaintedBackdrop.vue'],
-    rules: { 'vue/max-lines-per-block': 'off' },
-  },
-  {
     // Nuxt выводит имена маршрутов и лейаутов из имён файлов (`index.vue`, `default.vue`).
     files: ['src/apps/professional/{pages,layouts}/**/*.vue', 'src/apps/professional/error.vue'],
     rules: { 'vue/multi-word-component-names': 'off' },
