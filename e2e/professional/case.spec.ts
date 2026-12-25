@@ -51,14 +51,10 @@ test.describe('professional case study', () => {
       'aria-selected',
       'true',
     );
-    // Кейс открывается миссией в Space (флаг `spaceEnabled`).
-    const missionLinks = await page
-      .getByRole('link', { name: TEXTS.case.explore.missionCta })
-      .all();
-    expect(missionLinks.length).toBeGreaterThan(0);
-    await Promise.all(
-      missionLinks.map((link) => expect(link).toHaveAttribute('href', '/space/mission/G-02')),
-    );
+    // Мост в Space на странице кейса один — в боковой панели (флаг `spaceEnabled`).
+    const spaceLink = page.getByRole('link', { name: TEXTS.case.meta.spaceCta });
+    await expect(spaceLink).toHaveCount(1);
+    await expect(spaceLink).toHaveAttribute('href', '/space/mission/G-02');
   });
 
   test('links the case meta to its working sandboxes', async ({ page }) => {

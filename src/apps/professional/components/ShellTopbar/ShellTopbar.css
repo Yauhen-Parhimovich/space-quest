@@ -14,18 +14,10 @@
 }
 
 .shell-topbar__trail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-2);
   font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--dq-font-tracking-widest);
-}
-
-.shell-topbar__code {
-  font-weight: var(--dq-font-weight-semibold);
-  color: var(--dq-color-accent-base);
 }
 
 .shell-topbar__glyph {

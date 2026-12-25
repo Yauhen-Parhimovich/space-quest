@@ -24,20 +24,6 @@
       </template>
       <app-empty-state v-else :title="labels.emptyTitle" :description="labels.emptyDescription" />
     </section>
-
-    <section v-if="sector" class="case-explore__block">
-      <h2 class="dq-eyebrow">{{ labels.sector }}</h2>
-      <div class="case-explore__sector">
-        <h3 class="dq-title">{{ sector.name }}</h3>
-        <p class="case-explore__topic">{{ sector.topic }}</p>
-        <p class="case-explore__muted dq-body-sm">{{ sector.summary }}</p>
-        <div v-if="missionUrl">
-          <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY">
-            <span aria-hidden="true">◉</span> {{ labels.missionCta }}
-          </app-button>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -47,7 +33,6 @@ import { PUBLICATION_STATUS_TONE } from '~/model';
 import { computed } from 'vue';
 
 import {
-  AppButton,
   AppCard,
   AppEmptyState,
   AppStatusBadge,
@@ -60,10 +45,10 @@ import { DemoKind } from '@modules/content';
 import type { CaseExploreProps } from './CaseExplore.types.ts';
 
 /**
- * Слой «исследовать»: синтетические лабораторные песочницы, демонстрирующие кейс и его миссию в
- * Space. Без одобренных лабораторий так и сообщает, не выдавая план за реализацию.
+ * Слой «исследовать»: синтетические лабораторные песочницы, демонстрирующие кейс. Без одобренных
+ * лабораторий так и сообщает, не выдавая план за реализацию.
  */
-const { labs, sector, labsTo, missionUrl } = defineProps<CaseExploreProps>();
+const { labs, labsTo } = defineProps<CaseExploreProps>();
 
 const { t } = useI18n();
 
@@ -73,8 +58,6 @@ const labels = computed(() => ({
   labsCta: t('case.explore.labsCta'),
   emptyTitle: t('case.explore.emptyTitle'),
   emptyDescription: t('case.explore.emptyDescription'),
-  sector: t('case.explore.sector'),
-  missionCta: t('case.explore.missionCta'),
 }));
 const hasLabs = computed(() => labs.length > 0);
 const labCards = computed(() =>

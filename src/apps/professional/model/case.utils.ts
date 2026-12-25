@@ -26,13 +26,12 @@ export function pickByIds<T extends { id: string }>(
   return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
-/** Решения, компетенции, лаборатории и сектор Space, на которые ссылается кейс. */
+/** Решения, компетенции и лаборатории, на которые ссылается кейс. */
 export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRelations {
   return {
     solutions: pickByIds(bundle.solutions, item.solutionIds),
     competencies: pickByIds(bundle.competencies, item.competencyIds),
     labs: pickByIds(bundle.labs, item.explore.labIds),
-    sector: bundle.sectors.find(({ id }) => id === item.explore.sectorId),
   };
 }
 

@@ -31,13 +31,7 @@
             :solutions="relations.solutions"
             :competencies="relations.competencies"
           />
-          <case-explore
-            v-else
-            :labs="relations.labs"
-            :sector="relations.sector"
-            :labs-to="paths.lab"
-            :mission-url="missionUrl"
-          />
+          <case-explore v-else :labs="relations.labs" :labs-to="paths.lab" />
           <div v-if="hasNextLayer" class="case-page__next">
             <app-button @click="handleNextLayer">
               {{ nextLayerLabel }} <span aria-hidden="true">↗</span>
@@ -46,12 +40,7 @@
         </app-tabs>
       </div>
 
-      <case-meta
-        :item="item"
-        :sector="relations.sector"
-        :sandboxes="sandboxes"
-        :mission-url="missionUrl"
-      />
+      <case-meta :item="item" :sandboxes="sandboxes" :mission-url="missionUrl" />
     </div>
   </div>
 </template>
@@ -103,7 +92,7 @@ if (!item.value) {
 const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
 
 const labels = computed(() => ({
-  eyebrow: t('case.eyebrow', { id: item.value?.id ?? '' }),
+  eyebrow: t('case.eyebrow'),
   back: t('case.back'),
   kind: t(`projects.kind.${item.value?.kind ?? 'engineering'}`),
   layers: t('case.layers.label'),
@@ -116,7 +105,7 @@ const tabs = computed(() => CASE_LAYERS.map((id) => ({ id, label: t(`case.layers
 const relations = computed<CaseRelations>(() =>
   content.value && item.value
     ? getCaseRelations(content.value, item.value)
-    : { solutions: [], competencies: [], labs: [], sector: undefined },
+    : { solutions: [], competencies: [], labs: [] },
 );
 const sandboxes = computed(() =>
   content.value && item.value

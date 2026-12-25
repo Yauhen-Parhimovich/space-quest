@@ -1,13 +1,6 @@
 <template>
   <header class="shell-topbar">
-    <p class="shell-topbar__trail">
-      <span class="shell-topbar__code">DQ / 02</span>
-      <span>{{ labels.mode }}</span>
-      <template v-if="sectionLabel">
-        <span aria-hidden="true">/</span>
-        <span>{{ sectionLabel }}</span>
-      </template>
-    </p>
+    <p class="shell-topbar__trail">{{ sectionLabel }}</p>
     <div class="shell-topbar__actions">
       <locale-switch class="shell-topbar__locale" />
       <button-link
@@ -44,13 +37,12 @@ import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { ButtonLink } from '../ButtonLink';
 import { LocaleSwitch } from '../LocaleSwitch';
 
-/** Липкая верхняя панель: хлебные крошки, язык, ссылки на резюме / контакты и CTA Space. */
+/** Липкая верхняя панель: текущий раздел, язык, ссылки на резюме / контакты и CTA Space. */
 const { t } = useI18n();
 const { currentSection, getLocalizedPath } = useShellNav();
 const { spaceUrl, spaceEnabled } = useRuntimeConfig().public;
 
 const labels = computed(() => ({
-  mode: t('site.mode'),
   spaceShort: t('actions.spaceShort'),
 }));
 const sectionLabel = computed(() =>

@@ -1,7 +1,6 @@
 {
   "site": {
     "brandSub": "Engineering portfolio",
-    "mode": "Professional",
     "skipLink": "Skip to content"
   },
   "nav": {
@@ -151,7 +150,7 @@
   },
   "case": {
     "back": "All projects",
-    "eyebrow": "Case / {id}",
+    "eyebrow": "Case study",
     "layers": {
       "label": "Case layers",
       "brief": "01 · Brief",
@@ -181,18 +180,16 @@
       "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
       "labsCta": "Open the lab",
       "emptyTitle": "No sandbox approved yet",
-      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation.",
-      "sector": "Space sector",
-      "missionCta": "Open as a mission"
+      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation."
     },
     "meta": {
       "title": "Case navigation",
       "kind": "Type",
       "status": "Status",
       "demo": "Demo",
-      "sector": "Sector",
       "demoNone": "None",
       "sandbox": "Sandbox {id}",
+      "spaceCta": "Play this case in Dev Quest Space",
       "notice": {
         "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
         "independent": "Implementation status and personal technical contribution still need verification."

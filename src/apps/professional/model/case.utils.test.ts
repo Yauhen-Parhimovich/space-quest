@@ -5,7 +5,6 @@ import {
   createCompetency,
   createContentBundle,
   createLabExperiment,
-  createSector,
   createSolution,
 } from '@modules/content/testing';
 
@@ -47,7 +46,6 @@ describe('getCaseRelations', () => {
     solutions: [createSolution({ id: 'S01' }), createSolution({ id: 'S02' })],
     competencies: [createCompetency({ id: 'typescript' }), createCompetency({ id: 'testing' })],
     labs: [createLabExperiment({ id: 'L01' }), createLabExperiment({ id: 'L02', slug: 'two' })],
-    sectors: [createSector({ id: 'forge' }), createSector({ id: 'helix', name: 'HELIX' })],
   });
 
   it('resolves links in the order the case lists them and skips unknown IDs', () => {
@@ -62,12 +60,6 @@ describe('getCaseRelations', () => {
     expect(relations.solutions.map(({ id }) => id)).toEqual(['S02', 'S01']);
     expect(relations.competencies.map(({ id }) => id)).toEqual(['testing']);
     expect(relations.labs.map(({ id }) => id)).toEqual(['L02', 'L01']);
-    expect(relations.sector?.name).toBe('HELIX');
-  });
-
-  it('leaves the sector undefined when the bundle lacks it', () => {
-    const item = createCaseStudy({ explore: { labIds: [], sectorId: 'echo' } });
-    expect(getCaseRelations(bundle, item).sector).toBeUndefined();
   });
 });
 

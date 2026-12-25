@@ -1,13 +1,12 @@
 import type { LabEntry } from '~/model';
 
-import type { CaseStudy, Sector } from '@modules/content';
+import type { CaseStudy } from '@modules/content';
 
 export type CaseMetaProps = {
   item: CaseStudy;
-  sector: Sector | undefined;
   /** Работающие песочницы кейса; пусто — демонстрация берётся из `publication.demo`. */
   sandboxes: LabEntry[];
-  /** Нет, пока Space не готов. */
+  /** Миссия кейса в Space; нет, пока Space не готов. */
   missionUrl: string | undefined;
 };
 
