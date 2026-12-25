@@ -53,11 +53,11 @@ describe('live shader', () => {
     expect(buildFragmentShader(FlightLayer.SKY)).toBeUndefined();
   });
 
-  it('has a scene exactly for backdrops with layers or a flat live scene', () => {
+  it('has a scene exactly for backdrops with a live mask or a flat live scene', () => {
     const live = SPACE_BACKDROPS.filter(
       (backdrop) =>
         backdrop.live === true ||
-        SPACE_ASSETS.some((asset) => asset.id === backdrop.id && asset.layers !== undefined),
+        SPACE_ASSETS.some((asset) => asset.id === backdrop.id && asset.liveMask !== undefined),
     ).map((backdrop) => backdrop.id);
     expect(Object.keys(LIVE_SCENES).toSorted()).toEqual(live.toSorted());
   });

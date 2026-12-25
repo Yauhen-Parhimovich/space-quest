@@ -6,28 +6,18 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
 
 import {
-  buildPlaneLookup,
-  getDrift,
-  getLiveOffset,
   LITE_PIXEL_RATIO,
-  LIVE_STRENGTH,
   LiveMode,
   loadLiveEngine,
   MAX_PIXEL_RATIO,
-  SHIFT_SMOOTHING,
-  stepShift,
-  toOrientationTarget,
-  toPointerTarget,
-  toScreenShift,
 } from '@modules/live-backdrop';
-import type { LayerMask, LiveImages, LiveRenderer, LiveVector } from '@modules/live-backdrop';
+import type { LiveImages, LiveRenderer } from '@modules/live-backdrop';
 
 import type { LiveBackdropEmits, LiveBackdropProps } from './LiveBackdrop.types.ts';
 
 /**
- * Живой нарисованный фон (9.R16): WebGL-холст поверх `<img>` того же кадра. В «Полном» сцена
- * разложена на планы и сдвигается за мышью, наклоном устройства и медленным «дыханием» камеры;
- * в Lite — только живые детали. Холст грузится отдельным чанком и проявляется после первого
+ * Живой нарисованный фон (9.R16): WebGL-холст поверх `<img>` того же кадра, сцена стоит на месте.
+ * В «Полном» детали знают план точки по маске и летит пыль; в Lite — детали без маски. Холст грузится отдельным чанком и проявляется после первого
  * кадра; пауза при скрытой вкладке. Любая ошибка — `failed`, под холстом остаётся картинка.
  */
 const props = defineProps<LiveBackdropProps>();
@@ -38,8 +28,6 @@ const isReady = shallowRef(false);
 let renderer: LiveRenderer | undefined;
 let frameId: number | undefined;
 let startTime = 0;
-let shift: LiveVector = { x: 0, y: 0 };
-let target: LiveVector = { x: 0, y: 0 };
 let isDisposed = false;
 
 const isFull = computed(() => props.mode === LiveMode.FULL);
@@ -60,35 +48,13 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Маска слоёв на CPU — один раз при загрузке: по ней метки HUD узнают свой план. */
-function readMask(image: HTMLImageElement): LayerMask | undefined {
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) {
-    return undefined;
+async function loadImages(): Promise<LiveImages> {
+  const { mask } = props;
+  if (!isFull.value || !mask) {
+    return { room: await loadImage(props.src) };
   }
-  context.drawImage(image, 0, 0);
-  return context.getImageData(0, 0, canvas.width, canvas.height);
-}
-
-async function loadImages(): Promise<{ images: LiveImages; mask?: LayerMask }> {
-  const { layers } = props;
-  if (!isFull.value || !layers) {
-    return { images: { room: await loadImage(props.src) } };
-  }
-  const [room, mask, plateMid, plateFar] = await Promise.all(
-    [props.src, layers.mask, layers.plateMid, layers.plateFar].map(loadImage),
-  );
-  if (!room || !mask || !plateMid || !plateFar) {
-    throw new Error('live backdrop: layers');
-  }
-  const pixels = readMask(mask);
-  return {
-    images: { room, layers: { mask, plateMid, plateFar } },
-    ...(pixels ? { mask: pixels } : {}),
-  };
+  const [room, maskImage] = await Promise.all([loadImage(props.src), loadImage(mask)]);
+  return { room, mask: maskImage };
 }
 
 function getPixelRatio(): number {
@@ -111,11 +77,6 @@ function handleFrame(now: number): void {
   }
   const time = (now - startTime) / 1000;
   const { view, size } = props;
-  let offset: LiveVector = { x: 0, y: 0 };
-  if (isFull.value) {
-    shift = stepShift(shift, target, SHIFT_SMOOTHING);
-    offset = getLiveOffset(shift, getDrift(time), LIVE_STRENGTH);
-  }
   renderer.draw({
     width,
     height,
@@ -124,13 +85,9 @@ function handleFrame(now: number): void {
     scale: view.scale * ratio,
     imageWidth: size.width,
     imageHeight: size.height,
-    offset,
     time,
     dust: isFull.value,
   });
-  if (isFull.value) {
-    emit('shift', toScreenShift(offset, size.width * view.scale, size.height * view.scale));
-  }
   isReady.value = true;
 }
 
@@ -155,27 +112,9 @@ function handleVisibilityChange(): void {
   }
 }
 
-function handlePointerMove(event: PointerEvent): void {
-  target = toPointerTarget(event.clientX, event.clientY, window.innerWidth, window.innerHeight);
-}
-
-function handleOrientation(event: DeviceOrientationEvent): void {
-  target = toOrientationTarget(event.gamma, event.beta);
-}
-
-/** Гироскоп без запроса разрешения (Android); iOS требует кнопку — её пока нет, там «дыхание». */
-function checkFreeOrientation(): boolean {
-  return (
-    typeof DeviceOrientationEvent !== 'undefined' &&
-    !('requestPermission' in DeviceOrientationEvent)
-  );
-}
-
 function stop(): void {
   pause();
   canvasElement.value?.removeEventListener('webglcontextlost', handleContextLost);
-  window.removeEventListener('pointermove', handlePointerMove);
-  window.removeEventListener('deviceorientation', handleOrientation);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
   renderer?.dispose();
   renderer = undefined;
@@ -201,7 +140,7 @@ async function createRenderer(canvas: HTMLCanvasElement): Promise<LiveRenderer |
 
 async function start(): Promise<void> {
   const canvas = canvasElement.value;
-  let loaded: Awaited<ReturnType<typeof loadImages>>;
+  let images: LiveImages;
   try {
     renderer = canvas ? await createRenderer(canvas) : undefined;
     if (!canvas || !renderer) {
@@ -210,7 +149,7 @@ async function start(): Promise<void> {
       }
       return;
     }
-    loaded = await loadImages();
+    images = await loadImages();
   } catch {
     fail();
     return;
@@ -218,16 +157,9 @@ async function start(): Promise<void> {
   if (isDisposed || !renderer) {
     return;
   }
-  renderer.setImages(loaded.images);
+  renderer.setImages(images);
   canvas.addEventListener('webglcontextlost', handleContextLost);
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  if (isFull.value) {
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    if (checkFreeOrientation()) {
-      window.addEventListener('deviceorientation', handleOrientation);
-    }
-  }
-  emit('ready', loaded.mask ? buildPlaneLookup(loaded.mask) : undefined);
   startTime = performance.now();
   resume();
 }

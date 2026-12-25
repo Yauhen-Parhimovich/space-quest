@@ -37,7 +37,6 @@ const beacon: LiveEffect = {
   radius: 3,
   period: 2,
   phase: 0.5,
-  depth: 0.8,
   tint: [1, 0.5, 0.25],
 };
 
@@ -50,8 +49,6 @@ describe('live effects', () => {
       for (const effect of effects) {
         const margin = effect.kind === LiveEffectKind.SHUTTLE ? edgeMargin : 0;
         expect(getPoints(effect).every((point) => checkInFrame(point, margin))).toBe(true);
-        expect(effect.depth).toBeGreaterThanOrEqual(0);
-        expect(effect.depth).toBeLessThan(1);
         expect(effect.period).toBeGreaterThan(0);
         expect(effect.tint.every((channel) => channel >= 0 && channel <= 1)).toBe(true);
       }
@@ -65,7 +62,7 @@ describe('live effects', () => {
     expect(kinds).toEqual(new Set(Object.values(LiveEffectKind)));
   });
 
-  it('packs an effect into three vectors with the kind code and plane depth', () => {
+  it('packs an effect into three vectors with the kind code', () => {
     const { data, count } = packLiveEffects([beacon]);
     expect(count).toBe(1);
     expect(Array.from(data.slice(0, 12))).toEqual([
@@ -80,7 +77,7 @@ describe('live effects', () => {
       1,
       0.5,
       0.25,
-      Math.fround(LIVE_EFFECT_CODES[LiveEffectKind.BEACON] + 0.8),
+      LIVE_EFFECT_CODES[LiveEffectKind.BEACON],
     ]);
     expect(data.slice(12).every((value) => value === 0)).toBe(true);
   });

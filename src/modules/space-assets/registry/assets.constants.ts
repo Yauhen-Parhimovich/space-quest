@@ -103,44 +103,32 @@ function createFlightLayer(
   };
 }
 
-/**
- * Слои живого фона (9.R16): маска и дорисованные фоны в половину ширины (836 px) — фоны видны
- * только полосой у объектов при сдвиге. `withMid` — у сцены есть средний план (планета у станции,
- * дальние роботы и столы лаборатории).
- */
-function withLiveLayers(asset: SpaceAsset, withMid: boolean): SpaceAsset {
-  const { id } = asset;
-  return {
-    ...asset,
-    layers: {
-      mask: `${id}-layers-836.webp`,
-      ...(withMid ? { plateMid: `${id}-plate-mid-836.webp` } : {}),
-      plateFar: `${id}-plate-far-836.webp`,
-    },
-  };
+/** Маска живого фона (9.R16) в половину ширины (836 px): по ней шейдер ставит детали по планам. */
+function withLiveMask(asset: SpaceAsset): SpaceAsset {
+  return { ...asset, liveMask: `${asset.id}-layers-836.webp` };
 }
 
 /** Реестр ассетов Space: источник и лицензия каждого файла. */
 export const SPACE_ASSETS: readonly SpaceAsset[] = [
-  withLiveLayers(createStationPainting(StationBackdrop.FORGE, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.HELIX, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.CHRONOS, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.ASTERION, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.NEXUS, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.RELAY, 1672), true),
-  withLiveLayers(createStationPainting(StationBackdrop.ECHO, 1672), true),
-  withLiveLayers(createGalaxyPainting(GalaxyBackdrop.SYSTEM), false),
-  withLiveLayers(createRoomPainting(RoomBackdrop.LAB, 1536), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G04, '2026-12-15'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14'), true),
-  withLiveLayers(createCaseRoomPainting(RoomBackdrop.CASE_H04, '2026-12-15'), true),
+  withLiveMask(createStationPainting(StationBackdrop.FORGE, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.HELIX, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.CHRONOS, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.ASTERION, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.NEXUS, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.RELAY, 1672)),
+  withLiveMask(createStationPainting(StationBackdrop.ECHO, 1672)),
+  withLiveMask(createGalaxyPainting(GalaxyBackdrop.SYSTEM)),
+  withLiveMask(createRoomPainting(RoomBackdrop.LAB, 1536)),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G01, '2026-12-13')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G02, '2026-12-13')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G03, '2026-12-13')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G04, '2026-12-15')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G05, '2026-12-13')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_G06, '2026-12-13')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H01, '2026-12-14')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14')),
+  withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H04, '2026-12-15')),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
   createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
   createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),

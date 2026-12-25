@@ -7,9 +7,6 @@ import { LIVE_EFFECT_CODES } from './effects.constants.ts';
 /** Детали сцены для uniform `uFx`: по 3 vec4 на деталь, `count` — сколько слотов занято. */
 export type PackedLiveEffects = { data: Float32Array; count: number };
 
-/** Глубина в дробной части кода вида: строго меньше 1. */
-const maxPackedDepth = 0.999;
-
 /** Векторы `a`, `b` детали (без `c`): раскладка — в `LIVE_EFFECTS_SHADER`. */
 function toVectors(effect: LiveEffect): number[] {
   if (effect.kind === LiveEffectKind.SHUTTLE) {
@@ -42,20 +39,19 @@ function toVectors(effect: LiveEffect): number[] {
 
 /**
  * Укладывает детали в массив uniform: `a`, `b` (последние два числа `b` — период и фаза), `c` —
- * цвет и код вида с глубиной плана в дробной части. Сверх `LIVE_EFFECT_LIMIT` — отбрасываются.
+ * цвет и код вида. Сверх `LIVE_EFFECT_LIMIT` — отбрасываются.
  */
 export function packLiveEffects(effects: readonly LiveEffect[]): PackedLiveEffects {
   const used = effects.slice(0, LIVE_EFFECT_LIMIT);
   const data = new Float32Array(LIVE_EFFECT_LIMIT * LIVE_EFFECT_VECTORS * 4);
   for (const [index, effect] of used.entries()) {
-    const depth = Math.min(Math.max(effect.depth, 0), maxPackedDepth);
     data.set(
       [
         ...toVectors(effect),
         effect.period,
         effect.phase,
         ...effect.tint,
-        LIVE_EFFECT_CODES[effect.kind] + depth,
+        LIVE_EFFECT_CODES[effect.kind],
       ],
       index * LIVE_EFFECT_VECTORS * 4,
     );

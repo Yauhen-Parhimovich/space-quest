@@ -1,20 +1,15 @@
 import type { LiveEffect } from '@modules/space-assets';
 
-import type { LiveVector } from '../model';
-
 /**
- * Картинки сцены: `room` — сама картинка; слои — только в «Полном» (без них сцена рисуется без
- * параллакса: маска-заглушка «всё на дальнем плане в точке покоя»).
+ * Картинки сцены: `room` — сама картинка; маска планов — только в «Полном» (без неё — заглушка
+ * «всё на дальнем плане»).
  */
-export type LiveImages = {
-  room: TexImageSource;
-  layers?: { mask: TexImageSource; plateMid: TexImageSource; plateFar: TexImageSource };
-};
+export type LiveImages = { room: TexImageSource; mask?: TexImageSource };
 
 /**
  * Кадр: размер холста и положение картинки на нём в пикселях холста (как у `<img>` под ним),
- * размер исходника (детали считаются в его пикселях), смещение планов в долях кадра, время в
- * секундах и пыль переднего плана.
+ * размер исходника (детали считаются в его пикселях), время в секундах и пыль
+ * переднего плана.
  */
 export type LiveFrame = {
   width: number;
@@ -24,7 +19,6 @@ export type LiveFrame = {
   scale: number;
   imageWidth: number;
   imageHeight: number;
-  offset: LiveVector;
   time: number;
   dust: boolean;
 };

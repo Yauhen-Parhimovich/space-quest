@@ -13,20 +13,13 @@ export type SpaceAsset = {
   /** Страница первоисточника, где указана лицензия; у арта проекта — чем и когда сделан. */
   source: string;
   license: AssetLicense;
-  /** Слои живого фона (9.R16): только полный набор, в лёгком и 2D не грузятся. */
-  layers?: LiveLayerFiles;
+  /**
+   * Маска живого фона (9.R16): lossless RGBA в половину ширины, по карте глубины — R: глубина
+   * дальнего плана, G: ближний план, B: средний. По ней шейдер решает, где мерцают звёзды и горят
+   * огни. Только полный набор, в лёгком и 2D не грузится.
+   */
+  liveMask?: string;
 };
-
-/**
- * Файлы слоёв живого фона, производные от картинки (маски по карте глубины, фоны дорисованы
- * LaMa), в половину ширины исходника. `mask` — lossless RGBA: R — глубина дальнего плана, G — маска
- * ближнего, B — маска среднего. `plateMid` — фон без ближнего плана (нет — берётся `plateFar`),
- * `plateFar` — без ближнего и среднего.
- */
-export type LiveLayerFiles = { mask: string; plateMid?: string; plateFar: string };
-
-/** Адреса слоёв живого фона: у каждого плана свой файл (без среднего — общий с дальним). */
-export type LiveLayerUrls = { mask: string; plateMid: string; plateFar: string };
 
 /** Точка кадра в долях исходной картинки: `u` — слева направо, `v` — сверху вниз, 0…1. */
 export type FramePoint = { u: number; v: number };
@@ -72,11 +65,8 @@ export type SpaceBackdrop = {
 /** Цвет живой детали: каналы RGB в долях 0…1. */
 export type LiveTint = readonly [red: number, green: number, blue: number];
 
-/**
- * Общее у живых деталей: глубина плана, с которым деталь едет при сдвиге (ближний 0.8, средний
- * 0.42, точка покоя 0.3; 0…1), цвет, период в секундах и фаза в долях периода.
- */
-type LiveEffectBase = { depth: number; tint: LiveTint; period: number; phase: number };
+/** Общее у живых деталей: цвет, период в секундах и фаза в долях периода. */
+type LiveEffectBase = { tint: LiveTint; period: number; phase: number };
 
 /**
  * Живая деталь фона: координаты — в долях кадра исходника, размеры — в его пикселях. Челнок

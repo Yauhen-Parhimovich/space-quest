@@ -16,7 +16,6 @@ import {
   getBackdropView,
   getSlotPoints,
   toScreenPoint,
-  zoomView,
 } from './backdrop.utils.ts';
 import type { SpaceBackdrop } from '../registry';
 
@@ -141,13 +140,6 @@ describe('screen points', () => {
     expect(checkPointInArea({ x: 195, y: 450 }, area)).toBe(true);
     expect(checkPointInArea({ x: -10, y: 450 }, area)).toBe(false);
     expect(checkPointInArea({ x: 385, y: 450 }, area, 16)).toBe(false);
-  });
-
-  it('zooms the view around the area center', () => {
-    const area = { width: 1600, height: 900 };
-    const view = zoomView(getBackdropView(wide, area), area, 1.5);
-    expect(view).toEqual({ scale: 1.5, offsetX: -400, offsetY: -225 });
-    expect(toScreenPoint(wide, view, { u: 0.5, v: 0.5 })).toEqual({ x: 800, y: 450 });
   });
 
   it('lists points of one slot in fill order', () => {

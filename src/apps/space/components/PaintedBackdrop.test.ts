@@ -18,13 +18,13 @@ vi.mock('@modules/space-assets', async (importOriginal) => {
   return {
     ...original,
     SPACE_ASSETS: original.SPACE_ASSETS.map((asset) =>
-      asset.id === original.RoomBackdrop.CASE_H03 ? dropLayers(asset) : asset,
+      asset.id === original.RoomBackdrop.CASE_H03 ? dropLiveMask(asset) : asset,
     ),
   };
 });
 
-/** Ассет без слоёв живого фона. */
-function dropLayers({ layers: _layers, ...asset }: SpaceAsset): SpaceAsset {
+/** Ассет без маски живого фона. */
+function dropLiveMask({ liveMask: _liveMask, ...asset }: SpaceAsset): SpaceAsset {
   return asset;
 }
 
@@ -64,7 +64,7 @@ describe('PaintedBackdrop', () => {
     expect(wrapper.get('img').attributes('src')).toMatch(/station-echo-960\.webp$/);
   });
 
-  it('zooms the full live frame and keeps the picture when webgl is missing', async () => {
+  it('keeps the full live frame still and the picture when webgl is missing', async () => {
     mockArea(1672, 941);
     const wrapper = mount(PaintedBackdrop, {
       props: { backdrop: StationBackdrop.FORGE, quality: QualityPreset.HIGH, live: LiveMode.FULL },
@@ -73,9 +73,9 @@ describe('PaintedBackdrop', () => {
     await vi.dynamicImportSettled();
     await flushPromises();
 
-    // Запас кадра 1.08 под параллакс; холст без WebGL снят, картинка на месте и не прыгает.
+    // Кадр без запаса: сцена не сдвигается; холст без WebGL снят, картинка на месте.
     const image = wrapper.get<HTMLImageElement>('.painted-backdrop__image');
-    expect(image.element.style.width).toBe('1805.76px');
+    expect(image.element.style.width).toBe('1672px');
     expect(wrapper.find('canvas').exists()).toBe(false);
   });
 
@@ -92,9 +92,9 @@ describe('PaintedBackdrop', () => {
     await vi.dynamicImportSettled();
     await flushPromises();
 
-    // Холст запрошен (Lite), но кадр без запаса «Полного»: параллакса нет.
+    // Под расфокусом холст всё равно запрошен — Lite.
     expect(getContext).toHaveBeenCalledWith('webgl', expect.anything());
-    expect(wrapper.get<HTMLImageElement>('img').element.style.width).not.toBe('1805.76px');
+    expect(wrapper.find('img').exists()).toBe(true);
   });
 
   it('keeps a backdrop without a live scene static', async () => {

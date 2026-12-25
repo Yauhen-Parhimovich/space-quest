@@ -1,6 +1,6 @@
 import { LiveEffectKind } from '@modules/space-assets';
 
-import { LIVE_EFFECT_LIMIT, LIVE_EFFECT_VECTORS, REST_DEPTH } from '../model';
+import { LIVE_EFFECT_LIMIT, LIVE_EFFECT_VECTORS } from '../model';
 import { toGlslFloat } from './glsl.utils.ts';
 
 /** Код вида детали в шейдере: целая часть `c.w`; 0 — пустой слот. */
@@ -23,12 +23,10 @@ function getCode(kind: LiveEffectKind): string {
 
 /**
  * Живые детали с разметкой (9.R16b): массив `uFx`, по 3 vec4 на деталь — `a`, `b` и `c`
- * (`c.rgb` — цвет, `c.w` — код вида + глубина плана; `b.zw` — период и фаза). Деталь едет со своим
- * планом: точка кадра `P` видна на экране в `P + off × (глубина − покой)`, как и сами планы.
+ * (`c.rgb` — цвет, `c.w` — код вида; `b.zw` — период и фаза).
  */
 export const LIVE_EFFECTS_SHADER = `
 const int FX_LIMIT = ${LIVE_EFFECT_LIMIT};
-const float FX_REST = ${toGlslFloat(REST_DEPTH)};
 uniform vec4 uFx[${LIVE_EFFECT_LIMIT * LIVE_EFFECT_VECTORS}];
 uniform float uFxCount;
 
@@ -145,8 +143,8 @@ vec3 liveEffects(vec3 col, vec2 uv) {
     vec4 a = uFx[i * 3];
     vec4 b = uFx[i * 3 + 1];
     vec4 c = uFx[i * 3 + 2];
-    float kind = floor(c.w);
-    vec2 q = uv - gOff * (c.w - kind - FX_REST);
+    float kind = c.w;
+    vec2 q = uv;
     if (kind == ${getCode(LiveEffectKind.SHUTTLE)}) col = fxShuttle(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.BEACON)}) col = fxBeacon(col, q, a, b, c.rgb);
     else if (kind == ${getCode(LiveEffectKind.GLOW)}) col = fxGlow(col, q, a, b, c.rgb);

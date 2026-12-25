@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SPACE_ASSETS } from './assets.constants.ts';
 import { AssetLicense, AssetTier } from './assets.enums.ts';
-import { findAsset, getAssetUrl, getLayerUrls, listAssetFiles } from './assets.utils.ts';
+import { findAsset, getAssetUrl, getLiveMaskUrl, listAssetFiles } from './assets.utils.ts';
 import type { SpaceAsset } from './assets.types.ts';
 
 const moon: SpaceAsset = {
@@ -69,20 +69,16 @@ describe('asset utils', () => {
     expect(getAssetUrl(moon, AssetTier.FULL, '/space/')).toBe('/space/media/moon-2k.webp');
   });
 
-  it('adds live layers to the full tier only', () => {
-    const layered: SpaceAsset = { ...moon, layers: { mask: 'm.webp', plateFar: 'f.webp' } };
-    expect(listAssetFiles(layered, AssetTier.FULL)).toEqual(['moon-2k.webp', 'm.webp', 'f.webp']);
+  it('adds the live mask to the full tier only', () => {
+    const layered: SpaceAsset = { ...moon, liveMask: 'm.webp' };
+    expect(listAssetFiles(layered, AssetTier.FULL)).toEqual(['moon-2k.webp', 'm.webp']);
     expect(listAssetFiles(layered, AssetTier.LIGHT)).toEqual(['moon-1k.webp']);
     expect(listAssetFiles(moon, AssetTier.FULL)).toEqual(['moon-2k.webp']);
   });
 
-  it('falls back to the far plate without a mid plate', () => {
-    const layered: SpaceAsset = { ...moon, layers: { mask: 'm.webp', plateFar: 'f.webp' } };
-    expect(getLayerUrls(layered, '/space/')).toEqual({
-      mask: '/space/media/m.webp',
-      plateMid: '/space/media/f.webp',
-      plateFar: '/space/media/f.webp',
-    });
-    expect(getLayerUrls(moon, '/space/')).toBeUndefined();
+  it('builds the live mask url', () => {
+    const layered: SpaceAsset = { ...moon, liveMask: 'm.webp' };
+    expect(getLiveMaskUrl(layered, '/space/')).toBe('/space/media/m.webp');
+    expect(getLiveMaskUrl(moon, '/space/')).toBeUndefined();
   });
 });

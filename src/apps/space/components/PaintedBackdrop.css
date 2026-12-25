@@ -72,8 +72,6 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  translate: calc(var(--live-shift-x, 0px) * var(--live-overlay-plane, 0))
-    calc(var(--live-shift-y, 0px) * var(--live-overlay-plane, 0));
 }
 
 /* Метки над виньеткой; сам слой нажатия не ловит — только метки. */
@@ -84,13 +82,10 @@
   pointer-events: none;
 }
 
-/* Метка едет со своим планом живого фона: `--live-plane` — глубина точки относительно покоя. */
 .painted-backdrop__anchor {
   position: absolute;
   pointer-events: auto;
   transform: translate(-50%, -50%);
-  translate: calc(var(--live-shift-x, 0px) * var(--live-plane, 0))
-    calc(var(--live-shift-y, 0px) * var(--live-plane, 0));
 }
 
 /* Пока грузится: метки на местах, но приглушены — клик и клавиатура работают. */

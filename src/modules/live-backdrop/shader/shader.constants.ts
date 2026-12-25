@@ -1,11 +1,10 @@
-import { MID_DEPTH, NEAR_DEPTH, REST_DEPTH } from '../model';
+import { MID_DEPTH, NEAR_DEPTH } from '../model';
 import { toGlslFloat } from './glsl.utils.ts';
 
 /*
- * Шейдер живого фона (9.R16, прототип `live-backdrop-space`, одобрен 13.12): сцена — 2–3 плана.
- * Ближний и средний вырезаны масками и сдвигаются жёстко, целиком; дальний — с плавной глубиной.
- * Под вырезанными объектами — дорисованные фоны: при сдвиге за объектом открывается продолжение
- * сцены, а не растяжка. Живые детали считаются в координатах видимой поверхности.
+ * Шейдер живого фона (9.R16, прототип `live-backdrop-space`, одобрен 13.12): картинка стоит на
+ * месте, а маска планов (ближний, средний, дальний с плавной глубиной) говорит деталям, где они:
+ * звёзды мерцают только вдали, огни горят на станциях, туманность течёт за ними.
  */
 
 /** Вершинный шейдер: один прямоугольник на весь холст, `vPos` — доли холста сверху вниз. */
@@ -20,17 +19,13 @@ export const LIVE_COMMON_SHADER = `
 precision highp float;
 uniform sampler2D uRoom;
 uniform sampler2D uLayers;
-uniform sampler2D uPlateMid;
-uniform sampler2D uPlateFar;
 uniform vec2 uView;
 uniform vec2 uImg;
 uniform vec2 uOrigin;
 uniform float uScale;
-uniform vec2 uOff;
 uniform float uTime;
 uniform float uDust;
 varying vec2 vPos;
-vec2 gOff;
 const float PI = 3.14159265;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -52,12 +47,12 @@ vec3 twinkleStars(vec3 col, vec2 uv, float depth) {
   return col * (1. + star * (tw * 1.6 - .5));
 }
 
-// пыль: три слоя, ближние крупнее и сдвигаются сильнее
+// пыль: три слоя, ближние крупнее и летят быстрее
 vec3 dust(vec3 col, vec2 p, float density, vec3 tint) {
   for (int k = 0; k < 3; k++) {
     float fk = float(k);
     float cell = 46. + fk * 34.;
-    vec2 q = (p + gOff * uImg * (.2 + fk * .35)) / cell + vec2(uTime * (.012 + fk * .01), sin(uTime * .1 + fk) * .3);
+    vec2 q = p / cell + vec2(uTime * (.012 + fk * .01), sin(uTime * .1 + fk) * .3);
     vec2 id = floor(q);
     vec2 r = vec2(hash(id), hash(id + 7.3));
     float on = step(1. - density, hash(id + 3.1));
@@ -70,38 +65,26 @@ vec3 dust(vec3 col, vec2 p, float density, vec3 tint) {
 `;
 
 /**
- * Сборка кадра: три плана, затем детали сцены без разметки (`sceneWarp`, `sceneFx`) и детали с
- * разметкой из данных фона (`liveEffects`). Сцена с `#define SCENE_STAR_DEPTH` задаёт глубину для
+ * Сборка кадра: глубина точки по маске, детали сцены без разметки (`sceneWarp`, `sceneFx`) и детали
+ * с разметкой из данных фона (`liveEffects`). Сцена с `#define SCENE_STAR_DEPTH` задаёт глубину для
  * мерцания звёзд своей функцией `sceneStarDepth`.
  */
 export const LIVE_MAIN_SHADER = `
 const float NEAR = ${toGlslFloat(NEAR_DEPTH)};
 const float MID = ${toGlslFloat(MID_DEPTH)};
-const float REST = ${toGlslFloat(REST_DEPTH)};
-vec4 layers(vec2 uv) { return texture2D(uLayers, uv); }
+// глубина по маске: ближний и средний планы — свои константы, дальний — плавная из канала R
+float planeDepth(vec4 m) { return m.g > .5 ? NEAR : (m.b > .5 ? MID : m.r); }
 void main() {
   // кадр как у картинки под холстом: масштаб и сдвиг левого верхнего угла в пикселях холста
   vec2 uv = (vPos * uView - uOrigin) / uScale / uImg;
-  vec2 off = uOff;
-  gOff = off;
-  // дальний план: своя плавная глубина (туманность, диск), под объектами — дорисованный фон
-  vec2 uvF = uv - off * (layers(uv).r - REST);
-  uvF = uv - off * (layers(uvF).r - REST);
-  float depthF = layers(uvF).r;
-  uvF = sceneWarp(uvF, depthF);
-  vec4 lf = layers(uvF);
-  vec3 col = mix(room(uvF), texture2D(uPlateFar, uvF).rgb, max(lf.g, lf.b));
-  // средний план (планета FORGE) — жёстко, целиком; под станцией — фон без станции
-  vec2 uvM = uv - off * (MID - REST);
-  vec4 lm = layers(uvM);
-  col = mix(col, mix(room(uvM), texture2D(uPlateMid, uvM).rgb, lm.g), lm.b);
-  // ближний план (станции, планеты карты) — жёстко, целиком
-  vec2 uvN = uv - off * (NEAR - REST);
-  float aN = layers(uvN).g;
-  col = mix(col, room(uvN), aN);
-  // видимая поверхность — для живых деталей: они едут со своим планом
-  vec2 uv2 = aN > .5 ? uvN : (lm.b > .5 ? uvM : uvF);
-  float depth = aN > .5 ? NEAR : (lm.b > .5 ? MID : depthF);
+  vec4 m = texture2D(uLayers, uv);
+  float depth = planeDepth(m);
+  // течение (туманность, диск) — только на дальнем плане, объекты стоят
+  vec2 uvW = sceneWarp(uv, m.r);
+  float solid = max(m.g, m.b);
+  vec3 col = mix(room(uvW), room(uv), solid);
+  // видимая поверхность для деталей: на объектах — сама точка, вдали — после течения
+  vec2 uv2 = solid > .5 ? uv : uvW;
   // сцена без слоёв может сама сказать, где не звёзды (SCENE_STAR_DEPTH: диск планеты vista)
 #ifdef SCENE_STAR_DEPTH
   col = twinkleStars(col, uv2, sceneStarDepth(uv2, depth));

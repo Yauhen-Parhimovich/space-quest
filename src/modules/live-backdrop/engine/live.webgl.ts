@@ -5,7 +5,7 @@ import { LIVE_VERTEX_SHADER, packLiveEffects } from '../shader';
 import type { LiveFrame, LiveImages, LiveRenderer } from './engine.types.ts';
 
 /** Порядок текстур: номер блока = индекс в списке. */
-const samplerNames = ['uRoom', 'uLayers', 'uPlateMid', 'uPlateFar'] as const;
+const samplerNames = ['uRoom', 'uLayers'] as const;
 
 const uniformNames = [
   ...samplerNames,
@@ -13,7 +13,6 @@ const uniformNames = [
   'uImg',
   'uOrigin',
   'uScale',
-  'uOff',
   'uTime',
   'uDust',
   'uFx',
@@ -73,7 +72,7 @@ function createImageTexture(gl: WebGLRenderingContext, image: TexImageSource): W
   });
 }
 
-/** Маска-заглушка 1×1 без слоёв (Lite): всё на дальнем плане в точке покоя — сдвига нет. */
+/** Маска-заглушка 1×1 (Lite): всё на дальнем плане. */
 function createFlatMask(gl: WebGLRenderingContext): WebGLTexture {
   const pixel = new Uint8Array([Math.round(REST_DEPTH * 255), 0, 0, 255]);
   return createTexture(gl, (target) => {
@@ -142,15 +141,8 @@ function startRenderer(
 
   function setImages(images: LiveImages): void {
     const room = createImageTexture(gl, images.room);
-    const { layers } = images;
-    textures = layers
-      ? [
-          room,
-          createImageTexture(gl, layers.mask),
-          createImageTexture(gl, layers.plateMid),
-          createImageTexture(gl, layers.plateFar),
-        ]
-      : [room, createFlatMask(gl), room, room];
+    const mask = images.mask ? createImageTexture(gl, images.mask) : createFlatMask(gl);
+    textures = [room, mask];
   }
 
   function draw(frame: LiveFrame): void {
@@ -166,7 +158,6 @@ function startRenderer(
     gl.uniform2f(uniforms.get('uImg') ?? null, frame.imageWidth, frame.imageHeight);
     gl.uniform2f(uniforms.get('uOrigin') ?? null, frame.originX, frame.originY);
     gl.uniform1f(uniforms.get('uScale') ?? null, frame.scale);
-    gl.uniform2f(uniforms.get('uOff') ?? null, frame.offset.x, frame.offset.y);
     gl.uniform1f(uniforms.get('uTime') ?? null, frame.time);
     gl.uniform1f(uniforms.get('uDust') ?? null, frame.dust ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

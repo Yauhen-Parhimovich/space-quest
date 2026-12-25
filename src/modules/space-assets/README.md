@@ -20,8 +20,8 @@ served from `/space/media/` (not `/space/assets/`: that path holds hashed chunks
 `immutable`). Pictures are WebP; `public/media/LICENSES.md` lists every file with its source, and
 the registry test keeps both in sync.
 
-A painted backdrop may carry live layers (`layers`: a plane mask and inpainted plates at half
-width, full tier only) for `@modules/live-backdrop`; `listAssetFiles` lists them with the picture.
+A painted backdrop may carry a live mask (`liveMask`: a plane mask at half width, full tier only)
+for `@modules/live-backdrop`; `listAssetFiles` lists it with the picture.
 
 `npm run size:check` sums the registry files per tier against `ASSET_TRAFFIC_BUDGET_KIB` and fails
 on a missing file.
