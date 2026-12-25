@@ -263,33 +263,19 @@
     "eyebrow": "Lab",
     "title": "Approaches",
     "titleAccent": "you can try.",
-    "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves. Planned experiments are marked honestly.",
+    "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves.",
     "catalogue": {
       "eyebrow": "01 / Experiments",
       "title": "Experiment catalogue",
       "count": "No entries | {count} entry | {count} entries",
       "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
     },
-    "filters": {
-      "label": "Experiment status",
-      "all": "All",
-      "demo": "Sandboxes",
-      "planned": "Planned"
-    },
     "status": {
-      "demo": "Sandbox",
-      "planned": "Planned"
-    },
-    "empty": {
-      "title": "Nothing found",
-      "description": "No experiments with this status yet.",
-      "reset": "Show all"
+      "demo": "Sandbox"
     },
     "entry": {
       "eyebrow": "Lab / {id}",
       "back": "All experiments",
-      "plannedTitle": "Experiment planned",
-      "plannedDescription": "The sandbox will appear once it is built; until then this is only a description of the approach.",
       "case": "Read the case"
     },
     "workspace": {

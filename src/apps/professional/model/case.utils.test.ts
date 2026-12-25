@@ -7,6 +7,7 @@ import {
   createLabExperiment,
   createSolution,
 } from '@modules/content/testing';
+import { LabDemo } from '@modules/lab-demos';
 
 import { CaseLayer } from './case.enums.ts';
 import {
@@ -45,7 +46,15 @@ describe('getCaseRelations', () => {
   const bundle = createContentBundle({
     solutions: [createSolution({ id: 'S01' }), createSolution({ id: 'S02' })],
     competencies: [createCompetency({ id: 'typescript' }), createCompetency({ id: 'testing' })],
-    labs: [createLabExperiment({ id: 'L01' }), createLabExperiment({ id: 'L02', slug: 'two' })],
+    labs: [
+      createLabExperiment({ id: 'L01' }),
+      createLabExperiment({ id: 'L02', slug: 'two' }),
+      createLabExperiment({
+        id: 'L05',
+        slug: 'five',
+        publication: { status: 'planned', demo: 'synthetic' },
+      }),
+    ],
   });
 
   it('resolves links in the order the case lists them and skips unknown IDs', () => {
@@ -60,6 +69,11 @@ describe('getCaseRelations', () => {
     expect(relations.solutions.map(({ id }) => id)).toEqual(['S02', 'S01']);
     expect(relations.competencies.map(({ id }) => id)).toEqual(['testing']);
     expect(relations.labs.map(({ id }) => id)).toEqual(['L02', 'L01']);
+  });
+
+  it('leaves planned experiments out', () => {
+    const item = createCaseStudy({ explore: { labIds: ['L05', 'L01'], sectorId: 'helix' } });
+    expect(getCaseRelations(bundle, item).labs.map(({ id }) => id)).toEqual(['L01']);
   });
 });
 
@@ -80,19 +94,21 @@ describe('getMissionUrl', () => {
   });
 });
 
-function createEntry(id: string, status: LabEntryStatus): LabEntry {
-  return { id, slug: id.toLowerCase(), title: id, summary: '', status };
+function createEntry(id: string): LabEntry {
+  return {
+    id,
+    slug: id.toLowerCase(),
+    title: id,
+    summary: '',
+    status: LabEntryStatus.DEMO,
+    demo: LabDemo.CONTRACT_DRIFT,
+  };
 }
 
 describe('getCaseSandboxes', () => {
-  const entries = [
-    createEntry('L03', LabEntryStatus.DEMO),
-    createEntry('L01', LabEntryStatus.DEMO),
-    createEntry('G-02', LabEntryStatus.DEMO),
-    createEntry('L10', LabEntryStatus.PLANNED),
-  ];
+  const entries = [createEntry('L03'), createEntry('L01'), createEntry('G-02')];
 
-  it('lists the case sandbox first, then working lab sandboxes in case order', () => {
+  it('lists the case sandbox first, then lab sandboxes in case order, skipping the rest', () => {
     const item = createCaseStudy({
       id: 'G-02',
       explore: { labIds: ['L10', 'L01', 'L03'], sectorId: 'forge' },
@@ -100,7 +116,7 @@ describe('getCaseSandboxes', () => {
     expect(getCaseSandboxes(entries, item).map(({ id }) => id)).toEqual(['G-02', 'L01', 'L03']);
   });
 
-  it('skips planned experiments', () => {
+  it('is empty when no linked lab has a sandbox', () => {
     const item = createCaseStudy({ id: 'G-04', explore: { labIds: ['L10'], sectorId: 'forge' } });
     expect(getCaseSandboxes(entries, item)).toEqual([]);
   });

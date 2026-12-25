@@ -15,18 +15,13 @@ function getPageSummary(pageNumber: number, pageCount: number, total: number): s
 const secondRowMax = `${LAB_TEXTS.matrix.fields.max}, ${LAB_TEXTS.matrix.row} 2`;
 
 test.describe('professional lab', () => {
-  test('lists sandboxes and planned experiments, filters by status in the URL', async ({
-    page,
-  }) => {
+  test('lists only working sandboxes, without planned experiments', async ({ page }) => {
     await page.goto('/lab');
     const catalogue = page.getByRole('region', { name: TEXTS.lab.catalogue.title });
 
-    await expect(catalogue.getByRole('listitem')).toHaveCount(14);
-    await catalogue.getByRole('button', { name: TEXTS.lab.filters.demo }).click();
-
-    await expect(page).toHaveURL(/\/lab\?status=demo$/);
     await expect(catalogue.getByRole('listitem')).toHaveCount(8);
     await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 8))).toBeVisible();
+    await expect(catalogue.getByText(getLabTitle('temporal-identity'))).toHaveCount(0);
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -180,13 +175,9 @@ test.describe('professional lab', () => {
     await expect(main.getByText(LAB_TEXTS.matrix.valid)).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
-    await page.goto('/lab/temporal-identity');
-    const main = page.getByRole('main');
+  test('has no page for a planned experiment', async ({ page }) => {
+    const response = await page.goto('/lab/temporal-identity');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-      getLabTitle('temporal-identity'),
-    );
-    await expect(main.getByText(TEXTS.lab.entry.plannedTitle)).toBeVisible();
+    expect(response?.status()).toBe(404);
   });
 });

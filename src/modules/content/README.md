@@ -39,6 +39,7 @@ Each folder exposes its API only through its `index.ts`; folders import each oth
 | `validation/` | `parseContent`, `ContentValidationError`                               |
 | `pipeline/`   | `localize`, `checkIntegrity`, `checkPublication`, `buildContentBundle` |
 | `loader/`     | `loadContentBundle` over `generated/`                                  |
+| `selectors/`  | `getPublishedLabs` — what the apps may show (no `planned` experiments) |
 | `testing/`    | synthetic fixtures (`@modules/content/testing`)                        |
 | `data/`       | authored YAML source                                                   |
 | `generated/`  | built bundles, committed                                               |
