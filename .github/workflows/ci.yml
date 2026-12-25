@@ -1,8 +1,10 @@
 name: CI
 
 # Экономия минут Actions (репозиторий приватный):
-# - PR в develop — одна лёгкая джоба «Checks» (git-правила, линт, типы, контент, unit);
+# - PR в develop — одна лёгкая джоба «Checks» (git-правила, линт, типы, контент, unit) плюс
+#   дешёвые сборка и бюджет бандла (~15 с, в той же джобе, без второго `npm ci`);
 # - PR в master (release/hotfix) — полный набор: сборка, e2e, Lighthouse, визуальные снимки;
+# - метка `full-ci` на PR в develop — тот же полный набор (навесить метку — CI перезапустится);
 # - ручной запуск (`gh workflow run ci.yml --ref <ветка>`) — полный набор для любой ветки;
 # - push не запускает CI: всё уже проверено в PR, деплой делает Vercel.
 # Изменения только в markdown CI не запускают.
@@ -10,10 +12,16 @@ on:
   pull_request:
     branches: [develop, master]
     paths-ignore: ['**/*.md']
+    # `labeled` — чтобы метка `full-ci` запускала полный набор без нового коммита.
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
+# Прочие метки (Dependabot ставит их сразу после открытия PR) запускают пустой прогон: у него
+# своя группа по run_id, иначе он отменил бы настоящий прогон того же PR.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: >-
+    ci-${{ github.workflow }}-${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci'
+    && github.run_id || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -22,6 +30,7 @@ permissions:
 jobs:
   checks:
     name: Checks
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -89,10 +98,22 @@ jobs:
       - name: Vitest
         run: npm run test:coverage
 
+      # PR в develop без полного набора: хотя бы сборка и бюджет бандла (полный набор собирает сам).
+      - name: Build
+        if: github.base_ref == 'develop' && !contains(github.event.pull_request.labels.*.name, 'full-ci')
+        run: npm run build:deploy
+
+      - name: Bundle size budget
+        if: github.base_ref == 'develop' && !contains(github.event.pull_request.labels.*.name, 'full-ci')
+        run: npm run size:check
+
   e2e:
     name: Build and E2E
-    # Тяжёлая джоба: только PR в master и ручной запуск.
-    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+    # Тяжёлая джоба: PR в master, метка `full-ci` и ручной запуск (другая метка — не повод).
+    if: >-
+      github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+      || (contains(github.event.pull_request.labels.*.name, 'full-ci')
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -137,8 +158,11 @@ jobs:
 
   visual:
     name: Storybook visual tests
-    # Тяжёлая джоба: только PR в master и ручной запуск.
-    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+    # Тяжёлая джоба: PR в master, метка `full-ci` и ручной запуск (другая метка — не повод).
+    if: >-
+      github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+      || (contains(github.event.pull_request.labels.*.name, 'full-ci')
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:visual:docker`).
@@ -175,8 +199,11 @@ jobs:
 
   screens:
     name: Screen visual tests
-    # Тяжёлая джоба: только PR в master и ручной запуск.
-    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+    # Тяжёлая джоба: PR в master, метка `full-ci` и ручной запуск (другая метка — не повод).
+    if: >-
+      github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+      || (contains(github.event.pull_request.labels.*.name, 'full-ci')
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Бейзлайны рендерятся в официальном образе Playwright (как `npm run test:screens:docker`).

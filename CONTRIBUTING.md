@@ -80,9 +80,11 @@ Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `
 To save Actions minutes, CI runs by target:
 
 - pull request into `develop` — one light `Checks` job: branch name, commit messages, format, lint,
-  generated files, typecheck, knip, unit tests;
+  generated files, typecheck, knip, unit tests, plus a cheap build and bundle size budget;
 - pull request into `master` (`release/*`, `hotfix/*`) — everything above plus build, bundle size,
   e2e, Lighthouse and both visual suites;
+- the `full-ci` label on a pull request into `develop` — the same full set; adding the label re-runs
+  CI, other labels start an empty run;
 - manual run on any branch — the full set: `gh workflow run ci.yml --ref <branch>`; use it (or the
   Docker scripts below) when a change touches UI or screens;
 - pushes do not run CI: the code was checked in its pull request, Vercel deploys on its own.
