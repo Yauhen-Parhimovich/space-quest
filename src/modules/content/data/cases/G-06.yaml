@@ -37,4 +37,4 @@ explore: { labIds: [L03, L10], sectorId: forge }
 competencyIds: [ownership, hierarchies-identity, pinia-vuex, modularity, typescript]
 solutionIds: [S01, S08, S09, S10, S12, S17]
 related: []
-publication: { status: approved-public, demo: none }
+publication: { status: approved-public, demo: synthetic }

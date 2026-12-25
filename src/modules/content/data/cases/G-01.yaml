@@ -43,4 +43,4 @@ explore: { labIds: [L01, L03, L12], sectorId: forge }
 competencyIds: [data-modeling, api-contracts, typescript]
 solutionIds: [S01, S02, S03, S04, S19]
 related: []
-publication: { status: approved-public, demo: none }
+publication: { status: approved-public, demo: synthetic }

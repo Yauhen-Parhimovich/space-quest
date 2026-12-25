@@ -49,6 +49,19 @@ test.describe('professional case study', () => {
     );
   });
 
+  test('links the case meta to its working sandboxes', async ({ page }) => {
+    await page.goto('/projects/complex-configuration');
+    const meta = page.getByRole('complementary', { name: 'Навигация по кейсу' });
+
+    await expect(meta.getByText('Нет', { exact: true })).toHaveCount(0);
+    await expect(meta.getByRole('link', { name: 'Песочница G-02' })).toHaveAttribute(
+      'href',
+      '/lab/complex-configuration',
+    );
+    await meta.getByRole('link', { name: 'Песочница L09' }).click();
+    await expect(page).toHaveURL(/\/lab\/matrix-invariants$/);
+  });
+
   test('says honestly when a case has no approved sandbox', async ({ page }) => {
     await page.goto('/projects/barry#explore');
 

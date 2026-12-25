@@ -41,4 +41,4 @@ explore: { labIds: [L01, L02], sectorId: forge }
 competencyIds: [ui-components, typescript, complex-rules]
 solutionIds: [S04, S06, S07]
 related: []
-publication: { status: approved-public, demo: none }
+publication: { status: approved-public, demo: synthetic }

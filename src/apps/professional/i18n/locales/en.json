@@ -192,6 +192,7 @@
       "demo": "Demo",
       "sector": "Sector",
       "demoNone": "None",
+      "sandbox": "Sandbox {id}",
       "notice": {
         "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
         "independent": "Implementation status and personal technical contribution still need verification."

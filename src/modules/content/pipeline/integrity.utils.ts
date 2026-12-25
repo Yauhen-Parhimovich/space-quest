@@ -1,4 +1,4 @@
-import { SectorId } from '../model';
+import { DemoKind, PublicationStatus, SectorId } from '../model';
 import type { ContentBundle, EntityRef, EntityType, RelatedLink } from '../model';
 import type { ContentIssue } from '../validation';
 
@@ -23,7 +23,8 @@ function collectUniqueValues(
 
 /**
  * Межсущностные проверки, которые схемы выразить не могут: уникальность ID и slug, разрешение
- * каждой связи и `EntityRef`, описание каждого сектора space.
+ * каждой связи и `EntityRef`, описание каждого сектора space, согласованность кейса с его
+ * лабораториями и отсутствие дублей текста на странице кейса.
  */
 export function checkIntegrity(bundle: ContentBundle): ContentIssue[] {
   const issues: ContentIssue[] = [];
@@ -120,6 +121,29 @@ export function checkIntegrity(bundle: ContentBundle): ContentIssue[] {
       expectRef({ type: 'project', id: study.projectId }, `${path}.projectId`, study.id);
     }
     expectLinks(study.related, `${path}.related`, study.id);
+  }
+  const builtLabIds = new Set(
+    bundle.labs
+      .filter(({ publication }) => publication.status !== PublicationStatus.PLANNED)
+      .map(({ id }) => id),
+  );
+  for (const [index, study] of bundle.caseStudies.entries()) {
+    const path = `caseStudies.${index}`;
+    // Реализованная лаборатория кейса — его демонстрация: «Демонстрация: Нет» было бы неправдой.
+    const builtLabId = study.explore.labIds.find((labId) => builtLabIds.has(labId));
+    if (study.publication.demo === DemoKind.NONE && builtLabId !== undefined) {
+      issues.push({
+        path: `${path}.publication.demo`,
+        message: `${study.id} has demo "none" but its lab ${builtLabId} is implemented`,
+      });
+    }
+    // «Задача» и вводный абзац стоят на одной странице — дословный повтор недопустим.
+    if (study.brief.problem.trim() === study.summary.trim()) {
+      issues.push({
+        path: `${path}.brief.problem`,
+        message: `${study.id} repeats its summary in brief.problem`,
+      });
+    }
   }
   for (const [index, { id, competencyIds }] of bundle.solutions.entries()) {
     expectRefs('competency', competencyIds, `solutions.${index}.competencyIds`, id);

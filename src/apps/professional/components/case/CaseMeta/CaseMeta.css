@@ -29,6 +29,13 @@
   text-align: right;
 }
 
+.case-meta__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-1) var(--dq-space-3);
+  justify-content: flex-end;
+}
+
 .case-meta__notice {
   padding: var(--dq-space-4) var(--dq-space-5);
   color: var(--dq-color-accent-soft);
