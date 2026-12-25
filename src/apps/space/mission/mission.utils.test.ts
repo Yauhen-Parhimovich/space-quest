@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import { loadContentBundle, Locale } from '@modules/content';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import type { ContentBundle } from '@modules/content';
 
-import { MISSION_LAB_ROOM, MISSION_ROOMS } from './mission.constants.ts';
-import { getMissionRoom } from './mission.utils.ts';
+import { findSector, SPACE_TEXTS } from '../model';
+import { MISSION_LAB_ROOM, MISSION_ROOMS, STUDY_LAYERS } from './mission.constants.ts';
+import { MissionLayer } from './mission.enums.ts';
+import {
+  buildMissionLayer,
+  buildMissionView,
+  getKeyLayer,
+  getMissionRoom,
+} from './mission.utils.ts';
 import type { CoreFrame, MissionRoom } from './mission.types.ts';
 
 const rooms: MissionRoom[] = [
@@ -44,5 +53,64 @@ describe('mission rooms', () => {
 
   it.each(rooms)('$backdrop keeps the core left of the layer panel', (room) => {
     expect(room.core.to.u).toBeLessThanOrEqual(0.66);
+  });
+});
+
+describe('mission layers', () => {
+  const texts = SPACE_TEXTS.ru;
+
+  it('numbers study layers and marks the challenge with a flag', () => {
+    const layers = [...STUDY_LAYERS, MissionLayer.CHALLENGE].map((layerId, index) =>
+      buildMissionLayer(texts, layerId, index),
+    );
+    const engineering = texts.mission.layers[MissionLayer.ENGINEERING];
+    expect(layers[1]).toEqual({
+      id: MissionLayer.ENGINEERING,
+      tag: `${texts.mission.layerTag} 2`,
+      name: engineering,
+      subtitle: engineering,
+      chip: `2 · ${engineering}`,
+    });
+    expect(layers[3]?.chip).toBe(`⚑ ${texts.mission.layers[MissionLayer.CHALLENGE]}`);
+    expect(layers[3]?.subtitle).toBe(texts.mission.challengeHint);
+  });
+
+  it('selects a layer by keys 1–3, but not in fields or with modifiers', () => {
+    expect(getKeyLayer(new KeyboardEvent('keydown', { key: '2' }))).toBe(MissionLayer.ENGINEERING);
+    expect(getKeyLayer(new KeyboardEvent('keydown', { key: '4' }))).toBeUndefined();
+    expect(getKeyLayer(new KeyboardEvent('keydown', { key: '1', ctrlKey: true }))).toBeUndefined();
+    const input = document.createElement('input');
+    let fromField: MissionLayer | undefined = MissionLayer.BRIEF;
+    input.addEventListener('keydown', (event) => {
+      fromField = getKeyLayer(event);
+    });
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }));
+    expect(fromField).toBeUndefined();
+  });
+});
+
+describe('mission view on the real content', () => {
+  let content: ContentBundle;
+
+  beforeAll(async () => {
+    content = await loadContentBundle(Locale.RU);
+  });
+
+  it('builds every case with its sector, brief and labs', () => {
+    const context = { locale: Locale.RU, content, texts: SPACE_TEXTS.ru, professionalUrl: '/' };
+    for (const study of content.caseStudies) {
+      const view = buildMissionView(context, study);
+      const sector = findSector(content, study.explore.sectorId);
+      expect(view.sector.path).toBe(`/sector/${study.explore.sectorId}`);
+      expect(view.sector.title).toBe(sector?.name);
+      expect(view.header.eyebrow).toContain(study.id);
+      expect(view.brief.map((fact) => fact.text)).toEqual([
+        study.brief.problem,
+        study.brief.decision,
+        study.brief.outcome,
+      ]);
+      expect(view.labs.map((lab) => lab.id)).toEqual(study.explore.labIds);
+      expect(view.claims.every((claim) => claim.status.length > 0)).toBe(true);
+    }
   });
 });

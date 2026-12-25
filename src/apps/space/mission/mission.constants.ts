@@ -12,6 +12,7 @@ import {
   buildScreenTimeClockCore,
   buildSingleSourceCore,
 } from './cores';
+import { MissionLayer } from './mission.enums.ts';
 import type { MissionCoreRegistry, MissionRoom, MissionRoomRegistry } from './mission.types.ts';
 
 /**
@@ -132,4 +133,18 @@ export const MISSION_CORES: MissionCoreRegistry = {
   'H-02': buildClientPathCore,
   'H-03': buildScreenTimeClockCore,
   'H-04': buildSingleSourceCore,
+};
+
+/** Слои, которые считает счётчик «изучено»; челлендж необязателен. */
+export const STUDY_LAYERS: readonly MissionLayer[] = [
+  MissionLayer.BRIEF,
+  MissionLayer.ENGINEERING,
+  MissionLayer.EXPLORE,
+];
+
+/** Клавиши выбора слоя: 1–3. */
+export const LAYER_KEYS: Readonly<Record<string, MissionLayer>> = {
+  '1': MissionLayer.BRIEF,
+  '2': MissionLayer.ENGINEERING,
+  '3': MissionLayer.EXPLORE,
 };

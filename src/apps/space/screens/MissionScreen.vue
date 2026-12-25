@@ -142,7 +142,6 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { QualityPreset, RenderMode } from '@modules/renderer';
 import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
-import type { CaseStudy } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';
 import { buildChallenge } from '../challenge';
@@ -154,12 +153,21 @@ import {
   ScreenHeader,
 } from '../components';
 import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
-import { getMissionRoom, MissionCore, MissionLayer } from '../mission';
-import { findCaseStudy, findSector } from '../model';
+import {
+  buildMissionLayer,
+  buildMissionView,
+  getKeyLayer,
+  getMissionRoom,
+  MissionCore,
+  MissionLayer,
+  STUDY_LAYERS,
+} from '../mission';
+import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { buildSlotMarks, getSectorPath, useRenderSettings } from '../scene';
+import { buildSlotMarks, useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
-import type { MissionLayerView, MissionScreenProps } from './MissionScreen.types.ts';
+import type { MissionLayerView } from '../mission';
+import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
@@ -170,7 +178,8 @@ import type { MissionLayerView, MissionScreenProps } from './MissionScreen.types
  */
 const { id } = defineProps<MissionScreenProps>();
 
-const { content, texts } = useSpaceContext();
+const context = useSpaceContext();
+const { content, texts } = context;
 const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
 const sound = useSoundStore();
@@ -187,19 +196,6 @@ const animated = computed(
 const secondary = ButtonVariant.SECONDARY;
 /** Доля кадра, правее которой подпись метки ставится слева от точки — не под панель. */
 const labelFlipU = 0.6;
-/** Слои, которые считает счётчик «изучено»; челлендж необязателен. */
-const studyLayers: readonly MissionLayer[] = [
-  MissionLayer.BRIEF,
-  MissionLayer.ENGINEERING,
-  MissionLayer.EXPLORE,
-];
-/** Клавиши выбора слоя: 1–3. */
-const layerKeys: Readonly<Record<string, MissionLayer>> = {
-  '1': MissionLayer.BRIEF,
-  '2': MissionLayer.ENGINEERING,
-  '3': MissionLayer.EXPLORE,
-};
-
 const room = computed(() => getMissionRoom(id));
 const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, room.value.backdrop));
 
@@ -208,7 +204,7 @@ const opened = shallowRef<ReadonlySet<MissionLayer>>(new Set([MissionLayer.BRIEF
 
 const study = computed(() => findCaseStudy(content, id));
 
-const view = computed(() => study.value && buildView(study.value));
+const view = computed(() => study.value && buildMissionView(context, study.value));
 
 const challenge = computed(() =>
   study.value ? buildChallenge(content, study.value.id) : undefined,
@@ -218,8 +214,8 @@ const challengePassed = computed(() =>
 );
 
 const layers = computed(() => {
-  const ids = challenge.value ? [...studyLayers, MissionLayer.CHALLENGE] : studyLayers;
-  return ids.map((layerId, index) => buildLayer(layerId, index));
+  const ids = challenge.value ? [...STUDY_LAYERS, MissionLayer.CHALLENGE] : STUDY_LAYERS;
+  return ids.map((layerId, index) => buildMissionLayer(texts, layerId, index));
 });
 
 const marks = computed(() =>
@@ -250,8 +246,8 @@ const labels = computed(() => ({
 }));
 
 const studied = computed(() => {
-  const count = studyLayers.filter((item) => opened.value.has(item)).length;
-  const total = studyLayers.length;
+  const count = STUDY_LAYERS.filter((item) => opened.value.has(item)).length;
+  const total = STUDY_LAYERS.length;
   return {
     text: `${count}/${total}`,
     barStyle: { width: `${(count / total) * 100}%` },
@@ -270,7 +266,7 @@ const painted = computed(() => ({
 const panel = computed(() => {
   const current = layers.value.find((item) => item.id === layer.value);
   const index = layers.value.findIndex((item) => item.id === layer.value);
-  const following = studyLayers[index + 1];
+  const following = STUDY_LAYERS[index + 1];
   return {
     eyebrow: current ? `${current.tag} / ${current.name}` : '',
     isBrief: layer.value === MissionLayer.BRIEF,
@@ -292,66 +288,6 @@ const chips = computed(() =>
     },
   })),
 );
-
-function buildLayer(layerId: MissionLayer, index: number): MissionLayerView {
-  const name = texts.mission.layers[layerId];
-  if (layerId === MissionLayer.CHALLENGE) {
-    return {
-      id: layerId,
-      tag: name,
-      name: texts.mission.challengeHint,
-      subtitle: texts.mission.challengeHint,
-      chip: `⚑ ${name}`,
-    };
-  }
-  const number = index + 1;
-  return {
-    id: layerId,
-    tag: `${texts.mission.layerTag} ${number}`,
-    name,
-    subtitle: name,
-    chip: `${number} · ${name}`,
-  };
-}
-
-function buildView(source: CaseStudy) {
-  const { brief, engineering, explore } = source;
-  const sector = findSector(content, explore.sectorId);
-  const sectorTitle = sector?.name ?? explore.sectorId;
-  const sectorTopic = sector ? ` · ${sector.topic}` : '';
-  return {
-    id: source.id,
-    label: source.label,
-    header: {
-      eyebrow: `${texts.mission.eyebrow} / ${sectorTitle}${sectorTopic} / ${source.id}`,
-      title: source.title,
-      lead: source.summary,
-    },
-    brief: [
-      { id: 'problem', label: texts.mission.problem, text: brief.problem },
-      { id: 'decision', label: texts.mission.decision, text: brief.decision },
-      { id: 'outcome', label: texts.mission.outcome, text: brief.outcome },
-    ],
-    context: engineering.context,
-    stack: source.stack,
-    tradeoffs: engineering.tradeoffs,
-    claims: engineering.claims.map((claim, index) => ({
-      id: `${index}`,
-      statement: claim.statement,
-      note: claim.note,
-      status: texts.mission.status[claim.status],
-    })),
-    sector: {
-      title: sectorTitle,
-      back: `${texts.mission.toSystem} ${sectorTitle}`,
-      path: getSectorPath(explore.sectorId),
-    },
-    labs: explore.labIds.map((labId) => ({
-      id: labId,
-      title: content.labs.find((lab) => lab.id === labId)?.title ?? labId,
-    })),
-  };
-}
 
 function findLayer(layerId: string): MissionLayerView | undefined {
   return layers.value.find((item) => item.id === layerId);
@@ -398,23 +334,16 @@ function handleSelectLayer(layerId: string): void {
 }
 
 function handleNextLayer(): void {
-  const index = studyLayers.indexOf(layer.value);
-  const next = studyLayers[index + 1];
+  const index = STUDY_LAYERS.indexOf(layer.value);
+  const next = STUDY_LAYERS[index + 1];
   if (next !== undefined) {
     selectLayer(next);
   }
 }
 
-/** Клавиши 1–3 выбирают слой; не в полях ввода и не с модификаторами. */
+/** Клавиши 1–3 выбирают слой. */
 function handleKeydown(event: KeyboardEvent): void {
-  const target = event.target;
-  const isField =
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-  if (isField || event.altKey || event.ctrlKey || event.metaKey) {
-    return;
-  }
-  const next = layerKeys[event.key];
+  const next = getKeyLayer(event);
   if (next !== undefined && view.value) {
     selectLayer(next);
   }

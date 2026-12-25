@@ -55,3 +55,40 @@ export type TierNode = { id: string; x: number; y: number; r: number; front: boo
 export type TierThread = { id: string; path: string; pulse: number; bypass: boolean };
 
 export type RuleTiersFrame = { rings: TierRing[]; nodes: TierNode[]; threads: TierThread[] };
+
+/** Слой миссии в метке, чипе ряда и заголовке панели. */
+export type MissionLayerView = {
+  id: MissionLayer;
+  /** «Слой 2»; у челленджа — «Челлендж». */
+  tag: string;
+  name: string;
+  /** Подпись метки под тегом: название слоя, у челленджа — «Выбери компромисс». */
+  subtitle: string;
+  /** Чип ряда: «2 · Инженерная глубина», «⚑ Челлендж». */
+  chip: string;
+};
+
+/** Факт брифа: проблема, решение или результат. */
+type MissionFact = { id: string; label: string; text: string };
+
+/** Утверждение кейса с подписью статуса публикации. */
+type MissionClaimView = {
+  id: string;
+  statement: string;
+  note: string | undefined;
+  status: string;
+};
+
+/** Экран миссии по кейсу: шапка, содержимое трёх слоёв и путь назад к системе. */
+export type MissionView = {
+  id: string;
+  label: string;
+  header: { eyebrow: string; title: string; lead: string };
+  brief: MissionFact[];
+  context: string;
+  stack: readonly string[];
+  tradeoffs: readonly string[];
+  claims: MissionClaimView[];
+  sector: { title: string; back: string; path: string };
+  labs: Array<{ id: string; title: string }>;
+};
