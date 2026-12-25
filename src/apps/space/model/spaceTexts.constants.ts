@@ -380,8 +380,8 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         },
         ui: {
           name: 'UI Kit & Tokens',
-          sub: '@shared/ui · tokens',
-          text: 'Общие компоненты App*, типографика и дизайн-токены обоих приложений.',
+          sub: '@shared/ui · tokens · storage',
+          text: 'Общие компоненты App*, типографика, дизайн-токены и безопасное хранилище браузера.',
         },
       },
       status: { live: 'В коде', planned: 'План' },
@@ -914,8 +914,8 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         },
         ui: {
           name: 'UI Kit & Tokens',
-          sub: '@shared/ui · tokens',
-          text: 'Shared App* components, typography and design tokens for both apps.',
+          sub: '@shared/ui · tokens · storage',
+          text: 'Shared App* components, typography, design tokens and safe browser storage.',
         },
       },
       status: { live: 'In code', planned: 'Planned' },

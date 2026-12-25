@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 
-import { getSoundStorage, loadSoundSettings, saveSoundSettings } from './audio.storage.ts';
-import { getBankVolumes, toVolume } from './audio.utils.ts';
+import { createSafeStorage } from '@shared/storage';
+
+import { SOUND_STORAGE_KEY } from './audio.constants.ts';
+import { getBankVolumes, parseSoundSettings, toVolume } from './audio.utils.ts';
 import type { SoundChannel, SoundCue } from './audio.enums.ts';
 import type { SoundBank, SoundSettings } from './audio.types.ts';
 
@@ -12,9 +14,9 @@ import type { SoundBank, SoundSettings } from './audio.types.ts';
  * перезагрузки, если звук был включён раньше.
  */
 export const useSoundStore = defineStore('space-sound', () => {
-  const storage = getSoundStorage();
+  const storage = createSafeStorage(SOUND_STORAGE_KEY, parseSoundSettings);
 
-  const settings = ref<SoundSettings>(loadSoundSettings(storage));
+  const settings = ref<SoundSettings>(storage.load());
   /** Банк запущен и может звучать. */
   const active = shallowRef(false);
 
@@ -27,7 +29,7 @@ export const useSoundStore = defineStore('space-sound', () => {
 
   function update(next: SoundSettings): void {
     settings.value = next;
-    saveSoundSettings(storage, next);
+    storage.save(next);
     bank?.setVolumes(getBankVolumes(next));
   }
 

@@ -10,9 +10,6 @@ export type SoundVolumes = Record<SoundChannel, number>;
 /** Счётчики, по росту которых звучат вехи: открытые достижения и фрагменты ECHO. */
 export type UnlockCounts = { achievements: number; fragments: number };
 
-/** Подмножество `Storage`, которое нужно настройкам; в тестах подменяется. */
-export type SoundStorage = Pick<Storage, 'getItem' | 'setItem'>;
-
 /** Один тон сигнала: частота (с необязательным глиссандо), длительность и задержка в секундах. */
 export type ToneRecipe = {
   frequency: number;

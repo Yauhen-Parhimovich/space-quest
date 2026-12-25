@@ -56,7 +56,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
     status: ArchStatus.LIVE,
     paths: ['src/apps/space/progress'],
     aliases: [],
-    dependsOn: [],
+    dependsOn: [ArchNodeId.UI],
   },
   {
     id: ArchNodeId.CONTENT,
@@ -103,8 +103,9 @@ export const ARCH_NODES: readonly ArchNode[] = [
     id: ArchNodeId.UI,
     layer: ArchLayer.SHARED,
     status: ArchStatus.LIVE,
-    paths: ['src/shared/ui', 'src/shared/tokens'],
-    aliases: ['@shared/ui', '@shared/tokens'],
+    // Общий слой: UI-кит, токены и безопасное хранилище браузера (10.E5).
+    paths: ['src/shared/ui', 'src/shared/tokens', 'src/shared/storage'],
+    aliases: ['@shared/ui', '@shared/tokens', '@shared/storage'],
     dependsOn: [],
   },
 ];

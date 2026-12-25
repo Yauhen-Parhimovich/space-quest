@@ -4,9 +4,6 @@ import type { BackdropSlot, FramePoint } from '@modules/space-assets';
 /** Как рисовать сцену на этом устройстве. */
 export type RenderSettings = { mode: RenderMode; quality: QualityPreset; reducedMotion: boolean };
 
-/** Подмножество `Storage`, которое нужно выбору режима графики; в тестах подменяется. */
-export type RenderStorage = Pick<Storage, 'getItem' | 'setItem'>;
-
 /** Метка на нарисованном фоне: id содержимого (система, миссия, раздел) и точка кадра. */
 export type SceneAnchor = { id: string; point: FramePoint };
 
