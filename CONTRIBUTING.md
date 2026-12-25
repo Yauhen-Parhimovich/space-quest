@@ -33,7 +33,7 @@
 
 Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `core`, `revert`.
 `core` is used instead of the conventional `chore` (tooling, configuration, scaffolding, dependencies).
-Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `ci`, `tooling`, `release`.
+Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `deps-dev` (Dependabot, dev dependencies), `ci`, `tooling`, `release`.
 
 ## Code standards
 
