@@ -70,10 +70,9 @@ import { useRouter } from 'vue-router';
 
 import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
 import { RenderMode } from '@modules/renderer';
-import type { Sector } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { buildChaseSystems, ShipChaseView } from '../chase';
+import { ShipChaseView } from '../chase';
 import {
   HudFlightRadar,
   HudRowChip,
@@ -87,14 +86,21 @@ import {
   FLIGHT_EVENT_ID,
   FlightDirection,
   SCAN_RADIUS,
-  ScanTargetKind,
   useShipFlight,
   useShipScan,
 } from '../flight';
-import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
+import { RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { buildFlightScene, GALAXY_SYSTEM_QUERY, getSectorPath, useRenderSettings } from '../scene';
-import type { FlightSystem, ScanTarget } from '../flight';
+import { GALAXY_SYSTEM_QUERY, useRenderSettings } from '../scene';
+import {
+  buildShipReadout,
+  buildShipSystems,
+  getRadarSummary,
+  getShipStatus,
+  getShipTag,
+  PAD_GLYPHS,
+} from '../ship';
+import type { FlightSystem } from '../flight';
 
 /**
  * Свободный полёт (GDD §7, макеты 1:53–1:55): камера за кораблём DQ-01, полёт слоями — небо,
@@ -104,7 +110,8 @@ import type { FlightSystem, ScanTarget } from '../flight';
  * пишется в прогресс. Escape или «На карту» засчитывают вылет и возвращают на карту к ближайшей
  * системе. В 2D и при reduced motion кадр статичный, управление то же. Режим необязательный.
  */
-const { content, texts, locale, professionalUrl } = useSpaceContext();
+const context = useSpaceContext();
+const { content, texts } = context;
 const router = useRouter();
 const progress = useProgressStore();
 const sound = useSoundStore();
@@ -114,12 +121,7 @@ const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const isAnimated = computed(() => !isFlat.value && !settings.value.reducedMotion);
 const quiet = ButtonVariant.QUIET;
-const scene = buildFlightScene(content.sectors);
-const flightSystems: FlightSystem[] = scene.nodes.map((node) => ({
-  id: node.id,
-  position: { x: node.position.x, y: node.position.y },
-}));
-const chaseSystems = buildChaseSystems(flightSystems, getSystemName);
+const systems = buildShipSystems(context);
 
 const { ship, courseId, arrivedId, nearestId, press, release, nudge, setCourse } = useShipFlight({
   systems: getFlightSystems,
@@ -135,13 +137,6 @@ const { reading, charging, scan } = useShipScan({
 });
 
 const scanAt = shallowRef<number | undefined>();
-
-const padGlyphs: Record<FlightDirection, string> = {
-  [FlightDirection.UP]: '▲',
-  [FlightDirection.LEFT]: '◀',
-  [FlightDirection.RIGHT]: '▶',
-  [FlightDirection.DOWN]: '▼',
-};
 
 const header = computed(() => texts.planned.ship);
 
@@ -177,7 +172,7 @@ const hull = computed(() =>
 
 const chase = computed(() => ({
   ship: ship.value,
-  systems: chaseSystems,
+  systems: systems.chase,
   courseId: courseId.value,
   quality: settings.value.quality,
   animated: isAnimated.value,
@@ -187,38 +182,26 @@ const chase = computed(() => ({
   ...(isFlat.value ? {} : { tag: { title: texts.ship.tagTitle, subtitle: tagSubtitle.value } }),
 }));
 
-/** Строка метки корабля: курс с расстоянием, система рядом или свободный полёт. */
 const tagSubtitle = computed(() => {
-  const target = flightSystems.find((system) => system.id === courseId.value);
-  if (target !== undefined) {
-    const distance = Math.hypot(
-      target.position.x - ship.value.position.x,
-      target.position.y - ship.value.position.y,
-    );
-    const name = getSystemName(target.id);
-    return `${texts.ship.tagCourse} ${name} · ${(distance * 10).toFixed(1)} ${texts.ship.distanceUnit}`;
-  }
-  return status.value || texts.ship.freeFlight;
+  const target = systems.flight.find((system) => system.id === courseId.value);
+  return getShipTag(context, ship.value.position, target, status.value);
 });
 
 const radar = computed(() => ({
   title: texts.ship.radarTitle,
   summary: radarSummary.value,
-  systems: chaseSystems,
+  systems: systems.chase,
   ship: { position: ship.value.position, heading: ship.value.heading },
   scanRadius: SCAN_RADIUS,
   ...(courseId.value === undefined ? {} : { courseId: courseId.value }),
 }));
 
-const radarSummary = computed(() => {
-  const nearest = nearestId.value === undefined ? undefined : getSystemName(nearestId.value);
-  return status.value || (nearest === undefined ? '' : `${texts.ship.nearest} ${nearest}`);
-});
+const radarSummary = computed(() => getRadarSummary(context, status.value, nearestId.value));
 
 const padButtons = computed(() =>
   Object.values(FlightDirection).map((direction) => ({
     direction,
-    glyph: padGlyphs[direction],
+    glyph: PAD_GLYPHS[direction],
     label: texts.ship.pad[direction],
     classes: ['ship-screen__pad-button', `ship-screen__pad-button--${direction}`],
   })),
@@ -235,68 +218,16 @@ const chips = computed(() =>
   })),
 );
 
-/** Строка для скринридера и HUD: куда летим или у какой системы стоим. */
-const status = computed(() => {
-  const course = findSector(courseId.value)?.name;
-  if (course !== undefined) {
-    return `${texts.ship.courseActive} ${course}`;
-  }
-  const arrived = findSector(arrivedId.value)?.name;
-  return arrived === undefined ? '' : `${texts.ship.arrived} ${arrived}`;
-});
+const status = computed(() => getShipStatus(context, courseId.value, arrivedId.value));
 
-/** «Данные сканера»: до скана — подсказка, после — система со ссылками или пустота. */
-const readout = computed(() => getReadout(reading.value));
+const readout = computed(() => buildShipReadout(context, reading.value));
 
 function getFlightSystems(): readonly FlightSystem[] {
-  return flightSystems;
+  return systems.flight;
 }
 
 function getShipPosition(): FlightSystem['position'] {
   return ship.value.position;
-}
-
-function getSystemName(id: string): string {
-  return findSector(id)?.name ?? id;
-}
-
-function findSector(id: string | undefined): Sector | undefined {
-  return content.sectors.find((sector) => sector.id === id);
-}
-
-function getReadout(target: ScanTarget | undefined): {
-  info: { eyebrow: string; title: string; lead: string; status?: string };
-  path: string | undefined;
-  professionalHref: string | undefined;
-} {
-  const { scan: scanTexts } = texts.ship;
-  const eyebrow = scanTexts.eyebrow;
-  const empty = { path: undefined, professionalHref: undefined };
-  if (target === undefined) {
-    return { info: { eyebrow, title: scanTexts.idleTitle, lead: scanTexts.idleText }, ...empty };
-  }
-  if (target.kind === ScanTargetKind.DEEP_SPACE) {
-    const info = { eyebrow, title: scanTexts.deepSpaceTitle, lead: scanTexts.deepSpaceText };
-    return { info, ...empty };
-  }
-  const sector = target.kind === ScanTargetKind.SYSTEM ? findSector(target.id) : undefined;
-  if (sector === undefined) {
-    return { info: { eyebrow, title: scanTexts.emptyTitle, lead: scanTexts.emptyText }, ...empty };
-  }
-  const professionalPath = getProfessionalPath({ name: RouteName.SECTOR, id: sector.id }, content);
-  return {
-    info: {
-      eyebrow: `${eyebrow} / ${sector.topic}`,
-      title: sector.name,
-      lead: sector.summary,
-      status: scanTexts.inRange,
-    },
-    path: getSectorPath(sector.id),
-    professionalHref:
-      sector.professionalSection === undefined
-        ? undefined
-        : buildProfessionalUrl(professionalUrl, locale, professionalPath),
-  };
 }
 
 function handleCourse(id: string): void {

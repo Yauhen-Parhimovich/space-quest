@@ -108,10 +108,7 @@ export default defineConfig(
   },
   {
     // 10.E4: ещё не разбитые файлы; каждый PR разбивки убирает свой файл из списка.
-    files: [
-      'src/apps/space/screens/ShipScreen.vue',
-      'src/apps/space/components/PaintedBackdrop.vue',
-    ],
+    files: ['src/apps/space/components/PaintedBackdrop.vue'],
     rules: { 'vue/max-lines-per-block': 'off' },
   },
   {
