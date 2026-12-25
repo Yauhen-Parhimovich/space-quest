@@ -130,7 +130,7 @@ import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
 import { useProgressStore } from '../progress';
-import { getRenderSettings, useRenderPreferenceStore } from '../scene';
+import { useRenderPreferenceStore, useRenderSettings } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
 import type { JournalAchievement, MetricCount, RankStep } from '../journal';
 
@@ -158,7 +158,7 @@ const labels = computed(() => ({
   graphics: texts.graphics,
 }));
 
-const settings = computed(() => getRenderSettings(render.preference));
+const settings = useRenderSettings();
 
 const painted = computed(() => ({
   backdrop: VistaBackdrop.PLANET,

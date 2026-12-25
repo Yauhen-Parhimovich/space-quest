@@ -1,10 +1,4 @@
-export {
-  buildFlightScene,
-  getLiveMode,
-  getRenderSettings,
-  getRovingIndex,
-  getSectorPath,
-} from './scene.utils.ts';
+export { buildFlightScene, getLiveMode, getRovingIndex, getSectorPath } from './scene.utils.ts';
 export { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 export { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';
 export { buildStationLightSpots } from './station.utils.ts';
@@ -22,4 +16,5 @@ export {
 export type { SectorMark, StationLightSpot } from './scene.types.ts';
 export { SceneNotice } from './scene.enums.ts';
 export { useRenderPreferenceStore } from './useRenderPreferenceStore.ts';
+export { useRenderSettings } from './useRenderSettings.ts';
 export { useSceneNoticeStore } from './useSceneNoticeStore.ts';

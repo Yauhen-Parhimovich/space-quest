@@ -157,12 +157,7 @@ import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import { getMissionRoom, MissionCore, MissionLayer } from '../mission';
 import { findCaseStudy, findSector } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import {
-  buildSlotMarks,
-  getRenderSettings,
-  getSectorPath,
-  useRenderPreferenceStore,
-} from '../scene';
+import { buildSlotMarks, getSectorPath, useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { MissionLayerView, MissionScreenProps } from './MissionScreen.types.ts';
 
@@ -182,10 +177,13 @@ const sound = useSoundStore();
 /** Esc — назад на карту сектора этой миссии. */
 useEscapeBack(() => view.value?.sector.path);
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 /** Живое ядро — в 3D выше `low` и без reduced motion; иначе статичный кадр (9.D3). */
-const animated = !isFlat && settings.quality !== QualityPreset.LOW && !settings.reducedMotion;
+const animated = computed(
+  () =>
+    !isFlat.value && settings.value.quality !== QualityPreset.LOW && !settings.value.reducedMotion,
+);
 const secondary = ButtonVariant.SECONDARY;
 /** Доля кадра, правее которой подпись метки ставится слева от точки — не под панель. */
 const labelFlipU = 0.6;
@@ -246,7 +244,7 @@ const labels = computed(() => ({
   sector: texts.mission.sector,
   labs: texts.mission.labs,
   layersTitle: texts.mission.layersTitle,
-  hint: isFlat ? texts.mission.hintFlat : texts.mission.hint,
+  hint: isFlat.value ? texts.mission.hintFlat : texts.mission.hint,
   professional: texts.professional,
   toProfessional: texts.mission.toProfessional,
 }));
@@ -262,7 +260,7 @@ const studied = computed(() => {
 
 const painted = computed(() => ({
   backdrop: backdrop.value?.id ?? '',
-  quality: settings.quality,
+  quality: settings.value.quality,
   anchors: marks.value.flatMap((mark) => (mark.point ? [{ id: mark.id, point: mark.point }] : [])),
   anchorsLabel: texts.mission.layersTitle,
   portraitFraming: room.value.portraitFraming,

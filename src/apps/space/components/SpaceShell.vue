@@ -48,7 +48,7 @@ import { QualityPreset } from '@modules/renderer';
 import { useSoundStore } from '../audio';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { NAV_ROUTES } from '../model';
-import { getRenderSettings, useRenderPreferenceStore } from '../scene';
+import { useRenderSettings } from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
 import HudNotice from './HudNotice.vue';
 import type { SpaceShellSlots } from './SpaceShell.types.ts';
@@ -64,7 +64,7 @@ defineSlots<SpaceShellSlots>();
 const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
-const render = useRenderPreferenceStore();
+const settings = useRenderSettings();
 
 const galaxyPath = '/';
 
@@ -79,7 +79,7 @@ const labels = computed(() => ({
 
 const shellClasses = computed(() => ({
   'space-shell': true,
-  'space-shell--solid-glass': getRenderSettings(render.preference).quality === QualityPreset.LOW,
+  'space-shell--solid-glass': settings.value.quality === QualityPreset.LOW,
 }));
 
 const soundTitle = computed(

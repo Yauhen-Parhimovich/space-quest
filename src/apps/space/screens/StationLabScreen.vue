@@ -46,7 +46,7 @@ import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { findLabDemo, findLabExperiment, getBayPath } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { getRenderSettings, STATION_PATH, useRenderPreferenceStore } from '../scene';
+import { STATION_PATH, useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { StationLabScreenProps } from './StationLabScreen.types.ts';
 
@@ -65,8 +65,8 @@ const { content, locale, texts } = useSpaceContext();
 const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const secondary = ButtonVariant.SECONDARY;
 const stationPath = STATION_PATH;
 
@@ -74,7 +74,7 @@ const tab = ref<WorkspaceTab>(WorkspaceTab.DEMO);
 
 const painted = computed(() => ({
   backdrop: RoomBackdrop.LAB,
-  quality: settings.quality,
+  quality: settings.value.quality,
   blurred: true,
 }));
 

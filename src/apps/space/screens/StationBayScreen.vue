@@ -79,13 +79,7 @@ import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext, useSpaceNav } from '../composables';
 import { BayFilter, findLabDemo, getBayPath, getLabPath, getPluralForm, RouteName } from '../model';
-import {
-  getRenderSettings,
-  SECTOR_BACKDROPS,
-  STATION_PATH,
-  STATION_SECTOR_ID,
-  useRenderPreferenceStore,
-} from '../scene';
+import { SECTOR_BACKDROPS, STATION_PATH, STATION_SECTOR_ID, useRenderSettings } from '../scene';
 import type {
   BayCardView,
   BayFilterView,
@@ -103,8 +97,8 @@ const { track } = defineProps<StationBayScreenProps>();
 const { content, texts, locale } = useSpaceContext();
 const { professionalHref } = useSpaceNav();
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const quiet = ButtonVariant.QUIET;
 const stationPath = STATION_PATH;
 const filterOrder = [BayFilter.ALL, BayFilter.SANDBOX, BayFilter.PLANNED];
@@ -115,7 +109,7 @@ const backdrop = findBackdrop(SPACE_BACKDROPS, SECTOR_BACKDROPS[STATION_SECTOR_I
 
 const painted = computed(() => ({
   backdrop: backdrop?.id ?? '',
-  quality: settings.quality,
+  quality: settings.value.quality,
   blurred: true,
 }));
 
@@ -178,7 +172,9 @@ const emptyHint = computed(() => {
 });
 
 const noteLabel = computed(() =>
-  isFlat ? `${texts.station.sandboxNote} · ${texts.station.flatNote}` : texts.station.sandboxNote,
+  isFlat.value
+    ? `${texts.station.sandboxNote} · ${texts.station.flatNote}`
+    : texts.station.sandboxNote,
 );
 
 function buildCards(bayTrack: LabTrack): BayCardView[] {

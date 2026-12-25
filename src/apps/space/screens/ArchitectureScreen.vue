@@ -145,7 +145,7 @@ import {
 } from '../architecture';
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
-import { getRenderSettings, useRenderPreferenceStore } from '../scene';
+import { useRenderSettings } from '../scene';
 import type { ArchNode, SchemaBox } from '../architecture';
 
 /**
@@ -156,8 +156,8 @@ import type { ArchNode, SchemaBox } from '../architecture';
  */
 const { texts } = useSpaceContext();
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 
 const selected = ref<ArchNodeId>(DEFAULT_ARCH_NODE);
 
@@ -165,7 +165,7 @@ const header = computed(() => texts.planned.architecture);
 
 const painted = computed(() => ({
   backdrop: VistaBackdrop.PLANET,
-  quality: settings.quality,
+  quality: settings.value.quality,
   blurred: true,
 }));
 
@@ -258,7 +258,7 @@ function getChipClass(status: ArchStatus): string[] {
 
 function getModeClass(mode: RenderMode): string[] {
   const base = 'architecture-screen__chip';
-  return mode === settings.mode ? [base, `${base}--on`] : [base];
+  return mode === settings.value.mode ? [base, `${base}--on`] : [base];
 }
 
 function getNodeClass(id: ArchNodeId): string[] {

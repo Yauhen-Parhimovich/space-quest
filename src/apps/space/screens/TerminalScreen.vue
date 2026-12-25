@@ -106,7 +106,7 @@ import { GalaxyBackdrop } from '@modules/space-assets';
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext } from '../composables';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { getRenderSettings, useRenderPreferenceStore } from '../scene';
+import { useRenderSettings } from '../scene';
 import {
   buildReply,
   BUTTON_COMMANDS,
@@ -136,8 +136,8 @@ type LogEntry = { id: number; text: string; kind: TerminalLineKind };
 /** Кнопка панели: строка команды целиком (`travel forge`) и подписи. */
 type CommandButton = { command: string; label: string; hint: string };
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 
 const draft = ref('');
 const inspectTarget = ref('');
@@ -155,7 +155,7 @@ const header = computed(() => texts.planned.terminal);
 
 const painted = computed(() => ({
   backdrop: GalaxyBackdrop.SYSTEM,
-  quality: settings.quality,
+  quality: settings.value.quality,
   blurred: true,
 }));
 
@@ -174,7 +174,7 @@ const labels = computed(() => ({
   inspectCode: texts.terminal.codes.inspect,
   inspectTitle: texts.terminal.inspectTitle,
   inspectPlaceholder: texts.terminal.inspectPlaceholder,
-  footnote: isFlat ? texts.terminal.footnoteFlat : texts.terminal.footnote,
+  footnote: isFlat.value ? texts.terminal.footnoteFlat : texts.terminal.footnote,
 }));
 
 const lineClasses: Record<TerminalLineKind, string> = {

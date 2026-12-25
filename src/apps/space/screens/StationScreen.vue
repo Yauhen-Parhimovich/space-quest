@@ -77,11 +77,10 @@ import {
   buildSlotMarks,
   buildStationLightSpots,
   GALAXY_SYSTEM_QUERY,
-  getRenderSettings,
   SECTOR_BACKDROPS,
   STATION_PORTRAIT_FRAMING,
   STATION_SECTOR_ID,
-  useRenderPreferenceStore,
+  useRenderSettings,
 } from '../scene';
 import type { ProjectPoint } from '../components';
 import type { StationLightSpot } from '../scene';
@@ -106,8 +105,8 @@ useEscapeBack(() => ({
   query: { [GALAXY_SYSTEM_QUERY]: STATION_SECTOR_ID },
 }));
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const quiet = ButtonVariant.QUIET;
 /** Сколько экспериментов отсека показывает панель (макет 1:57). */
 const panelExperiments = 3;
@@ -148,14 +147,14 @@ const labels = computed(() => ({
   openBay: texts.station.openBay,
   toProfessional: texts.station.toProfessional,
   marksTitle: texts.station.marksTitle,
-  hint: isFlat ? texts.station.hintFlat : texts.station.hint,
+  hint: isFlat.value ? texts.station.hintFlat : texts.station.hint,
 }));
 
 const painted = computed(() => {
   const focus = marks.value.find((mark) => mark.id === selectedId.value)?.point;
   return {
     backdrop: backdrop?.id ?? '',
-    quality: settings.quality,
+    quality: settings.value.quality,
     anchors: marks.value.flatMap((mark) =>
       mark.point ? [{ id: mark.id, point: mark.point }] : [],
     ),
@@ -269,7 +268,7 @@ function getLightClass(spot: StationLightSpot): Record<string, boolean> {
   return {
     'station-screen__light': true,
     'station-screen__light--beacon': spot.beacon,
-    'station-screen__light--still': isFlat,
+    'station-screen__light--still': isFlat.value,
   };
 }
 

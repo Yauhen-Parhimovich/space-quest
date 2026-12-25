@@ -149,4 +149,21 @@ test.describe('live backdrop', () => {
     await expect(page.locator('.painted-backdrop--loaded')).toBeVisible();
     await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
   });
+
+  // 10.A2: экран без движка сцены не пересоздаётся, но режим из HUD применяется сразу.
+  test('switching to 2d on an open screen applies without leaving it', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('station');
+    const hint = page.locator('.station-screen__hint');
+    await expect(hint).not.toContainText('Статичный кадр');
+
+    await page
+      .getByRole('group', { name: 'Режим сцены' })
+      .getByRole('radio', { name: '2D', exact: true })
+      .check({ force: true });
+
+    await expect(page).toHaveURL(/\/station$/);
+    await expect(hint).toContainText('Статичный кадр');
+    await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
+  });
 });

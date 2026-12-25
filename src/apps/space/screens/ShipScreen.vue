@@ -93,13 +93,7 @@ import {
 } from '../flight';
 import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import {
-  buildFlightScene,
-  GALAXY_SYSTEM_QUERY,
-  getRenderSettings,
-  getSectorPath,
-  useRenderPreferenceStore,
-} from '../scene';
+import { buildFlightScene, GALAXY_SYSTEM_QUERY, getSectorPath, useRenderSettings } from '../scene';
 import type { FlightSystem, ScanTarget } from '../flight';
 
 /**
@@ -116,9 +110,9 @@ const progress = useProgressStore();
 const sound = useSoundStore();
 const { paints, shipLook } = useShipCosmetics();
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
-const isAnimated = !isFlat && !settings.reducedMotion;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
+const isAnimated = computed(() => !isFlat.value && !settings.value.reducedMotion);
 const quiet = ButtonVariant.QUIET;
 const scene = buildFlightScene(content.sectors);
 const flightSystems: FlightSystem[] = scene.nodes.map((node) => ({
@@ -129,7 +123,7 @@ const chaseSystems = buildChaseSystems(flightSystems, getSystemName);
 
 const { ship, courseId, arrivedId, nearestId, press, release, nudge, setCourse } = useShipFlight({
   systems: getFlightSystems,
-  reducedMotion: settings.reducedMotion,
+  reducedMotion: settings.value.reducedMotion,
   onExit: handleExit,
   onScan: handleScan,
 });
@@ -155,7 +149,7 @@ const labels = computed(() => ({
   pilot: texts.ship.pilotLabel,
   padLabel: texts.ship.padLabel,
   toMap: texts.ship.toMap,
-  hint: isFlat || settings.reducedMotion ? texts.ship.hintFlat : texts.ship.hint,
+  hint: isFlat.value || settings.value.reducedMotion ? texts.ship.hintFlat : texts.ship.hint,
   courseTitle: texts.ship.courseTitle,
   open: texts.ship.scan.open,
   toProfessional: texts.ship.scan.toProfessional,
@@ -163,7 +157,7 @@ const labels = computed(() => ({
 
 const classes = computed(() => ({
   'ship-screen': true,
-  'ship-screen--flat': isFlat,
+  'ship-screen--flat': isFlat.value,
 }));
 
 const scanButton = computed(() => ({
@@ -185,12 +179,12 @@ const chase = computed(() => ({
   ship: ship.value,
   systems: chaseSystems,
   courseId: courseId.value,
-  quality: settings.quality,
-  animated: isAnimated,
+  quality: settings.value.quality,
+  animated: isAnimated.value,
   hull: hull.value,
   trail: shipLook.value.trail,
   scanAt: scanAt.value,
-  ...(isFlat ? {} : { tag: { title: texts.ship.tagTitle, subtitle: tagSubtitle.value } }),
+  ...(isFlat.value ? {} : { tag: { title: texts.ship.tagTitle, subtitle: tagSubtitle.value } }),
 }));
 
 /** Строка метки корабля: курс с расстоянием, система рядом или свободный полёт. */

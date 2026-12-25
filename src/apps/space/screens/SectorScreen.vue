@@ -91,10 +91,9 @@ import {
   buildSectorMarks,
   buildSlotMarks,
   GALAXY_SYSTEM_QUERY,
-  getRenderSettings,
   SECTOR_BACKDROPS,
   STATION_PORTRAIT_FRAMING,
-  useRenderPreferenceStore,
+  useRenderSettings,
 } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { EchoFragment } from '../journal';
@@ -119,8 +118,8 @@ useEscapeBack(() => (sector.value ? backTarget.value : undefined));
 const progress = useProgressStore();
 const sound = useSoundStore();
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const quiet = ButtonVariant.QUIET;
 /** Доля кадра, правее которой подпись метки ставится слева от точки. */
 const labelFlipU = 0.8;
@@ -183,7 +182,7 @@ const labels = computed(() => ({
   back: texts.sector.back,
   openMission: texts.sector.openMission,
   marksTitle: getMarksTitle(),
-  hint: isFlat ? texts.sector.hintFlat : texts.sector.hint,
+  hint: isFlat.value ? texts.sector.hintFlat : texts.sector.hint,
 }));
 
 const backTarget = computed(() => ({
@@ -195,7 +194,7 @@ const painted = computed(() => {
   const focus = findMark(selectedId.value)?.point;
   return {
     backdrop: backdrop.value?.id ?? '',
-    quality: settings.quality,
+    quality: settings.value.quality,
     anchors: marks.value.flatMap((mark) =>
       mark.point ? [{ id: mark.id, point: mark.point }] : [],
     ),
@@ -478,7 +477,7 @@ function getDotClass(markId: string): Record<string, boolean> {
     'sector-screen__dot': true,
     'sector-screen__dot--selected': markId === selectedId.value,
     'sector-screen__dot--signal': view.signal,
-    'sector-screen__dot--beacon': view.beacon && !isFlat,
+    'sector-screen__dot--beacon': view.beacon && !isFlat.value,
   };
 }
 

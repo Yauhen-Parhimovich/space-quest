@@ -7,7 +7,8 @@ import { getRenderStorage, loadRenderPreference, saveRenderPreference } from './
 
 /**
  * Ручной выбор режима графики (IA §4, слабое устройство → manual override): «Авто», 3D, Lite или
- * 2D. Хранится под своим ключом и не сбрасывается с прогрессом; экраны читают его при открытии.
+ * 2D. Хранится под своим ключом и не сбрасывается с прогрессом; экраны следят за ним через
+ * `useRenderSettings`.
  */
 export const useRenderPreferenceStore = defineStore('space-render', () => {
   const storage = getRenderStorage();

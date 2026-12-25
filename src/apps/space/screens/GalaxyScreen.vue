@@ -86,9 +86,8 @@ import {
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
   getLabelOffset,
-  getRenderSettings,
   getSectorPath,
-  useRenderPreferenceStore,
+  useRenderSettings,
 } from '../scene';
 import type { ProjectPoint } from '../components';
 
@@ -108,10 +107,10 @@ const sound = useSoundStore();
 
 const row = useTemplateRef<HTMLElement>('row');
 
-const settings = getRenderSettings(useRenderPreferenceStore().preference);
-const isFlat = settings.mode === RenderMode.FLAT;
+const settings = useRenderSettings();
+const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 /** Дуга не рисуется в 2D и при reduced motion: переход сразу. */
-const hasFlight = !isFlat && !settings.reducedMotion;
+const hasFlight = computed(() => !isFlat.value && !settings.value.reducedMotion);
 const quiet = ButtonVariant.QUIET;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 
@@ -133,7 +132,7 @@ const labels = computed(() => ({
   fly: texts.galaxy.fly,
   go: texts.galaxy.go,
   toProfessional: texts.galaxy.toProfessional,
-  hint: isFlat ? texts.galaxy.hintFlat : texts.galaxy.hint,
+  hint: isFlat.value ? texts.galaxy.hintFlat : texts.galaxy.hint,
 }));
 
 const isFlying = computed(() => flightId.value !== undefined);
@@ -142,7 +141,7 @@ const painted = computed(() => {
   const focus = findAnchor(selectedId.value)?.point;
   return {
     backdrop: GalaxyBackdrop.SYSTEM,
-    quality: settings.quality,
+    quality: settings.value.quality,
     anchors,
     anchorsLabel: texts.galaxy.sceneLabel,
     portraitFraming: GALAXY_PORTRAIT_FRAMING,
@@ -234,7 +233,7 @@ function getLabelStyle(id: string): Record<string, string> {
 
 /** Кольцо выбора — живой объект: только у выбранной станции и не в 2D. */
 function checkRingShown(id: string): boolean {
-  return !isFlat && id === selectedId.value;
+  return !isFlat.value && id === selectedId.value;
 }
 
 function getArcPath(project: ProjectPoint): string {
@@ -257,7 +256,7 @@ function handleFly(): void {
   if (id === undefined) {
     return;
   }
-  if (!hasFlight) {
+  if (!hasFlight.value) {
     void router.push(getSectorPath(id));
     return;
   }
