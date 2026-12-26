@@ -78,7 +78,7 @@ export type VistaBackdrop = ValueOf<typeof VistaBackdrop>;
  * (бесшовная по горизонтали) и лист из 6 астероидов сеткой 3×2.
  */
 export const FlightLayer = {
-  SHIP: 'ship-dq01',
+  SHIP: 'ship-dq01-rear',
   SKY: 'ship-sky',
   ASTEROIDS: 'ship-asteroids',
 } as const;

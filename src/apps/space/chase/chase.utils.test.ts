@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { DUST_COUNT, FIELD_FAR, FIELD_NEAR, ROCK_COUNT } from './chase.constants.ts';
+import {
+  DUST_COUNT,
+  FIELD_FAR,
+  FIELD_NEAR,
+  ROCK_COUNT,
+  SHIP_ROLL_LIMIT,
+  SHIP_ROLL_PER_TURN,
+} from './chase.constants.ts';
 import {
   buildChaseSystems,
   createField,
@@ -9,6 +16,7 @@ import {
   getAngleDelta,
   getChaseLayout,
   getShipForward,
+  getShipLean,
   getSkyOffset,
   getStationViews,
   moveField,
@@ -71,16 +79,30 @@ describe('chase utils', () => {
     expect(getSkyOffset(-Math.PI / 2, 1000)).toBeCloseTo(750);
   });
 
-  it('keeps the ship left in landscape and on top in portrait, vanishing ahead of the nose', () => {
+  it('puts the ship above the HUD in landscape and upper-left in portrait, vanishing above the nose', () => {
     const wide = getChaseLayout(1440, 900);
     expect(wide.shipX + wide.shipWidth / 2).toBeLessThan(720);
+    expect(wide.shipY + wide.shipHeight).toBeLessThan(700);
     expect(wide.vanish.x).toBeGreaterThan(wide.shipX + wide.shipWidth * 0.9);
+    expect(wide.vanish.y).toBeLessThan(wide.shipY + wide.shipHeight * 0.2);
     const tall = getChaseLayout(390, 844);
-    expect(tall.shipWidth).toBeGreaterThan(350);
-    expect(tall.shipY + tall.shipHeight / 2).toBeLessThan(422);
+    expect(tall.shipWidth).toBeGreaterThan(250);
+    expect(tall.shipY + tall.shipHeight).toBeLessThan(500);
+    expect(tall.vanish.x).toBeLessThan(390);
     const forward = getShipForward();
     expect(Math.hypot(forward.x, forward.y)).toBeCloseTo(1);
     expect(forward.x).toBeGreaterThan(0);
+    expect(forward.y).toBeLessThan(0);
+  });
+
+  it('rolls and slides the ship into a turn within limits', () => {
+    expect(getShipLean(0, 1440)).toEqual({ roll: 0, slide: 0 });
+    const right = getShipLean(1, 1440);
+    expect(right.roll).toBe(SHIP_ROLL_PER_TURN);
+    expect(right.slide).toBeGreaterThan(0);
+    const hard = getShipLean(-10, 1440);
+    expect(hard.roll).toBe(-SHIP_ROLL_LIMIT);
+    expect(hard.slide).toBeCloseTo(getShipLean(-3, 1440).slide);
   });
 
   it('shows only stations ahead, far ones first, near ones bigger', () => {

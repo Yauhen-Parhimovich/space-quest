@@ -86,19 +86,20 @@ function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
   };
 }
 
-/** Слой полёта за кораблём (ChatGPT, 2026-12-09): полный и лёгкий файл, ширина в имени. */
+/** Слой полёта за кораблём (ChatGPT): полный и лёгкий файл, ширина в имени. */
 function createFlightLayer(
   id: FlightLayer,
   full: number,
   light: number,
   title: string,
+  date = '2026-12-09',
 ): SpaceAsset {
   return {
     id,
     files: { [AssetTier.FULL]: `${id}-${full}.webp`, [AssetTier.LIGHT]: `${id}-${light}.webp` },
     title,
     author: 'Dev Quest author (ChatGPT / Gemini)',
-    source: 'AI art made for the project, 2026-12-09',
+    source: `AI art made for the project, ${date}`,
     license: AssetLicense.PROJECT_ART,
   };
 }
@@ -130,7 +131,13 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14')),
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H04, '2026-12-15')),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
-  createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
+  createFlightLayer(
+    FlightLayer.SHIP,
+    940,
+    600,
+    'Flight layer — ship DQ-01, rear view',
+    '2026-12-23',
+  ),
   createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
   createFlightLayer(FlightLayer.ASTEROIDS, 960, 480, 'Flight layer — asteroids'),
 ];

@@ -59,6 +59,6 @@ map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks. Lossl
 | `room-h-03-1672.webp`, `room-h-03-960.webp`               | Mission lab — H-03                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `room-h-04-1672.webp`, `room-h-04-960.webp`               | Mission lab — H-04                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                               | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                             | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-dq01-rear-940.webp`, `ship-dq01-rear-600.webp`      | Flight layer — ship DQ-01, rear view                  | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                           | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                              | Dev Quest author (ChatGPT / Gemini) | Project art |

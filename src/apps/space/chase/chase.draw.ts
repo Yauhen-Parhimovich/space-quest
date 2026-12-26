@@ -4,6 +4,7 @@ import {
   ROCK_FRONT_DEPTH,
   SCAN_RING_MS,
   SHIP_NOZZLES,
+  SHIP_PIVOT,
   SHIP_SWAY_PX,
   SHIP_SWAY_SECONDS,
   SKY_HEIGHT_RATIO,
@@ -12,19 +13,26 @@ import {
 } from './chase.constants.ts';
 import {
   getChaseLayout,
-  getShipForward,
+  getShipLean,
   getSkyOffset,
   getStationViews,
   projectItem,
 } from './chase.utils.ts';
-import type { ChaseFrame, ChaseLayout, FieldItem, StationView } from './chase.types.ts';
+import type {
+  ChaseFrame,
+  ChaseLayout,
+  FieldItem,
+  NozzlePoint,
+  StationView,
+} from './chase.types.ts';
 
 /* oxlint-disable no-param-reassign -- Canvas 2D настраивается свойствами контекста (fillStyle,
    lineWidth…): функции отрисовки получают контекст параметром и меняют его по назначению. */
 
 /**
  * Отрисовка кадра полёта на холсте 2D: небо → станции → пыль → дальние астероиды → корабль →
- * ближние астероиды. Камера — лёгкий крен на поворотах и приближение на тяге.
+ * ближние астероиды. Камера сзади-сбоку (10.D10): лёгкий крен кадра на поворотах и приближение
+ * на тяге, сам корабль кренится сильнее.
  */
 
 /** Размер картинки (у `CanvasImageSource` нет общего поля размеров). */
@@ -227,76 +235,92 @@ function drawRocks(
   }
 }
 
-/** Шлейф двигателей: длина по тяге, со следом-наградой — вдвое длиннее. */
+/** Центр и радиус сопла на экране, px. */
+function getNozzleCircle(
+  layout: ChaseLayout,
+  nozzle: NozzlePoint,
+): { x: number; y: number; radius: number } {
+  return {
+    x: layout.shipX + nozzle.u * layout.shipWidth,
+    y: layout.shipY + nozzle.v * layout.shipHeight,
+    radius: nozzle.radius * layout.shipWidth,
+  };
+}
+
+/**
+ * Выхлоп к зрителю (сопла смотрят на камеру): расходящийся ореол и частицы, летящие прочь от
+ * точки схода и растущие по мере приближения. С наградой «След двигателя» — шире и дальше.
+ */
 function drawPlume(
   context: CanvasRenderingContext2D,
   frame: ChaseFrame,
   layout: ChaseLayout,
 ): void {
-  const forward = getShipForward();
   const thrust = frame.animated ? frame.camera.thrust : 0.5;
-  const reach = (frame.trail ? 2 : 1) * layout.shipWidth * (0.1 + thrust * 0.4);
+  const reach = frame.trail ? 2 : 1;
   context.globalCompositeOperation = 'lighter';
-  context.lineCap = 'round';
-  for (const nozzle of SHIP_NOZZLES) {
-    const x = layout.shipX + nozzle.u * layout.shipWidth;
-    const y = layout.shipY + nozzle.v * layout.shipHeight;
-    const endX = x - forward.x * reach;
-    const endY = y - forward.y * reach;
-    const gradient = context.createLinearGradient(x, y, endX, endY);
-    gradient.addColorStop(0, `rgba(150, 220, 255, ${0.35 + 0.5 * Math.min(thrust, 1)})`);
+  for (const [nozzleIndex, nozzle] of SHIP_NOZZLES.entries()) {
+    const { x, y, radius } = getNozzleCircle(layout, nozzle);
+    const halo = radius * (1.15 + thrust * 1.3 * reach);
+    const gradient = context.createRadialGradient(x, y, radius * 0.3, x, y, halo);
+    gradient.addColorStop(0, 'rgba(150, 225, 255, 0)');
+    gradient.addColorStop(0.55, `rgba(120, 205, 255, ${0.12 + 0.28 * Math.min(thrust, 1)})`);
     gradient.addColorStop(1, 'rgba(40, 120, 255, 0)');
-    context.strokeStyle = gradient;
-    for (const share of [0.06, 0.034, 0.014]) {
-      context.lineWidth = layout.shipWidth * share;
-      context.beginPath();
-      context.moveTo(x, y);
-      context.lineTo(endX, endY);
-      context.stroke();
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(x, y, halo, 0, Math.PI * 2);
+    context.fill();
+    if (!frame.animated || thrust <= 0.05) {
+      continue;
     }
-  }
-  if (frame.animated && thrust > 0.02) {
-    const perpendicular = { x: -forward.y, y: forward.x };
-    const particleCount = 12;
-    for (const [nozzleIndex, nozzle] of SHIP_NOZZLES.entries()) {
-      const originX = layout.shipX + nozzle.u * layout.shipWidth;
-      const originY = layout.shipY + nozzle.v * layout.shipHeight;
-      for (let index = 0; index < particleCount; index += 1) {
-        const phase = (frame.time / 900 + index / particleCount + nozzleIndex * 0.31) % 1;
-        const spread = Math.sin(index * 4.17 + nozzleIndex) * layout.shipWidth * 0.018 * phase;
-        const distance = reach * 1.45 * phase;
-        const x = originX - forward.x * distance + perpendicular.x * spread;
-        const y = originY - forward.y * distance + perpendicular.y * spread;
-        const alpha = (1 - phase) * 0.45 * Math.min(thrust, 1);
-        context.fillStyle = `rgba(160, 225, 255, ${alpha})`;
-        context.beginPath();
-        context.arc(x, y, layout.shipWidth * (0.002 + (1 - phase) * 0.004), 0, Math.PI * 2);
-        context.fill();
-      }
+    const dx = x - layout.vanish.x;
+    const dy = y - layout.vanish.y;
+    const length = Math.max(Math.hypot(dx, dy), 1);
+    const particleCount = 16;
+    for (let index = 0; index < particleCount; index += 1) {
+      const phase = (frame.time / 520 + index / particleCount + nozzleIndex * 0.37) % 1;
+      const spread = Math.sin(index * 5.3 + nozzleIndex) * radius * 0.55 * phase;
+      const distance = radius * (0.2 + phase * (1.2 + thrust * 2.2) * reach);
+      const particleX = x + (dx / length) * distance - (dy / length) * spread;
+      const particleY = y + (dy / length) * distance + (dx / length) * spread;
+      context.fillStyle = `rgba(170, 230, 255, ${(1 - phase) * 0.35 * Math.min(thrust, 1)})`;
+      context.beginPath();
+      context.arc(particleX, particleY, radius * (0.04 + phase * 0.12), 0, Math.PI * 2);
+      context.fill();
     }
   }
   context.globalCompositeOperation = 'source-over';
 }
 
+/** Сопло к зрителю: светящееся кольцо у кромки и горячее ядро — ярче на тяге. */
 function drawNozzleGlow(
   context: CanvasRenderingContext2D,
   frame: ChaseFrame,
   layout: ChaseLayout,
 ): void {
-  const thrust = frame.animated ? frame.camera.thrust : 0.5;
-  const flicker = frame.animated ? 1 + 0.06 * Math.sin(frame.time / 37) : 1;
+  const thrust = Math.min(frame.animated ? frame.camera.thrust : 0.5, 1);
+  const flicker = frame.animated
+    ? 1 + 0.08 * Math.sin(frame.time / 31) + 0.04 * Math.sin(frame.time / 13)
+    : 1;
   context.globalCompositeOperation = 'lighter';
   for (const nozzle of SHIP_NOZZLES) {
-    const x = layout.shipX + nozzle.u * layout.shipWidth;
-    const y = layout.shipY + nozzle.v * layout.shipHeight;
-    const radius = layout.shipWidth * (0.03 + 0.02 * thrust) * flicker;
-    const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-    gradient.addColorStop(0, 'rgba(230, 248, 255, 0.95)');
-    gradient.addColorStop(0.35, 'rgba(90, 180, 255, 0.55)');
-    gradient.addColorStop(1, 'rgba(40, 120, 255, 0)');
+    const { x, y, radius } = getNozzleCircle(layout, nozzle);
+    const ring = context.createRadialGradient(x, y, radius * 0.55, x, y, radius * 0.95);
+    ring.addColorStop(0, 'rgba(60, 150, 255, 0)');
+    ring.addColorStop(0.7, `rgba(90, 200, 255, ${0.25 + 0.4 * thrust})`);
+    ring.addColorStop(1, 'rgba(60, 150, 255, 0)');
+    context.fillStyle = ring;
+    context.beginPath();
+    context.arc(x, y, radius * 0.95, 0, Math.PI * 2);
+    context.fill();
+    const core = radius * (0.18 + 0.22 * thrust) * flicker;
+    const gradient = context.createRadialGradient(x, y, 0, x, y, core * 2.2);
+    gradient.addColorStop(0, `rgba(255, 255, 255, ${0.7 + 0.3 * thrust})`);
+    gradient.addColorStop(0.3, `rgba(170, 235, 255, ${0.55 + 0.35 * thrust})`);
+    gradient.addColorStop(1, 'rgba(60, 150, 255, 0)');
     context.fillStyle = gradient;
     context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.arc(x, y, core * 2.2, 0, Math.PI * 2);
     context.fill();
   }
   context.globalCompositeOperation = 'source-over';
@@ -315,43 +339,48 @@ function drawScanRing(
   if (progress < 0 || progress >= 1) {
     return;
   }
-  const radius = layout.shipWidth * (0.03 + progress * 0.7);
+  const radius = layout.shipWidth * (0.05 + progress * 0.8);
   context.strokeStyle = `rgba(127, 214, 255, ${1 - progress})`;
   context.lineWidth = Math.min(8, 2 / Math.max(progress, 0.05));
   context.beginPath();
   context.ellipse(
-    layout.shipX + layout.shipWidth * 0.5,
-    layout.shipY + layout.shipHeight * 0.55,
+    layout.shipX + SHIP_PIVOT.u * layout.shipWidth,
+    layout.shipY + SHIP_PIVOT.v * layout.shipHeight,
     radius,
     radius * 0.45,
-    0.2,
+    -0.25,
     0,
     Math.PI * 2,
   );
   context.stroke();
 }
 
+/** Контур корпуса со спины для запасного корабля, доли картинки: от левой гондолы по часовой. */
+const fallbackOutline = [
+  [0.01, 0.62],
+  [0.06, 0.42],
+  [0.22, 0.3],
+  [0.42, 0.18],
+  [0.6, 0.08],
+  [0.82, 0.03],
+  [0.97, 0.12],
+  [0.99, 0.32],
+  [0.9, 0.55],
+  [0.78, 0.92],
+  [0.62, 0.99],
+  [0.5, 0.92],
+  [0.34, 0.78],
+  [0.18, 0.84],
+  [0.04, 0.8],
+] as const;
+
+/** Запасной корабль, пока картинка не пришла или не загрузилась: силуэт со спины и два сопла. */
 function drawFallbackShip(
   context: CanvasRenderingContext2D,
   frame: ChaseFrame,
   layout: ChaseLayout,
 ): void {
   const { shipX, shipY, shipWidth, shipHeight } = layout;
-  const outline = [
-    [0.03, 0.38],
-    [0.12, 0.18],
-    [0.3, 0.22],
-    [0.42, 0.08],
-    [0.58, 0.18],
-    [0.68, 0.25],
-    [0.9, 0.5],
-    [0.98, 0.72],
-    [0.78, 0.77],
-    [0.62, 0.9],
-    [0.45, 0.82],
-    [0.25, 0.72],
-    [0.1, 0.62],
-  ] as const;
   const hull = context.createLinearGradient(shipX, shipY, shipX + shipWidth, shipY + shipHeight);
   hull.addColorStop(0, '#26354c');
   hull.addColorStop(0.55, '#101b2d');
@@ -361,7 +390,7 @@ function drawFallbackShip(
   context.strokeStyle = frame.palette.accent;
   context.lineWidth = 1.2;
   context.beginPath();
-  for (const [index, [u, v]] of outline.entries()) {
+  for (const [index, [u, v]] of fallbackOutline.entries()) {
     const x = shipX + u * shipWidth;
     const y = shipY + v * shipHeight;
     if (index === 0) {
@@ -375,30 +404,41 @@ function drawFallbackShip(
   context.globalAlpha = 0.35;
   context.stroke();
   context.globalAlpha = 0.7;
-  context.fillStyle = frame.palette.select;
+  context.strokeStyle = frame.palette.select;
+  context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(shipX + shipWidth * 0.61, shipY + shipHeight * 0.3);
-  context.lineTo(shipX + shipWidth * 0.79, shipY + shipHeight * 0.48);
-  context.lineTo(shipX + shipWidth * 0.87, shipY + shipHeight * 0.61);
-  context.lineTo(shipX + shipWidth * 0.69, shipY + shipHeight * 0.52);
-  context.closePath();
-  context.fill();
-  context.globalAlpha = 0.85;
-  context.strokeStyle = frame.palette.accent;
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(shipX + shipWidth * 0.24, shipY + shipHeight * 0.46);
-  context.lineTo(shipX + shipWidth * 0.72, shipY + shipHeight * 0.66);
+  context.moveTo(shipX + shipWidth * 0.8, shipY + shipHeight * 0.36);
+  context.lineTo(shipX + shipWidth * 0.95, shipY + shipHeight * 0.16);
   context.stroke();
+  context.globalAlpha = 1;
+  for (const nozzle of SHIP_NOZZLES) {
+    const { x, y, radius } = getNozzleCircle(layout, nozzle);
+    context.fillStyle = '#060b16';
+    context.strokeStyle = frame.palette.accent;
+    context.lineWidth = Math.max(1.5, radius * 0.12);
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  }
   context.restore();
 }
 
+/**
+ * Корабль: покачивание, на повороте — крен вокруг центра масс и снос вбок; выхлоп под корпусом,
+ * свечение сопел поверх.
+ */
 function drawShip(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: ChaseLayout): void {
   const sway = frame.animated
     ? Math.sin(((frame.time / 1000) * Math.PI * 2) / SHIP_SWAY_SECONDS) * SHIP_SWAY_PX
     : 0;
+  const { roll, slide } = getShipLean(frame.camera.turn, frame.width);
+  const pivotX = layout.shipX + SHIP_PIVOT.u * layout.shipWidth;
+  const pivotY = layout.shipY + SHIP_PIVOT.v * layout.shipHeight;
   context.save();
-  context.translate(0, sway);
+  context.translate(pivotX + slide, pivotY + sway);
+  context.rotate((roll * Math.PI) / 180);
+  context.translate(-pivotX, -pivotY);
   drawPlume(context, frame, layout);
   const { ship } = frame.images;
   if (ship) {

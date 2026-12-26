@@ -1,6 +1,6 @@
 import { SectorId } from '@modules/content';
 
-import type { SpritePoint } from './chase.types.ts';
+import type { NozzlePoint, SpritePoint } from './chase.types.ts';
 
 /**
  * Полёт слоями (9.R10, прототип `ship-chase` принят автором 07.12): корабль — отдельная картинка,
@@ -9,16 +9,23 @@ import type { SpritePoint } from './chase.types.ts';
  * в долях карты полёта.
  */
 
-/** Пропорции картинки корабля DQ-01 (с полями) и его точки в долях: сопла, нос, крепление метки. */
-export const SHIP_SPRITE_RATIO = 1756 / 775;
-export const SHIP_NOZZLES: readonly SpritePoint[] = [
-  { u: 0.077, v: 0.418 },
-  { u: 0.194, v: 0.221 },
+/**
+ * DQ-01 со спины (10.D10, прототип `cinematic-flight` v3 утверждён автором 23.12): сопла к зрителю,
+ * нос уходит вглубь вверх-вправо. Пропорции картинки (с полями) и точки в долях её размера.
+ */
+export const SHIP_SPRITE_RATIO = 940 / 577;
+/** Сопла: центр и радиус в долях ширины картинки. */
+export const SHIP_NOZZLES: readonly NozzlePoint[] = [
+  { u: 0.101, v: 0.667, radius: 0.083 },
+  { u: 0.628, v: 0.797, radius: 0.096 },
 ];
-export const SHIP_NOSE: SpritePoint = { u: 0.962, v: 0.725 };
-/** Середина между соплами: от неё к носу — направление «вперёд» на картинке. */
-export const SHIP_TAIL: SpritePoint = { u: 0.135, v: 0.32 };
-export const SHIP_TAG_POINT: SpritePoint = { u: 0.695, v: 0.36 };
+export const SHIP_NOSE: SpritePoint = { u: 0.955, v: 0.17 };
+/** Середина кормы между соплами: от неё к носу — направление «вперёд» на картинке. */
+export const SHIP_TAIL: SpritePoint = { u: 0.365, v: 0.73 };
+/** Центр масс: вокруг него корабль кренится на поворотах. */
+export const SHIP_PIVOT: SpritePoint = { u: 0.5, v: 0.52 };
+/** Крепление выноски метки — над левой гондолой, чтобы метка не закрывала станции по курсу. */
+export const SHIP_TAG_POINT: SpritePoint = { u: 0.2, v: 0.3 };
 
 /** Лист астероидов: 3×2 одинаковые ячейки. */
 export const ASTEROID_COLUMNS = 3;
@@ -73,3 +80,11 @@ export const SCAN_RING_MS = 1100;
 /** Камера: предел крена (градусы) и приближение на полной тяге. */
 export const CAMERA_BANK_LIMIT = 2;
 export const CAMERA_THRUST_ZOOM = 0.03;
+
+/**
+ * Корабль на повороте: крен спрайта (градусы на рад/с угловой скорости курса, предел) и снос
+ * вбок (доля ширины кадра на рад/с) — камера отстаёт от корабля.
+ */
+export const SHIP_ROLL_PER_TURN = 11;
+export const SHIP_ROLL_LIMIT = 18;
+export const SHIP_SLIDE_PER_TURN = 0.022;

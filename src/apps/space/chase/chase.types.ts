@@ -6,6 +6,9 @@ export type RandomSource = () => number;
 /** Точка спрайта в долях его размера. */
 export type SpritePoint = { u: number; v: number };
 
+/** Сопло на картинке: центр в долях её размера и радиус в долях ширины. */
+export type NozzlePoint = SpritePoint & { radius: number };
+
 /** Точка на экране, px. */
 export type ScreenPoint = { x: number; y: number };
 
