@@ -33,6 +33,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     statusNew: 'не посещено',
     hint: 'Tab — по системам · Enter — выбрать',
     hintFlat: 'Tab — по системам',
+    arrival: 'Прибытие',
   },
   sector: {
     eyebrow: 'Открытия / Станция',

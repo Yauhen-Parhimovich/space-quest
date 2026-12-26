@@ -1,0 +1,41 @@
+/*
+ * Слой ролика — над всем приложением и поверх HUD; ловит указатель, чтобы экран под ним не
+ * получал кликов. Маска открывает экран станции кругом из точки схода (прибытие).
+ */
+.cinematic-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dq-z-toast);
+  overflow: hidden;
+  mask-image: radial-gradient(
+    circle at var(--cinematic-reveal-x) var(--cinematic-reveal-y),
+    transparent var(--cinematic-reveal-inner),
+    var(--dq-color-bg-deep) var(--cinematic-reveal-radius)
+  );
+}
+
+.cinematic-layer__blackout {
+  position: absolute;
+  inset: 0;
+  background: var(--dq-color-bg-deep);
+  opacity: var(--cinematic-blackout);
+}
+
+/* Кинорамки сверху и снизу: выезжают на старте, уходят на прибытии. */
+.cinematic-layer__bar {
+  position: absolute;
+  inset-inline: 0;
+  height: 9vh;
+  background: var(--dq-color-bg-deep);
+  transform: scaleY(var(--cinematic-bars));
+}
+
+.cinematic-layer__bar--top {
+  top: 0;
+  transform-origin: top;
+}
+
+.cinematic-layer__bar--bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}

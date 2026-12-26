@@ -49,3 +49,15 @@ export type CinematicFrame = CinematicMoment & {
   fieldOfView: number;
   stretch: number;
 };
+
+/** Станция на карте галактики: точка в долях кадра карты (0…1 по обеим осям). */
+export type CinematicAnchor = { id: string; point: { u: number; v: number } };
+
+/**
+ * Занавес ролика: затемнение 0…1, кинорамки 0…1 (доля их высоты) и раскрытие экрана станции
+ * 0…1 (доля радиуса круга, который его открывает).
+ */
+export type CinematicVeil = { blackout: number; bars: number; reveal: number };
+
+/** Круг раскрытия на экране: центр, радиус и внутренний радиус до мягкого края, px. */
+export type CinematicReveal = { x: number; y: number; inner: number; radius: number };

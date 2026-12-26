@@ -37,16 +37,24 @@
         <slot />
       </main>
     </div>
+    <p class="dq-visually-hidden" aria-live="polite">{{ announcement }}</p>
+    <cinematic-layer v-if="isCinematic" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
 
 import { QualityPreset } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
-import { useNavScroll, useSpaceContext, useSpaceNav } from '../composables';
+import {
+  loadCinematicLayer,
+  useCinematicStore,
+  useNavScroll,
+  useSpaceContext,
+  useSpaceNav,
+} from '../composables';
 import { NAV_ROUTES } from '../model';
 import { useRenderSettings } from '../scene';
 import HudModeSwitch from './HudModeSwitch.vue';
@@ -59,14 +67,18 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
  * уведомление о состоянии сцены (9.D3). На пресете `low` стекло HUD без размытия — плотный
  * navy 92 % (9.D3): размытие под панелями — самая дорогая часть кадра на слабых устройствах.
  * Таб-бар, который не помещается в ширину, прокручивается: края с
- * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6).
+ * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6). Поверх всего — слой
+ * киношного перелёта (10.S9b, ленивый чанк) и объявление о прибытии для скринридера.
  */
 defineSlots<SpaceShellSlots>();
+
+const CinematicLayer = defineAsyncComponent(loadCinematicLayer);
 
 const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
 const settings = useRenderSettings();
+const cinematic = useCinematicStore();
 const nav = useTemplateRef<HTMLElement>('nav');
 const navEdges = useNavScroll(nav, currentNav);
 
@@ -80,6 +92,9 @@ const labels = computed(() => ({
   professional: texts.professional,
   sound: texts.sound.toggle,
 }));
+
+const isCinematic = computed(() => cinematic.active && cinematic.ready);
+const announcement = computed(() => cinematic.announcement);
 
 const shellClasses = computed(() => ({
   'space-shell': true,

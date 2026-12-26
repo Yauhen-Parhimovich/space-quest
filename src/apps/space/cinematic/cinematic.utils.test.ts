@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { SHIP_MAX_SPEED } from '../flight';
+import { GALAXY_CORE } from '../scene';
 import {
   CINEMATIC_ARRIVAL_GAP,
   CINEMATIC_ARRIVAL_SPEED,
   CINEMATIC_DURATIONS,
   CINEMATIC_FOV_WIDEN,
   CINEMATIC_LITE_BOOST,
+  CINEMATIC_MAP_OPTIONS,
   CINEMATIC_MAP_START_ANGLE,
   CINEMATIC_PHASES,
   CINEMATIC_STATION_START_ANGLE,
@@ -14,10 +16,14 @@ import {
 import { CinematicPhase } from './cinematic.enums.ts';
 import {
   buildCinematicFlight,
+  buildCinematicSystems,
+  buildMapRoute,
   buildTimeline,
   getCinematicFrame,
+  getCinematicVeil,
   getFieldOfView,
   getPhaseAt,
+  getRevealCircle,
   getSpeedAt,
   getStarStretch,
   getTimelineDuration,
@@ -214,5 +220,72 @@ describe('getCinematicFrame', () => {
     expect(getCinematicFrame(near, near.duration).ship.position).toEqual(
       toCinematicWorld(forge, aspect),
     );
+  });
+});
+
+describe('buildMapRoute', () => {
+  const anchors = [
+    { id: 'forge', point: { u: forge.x, v: forge.y } },
+    { id: 'echo', point: { u: echo.x, v: echo.y } },
+  ];
+
+  it('flies from the galaxy core to the station on the map', () => {
+    expect(buildMapRoute(anchors, 'echo', aspect)).toEqual({
+      origin: { x: GALAXY_CORE.u, y: GALAXY_CORE.v },
+      target: echo,
+      aspect,
+      fromStation: false,
+      options: CINEMATIC_MAP_OPTIONS,
+    });
+  });
+
+  it('has no route to a station missing from the map', () => {
+    expect(buildMapRoute(anchors, 'nowhere', aspect)).toBeUndefined();
+  });
+
+  it('places the stations in the same world as the route', () => {
+    const [system] = buildCinematicSystems(anchors, aspect, (id) => id.toUpperCase());
+    expect(system?.name).toBe('FORGE');
+    expect(system?.position).toEqual(toCinematicWorld(forge, aspect));
+  });
+});
+
+function getVeil(phase: CinematicPhase, progress: number): ReturnType<typeof getCinematicVeil> {
+  return getCinematicVeil({ phase, progress, start: 0 });
+}
+
+describe('getCinematicVeil', () => {
+  it('closes the map frame by the end of the departure', () => {
+    expect(getVeil(CinematicPhase.DEPART, 0)).toEqual({ blackout: 0, bars: 0, reveal: 0 });
+    expect(getVeil(CinematicPhase.DEPART, 1)).toEqual({ blackout: 1, bars: 1, reveal: 0 });
+  });
+
+  it('opens the ship view out of the dark', () => {
+    expect(getVeil(CinematicPhase.HANDOFF, 0).blackout).toBe(1);
+    expect(getVeil(CinematicPhase.HANDOFF, 0.8).blackout).toBe(0);
+    expect(getVeil(CinematicPhase.BOOST, 0.5)).toEqual({ blackout: 0, bars: 1, reveal: 0 });
+  });
+
+  it('reveals the station screen and drops the bars on arrival', () => {
+    expect(getVeil(CinematicPhase.ARRIVE, 0)).toEqual({ blackout: 0, bars: 1, reveal: 0 });
+    expect(getVeil(CinematicPhase.ARRIVE, 1)).toEqual({ blackout: 0, bars: 0, reveal: 1 });
+  });
+});
+
+describe('getRevealCircle', () => {
+  it('keeps the flight frame closed before the arrival', () => {
+    expect(getRevealCircle(1440, 900, 0)).toMatchObject({ inner: 0, radius: 0 });
+  });
+
+  it('uncovers every corner of the screen at the end', () => {
+    const circle = getRevealCircle(390, 844, 1);
+    for (const [x, y] of [
+      [0, 0],
+      [390, 0],
+      [0, 844],
+      [390, 844],
+    ] as const) {
+      expect(Math.hypot(x - circle.x, y - circle.y)).toBeLessThanOrEqual(circle.inner + 1e-9);
+    }
   });
 });

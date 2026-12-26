@@ -23,11 +23,6 @@
           />
         </div>
       </template>
-      <template #overlay="{ project }">
-        <svg v-if="isFlying" class="galaxy-screen__arc" aria-hidden="true">
-          <path class="galaxy-screen__arc-path" :d="getArcPath(project)" pathLength="1" />
-        </svg>
-      </template>
     </scene-backdrop>
     <hud-selected-panel v-if="panel" class="galaxy-screen__panel" v-bind="panel.info">
       <router-link v-if="isFlat" v-slot="{ href, navigate }" custom :to="panel.path">
@@ -57,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
@@ -74,14 +69,11 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useSpaceContext } from '../composables';
+import { useCinematicStore, useSpaceContext } from '../composables';
 import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
-  buildArcPath,
   buildGalaxyAnchors,
-  GALAXY_CORE,
-  GALAXY_FLIGHT_MS,
   GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
@@ -89,14 +81,13 @@ import {
   getSectorPath,
   useRenderSettings,
 } from '../scene';
-import type { ProjectPoint } from '../components';
 
 /**
  * Карта галактики — звёздная система (раскладка HUD по макетам 1:41 / 10:56 / 10:182, фон —
  * картинка автора 07.12): нарисованный фон, станции —
- * метками по точкам кадра, кольцо выбора и дуга перелёта — живой слой поверх. Выбор метки или
- * чипа ряда показывает панель системы; «Лететь к системе» чертит дугу и открывает сектор. В 2D —
- * тот же кадр без кольца и дуги, переход сразу. На узком экране кадр держит выбранную станцию.
+ * метками по точкам кадра, кольцо выбора — живой слой поверх. Выбор метки или чипа ряда
+ * показывает панель системы; «Лететь к системе» запускает киношный перелёт (слой в оболочке, он же
+ * открывает сектор). В 2D и при reduced motion — без кольца и ролика, переход сразу. На узком экране кадр держит выбранную станцию.
  * После свободного полёта в адресе приходит ближайшая система — она выбрана, фокус на её чипе.
  */
 const { content, texts, locale, professionalUrl } = useSpaceContext();
@@ -104,19 +95,18 @@ const route = useRoute();
 const router = useRouter();
 const progress = useProgressStore();
 const sound = useSoundStore();
+const cinematic = useCinematicStore();
 
 const row = useTemplateRef<HTMLElement>('row');
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
-/** Дуга не рисуется в 2D и при reduced motion: переход сразу. */
+/** Ролика нет в 2D и при reduced motion: переход сразу. */
 const hasFlight = computed(() => !isFlat.value && !settings.value.reducedMotion);
 const quiet = ButtonVariant.QUIET;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 
 const selectedId = shallowRef(getInitialId());
-const flightId = shallowRef<string | undefined>();
-let flightTimer: ReturnType<typeof setTimeout> | undefined;
 
 const anchors = buildGalaxyAnchors(content.sectors, backdrop);
 
@@ -135,7 +125,7 @@ const labels = computed(() => ({
   hint: isFlat.value ? texts.galaxy.hintFlat : texts.galaxy.hint,
 }));
 
-const isFlying = computed(() => flightId.value !== undefined);
+const isFlying = computed(() => cinematic.active);
 
 const painted = computed(() => {
   const focus = findAnchor(selectedId.value)?.point;
@@ -236,12 +226,6 @@ function checkRingShown(id: string): boolean {
   return !isFlat.value && id === selectedId.value;
 }
 
-function getArcPath(project: ProjectPoint): string {
-  const from = project(GALAXY_CORE);
-  const to = project(findAnchor(flightId.value)?.point ?? GALAXY_CORE);
-  return from && to ? buildArcPath(from, to) : '';
-}
-
 function handleSelect(id: string): void {
   if (isFlying.value || id === selectedId.value) {
     return;
@@ -250,21 +234,24 @@ function handleSelect(id: string): void {
   sound.play(SoundCue.SELECT);
 }
 
-/** Перелёт: дуга от центра стола к станции, по её окончании — обзор сектора. */
-function handleFly(): void {
+/** Перелёт: ролик в оболочке сам откроет обзор сектора; не загрузился ролик — переход сразу. */
+async function handleFly(): Promise<void> {
   const id = selectedId.value;
   if (id === undefined) {
     return;
   }
+  const path = getSectorPath(id);
   if (!hasFlight.value) {
-    void router.push(getSectorPath(id));
+    await router.push(path);
     return;
   }
-  flightId.value = id;
   sound.play(SoundCue.FLIGHT_START);
-  flightTimer = setTimeout(() => {
-    void router.push(getSectorPath(id));
-  }, GALAXY_FLIGHT_MS);
+  try {
+    await cinematic.start({ targetId: id, path });
+  } catch (error) {
+    console.warn('Space cinematic flight failed to load', error);
+    await router.push(path);
+  }
 }
 
 /** Возврат из свободного полёта: чип ближайшей системы получает фокус. */
@@ -279,10 +266,6 @@ function focusReturnedSystem(): void {
 }
 
 onMounted(focusReturnedSystem);
-
-onBeforeUnmount(() => {
-  clearTimeout(flightTimer);
-});
 </script>
 
 <style scoped src="./GalaxyScreen.css" />

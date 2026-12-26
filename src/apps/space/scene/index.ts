@@ -1,10 +1,9 @@
 export { buildFlightScene, getLiveMode, getRovingIndex, getSectorPath } from './scene.utils.ts';
-export { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
+export { buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 export { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';
 export { buildStationLightSpots } from './station.utils.ts';
 export {
   GALAXY_CORE,
-  GALAXY_FLIGHT_MS,
   GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,

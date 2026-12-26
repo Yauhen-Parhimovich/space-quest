@@ -80,6 +80,8 @@ export type SpaceTexts = {
     /** Подсказка ряда систем; в 2D — про статичный кадр. */
     hint: string;
     hintFlat: string;
+    /** Объявление скринридеру по окончании киношного перелёта: «Прибытие: FORGE». */
+    arrival: string;
   };
   sector: {
     eyebrow: string;

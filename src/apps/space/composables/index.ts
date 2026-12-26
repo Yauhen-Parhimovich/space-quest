@@ -1,3 +1,4 @@
+export { loadCinematicLayer, useCinematicStore } from './useCinematicStore.ts';
 export { useEscapeBack } from './useEscapeBack.ts';
 export { useJournalStats } from './useJournalStats.ts';
 export { useNavScroll } from './useNavScroll.ts';

@@ -33,6 +33,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     statusNew: 'not visited',
     hint: 'Tab — through systems · Enter — select',
     hintFlat: 'Tab — through systems',
+    arrival: 'Arrival',
   },
   sector: {
     eyebrow: 'Discovery / Station',

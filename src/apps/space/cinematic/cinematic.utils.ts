@@ -1,28 +1,38 @@
+import { buildChaseSystems, getChaseLayout } from '../chase';
 import { getHeading, SHIP_MAX_SPEED } from '../flight';
+import { GALAXY_CORE } from '../scene';
 import {
   CINEMATIC_ARRIVAL_GAP,
   CINEMATIC_ARRIVAL_SPEED,
+  CINEMATIC_BLACKOUT_FROM,
   CINEMATIC_BOOST_RAMP,
   CINEMATIC_DURATIONS,
   CINEMATIC_FOV_WIDEN,
+  CINEMATIC_HANDOFF_FADE,
   CINEMATIC_LITE_BOOST,
+  CINEMATIC_MAP_OPTIONS,
   CINEMATIC_MAP_START_ANGLE,
   CINEMATIC_PATH_STEP,
   CINEMATIC_PHASES,
+  CINEMATIC_REVEAL_SOFT,
   CINEMATIC_SHORT_DURATIONS,
   CINEMATIC_STATION_START_ANGLE,
   CINEMATIC_STRETCH_FROM,
   CINEMATIC_TURN_SPEED,
 } from './cinematic.constants.ts';
 import { CinematicPhase } from './cinematic.enums.ts';
+import type { ChaseSystem } from '../chase';
 import type { FlightVector } from '../flight';
 import type {
+  CinematicAnchor,
   CinematicFlight,
   CinematicFrame,
   CinematicMoment,
   CinematicOptions,
+  CinematicReveal,
   CinematicRoute,
   CinematicStep,
+  CinematicVeil,
 } from './cinematic.types.ts';
 
 function clamp(value: number, min = 0, max = 1): number {
@@ -40,6 +50,10 @@ function easeInOut(share: number): number {
 
 function easeOut(share: number): number {
   return 1 - (1 - share) ** 3;
+}
+
+function easeIn(share: number): number {
+  return share * share;
 }
 
 /** Угол в пределах −π…π. */
@@ -215,4 +229,81 @@ export function getCinematicFrame(flight: CinematicFlight, time: number): Cinema
     fieldOfView: getFieldOfView(speed),
     stretch: flight.lite ? 0 : getStarStretch(speed),
   };
+}
+
+function toVector(point: CinematicAnchor['point']): FlightVector {
+  return { x: point.u, y: point.v };
+}
+
+/**
+ * Перелёт с карты галактики к станции: от ядра карты (точка «Вы здесь») к станции на картинке
+ * карты; `aspect` — ширина картинки к высоте. Нет станции на карте — нет маршрута.
+ */
+export function buildMapRoute(
+  anchors: readonly CinematicAnchor[],
+  targetId: string,
+  aspect: number,
+): CinematicRoute | undefined {
+  const target = anchors.find((anchor) => anchor.id === targetId);
+  if (target === undefined) {
+    return undefined;
+  }
+  return {
+    origin: toVector(GALAXY_CORE),
+    target: toVector(target.point),
+    aspect,
+    fromStation: false,
+    options: CINEMATIC_MAP_OPTIONS,
+  };
+}
+
+/**
+ * Станции для вида `chase` в мире перелёта: те же точки карты, что у маршрута, поэтому мимо
+ * пролетают станции в их настоящих положениях, а цель встаёт прямо по курсу.
+ */
+export function buildCinematicSystems(
+  anchors: readonly CinematicAnchor[],
+  aspect: number,
+  getName: (id: string) => string,
+): ChaseSystem[] {
+  const systems = anchors.map((anchor) => ({
+    id: anchor.id,
+    position: toCinematicWorld(toVector(anchor.point), aspect),
+  }));
+  return buildChaseSystems(systems, getName);
+}
+
+/**
+ * Занавес по фазам (прототип v3): на старте кадр карты темнеет и выезжают кинорамки, вход в вид с
+ * корабля — из темноты, на прибытии рамки уходят, а экран станции раскрывается кругом.
+ */
+export function getCinematicVeil(moment: CinematicMoment): CinematicVeil {
+  const { phase, progress } = moment;
+  if (phase === CinematicPhase.DEPART) {
+    const blackout = clamp((progress - CINEMATIC_BLACKOUT_FROM) / (1 - CINEMATIC_BLACKOUT_FROM));
+    return { blackout, bars: easeInOut(progress), reveal: 0 };
+  }
+  if (phase === CinematicPhase.HANDOFF) {
+    return { blackout: 1 - easeOut(clamp(progress * CINEMATIC_HANDOFF_FADE)), bars: 1, reveal: 0 };
+  }
+  if (phase === CinematicPhase.ARRIVE) {
+    return { blackout: 0, bars: 1 - easeInOut(progress), reveal: easeIn(progress) };
+  }
+  return { blackout: 0, bars: 1, reveal: 0 };
+}
+
+/**
+ * Круг раскрытия экрана станции: из точки схода кадра `chase` (там стоит станция-цель), к концу
+ * прибытия — за углы экрана с запасом на мягкий край.
+ */
+export function getRevealCircle(width: number, height: number, reveal: number): CinematicReveal {
+  const { vanish } = getChaseLayout(width, height);
+  const corner = Math.max(
+    Math.hypot(vanish.x, vanish.y),
+    Math.hypot(width - vanish.x, vanish.y),
+    Math.hypot(vanish.x, height - vanish.y),
+    Math.hypot(width - vanish.x, height - vanish.y),
+  );
+  const radius = (reveal * corner) / CINEMATIC_REVEAL_SOFT;
+  return { x: vanish.x, y: vanish.y, inner: radius * CINEMATIC_REVEAL_SOFT, radius };
 }

@@ -47,7 +47,7 @@ export const RENDER_PREFERENCE_STORAGE_KEY = 'dev-quest:space:render';
 /** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
 export const GALAXY_SYSTEM_QUERY = 'system';
 
-/** Ядро звёздной системы на фоне карты (доли кадра): отсюда начинается дуга перелёта. */
+/** Ядро звёздной системы на фоне карты (доли кадра): отсюда начинается киношный перелёт. */
 export const GALAXY_CORE: FramePoint = { u: 0.403, v: 0.436 };
 
 /**
@@ -81,9 +81,6 @@ export const GALAXY_LANDSCAPE_FOCUS: FramePoint = { u: 0.5, v: 0.5 };
  * области, над карточкой системы и рядом систем.
  */
 export const GALAXY_PORTRAIT_FRAMING: FocusFraming = { at: { u: 0.5, v: 0.34 }, zoom: 1.8 };
-
-/** Длительность дуги перелёта перед открытием системы, мс. */
-export const GALAXY_FLIGHT_MS = 900;
 
 /** Нарисованный фон обзора сектора — его станция (9.D2.2). */
 export const SECTOR_BACKDROPS: Readonly<Record<SectorId, StationBackdrop>> = {

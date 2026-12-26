@@ -255,3 +255,24 @@ test('the ship panels stay inside the screen in 2d on desktop', async ({ page })
   }
   expect((await checkOnTop(page, '.ship-screen__console .app-button')).every(Boolean)).toBe(true);
 });
+
+// Киношный перелёт (10.S9b): ролик поверх приложения приводит на станцию, фокус — на её заголовке.
+test.describe('cinematic flight', () => {
+  test('flies from the map to the station and announces the arrival', async ({ page }) => {
+    await preferRenderMode(page, 'lite');
+    await page.goto('./');
+    await page
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+      .getByRole('button', { name: 'HELIX' })
+      .click();
+    await page.getByRole('button', { name: TEXTS.galaxy.fly }).click();
+
+    const layer = page.locator('.cinematic-layer');
+    await expect(layer).toBeAttached();
+    await expect(layer).toHaveCount(0, { timeout: 10_000 });
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('HELIX');
+    await expect(heading).toBeFocused();
+    await expect(page.getByText(`${TEXTS.galaxy.arrival}: HELIX`)).toBeAttached();
+  });
+});

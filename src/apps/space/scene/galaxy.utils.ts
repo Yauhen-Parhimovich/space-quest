@@ -38,18 +38,3 @@ export function getLabelOffset(id: string): ScreenPoint {
   const offsets: Readonly<Record<string, ScreenPoint>> = GALAXY_LABEL_OFFSETS;
   return offsets[id] ?? DEFAULT_LABEL_OFFSET;
 }
-
-/**
- * Дуга перелёта в SVG: квадратичная кривая от центра стола к станции, вершина поднята над
- * серединой на треть длины — курс читается как полёт над картой, а не прямая.
- */
-export function buildArcPath(from: ScreenPoint, to: ScreenPoint): string {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
-  const controlX = (from.x + to.x) / 2;
-  const controlY = Math.min(from.y, to.y) - length / 3;
-  return `M ${round(from.x)} ${round(from.y)} Q ${round(controlX)} ${round(controlY)} ${round(to.x)} ${round(to.y)}`;
-}
-
-function round(value: number): number {
-  return Math.round(value * 10) / 10;
-}
