@@ -70,10 +70,11 @@ import {
   ScreenHeader,
 } from '../components';
 import { useCinematicStore, useSpaceContext } from '../composables';
-import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
+import { buildProfessionalUrl, CinematicKind, getProfessionalPath, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildGalaxyAnchors,
+  checkCinematicShown,
   GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
@@ -105,9 +106,7 @@ const row = useTemplateRef<HTMLElement>('row');
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 /** Ролика нет в 2D, при reduced motion и с выключенной настройкой «Киношные перелёты»: переход сразу. */
-const hasFlight = computed(
-  () => cinematicPreference.enabled && !isFlat.value && !settings.value.reducedMotion,
-);
+const hasFlight = computed(() => checkCinematicShown(cinematicPreference.enabled, settings.value));
 const quiet = ButtonVariant.QUIET;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 
@@ -250,9 +249,8 @@ async function handleFly(): Promise<void> {
     await router.push(path);
     return;
   }
-  sound.play(SoundCue.FLIGHT_START);
   try {
-    await cinematic.start({ targetId: id, path });
+    await cinematic.start({ kind: CinematicKind.FLIGHT, targetId: id, path });
   } catch (error) {
     console.warn('Space cinematic flight failed to load', error);
     await router.push(path);

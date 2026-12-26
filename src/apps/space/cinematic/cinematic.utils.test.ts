@@ -12,18 +12,25 @@ import {
   CINEMATIC_MAP_START_ANGLE,
   CINEMATIC_PHASES,
   CINEMATIC_STATION_START_ANGLE,
+  RETURN_DURATIONS,
+  RETURN_LEAVE_SCALE,
+  RETURN_RISE_SCALE,
 } from './cinematic.constants.ts';
 import { CinematicPhase } from './cinematic.enums.ts';
 import {
   buildCinematicFlight,
   buildCinematicSystems,
   buildMapRoute,
+  buildReturnTimeline,
   buildTimeline,
+  checkRouteSwap,
   getCinematicFrame,
   getCinematicVeil,
   getFieldOfView,
   getPhaseAt,
   getPhaseCue,
+  getReturnScale,
+  getReturnVeil,
   getRevealCircle,
   getSkipTime,
   getSpeedAt,
@@ -243,8 +250,19 @@ describe('buildMapRoute', () => {
     });
   });
 
-  it('has no route to a station missing from the map', () => {
+  it('flies from the current station when it leaves one for another', () => {
+    expect(buildMapRoute(anchors, 'echo', aspect, options, 'forge')).toEqual({
+      origin: forge,
+      target: echo,
+      aspect,
+      fromStation: true,
+      options,
+    });
+  });
+
+  it('has no route to or from a station missing from the map', () => {
     expect(buildMapRoute(anchors, 'nowhere', aspect, options)).toBeUndefined();
+    expect(buildMapRoute(anchors, 'echo', aspect, options, 'nowhere')).toBeUndefined();
   });
 
   it('places the stations in the same world as the route', () => {
@@ -269,15 +287,15 @@ describe('skipping the flight', () => {
   const arrivalStart = flight.duration - CINEMATIC_DURATIONS[CinematicPhase.ARRIVE];
 
   it('jumps straight to the arrival at the station', () => {
-    expect(getSkipTime(flight, 0.2)).toBeCloseTo(arrivalStart);
-    expect(getPhaseAt(flight.timeline, getSkipTime(flight, 0.2))).toMatchObject({
+    expect(getSkipTime(flight.timeline, 0.2)).toBeCloseTo(arrivalStart);
+    expect(getPhaseAt(flight.timeline, getSkipTime(flight.timeline, 0.2))).toMatchObject({
       phase: CinematicPhase.ARRIVE,
       progress: 0,
     });
   });
 
   it('leaves an arrival that is already playing alone', () => {
-    expect(getSkipTime(flight, flight.duration - 0.1)).toBe(flight.duration - 0.1);
+    expect(getSkipTime(flight.timeline, flight.duration - 0.1)).toBe(flight.duration - 0.1);
   });
 });
 
@@ -287,6 +305,7 @@ describe('getPhaseCue', () => {
     expect(getPhaseCue(CinematicPhase.BOOST, CinematicPhase.BRAKE)).toBe(SoundCue.BRAKE);
     expect(getPhaseCue(CinematicPhase.BOOST, CinematicPhase.BOOST)).toBeUndefined();
     expect(getPhaseCue(CinematicPhase.BRAKE, CinematicPhase.ARRIVE)).toBeUndefined();
+    expect(getPhaseCue(undefined, CinematicPhase.DEPART)).toBe(SoundCue.FLIGHT_START);
   });
 });
 
@@ -323,5 +342,37 @@ describe('getRevealCircle', () => {
     ] as const) {
       expect(Math.hypot(x - circle.x, y - circle.y)).toBeLessThanOrEqual(circle.inner + 1e-9);
     }
+  });
+});
+
+describe('flying back to the map', () => {
+  const timeline = buildReturnTimeline();
+  const leave = RETURN_DURATIONS[CinematicPhase.LEAVE];
+
+  function getMoment(time: number): ReturnType<typeof getPhaseAt> {
+    return getPhaseAt(timeline, time);
+  }
+
+  it('takes about a second: the station leaves, then the map rises', () => {
+    expect(timeline.map((step) => step.phase)).toEqual([CinematicPhase.LEAVE, CinematicPhase.RISE]);
+    expect(getTimelineDuration(timeline)).toBeCloseTo(1, 1);
+  });
+
+  it('shrinks the station into the dark and brings the map in from above', () => {
+    expect(getReturnScale(getMoment(0))).toBe(1);
+    expect(getReturnVeil(getMoment(0)).blackout).toBe(0);
+    expect(getReturnScale(getMoment(leave - 0.001))).toBeCloseTo(RETURN_LEAVE_SCALE, 2);
+    expect(getReturnVeil(getMoment(leave - 0.001)).blackout).toBeCloseTo(1, 2);
+    expect(getReturnScale(getMoment(leave))).toBe(RETURN_RISE_SCALE);
+    expect(getReturnScale(getMoment(1))).toBe(1);
+    expect(getReturnVeil(getMoment(1))).toEqual({ blackout: 0, bars: 0, reveal: 0 });
+  });
+
+  it('swaps the screen once the frame is dark and skips to the map rising', () => {
+    expect(checkRouteSwap(CinematicPhase.LEAVE)).toBe(false);
+    expect(checkRouteSwap(CinematicPhase.RISE)).toBe(true);
+    expect(checkRouteSwap(CinematicPhase.DEPART)).toBe(false);
+    expect(checkRouteSwap(CinematicPhase.HANDOFF)).toBe(true);
+    expect(getSkipTime(timeline, 0.1)).toBeCloseTo(leave);
   });
 });

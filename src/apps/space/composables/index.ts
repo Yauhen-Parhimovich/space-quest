@@ -1,3 +1,4 @@
+export { useCinematicRoutes } from './useCinematicRoutes.ts';
 export { loadCinematicLayer, useCinematicStore } from './useCinematicStore.ts';
 export { useEscapeBack } from './useEscapeBack.ts';
 export { useJournalStats } from './useJournalStats.ts';

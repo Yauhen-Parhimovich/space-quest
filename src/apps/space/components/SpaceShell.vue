@@ -33,7 +33,7 @@
           {{ labels.professional }} <span aria-hidden="true">↗</span>
         </a>
       </header>
-      <main id="main" class="space-shell__content" tabindex="-1">
+      <main id="main" class="space-shell__content" :style="contentStyle" tabindex="-1">
         <slot />
       </main>
     </div>
@@ -50,6 +50,7 @@ import { QualityPreset } from '@modules/renderer';
 import { useSoundStore } from '../audio';
 import {
   loadCinematicLayer,
+  useCinematicRoutes,
   useCinematicStore,
   useNavScroll,
   useSpaceContext,
@@ -68,7 +69,9 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
  * navy 92 % (9.D3): размытие под панелями — самая дорогая часть кадра на слабых устройствах.
  * Таб-бар, который не помещается в ширину, прокручивается: края с
  * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6). Поверх всего — слой
- * киношного перелёта (10.S9b, ленивый чанк) и объявление о прибытии для скринридера.
+ * киношного перелёта (10.S9b, ленивый чанк) и объявление о прибытии для скринридера. Уход со
+ * станции на карту или к другой станции тоже идёт роликом (10.S9d); на отлёте экран под слоем
+ * масштабируется.
  */
 defineSlots<SpaceShellSlots>();
 
@@ -81,6 +84,7 @@ const settings = useRenderSettings();
 const cinematic = useCinematicStore();
 const nav = useTemplateRef<HTMLElement>('nav');
 const navEdges = useNavScroll(nav, currentNav);
+useCinematicRoutes();
 
 const galaxyPath = '/';
 
@@ -96,9 +100,17 @@ const labels = computed(() => ({
 const isCinematic = computed(() => cinematic.active && cinematic.ready);
 const announcement = computed(() => cinematic.announcement);
 
+/** Отлёт на карту: экран под слоем уменьшается или наплывает, лишнее за краем срезано. */
+const isScaled = computed(() => cinematic.contentScale !== 1);
+
+const contentStyle = computed(() =>
+  isScaled.value ? { transform: `scale(${cinematic.contentScale})` } : undefined,
+);
+
 const shellClasses = computed(() => ({
   'space-shell': true,
   'space-shell--solid-glass': settings.value.quality === QualityPreset.LOW,
+  'space-shell--scaled': isScaled.value,
 }));
 
 // Маска-градиент у края, за которым спрятаны пункты таб-бара (10.A6).

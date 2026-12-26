@@ -2,8 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, shallowRef } from 'vue';
 import type { Component } from 'vue';
 
-/** Перелёт, который ждёт ролика: станция-цель и адрес её экрана. */
-type CinematicRequest = { targetId: string; path: string };
+import type { CinematicRequest } from '../model';
 
 /**
  * Слой ролика — ленивый чанк: движок перелёта и вид `chase` не нужны, пока игрок не полетел.
@@ -16,7 +15,8 @@ export async function loadCinematicLayer(): Promise<Component> {
 
 /**
  * Киношный перелёт (10.S9b): экран просит ролик, слой поверх приложения (`SpaceShell`) его
- * играет и сам меняет маршрут, по окончании — объявление для скринридера.
+ * играет и сам меняет маршрут, по окончании — объявление для скринридера. Отлёт на карту
+ * (10.S9d) ещё и масштабирует экран под слоем: станция уменьшается, карта наплывает сверху.
  */
 export const useCinematicStore = defineStore('space-cinematic', () => {
   const request = shallowRef<CinematicRequest | undefined>();
@@ -24,6 +24,8 @@ export const useCinematicStore = defineStore('space-cinematic', () => {
   const ready = shallowRef(false);
   /** Последнее объявление о прибытии (`aria-live` в оболочке). */
   const announcement = shallowRef('');
+  /** Масштаб экрана под слоем на время отлёта на карту; 1 — экран как есть. */
+  const contentScale = shallowRef(1);
 
   const active = computed(() => request.value !== undefined);
 
@@ -46,7 +48,12 @@ export const useCinematicStore = defineStore('space-cinematic', () => {
   function finish(message: string): void {
     request.value = undefined;
     announcement.value = message;
+    contentScale.value = 1;
   }
 
-  return { request, ready, active, announcement, start, finish };
+  function setContentScale(scale: number): void {
+    contentScale.value = scale;
+  }
+
+  return { request, ready, active, announcement, contentScale, start, finish, setContentScale };
 });

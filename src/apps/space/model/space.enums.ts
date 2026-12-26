@@ -21,3 +21,13 @@ export const RouteName = {
   NOT_FOUND: 'not-found',
 } as const;
 export type RouteName = ValueOf<typeof RouteName>;
+
+/**
+ * Вид киношного ролика (10.S9): перелёт к станции (с карты или от другой станции) и короткий
+ * отлёт со станции обратно на карту.
+ */
+export const CinematicKind = {
+  FLIGHT: 'flight',
+  RETURN: 'return',
+} as const;
+export type CinematicKind = ValueOf<typeof CinematicKind>;

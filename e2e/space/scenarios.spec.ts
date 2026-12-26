@@ -275,6 +275,15 @@ async function startFlight(page: Page): Promise<Locator> {
   return layer;
 }
 
+/** Экран станции в Lite на остановленных часах: ролик с него идёт, только пока тест крутит время. */
+async function openStation(page: Page, path: string): Promise<void> {
+  await preferRenderMode(page, 'lite');
+  await page.clock.install();
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+}
+
 // Киношный перелёт (10.S9b, 10.S9c): ролик поверх приложения приводит на станцию, фокус — на её
 // заголовке. Время страницы — на часах Playwright: на CI кадр Lite может идти секундами, а
 // остановленные часы держат слой, пока тест не прокрутит время сам.
@@ -302,6 +311,41 @@ test.describe('cinematic flight', () => {
 
     await expect(layer).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+  });
+
+  // Отлёт на карту (10.S9d): Esc со станции — короткий ролик, карта с этой станцией в фокусе.
+  test('flies back to the map from the station', async ({ page }) => {
+    await openStation(page, 'sector/helix');
+    await page.keyboard.press('Escape');
+    const layer = page.locator('.cinematic-layer');
+    await expect(layer).toBeAttached();
+    await page.clock.runFor(100);
+    await page.clock.fastForward(1500);
+
+    await expect(layer).toHaveCount(0);
+    await expect(page).toHaveURL(/\?system=helix$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
+  });
+
+  // Станция → станция через навигацию — тот же перелёт от текущей станции; «Назад» браузера —
+  // без ролика, иначе история получила бы лишнюю запись.
+  test('flies from one station to another and goes back without a cinematic', async ({ page }) => {
+    await openStation(page, 'sector/helix');
+    await page.getByRole('link', { name: TEXTS.nav.station }).click();
+    const layer = page.locator('.cinematic-layer');
+    await expect(layer).toBeAttached();
+    await page.clock.runFor(100);
+    await page.clock.fastForward(3000);
+    await page.clock.fastForward(3000);
+
+    await expect(layer).toHaveCount(0);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(TEXTS.planned.station.title);
+    await expect(heading).toBeFocused();
+
+    await page.goBack();
+    await expect(heading).toHaveText('HELIX');
+    await expect(layer).toHaveCount(0);
   });
 
   test('opens the station at once with cinematic flights turned off', async ({ page }) => {

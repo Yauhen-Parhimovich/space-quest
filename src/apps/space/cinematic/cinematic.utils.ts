@@ -19,6 +19,10 @@ import {
   CINEMATIC_STATION_START_ANGLE,
   CINEMATIC_STRETCH_FROM,
   CINEMATIC_TURN_SPEED,
+  RETURN_DURATIONS,
+  RETURN_LEAVE_SCALE,
+  RETURN_PHASES,
+  RETURN_RISE_SCALE,
 } from './cinematic.constants.ts';
 import { CinematicPhase } from './cinematic.enums.ts';
 import type { SoundCue } from '../audio';
@@ -35,6 +39,9 @@ import type {
   CinematicStep,
   CinematicVeil,
 } from './cinematic.types.ts';
+
+/** Фазы перелёта как фазы ролика: порядок для сравнения с фазой кадра. */
+const flightPhases: readonly CinematicPhase[] = CINEMATIC_PHASES;
 
 function clamp(value: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, value));
@@ -80,6 +87,11 @@ export function buildTimeline(options: CinematicOptions): CinematicStep[] {
     const isLiteBoost = options.lite && phase === CinematicPhase.BOOST;
     return { phase, duration: isLiteBoost ? Math.min(duration, CINEMATIC_LITE_BOOST) : duration };
   });
+}
+
+/** Фазы отлёта на карту: станция уходит в темноту, карта наплывает сверху (~1 с). */
+export function buildReturnTimeline(): CinematicStep[] {
+  return RETURN_PHASES.map((phase) => ({ phase, duration: RETURN_DURATIONS[phase] }));
 }
 
 export function getTimelineDuration(timeline: readonly CinematicStep[]): number {
@@ -171,8 +183,8 @@ function getStartHeading(course: number, fromStation: boolean): number {
 
 /** Курс корабля: старый до разворота, на развороте плавно ложится на цель, дальше — на цель. */
 function getHeadingAt(flight: CinematicFlight, moment: CinematicMoment): number {
-  const phaseIndex = CINEMATIC_PHASES.indexOf(moment.phase);
-  const turnIndex = CINEMATIC_PHASES.indexOf(CinematicPhase.TURN);
+  const phaseIndex = flightPhases.indexOf(moment.phase);
+  const turnIndex = flightPhases.indexOf(CinematicPhase.TURN);
   if (phaseIndex < turnIndex) {
     return flight.startHeading;
   }
@@ -204,13 +216,21 @@ export function buildCinematicFlight(route: CinematicRoute): CinematicFlight {
 }
 
 /**
- * Пропуск ролика (клик, клавиша, Esc): время сразу переходит к началу прибытия — станция
- * раскрывается в экран; если прибытие уже идёт, время не меняется.
+ * Пропуск ролика (клик, клавиша, Esc): время сразу переходит к началу последней фазы — станция
+ * раскрывается в экран или карта наплывает; если она уже идёт, время не меняется.
  */
-export function getSkipTime(flight: CinematicFlight, time: number): number {
-  const arrival = flight.timeline.at(-1);
-  const arrivalStart = flight.duration - (arrival?.duration ?? 0);
-  return Math.max(time, arrivalStart);
+export function getSkipTime(timeline: readonly CinematicStep[], time: number): number {
+  const last = timeline.at(-1);
+  const lastStart = getTimelineDuration(timeline) - (last?.duration ?? 0);
+  return Math.max(time, lastStart);
+}
+
+/**
+ * Маршрут меняется, как только кадр закрыт: после старта на карте (перелёт) или после ухода
+ * станции в темноту (отлёт на карту). Новый экран монтируется под слоем.
+ */
+export function checkRouteSwap(phase: CinematicPhase): boolean {
+  return phase !== CinematicPhase.DEPART && phase !== CinematicPhase.LEAVE;
 }
 
 /** Звук, который начинается со сменой фазы (`previous` → `next`); без смены — ничего. */
@@ -255,24 +275,28 @@ function toVector(point: CinematicAnchor['point']): FlightVector {
 }
 
 /**
- * Перелёт с карты галактики к станции: от ядра карты (точка «Вы здесь») к станции на картинке
- * карты; `aspect` — ширина картинки к высоте. Нет станции на карте — нет маршрута.
+ * Перелёт к станции на картинке карты галактики: с карты — от её ядра (точка «Вы здесь»), от
+ * станции `originId` (10.S9d) — от неё; `aspect` — ширина картинки к высоте. Нет станции на
+ * карте — нет маршрута.
  */
 export function buildMapRoute(
   anchors: readonly CinematicAnchor[],
   targetId: string,
   aspect: number,
   options: CinematicOptions,
+  originId?: string,
 ): CinematicRoute | undefined {
   const target = anchors.find((anchor) => anchor.id === targetId);
-  if (target === undefined) {
+  const origin =
+    originId === undefined ? undefined : anchors.find((anchor) => anchor.id === originId);
+  if (target === undefined || (originId !== undefined && origin === undefined)) {
     return undefined;
   }
   return {
-    origin: toVector(GALAXY_CORE),
+    origin: toVector(origin?.point ?? GALAXY_CORE),
     target: toVector(target.point),
     aspect,
-    fromStation: false,
+    fromStation: origin !== undefined,
     options,
   };
 }
@@ -326,4 +350,34 @@ export function getRevealCircle(width: number, height: number, reveal: number): 
   );
   const radius = (reveal * corner) / CINEMATIC_REVEAL_SOFT;
   return { x: vanish.x, y: vanish.y, inner: radius * CINEMATIC_REVEAL_SOFT, radius };
+}
+
+/**
+ * Занавес отлёта на карту: экран станции уходит в темноту, карта проступает из неё; кинорамок и
+ * раскрытия кругом нет — отлёт короткий.
+ */
+export function getReturnVeil(moment: CinematicMoment): CinematicVeil {
+  const { phase, progress } = moment;
+  if (phase === CinematicPhase.LEAVE) {
+    return { blackout: easeIn(progress), bars: 0, reveal: 0 };
+  }
+  if (phase === CinematicPhase.RISE) {
+    return { blackout: 1 - easeOut(progress), bars: 0, reveal: 0 };
+  }
+  return { blackout: 0, bars: 0, reveal: 0 };
+}
+
+/**
+ * Масштаб экрана под слоем на отлёте: станция уменьшается, карта наплывает сверху — камера уходит
+ * вверх; вне отлёта — 1.
+ */
+export function getReturnScale(moment: CinematicMoment): number {
+  const { phase, progress } = moment;
+  if (phase === CinematicPhase.LEAVE) {
+    return lerp(1, RETURN_LEAVE_SCALE, easeIn(progress));
+  }
+  if (phase === CinematicPhase.RISE) {
+    return lerp(RETURN_RISE_SCALE, 1, easeOut(progress));
+  }
+  return 1;
 }

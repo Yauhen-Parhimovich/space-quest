@@ -58,6 +58,14 @@ export function parseCinematicPreference(raw: string | null): boolean {
 }
 
 /**
+ * Киношный ролик показывается, если настройка «Киношные перелёты» включена и сцена живая: в 2D и
+ * при reduced motion переход сразу (D-161).
+ */
+export function checkCinematicShown(enabled: boolean, settings: RenderSettings): boolean {
+  return enabled && settings.mode !== RenderMode.FLAT && !settings.reducedMotion;
+}
+
+/**
  * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика) и возможностям
  * устройства, качество под режим, reduced motion от устройства.
  */

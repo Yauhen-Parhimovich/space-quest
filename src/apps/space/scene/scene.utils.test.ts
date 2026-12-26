@@ -14,6 +14,7 @@ import {
 
 import {
   buildGalaxyScene,
+  checkCinematicShown,
   getLiveMode,
   getRenderSettings,
   getRovingIndex,
@@ -130,5 +131,19 @@ describe('getRovingIndex', () => {
   it('ignores other keys and an empty list', () => {
     expect(getRovingIndex('Enter', 0, 3)).toBeUndefined();
     expect(getRovingIndex('ArrowRight', 0, 0)).toBeUndefined();
+  });
+});
+
+describe('checkCinematicShown', () => {
+  const live = { mode: RenderMode.LITE, quality: QualityPreset.LOW, reducedMotion: false };
+
+  it('plays the cinematic in a live scene while the setting is on', () => {
+    expect(checkCinematicShown(true, live)).toBe(true);
+    expect(checkCinematicShown(false, live)).toBe(false);
+  });
+
+  it('skips it in 2D and with reduced motion', () => {
+    expect(checkCinematicShown(true, { ...live, mode: RenderMode.FLAT })).toBe(false);
+    expect(checkCinematicShown(true, { ...live, reducedMotion: true })).toBe(false);
   });
 });

@@ -20,7 +20,7 @@ import type { MissionLayer } from '../mission';
 import type { RelayTexts } from '../relay';
 import type { SceneNotice } from '../scene';
 import type { TerminalTexts } from '../terminal';
-import type { RouteName } from './space.enums.ts';
+import type { CinematicKind, RouteName } from './space.enums.ts';
 
 /** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
 type PlannedRouteName =
@@ -45,6 +45,14 @@ export type NavRoute = { name: NavRouteName; path: string; glyph: string };
 
 /** Где находится посетитель: имя маршрута и смысловой ID (сектор или кейс), если он есть. */
 export type SpaceLocation = { name: RouteName; id: string };
+
+/**
+ * Ролик, который ждёт показа, и адрес экрана, куда он приведёт: перелёт к станции `targetId` (с
+ * карты или от станции `originId`) или отлёт со станции `originId` на карту.
+ */
+export type CinematicRequest =
+  | { kind: typeof CinematicKind.FLIGHT; path: string; targetId: string; originId?: string }
+  | { kind: typeof CinematicKind.RETURN; path: string; originId: string };
 
 type ScreenTexts = { eyebrow: string; title: string; lead: string };
 

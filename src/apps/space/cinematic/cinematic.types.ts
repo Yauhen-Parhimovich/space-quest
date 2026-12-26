@@ -1,6 +1,13 @@
 import type { FlightVector, ShipState } from '../flight';
 import type { CinematicPhase } from './cinematic.enums.ts';
 
+/** Фазы перелёта к станции и фазы отлёта на карту. */
+export type FlightPhase = Exclude<
+  CinematicPhase,
+  typeof CinematicPhase.LEAVE | typeof CinematicPhase.RISE
+>;
+export type ReturnPhase = typeof CinematicPhase.LEAVE | typeof CinematicPhase.RISE;
+
 /** Фаза ролика и её длительность, с. */
 export type CinematicStep = { phase: CinematicPhase; duration: number };
 

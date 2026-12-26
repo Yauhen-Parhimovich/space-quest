@@ -24,6 +24,7 @@ import { useSoundStore } from '../audio';
 import { ShipChaseView } from '../chase';
 import { useCinematicStore, useSpaceContext } from '../composables';
 import { ShipPaint, useShipCosmetics } from '../cosmetics';
+import { CinematicKind } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { buildGalaxyAnchors, useRenderSettings } from '../scene';
 import { CinematicPhase } from './cinematic.enums.ts';
@@ -31,13 +32,24 @@ import {
   buildCinematicFlight,
   buildCinematicSystems,
   buildMapRoute,
+  buildReturnTimeline,
+  checkRouteSwap,
   getCinematicFrame,
   getCinematicVeil,
+  getPhaseAt,
   getPhaseCue,
+  getReturnScale,
+  getReturnVeil,
   getRevealCircle,
   getSkipTime,
+  getTimelineDuration,
 } from './cinematic.utils.ts';
-import type { CinematicFrame, CinematicOptions } from './cinematic.types.ts';
+import type {
+  CinematicFrame,
+  CinematicMoment,
+  CinematicOptions,
+  CinematicVeil,
+} from './cinematic.types.ts';
 
 /**
  * Слой киношного перелёта (10.S9b, раскадровка 10.D9, прототип v3) поверх всего приложения: кадр
@@ -47,7 +59,10 @@ import type { CinematicFrame, CinematicOptions } from './cinematic.types.ts';
  * украшение и скрыт от скринридера: по прибытии фокус встаёт на заголовок станции, а оболочка
  * объявляет «Прибытие: …». Пропуск (10.S9c) — клик, любая клавиша или Esc: сразу прибытие; клавиши
  * на время ролика не доходят до экранов под ним. Повторный перелёт к посещённой станции короче,
- * Lite — без растяжения звёзд; на разгоне и торможении — звук (если включён).
+ * Lite — без растяжения звёзд; на старте, разгоне и торможении — звук (если включён). Перелёт от
+ * станции к станции (10.S9d) — тот же ролик с отправлением от текущей станции; отлёт на карту —
+ * короткий: экран станции уменьшается в темноту, карта наплывает сверху (масштаб экрана под слоем
+ * задаёт оболочка), фокус ставит сама карта.
  */
 const cinematic = useCinematicStore();
 const { content, texts } = useSpaceContext();
@@ -60,25 +75,33 @@ const sound = useSoundStore();
 const root = useTemplateRef<HTMLElement>('root');
 
 const request = cinematic.request;
+const targetId = request?.kind === CinematicKind.FLIGHT ? request.targetId : undefined;
+const isReturn = request?.kind === CinematicKind.RETURN;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 const anchors = buildGalaxyAnchors(content.sectors, backdrop);
 const aspect = backdrop === undefined ? 1 : backdrop.size.width / backdrop.size.height;
 const options: CinematicOptions = {
-  short:
-    request !== undefined &&
-    progress.checkRecorded(ProgressEventType.SECTOR_VISIT, request.targetId),
+  short: targetId !== undefined && progress.checkRecorded(ProgressEventType.SECTOR_VISIT, targetId),
   lite: settings.value.mode === RenderMode.LITE,
 };
-const route = request && buildMapRoute(anchors, request.targetId, aspect, options);
+const route =
+  targetId === undefined
+    ? undefined
+    : buildMapRoute(anchors, targetId, aspect, options, request?.originId);
 const flight = route && buildCinematicFlight(route);
+const timeline = flight?.timeline ?? (isReturn ? buildReturnTimeline() : []);
+const duration = getTimelineDuration(timeline);
 const systems = buildCinematicSystems(anchors, aspect, getSystemName);
 
+const moment = shallowRef<CinematicMoment>(getPhaseAt(timeline, 0));
 const frame = shallowRef<CinematicFrame | undefined>(flight && getCinematicFrame(flight, 0));
 const size = shallowRef({ width: 0, height: 0 });
 let frameId = 0;
 let startTime: number | undefined;
 let skipRequested = false;
 let navigation: Promise<unknown> | undefined;
+/** Фаза, звук которой уже сыгран: первый кадр тоже начинает фазу (старт перелёта). */
+let cuePhase: CinematicPhase | undefined;
 
 /** Окраска корпуса — как в свободном полёте: заводская «Сталь» картинку не трогает. */
 const hull = computed(() =>
@@ -96,7 +119,7 @@ const chase = computed(() => {
   return {
     ship: current.ship,
     systems,
-    courseId: request?.targetId,
+    courseId: targetId,
     quality: settings.value.quality,
     animated: true,
     hull: hull.value,
@@ -106,12 +129,18 @@ const chase = computed(() => {
   };
 });
 
+const veil = computed<CinematicVeil>(() => {
+  if (isReturn) {
+    return getReturnVeil(moment.value);
+  }
+  return frame.value ? getCinematicVeil(frame.value) : { blackout: 1, bars: 0, reveal: 0 };
+});
+
 const veilStyle = computed(() => {
-  const veil = frame.value ? getCinematicVeil(frame.value) : { blackout: 1, bars: 0, reveal: 0 };
-  const circle = getRevealCircle(size.value.width, size.value.height, veil.reveal);
+  const circle = getRevealCircle(size.value.width, size.value.height, veil.value.reveal);
   return {
-    '--cinematic-blackout': String(veil.blackout),
-    '--cinematic-bars': String(veil.bars),
+    '--cinematic-blackout': String(veil.value.blackout),
+    '--cinematic-bars': String(veil.value.bars),
     '--cinematic-reveal-x': `${circle.x}px`,
     '--cinematic-reveal-y': `${circle.y}px`,
     '--cinematic-reveal-inner': `${circle.inner}px`,
@@ -139,12 +168,16 @@ function focusHeading(): void {
   heading.focus({ preventScroll: true });
 }
 
+/** Конец ролика: у станции — фокус на заголовок и «Прибытие: …»; на карте фокус ставит она сама. */
 async function handleArrival(): Promise<void> {
   await navigate();
   await nextTick();
+  if (targetId === undefined) {
+    cinematic.finish('');
+    return;
+  }
   focusHeading();
-  const name = request ? getSystemName(request.targetId) : '';
-  cinematic.finish(`${texts.galaxy.arrival}: ${name}`);
+  cinematic.finish(`${texts.galaxy.arrival}: ${getSystemName(targetId)}`);
 }
 
 /** Пропуск: со следующего кадра время ролика — начало прибытия. */
@@ -166,18 +199,19 @@ function handleKeydown(event: KeyboardEvent): void {
 function getTime(now: number): number {
   startTime ??= now;
   const elapsed = (now - startTime) / 1000;
-  if (!skipRequested || flight === undefined) {
+  if (!skipRequested) {
     return elapsed;
   }
   skipRequested = false;
-  const skipped = getSkipTime(flight, elapsed);
+  const skipped = getSkipTime(timeline, elapsed);
   startTime = now - skipped * 1000;
   return skipped;
 }
 
-/** Звук начала фазы: гул тяги и торможение; пропущенные фазы молчат. */
-function playPhaseCue(next: CinematicFrame): void {
-  const cue = getPhaseCue(frame.value?.phase, next.phase);
+/** Звук начала фазы: старт, гул тяги и торможение; пропущенные фазы молчат. */
+function playPhaseCue(phase: CinematicPhase): void {
+  const cue = getPhaseCue(cuePhase, phase);
+  cuePhase = phase;
   if (cue !== undefined) {
     sound.play(cue);
   }
@@ -189,14 +223,20 @@ function handleTick(now: number): void {
   if (root.value) {
     size.value = { width: root.value.clientWidth, height: root.value.clientHeight };
   }
-  if (flight === undefined || time >= flight.duration) {
+  if (time >= duration) {
     void handleArrival();
     return;
   }
-  const next = getCinematicFrame(flight, time);
-  playPhaseCue(next);
-  frame.value = next;
-  if (frame.value.phase !== CinematicPhase.DEPART) {
+  const next = getPhaseAt(timeline, time);
+  playPhaseCue(next.phase);
+  moment.value = next;
+  if (flight) {
+    frame.value = getCinematicFrame(flight, time);
+  }
+  if (isReturn) {
+    cinematic.setContentScale(getReturnScale(next));
+  }
+  if (checkRouteSwap(next.phase)) {
     void navigate();
   }
   frameId = requestAnimationFrame(handleTick);

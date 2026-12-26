@@ -1,4 +1,10 @@
-export { buildFlightScene, getLiveMode, getRovingIndex, getSectorPath } from './scene.utils.ts';
+export {
+  buildFlightScene,
+  checkCinematicShown,
+  getLiveMode,
+  getRovingIndex,
+  getSectorPath,
+} from './scene.utils.ts';
 export { buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 export { buildSectorMarks, buildSlotMarks } from './sector.utils.ts';
 export { buildStationLightSpots } from './station.utils.ts';

@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CinematicKind } from '../model';
 import { useCinematicStore } from './useCinematicStore.ts';
 
 const load = vi.hoisted(() => ({ fail: false }));
@@ -15,7 +16,7 @@ vi.mock('../cinematic', () => ({
   },
 }));
 
-const request = { targetId: 'forge', path: '/sector/forge' };
+const request = { kind: CinematicKind.FLIGHT, targetId: 'forge', path: '/sector/forge' };
 
 describe('useCinematicStore', () => {
   beforeEach(() => {
@@ -37,7 +38,7 @@ describe('useCinematicStore', () => {
   it('ignores a second flight while one is playing', async () => {
     const store = useCinematicStore();
     await store.start(request);
-    await store.start({ targetId: 'echo', path: '/sector/echo' });
+    await store.start({ kind: CinematicKind.FLIGHT, targetId: 'echo', path: '/sector/echo' });
     expect(store.request).toEqual(request);
   });
 
@@ -46,5 +47,15 @@ describe('useCinematicStore', () => {
     const store = useCinematicStore();
     await expect(store.start(request)).rejects.toThrow('offline');
     expect(store.active).toBe(false);
+  });
+
+  it('puts the screen under the layer back to its size when the return ends', async () => {
+    const store = useCinematicStore();
+    await store.start({ kind: CinematicKind.RETURN, originId: 'forge', path: '/?system=forge' });
+    store.setContentScale(1.3);
+    expect(store.contentScale).toBe(1.3);
+
+    store.finish('');
+    expect(store.contentScale).toBe(1);
   });
 });

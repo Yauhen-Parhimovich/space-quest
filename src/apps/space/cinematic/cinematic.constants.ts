@@ -1,5 +1,6 @@
 import { SoundCue } from '../audio';
 import { CinematicPhase } from './cinematic.enums.ts';
+import type { FlightPhase, ReturnPhase } from './cinematic.types.ts';
 
 /**
  * Киношный перелёт к станции (макет 10.D9, прототип `cinematic-flight` v3 утверждён автором 23.12).
@@ -8,7 +9,7 @@ import { CinematicPhase } from './cinematic.enums.ts';
  */
 
 /** Порядок фаз ролика. */
-export const CINEMATIC_PHASES: readonly CinematicPhase[] = [
+export const CINEMATIC_PHASES: readonly FlightPhase[] = [
   CinematicPhase.DEPART,
   CinematicPhase.HANDOFF,
   CinematicPhase.TURN,
@@ -18,7 +19,7 @@ export const CINEMATIC_PHASES: readonly CinematicPhase[] = [
 ];
 
 /** Длительности фаз первого перелёта к станции (всего ~5,4 с, как в прототипе). */
-export const CINEMATIC_DURATIONS: Readonly<Record<CinematicPhase, number>> = {
+export const CINEMATIC_DURATIONS: Readonly<Record<FlightPhase, number>> = {
   [CinematicPhase.DEPART]: 0.6,
   [CinematicPhase.HANDOFF]: 0.55,
   [CinematicPhase.TURN]: 1,
@@ -28,7 +29,7 @@ export const CINEMATIC_DURATIONS: Readonly<Record<CinematicPhase, number>> = {
 };
 
 /** Повторный перелёт к уже посещённой станции — короче (~2,7 с). */
-export const CINEMATIC_SHORT_DURATIONS: Readonly<Record<CinematicPhase, number>> = {
+export const CINEMATIC_SHORT_DURATIONS: Readonly<Record<FlightPhase, number>> = {
   [CinematicPhase.DEPART]: 0.3,
   [CinematicPhase.HANDOFF]: 0.3,
   [CinematicPhase.TURN]: 0.35,
@@ -81,8 +82,28 @@ export const CINEMATIC_HANDOFF_FADE = 1.4;
  */
 export const CINEMATIC_REVEAL_SOFT = 0.6;
 
-/** Звук фаз (если звук включён): гул тяги на разгоне и торможение перед станцией. */
+/**
+ * Звук фаз (если звук включён): старт перелёта, гул тяги на разгоне и торможение перед станцией;
+ * отлёт на карту — короткий взлёт.
+ */
 export const CINEMATIC_PHASE_CUES: Readonly<Partial<Record<CinematicPhase, SoundCue>>> = {
+  [CinematicPhase.DEPART]: SoundCue.FLIGHT_START,
+  [CinematicPhase.LEAVE]: SoundCue.FLIGHT_START,
   [CinematicPhase.BOOST]: SoundCue.THRUST,
   [CinematicPhase.BRAKE]: SoundCue.BRAKE,
 };
+
+/**
+ * Отлёт на карту (10.D9: «станция уменьшается, камера уходит вверх в карту», ~1 с): экран станции
+ * уменьшается в темноту, затем карта наплывает из темноты сверху — до своего размера.
+ */
+export const RETURN_PHASES: readonly ReturnPhase[] = [CinematicPhase.LEAVE, CinematicPhase.RISE];
+
+export const RETURN_DURATIONS: Readonly<Record<ReturnPhase, number>> = {
+  [CinematicPhase.LEAVE]: 0.45,
+  [CinematicPhase.RISE]: 0.55,
+};
+
+/** Масштаб экрана станции к концу ухода и карты в начале наплыва. */
+export const RETURN_LEAVE_SCALE = 0.6;
+export const RETURN_RISE_SCALE = 1.35;
