@@ -34,7 +34,6 @@ export {
 export { CaseFilter } from './projects.enums.ts';
 export {
   buildCatalogueQuery,
-  countEngineeringCases,
   filterCases,
   getFeaturedCases,
   toCatalogueState,

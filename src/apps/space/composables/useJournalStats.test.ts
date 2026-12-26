@@ -6,7 +6,7 @@ import { loadContentBundle, Locale } from '@modules/content';
 import type { ContentBundle } from '@modules/content';
 
 import { DEEP_SPACE_SCAN_ID } from '../flight';
-import { buildJournalSummary, EchoFragment, getEarnedFragments } from '../journal';
+import { buildJournalSummary, EchoFragment, getEarnedFragments, JournalMetric } from '../journal';
 import { SPACE_TEXTS } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { useJournalStats } from './useJournalStats.ts';
@@ -69,5 +69,16 @@ describe('useJournalStats on the real content', () => {
       EchoFragment.THIRD,
       EchoFragment.FOURTH,
     ]);
+  });
+
+  it('counts every mission placed on a station, the same set as the station marks', async () => {
+    const content = await loadContentBundle(Locale.RU);
+    const stats = getCompletedStats(content);
+    const placed = content.sectors.flatMap((sector) =>
+      content.caseStudies.filter((study) => study.explore.sectorId === sector.id),
+    );
+
+    expect(stats[JournalMetric.CASES].total).toBe(placed.length);
+    expect(stats[JournalMetric.CASES].total).toBe(content.caseStudies.length);
   });
 });

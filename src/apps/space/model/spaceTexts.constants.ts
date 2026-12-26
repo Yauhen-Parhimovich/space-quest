@@ -245,7 +245,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       percentLabel: 'Прогресс исследования',
       stats: {
         sectors: 'Систем',
-        cases: 'Кейсов',
+        cases: 'Миссий',
         experiments: 'Экспериментов',
         achievements: 'Достижений',
       },
@@ -447,7 +447,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         map: 'открыть карту галактики',
         travel:
           'travel <система> — лететь в систему: forge, helix, chronos, asterion, nexus, relay',
-        status: 'сколько систем, кейсов и экспериментов уже изучено',
+        status: 'сколько систем, миссий и экспериментов уже изучено',
         scan: 'показать системы и отметку посещения',
         journal: 'открыть журнал исследователя',
         inspect: 'inspect <кейс> — открыть миссию по ID или названию, например inspect g-01',
@@ -466,7 +466,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         journal: 'журнал исследователя',
         ship: 'свободный полёт',
       },
-      status: { sectors: 'Системы', cases: 'Кейсы', experiments: 'Эксперименты' },
+      status: { sectors: 'Системы', cases: 'Миссии', experiments: 'Эксперименты' },
       scan: { title: 'Сканирование систем:', visited: 'посещена', unvisited: 'не посещена' },
       eggs: {
         coffee: 'Кофе-автомат станции пуст, но запах бодрит. Продолжайте исследование.',
@@ -772,7 +772,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       percentLabel: 'Exploration progress',
       stats: {
         sectors: 'Systems',
-        cases: 'Cases',
+        cases: 'Missions',
         experiments: 'Experiments',
         achievements: 'Achievements',
       },
@@ -970,7 +970,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
         help: 'list the commands',
         map: 'open the galaxy map',
         travel: 'travel <system> — fly to a system: forge, helix, chronos, asterion, nexus, relay',
-        status: 'how many systems, cases and experiments are explored',
+        status: 'how many systems, missions and experiments are explored',
         scan: 'show the systems and their visited marks',
         journal: 'open the explorer journal',
         inspect: 'inspect <case> — open a mission by ID or name, for example inspect g-01',
@@ -984,7 +984,7 @@ export const SPACE_TEXTS: Record<Locale, SpaceTexts> = {
       inspectMissing: 'No such case. Cases are opened from the galaxy map.',
       opening: 'Opening:',
       destinations: { map: 'galaxy map', journal: 'explorer journal', ship: 'free flight' },
-      status: { sectors: 'Systems', cases: 'Cases', experiments: 'Experiments' },
+      status: { sectors: 'Systems', cases: 'Missions', experiments: 'Experiments' },
       scan: { title: 'Scanning systems:', visited: 'visited', unvisited: 'not visited' },
       eggs: {
         coffee: 'The station coffee machine is empty, but the smell is bracing. Keep exploring.',

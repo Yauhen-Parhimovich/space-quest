@@ -37,7 +37,6 @@ import {
 } from '~/components';
 import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
 import {
-  countEngineeringCases,
   FEATURED_CASE_IDS,
   getCoreCompetencies,
   getExperienceYears,
@@ -45,6 +44,8 @@ import {
   Section,
 } from '~/model';
 import { computed } from 'vue';
+
+import { CaseKind, getCasesByKind } from '@modules/content';
 
 const { t } = useI18n();
 const { getLocalizedPath } = useShellNav();
@@ -92,8 +93,9 @@ const sections = computed(() => ({
 const featuredItems = computed(() =>
   getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),
 );
-const engineeringCaseCount = computed(() =>
-  countEngineeringCases(content.value?.caseStudies ?? []),
+// «Инженерные кейсы» — те же, что под фильтром каталога; независимые проекты не считаются.
+const engineeringCaseCount = computed(
+  () => getCasesByKind(content.value?.caseStudies ?? [], CaseKind.ENGINEERING).length,
 );
 const coreCompetencies = computed(() => getCoreCompetencies(content.value?.competencies ?? []));
 // Время рендера едет в payload: предрендеренный счёт и гидрация всегда совпадают.
