@@ -14,9 +14,12 @@ import {
   getCaseBySlug,
   getCasePath,
   getCaseRelations,
+  getCaseSandboxes,
   getMissionUrl,
   getNextLayer,
 } from './case.utils.ts';
+import { LabEntryStatus } from './lab.enums.ts';
+import type { LabEntry } from './lab.types.ts';
 
 describe('getCaseBySlug', () => {
   const cases = [
@@ -82,5 +85,31 @@ describe('getMissionUrl', () => {
     expect(getMissionUrl('https://example.com/space', 'H-02')).toBe(
       'https://example.com/space/mission/H-02',
     );
+  });
+});
+
+function createEntry(id: string, status: LabEntryStatus): LabEntry {
+  return { id, slug: id.toLowerCase(), title: id, summary: '', status };
+}
+
+describe('getCaseSandboxes', () => {
+  const entries = [
+    createEntry('L03', LabEntryStatus.DEMO),
+    createEntry('L01', LabEntryStatus.DEMO),
+    createEntry('G-02', LabEntryStatus.DEMO),
+    createEntry('L10', LabEntryStatus.PLANNED),
+  ];
+
+  it('lists the case sandbox first, then working lab sandboxes in case order', () => {
+    const item = createCaseStudy({
+      id: 'G-02',
+      explore: { labIds: ['L10', 'L01', 'L03'], sectorId: 'forge' },
+    });
+    expect(getCaseSandboxes(entries, item).map(({ id }) => id)).toEqual(['G-02', 'L01', 'L03']);
+  });
+
+  it('skips planned experiments', () => {
+    const item = createCaseStudy({ id: 'G-04', explore: { labIds: ['L10'], sectorId: 'forge' } });
+    expect(getCaseSandboxes(entries, item)).toEqual([]);
   });
 });

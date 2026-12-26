@@ -1,16 +1,14 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
-import {
-  clearProgress,
-  getBrowserStorage,
-  loadProgress,
-  saveProgress,
-} from './progress.storage.ts';
+import { createSafeStorage } from '@shared/storage';
+
+import { PROGRESS_STORAGE_KEY } from './progress.constants.ts';
 import {
   addProgressEvent,
   checkEventRecorded,
   createEmptyProgress,
+  parseStoredProgress,
   setShipPaint,
 } from './progress.utils.ts';
 import type { ProgressEventType } from './progress.enums.ts';
@@ -22,9 +20,9 @@ import type { ProgressState } from './progress.types.ts';
  * Хранилище читается один раз при создании store, пишется после каждого нового события.
  */
 export const useProgressStore = defineStore('space-progress', () => {
-  const storage = getBrowserStorage();
+  const storage = createSafeStorage(PROGRESS_STORAGE_KEY, (raw) => parseStoredProgress(raw));
 
-  const state = ref<ProgressState>(loadProgress(storage));
+  const state = ref<ProgressState>(storage.load());
 
   const events = computed(() => state.value.events);
 
@@ -46,7 +44,7 @@ export const useProgressStore = defineStore('space-progress', () => {
       return false;
     }
     state.value = next;
-    saveProgress(storage, next);
+    storage.save(next);
     return true;
   }
 
@@ -56,13 +54,13 @@ export const useProgressStore = defineStore('space-progress', () => {
       return;
     }
     state.value = next;
-    saveProgress(storage, next);
+    storage.save(next);
   }
 
   /** Полный сброс игровых данных: память и хранилище. */
   function resetProgress(): void {
     state.value = createEmptyProgress();
-    clearProgress(storage);
+    storage.clear();
   }
 
   return {

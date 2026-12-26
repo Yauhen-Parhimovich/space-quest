@@ -1,121 +1,145 @@
 <template>
   <div class="journal-screen">
-    <screen-header v-bind="header" />
-    <p class="journal-screen__note dq-body-sm">{{ labels.note }}</p>
-    <app-card class="journal-screen__summary">
-      <p class="dq-eyebrow">{{ labels.rankLabel }}</p>
-      <h2 class="dq-heading-md">{{ rankTitle }}</h2>
-      <label class="journal-screen__progress dq-body-sm">
-        {{ labels.percentLabel }}: {{ percentText }}
+    <screen-header class="journal-screen__heading" v-bind="header" />
+    <section class="journal-screen__rank" aria-labelledby="journal-rank-title">
+      <p class="journal-screen__code dq-mono">{{ labels.rankLabel }}</p>
+      <h2 id="journal-rank-title" class="journal-screen__rank-title">{{ rankTitle }}</h2>
+      <label class="journal-screen__progress">
+        <span class="journal-screen__row">
+          <span>{{ labels.percentLabel }}</span>
+          <span class="dq-mono">{{ percentText }}</span>
+        </span>
         <progress class="journal-screen__bar" max="100" :value="summary.percent" />
       </label>
       <dl class="journal-screen__stats">
         <div v-for="stat in stats" :key="stat.id" class="journal-screen__stat">
-          <dt class="dq-body-sm">{{ stat.label }}</dt>
-          <dd class="dq-heading-sm">{{ stat.value }}</dd>
+          <dt>{{ stat.label }}</dt>
+          <dd class="dq-mono">{{ stat.value }}</dd>
         </div>
       </dl>
-    </app-card>
+      <h3 class="journal-screen__code dq-mono">{{ labels.ranksTitle }}</h3>
+      <ol class="journal-screen__ranks">
+        <li
+          v-for="step in ranks"
+          :key="step.rank"
+          :class="step.className"
+          :aria-current="step.current"
+        >
+          <span class="journal-screen__rank-name">{{ step.name }}</span>
+          <span class="dq-mono">{{ step.from }}</span>
+        </li>
+      </ol>
+      <p class="journal-screen__note">{{ labels.note }}</p>
+      <div class="journal-screen__reset">
+        <app-button :variant="ButtonVariant.SECONDARY" @click="handleReset">
+          {{ labels.reset }}
+        </app-button>
+        <p class="journal-screen__note" role="status">{{ resetStatus }}</p>
+      </div>
+    </section>
     <section class="journal-screen__achievements" aria-labelledby="journal-achievements-title">
-      <h2 id="journal-achievements-title" class="dq-heading-md">{{ labels.achievementsTitle }}</h2>
+      <div class="journal-screen__bar-row">
+        <h2 id="journal-achievements-title" class="journal-screen__code dq-mono">
+          {{ labels.achievementsTitle }}
+        </h2>
+        <p class="journal-screen__count dq-mono">{{ openedText }}</p>
+      </div>
       <ul class="journal-screen__grid">
-        <app-card v-for="item in achievements" :key="item.id" tag="li">
-          <h3 class="dq-heading-sm">{{ item.title }}</h3>
-          <p class="journal-screen__description dq-body-sm">{{ item.description }}</p>
-          <p v-if="item.reward" class="journal-screen__reward dq-body-sm">{{ item.reward }}</p>
-          <p class="dq-eyebrow">{{ item.state }}</p>
-        </app-card>
+        <li v-for="item in achievements" :key="item.id" :class="item.className">
+          <h3 class="journal-screen__card-title">{{ item.title }}</h3>
+          <p class="journal-screen__description">{{ item.description }}</p>
+          <p v-if="item.reward" class="journal-screen__reward">{{ item.reward }}</p>
+          <p class="journal-screen__state dq-mono">{{ item.state }}</p>
+        </li>
       </ul>
     </section>
-    <fieldset class="journal-screen__paints">
-      <legend class="journal-screen__legend dq-heading-md">{{ labels.paints.title }}</legend>
-      <p class="journal-screen__description dq-body-sm">{{ labels.paints.lead }}</p>
-      <div class="journal-screen__paint-list">
-        <label v-for="paint in paints" :key="paint.id" :class="paint.classes">
+    <div class="journal-screen__settings">
+      <fieldset class="journal-screen__group journal-screen__paints">
+        <legend class="journal-screen__legend dq-mono">{{ labels.paints.title }}</legend>
+        <p class="journal-screen__description">{{ labels.paints.lead }}</p>
+        <div class="journal-screen__paint-list">
+          <label v-for="paint in paints" :key="paint.id" :class="paint.classes">
+            <input
+              class="dq-visually-hidden"
+              type="radio"
+              name="ship-paint"
+              :value="paint.id"
+              :checked="paint.selected"
+              :disabled="paint.locked"
+              @change="handlePaintChange(paint.id)"
+            />
+            <span class="journal-screen__swatch" :style="paint.style" aria-hidden="true" />
+            <span class="journal-screen__paint-name">{{ paint.name }}</span>
+            <span class="dq-visually-hidden">{{ paint.state }}</span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset class="journal-screen__group journal-screen__sound">
+        <legend class="journal-screen__legend dq-mono">{{ labels.sound.title }}</legend>
+        <p class="journal-screen__description">{{ labels.sound.lead }}</p>
+        <label v-for="channel in volumes" :key="channel.id" class="journal-screen__volume">
+          <span>{{ channel.label }}</span>
+          <span class="dq-mono" aria-hidden="true">{{ channel.text }}</span>
           <input
-            class="dq-visually-hidden"
-            type="radio"
-            name="ship-paint"
-            :value="paint.id"
-            :checked="paint.selected"
-            :disabled="paint.locked"
-            @change="handlePaintChange(paint.id)"
+            class="journal-screen__range"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            :value="channel.value"
+            :style="channel.style"
+            :aria-valuetext="channel.text"
+            @input="handleVolumeInput(channel.id, $event)"
           />
-          <span class="journal-screen__swatch" :style="paint.style" aria-hidden="true" />
-          <span class="dq-body-sm">{{ paint.name }}</span>
-          <span class="dq-eyebrow">{{ paint.state }}</span>
         </label>
-      </div>
-    </fieldset>
-    <fieldset class="journal-screen__sound">
-      <legend class="journal-screen__legend dq-heading-md">{{ labels.sound.title }}</legend>
-      <p class="journal-screen__description dq-body-sm">{{ labels.sound.lead }}</p>
-      <label v-for="channel in volumes" :key="channel.id" class="journal-screen__volume">
-        <span class="dq-body-sm">{{ channel.label }}</span>
-        <input
-          class="journal-screen__range"
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          :value="channel.value"
-          :aria-valuetext="channel.text"
-          @input="handleVolumeInput(channel.id, $event)"
-        />
-        <span class="dq-body-sm" aria-hidden="true">{{ channel.text }}</span>
-      </label>
-    </fieldset>
-    <fieldset class="journal-screen__graphics">
-      <legend class="journal-screen__legend dq-heading-md">{{ labels.graphics.title }}</legend>
-      <p class="journal-screen__description dq-body-sm">{{ labels.graphics.lead }}</p>
-      <div class="journal-screen__paint-list">
-        <label v-for="option in renderOptions" :key="option.id" :class="option.classes">
-          <input
-            class="dq-visually-hidden"
-            type="radio"
-            name="render-preference"
-            :value="option.id"
-            :checked="option.selected"
-            :disabled="option.locked"
-            @change="handleRenderChange(option.id)"
-          />
-          <span class="dq-body-sm">{{ option.name }}</span>
-          <span class="dq-eyebrow">{{ option.hint }}</span>
-        </label>
-      </div>
-      <p class="dq-body-sm" role="status">{{ renderStatus }}</p>
-    </fieldset>
-    <div class="journal-screen__reset">
-      <app-button :variant="ButtonVariant.QUIET" @click="handleReset">
-        {{ labels.reset }}
-      </app-button>
-      <p class="dq-body-sm" role="status">{{ resetStatus }}</p>
+      </fieldset>
+      <fieldset class="journal-screen__group journal-screen__graphics">
+        <legend class="journal-screen__legend dq-mono">{{ labels.graphics.title }}</legend>
+        <p class="journal-screen__description">{{ labels.graphics.lead }}</p>
+        <div class="journal-screen__options">
+          <label v-for="option in renderOptions" :key="option.id" :class="option.classes">
+            <input
+              class="dq-visually-hidden"
+              type="radio"
+              name="render-preference"
+              :value="option.id"
+              :checked="option.selected"
+              @change="handleRenderChange(option.id)"
+            />
+            <span>{{ option.name }}</span>
+            <span class="dq-visually-hidden">{{ option.hint }}</span>
+          </label>
+        </div>
+        <p class="journal-screen__status dq-mono" role="status">{{ renderStatus }}</p>
+      </fieldset>
     </div>
-    <screen-actions :professional-label="labels.professional" />
+    <scene-backdrop class="journal-screen__scene" :painted="painted" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { AppButton, AppCard, ButtonVariant } from '@shared/ui';
-import { detectCapabilities, RenderMode, RenderPreference } from '@modules/renderer';
+import { AppButton, ButtonVariant } from '@shared/ui';
+import { RenderPreference } from '@modules/renderer';
+import { VistaBackdrop } from '@modules/space-assets';
 
 import { SoundChannel, useSoundStore } from '../audio';
-import { ScreenActions, ScreenHeader } from '../components';
+import { SceneBackdrop, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
-import { buildJournalSummary } from '../journal';
+import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
 import { useProgressStore } from '../progress';
-import { getRenderSettings, useRenderPreferenceStore } from '../scene';
+import { useRenderPreferenceStore, useRenderSettings } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
-import type { JournalAchievement, MetricCount } from '../journal';
+import type { JournalAchievement, MetricCount, RankStep } from '../journal';
 
 /**
- * Журнал исследователя: ранг, процент исследования и достижения по локальному прогрессу.
- * Скрытые достижения до открытия показываются без названия. Окраска корабля выбирается только из
- * открытых; закрытые подсказывают достижение (скрытое — без названия). Сброс чистит только игровые данные
- * этого браузера.
+ * Журнал исследователя (макеты 1:69–1:71): планета на туманности в расфокусе фоном; слева на
+ * стекле ранг, прогресс, счётчики и лестница рангов со сбросом; справа сетка достижений и панель
+ * настроек — окраска корабля, звук, графика. Скрытые достижения до открытия показываются без
+ * названия. Окраска выбирается только из открытых; что откроет закрытую — текст для скринридеров.
+ * Сброс чистит только игровые данные этого браузера.
  */
 const { texts } = useSpaceContext();
 const progress = useProgressStore();
@@ -132,7 +156,14 @@ const labels = computed(() => ({
   ...texts.journal,
   sound: texts.sound,
   graphics: texts.graphics,
-  professional: texts.professional,
+}));
+
+const settings = useRenderSettings();
+
+const painted = computed(() => ({
+  backdrop: VistaBackdrop.PLANET,
+  quality: settings.value.quality,
+  blurred: true,
 }));
 
 const summary = computed(() => buildJournalSummary(journalStats.value));
@@ -141,9 +172,15 @@ const rankTitle = computed(() => texts.journal.ranks[summary.value.rank]);
 
 const percentText = computed(() => `${summary.value.percent}%`);
 
+const openedCount = computed(() => summary.value.achievements.filter((item) => item.done).length);
+
+const openedText = computed(() => {
+  const { before, between } = texts.journal.openedCount;
+  return `${before} ${openedCount.value} ${between} ${summary.value.achievements.length}`;
+});
+
 const stats = computed(() => {
   const value = journalStats.value;
-  const opened = summary.value.achievements.filter((item) => item.done).length;
   const names = texts.journal.stats;
   return [
     { id: 'sectors', label: names.sectors, value: toRatio(value.sectors) },
@@ -152,16 +189,35 @@ const stats = computed(() => {
     {
       id: 'achievements',
       label: names.achievements,
-      value: `${opened}/${summary.value.achievements.length}`,
+      value: toRatio({ done: openedCount.value, total: summary.value.achievements.length }),
     },
   ];
 });
 
-const achievements = computed(() => summary.value.achievements.map(toAchievementCard));
-
 function toRatio(count: MetricCount): string {
-  return `${count.done}/${count.total}`;
+  return `${count.done} / ${count.total}`;
 }
+
+const ranks = computed(() => getRankLadder(summary.value.rank).map(toRankRow));
+
+function toRankRow(step: RankStep): {
+  rank: string;
+  name: string;
+  from: string;
+  current: 'step' | undefined;
+  className: string[];
+} {
+  const base = 'journal-screen__rank-step';
+  return {
+    rank: step.rank,
+    name: texts.journal.ranks[step.rank],
+    from: `${texts.journal.rankFrom} ${step.from}%`,
+    current: step.state === RankStepState.CURRENT ? 'step' : undefined,
+    className: [base, `${base}--${step.state}`],
+  };
+}
+
+const achievements = computed(() => summary.value.achievements.map(toAchievementCard));
 
 function toAchievementCard(item: JournalAchievement): {
   id: string;
@@ -169,10 +225,19 @@ function toAchievementCard(item: JournalAchievement): {
   description: string;
   reward: string;
   state: string;
+  className: string[];
 } {
   const journal = texts.journal;
+  const base = 'journal-screen__card';
+  const className = item.done ? [base, `${base}--open`] : [base];
   if (item.hidden && !item.done) {
-    return { id: item.id, ...journal.hiddenAchievement, reward: '', state: journal.locked };
+    return {
+      id: item.id,
+      ...journal.hiddenAchievement,
+      reward: '',
+      state: journal.locked,
+      className,
+    };
   }
   const { title, description } = journal.achievements[item.id];
   const reward = journal.rewards[item.id];
@@ -182,6 +247,7 @@ function toAchievementCard(item: JournalAchievement): {
     description,
     reward: reward === undefined ? '' : `${journal.rewardLabel}: ${reward}`,
     state: item.done ? journal.opened : journal.locked,
+    className,
   };
 }
 
@@ -230,6 +296,7 @@ const volumes = computed(() =>
     label: texts.sound.channels[channel],
     value: sound[channel],
     text: `${sound[channel]}%`,
+    style: { '--range-fill': `${sound[channel]}%` },
   })),
 );
 
@@ -239,33 +306,23 @@ function handleVolumeInput(channel: SoundChannel, event: Event): void {
   }
 }
 
-/** WebGL проверяется один раз: без него 3D и Lite недоступны, экраны всё равно возьмут 2D. */
-const webgl = detectCapabilities().webgl;
-
 const renderOptions = computed(() =>
   Object.values(RenderPreference).map((preference) => {
-    const locked = !webgl && checkWebglMode(preference);
     const option = texts.graphics.options[preference];
     return {
       id: preference,
       name: option.name,
-      hint: locked ? texts.graphics.unavailable : option.hint,
+      hint: option.hint,
       selected: render.preference === preference,
-      locked,
-      classes: ['journal-screen__option', { 'journal-screen__option--locked': locked }],
+      classes: ['journal-screen__option'],
     };
   }),
 );
 
-/** Режим, который выберут экраны при открытии, с учётом устройства и упавших режимов. */
-const renderStatus = computed(() => {
-  const { mode } = getRenderSettings(render.preference);
-  return `${texts.graphics.current}: ${texts.graphics.modes[mode]}`;
-});
-
-function checkWebglMode(preference: RenderPreference): boolean {
-  return preference === RenderMode.FULL || preference === RenderMode.LITE;
-}
+/** Режим, который выберут экраны при открытии, с учётом устройства. */
+const renderStatus = computed(
+  () => `${texts.graphics.current}: ${texts.graphics.modes[settings.value.mode]}`,
+);
 
 function handleRenderChange(preference: RenderPreference): void {
   render.select(preference);

@@ -33,11 +33,6 @@
   min-width: 0;
 }
 
-.case-page__problem {
-  max-width: 60ch;
-  color: var(--dq-color-text-muted);
-}
-
 .case-page__next {
   margin-top: var(--dq-space-8);
 }

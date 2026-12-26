@@ -166,7 +166,7 @@
       "related": [],
       "publication": {
         "status": "approved-public",
-        "demo": "none"
+        "demo": "synthetic"
       }
     },
     {
@@ -229,7 +229,7 @@
       "related": [],
       "publication": {
         "status": "approved-public",
-        "demo": "none"
+        "demo": "synthetic"
       }
     },
     {
@@ -283,7 +283,7 @@
       "related": [],
       "publication": {
         "status": "approved-public",
-        "demo": "none"
+        "demo": "synthetic"
       }
     },
     {
@@ -407,7 +407,7 @@
       "related": [],
       "publication": {
         "status": "approved-public",
-        "demo": "none"
+        "demo": "synthetic"
       }
     },
     {
@@ -465,7 +465,7 @@
       "related": [],
       "publication": {
         "status": "approved-public",
-        "demo": "none"
+        "demo": "synthetic"
       }
     },
     {
@@ -576,14 +576,14 @@
         "Valibot"
       ],
       "brief": {
-        "problem": "The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull 3D into the main site.",
-        "decision": "Split the applications, connect them through shared typed data contracts and keep the 3D layer in a separate, replaceable module.",
+        "problem": "The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull heavy graphics into the main site.",
+        "decision": "Split the applications, connect them through shared typed data contracts and keep scene graphics behind a renderer contract.",
         "outcome": "Work in progress — the site you are reading is being built to this plan."
       },
       "engineering": {
         "context": "Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
         "tradeoffs": [
-          "The 3D layer is a separate module behind a contract; no WebGL or Three.js expertise is claimed."
+          "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed."
         ],
         "claims": [
           {
@@ -1266,7 +1266,7 @@
       "area": "graphics",
       "depth": "growth",
       "label": "WebGL / Three.js",
-      "summary": "No proven expertise; in Dev Quest the 3D layer is a separate, replaceable module behind a typed contract.",
+      "summary": "No proven expertise; in Dev Quest the live backdrops are a library-free WebGL shader prepared with AI assistance; Three.js is not used.",
       "publication": {
         "status": "approved-public",
         "demo": "none"

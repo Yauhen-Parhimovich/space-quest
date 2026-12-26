@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { flattenTokens, getTokenName, getTokenVar, renderTokensCss } from './css.utils.ts';
-import { breakpoints, highContrastOverrides, reducedMotionOverrides, tokens } from './tokens.ts';
+import {
+  breakpoints,
+  highContrastOverrides,
+  reducedMotionOverrides,
+  spaceThemeOverrides,
+  tokens,
+} from './tokens.ts';
 import type { TokenTree } from './tokens.types.ts';
 
 function getChannel(hex: string, offset: number): number {
@@ -31,6 +37,13 @@ describe('tokens.css', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('@media (prefers-contrast: more)');
   });
+
+  it('declares the Space theme before media blocks so they still apply over it', () => {
+    const css = renderTokensCss();
+    const theme = css.indexOf("[data-theme='space'] {");
+    expect(theme).toBeGreaterThan(0);
+    expect(theme).toBeLessThan(css.indexOf('@media'));
+  });
 });
 
 describe('flattenTokens', () => {
@@ -47,7 +60,8 @@ describe('flattenTokens', () => {
 
   it('overrides only tokens that exist in the base set', () => {
     const base = new Set(getNames(tokens));
-    for (const name of [...getNames(reducedMotionOverrides), ...getNames(highContrastOverrides)]) {
+    const overrides = [reducedMotionOverrides, highContrastOverrides, spaceThemeOverrides];
+    for (const name of overrides.flatMap(getNames)) {
       expect(base.has(name)).toBe(true);
     }
   });
@@ -90,5 +104,25 @@ describe('color contrast (WCAG 2.2 AA)', () => {
     const { muted, faint } = highContrastOverrides.color.text;
     expect(getContrast(muted, bg.base)).toBeGreaterThanOrEqual(7);
     expect(getContrast(faint, bg.base)).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe('Space theme contrast (WCAG 2.2 AA)', () => {
+  const { bg, surface, text, accent, select } = spaceThemeOverrides.color;
+  const backgrounds = [bg.base, bg.deep, surface.base, surface.card, surface.elevated];
+
+  it.each(backgrounds)('text, accent and selection reach 4.5:1 on %s', (background) => {
+    for (const color of [text.base, text.muted, accent.base, accent.soft, select.base]) {
+      expect(getContrast(color, background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(backgrounds)('faint text reaches 3:1 on %s', (background) => {
+    expect(getContrast(text.faint, background)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('text on accent and on selection reaches 4.5:1', () => {
+    expect(getContrast(text.onAccent, accent.base)).toBeGreaterThanOrEqual(4.5);
+    expect(getContrast(text.onAccent, select.base)).toBeGreaterThanOrEqual(4.5);
   });
 });

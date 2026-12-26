@@ -83,6 +83,8 @@ export default defineConfig(
       'vue/no-static-inline-styles': 'error',
       'vue/padding-line-between-blocks': ['error', 'always'],
       'vue/multi-word-component-names': 'error',
+      // 10.E4: «божественные» экраны — логику по типам выносить в composables и компоненты.
+      'vue/max-lines-per-block': ['error', { script: 250 }],
       'vue/attributes-order': [
         'error',
         {

@@ -5,7 +5,7 @@ import { NAV_ROUTES, RouteName } from '../model';
 import { ProgressEventType } from '../progress';
 import { getSectorPath } from '../scene';
 import { HELP_ORDER, TRAVEL_SECTORS } from './terminal.constants.ts';
-import { TerminalCommandType } from './terminal.enums.ts';
+import { TerminalCommandType, TerminalLineKind } from './terminal.enums.ts';
 import type {
   NavCommandType,
   TerminalCommand,
@@ -129,4 +129,16 @@ export function buildReply(command: TerminalCommand, env: TerminalEnv): Terminal
     default:
       return say(env.texts.unknown);
   }
+}
+
+/**
+ * Вид строк ответа: ошибка — неизвестная команда, неверный аргумент или кейс, которого нет
+ * (у `inspect` без перехода). Остальное — обычный вывод.
+ */
+export function getReplyLineKind(command: TerminalCommand, reply: TerminalReply): TerminalLineKind {
+  const isError =
+    command.type === TerminalCommandType.UNKNOWN ||
+    command.type === TerminalCommandType.USAGE ||
+    (command.type === TerminalCommandType.INSPECT && reply.path === '');
+  return isError ? TerminalLineKind.ERROR : TerminalLineKind.OUTPUT;
 }

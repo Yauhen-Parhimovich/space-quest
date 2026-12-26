@@ -1,10 +1,12 @@
 import type { CaseStudy, ContentBundle } from '@modules/content';
 
 import { CASE_LAYERS } from './case.constants.ts';
+import { LabEntryStatus } from './lab.enums.ts';
 import { Section } from './shell.enums.ts';
 import { getSectionPath } from './shell.utils.ts';
 import type { CaseLayer } from './case.enums.ts';
 import type { CaseRelations } from './case.types.ts';
+import type { LabEntry } from './lab.types.ts';
 
 /** Кейс с заданным slug, если есть. */
 export function getCaseBySlug(cases: readonly CaseStudy[], slug: string): CaseStudy | undefined {
@@ -32,6 +34,15 @@ export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRe
     labs: pickByIds(bundle.labs, item.explore.labIds),
     sector: bundle.sectors.find(({ id }) => id === item.explore.sectorId),
   };
+}
+
+/**
+ * Работающие песочницы кейса — его демонстрация: своя песочница кейса, затем песочницы его
+ * лабораторий в порядке `explore.labIds`. Запланированные эксперименты не считаются.
+ */
+export function getCaseSandboxes(entries: readonly LabEntry[], item: CaseStudy): LabEntry[] {
+  const demos = entries.filter(({ status }) => status === LabEntryStatus.DEMO);
+  return pickByIds(demos, [item.id, ...item.explore.labIds]);
 }
 
 /** Слой после заданного или `undefined` для последнего слоя. */

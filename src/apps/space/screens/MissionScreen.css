@@ -1,33 +1,187 @@
+/* Техлаборатория (макеты 1:49–1:51): сверху шапка миссии и счётчик слоёв на стекле, в середине
+   окно сцены с голо-ядром и панель слоя справа, внизу ряд слоёв с переходами. */
 .mission-screen {
   display: grid;
-  gap: var(--dq-space-8);
+  grid-template:
+    'top top' auto
+    'scene panel' minmax(0, 1fr)
+    'layers layers' auto
+    / minmax(0, 1fr) min(400px, 42%);
+  gap: var(--dq-space-4);
+  height: calc(100svh - 80px);
+  min-height: 560px;
+  padding-block-end: var(--space-hud-inset);
 }
 
-.mission-screen__layer {
-  display: grid;
+.mission-screen__top {
+  display: flex;
+  grid-area: top;
   gap: var(--dq-space-4);
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
-.mission-screen__facts {
+.mission-screen__heading {
+  max-width: 602px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.mission-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.mission-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.mission-screen__studied {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--dq-space-4);
-  padding: 0;
+  gap: var(--dq-space-2);
+  min-width: 210px;
+  padding: var(--dq-space-3) var(--dq-space-4);
   margin: 0;
-  list-style: none;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
-.mission-screen__text {
-  max-width: 760px;
+.mission-screen__studied strong {
+  margin-inline-start: var(--dq-space-2);
+  font-size: var(--dq-font-size-md);
+  color: var(--dq-color-accent-base);
 }
 
-.mission-screen__stack {
+.mission-screen__bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--dq-color-line-soft);
+  border-radius: 2px;
+}
+
+.mission-screen__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--dq-color-accent-base);
+  transition: width var(--dq-motion-duration-base) var(--dq-motion-easing-standard);
+}
+
+/* Переход к системе над сценой — только на мобильном (макет 1:51). */
+.mission-screen__back {
+  display: none;
+}
+
+.mission-screen__scene {
+  grid-area: scene;
+  min-height: 240px;
+}
+
+/* Метка слоя: точка на пульте, подпись над ней справа (правее ядра — слева). */
+.mission-screen__marker {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.mission-screen__dot {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: var(--dq-color-accent-base);
+  border: 2px solid var(--dq-color-bg-base);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--dq-color-accent-base);
+}
+
+.mission-screen__dot--selected {
+  background: var(--dq-color-select-base);
+  box-shadow: 0 0 12px var(--dq-color-select-base);
+}
+
+.mission-screen__label-mark {
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline-start: -14px;
+  white-space: nowrap;
+}
+
+.mission-screen__label-mark--start {
+  inset-inline: auto -14px;
+}
+
+/* Панель слоя: стекло с оранжевой рамкой выбранного, длинный слой прокручивается внутри. */
+.mission-screen__panel {
+  display: flex;
+  flex-direction: column;
+  grid-area: panel;
+  gap: var(--dq-space-4);
+  min-height: 0;
+  padding: var(--dq-space-5);
+  overflow-y: auto;
+  scrollbar-color: var(--dq-color-accent-strong) transparent;
+  scrollbar-width: thin;
+  background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
+  border: 1px solid var(--dq-color-select-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.mission-screen__eyebrow {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-select-base);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.mission-screen__title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xl);
+  font-weight: var(--dq-font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.mission-screen__block {
   display: grid;
   gap: var(--dq-space-2);
 }
 
+.mission-screen__label {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.mission-screen__text {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.5;
+}
+
 .mission-screen__tags,
-.mission-screen__claims {
+.mission-screen__tradeoffs,
+.mission-screen__claims,
+.mission-screen__labs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--dq-space-2);
@@ -36,24 +190,211 @@
   list-style: none;
 }
 
-.mission-screen__claims {
-  flex-flow: column nowrap;
-  gap: var(--dq-space-3);
+.mission-screen__tradeoffs,
+.mission-screen__claims,
+.mission-screen__labs {
+  flex-direction: column;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.5;
+}
+
+.mission-screen__tag {
+  padding: 2px var(--dq-space-2);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-sm);
+}
+
+.mission-screen__tradeoff {
+  padding-inline-start: var(--dq-space-3);
+  border-inline-start: 3px solid var(--dq-color-select-base);
 }
 
 .mission-screen__claim {
   display: grid;
   gap: var(--dq-space-1);
   justify-items: start;
-  max-width: 760px;
+}
+
+.mission-screen__status {
+  padding: 2px var(--dq-space-2);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-accent-base);
+  border: 1px solid var(--dq-color-accent-strong);
+  border-radius: var(--dq-radius-pill);
 }
 
 .mission-screen__note {
+  font-size: var(--dq-font-size-xs);
   color: var(--dq-color-text-muted);
 }
 
-.mission-screen__list {
-  max-width: 760px;
-  padding-left: var(--dq-space-5);
+.mission-screen__challenge :deep(.dq-heading-md) {
+  font-size: var(--dq-font-size-md);
+}
+
+/* Кнопки слоя в панели — только на мобильном: на десктопе переходы в ряду слоёв. */
+.mission-screen__panel-actions {
+  display: none;
+}
+
+/* Ряд слоёв: стекло во всю ширину, чипы, подсказка и переходы справа. */
+.mission-screen__layers {
+  display: flex;
+  grid-area: layers;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.mission-screen__layers-title {
   margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.mission-screen__row {
+  display: flex;
+  gap: var(--dq-space-2);
+  min-width: 0;
+  padding: 2px;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.mission-screen__hint {
+  margin: 0 0 0 auto;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+.mission-screen__nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--dq-space-2);
+}
+
+/* Ряд не помещает подсказку рядом с чипами и переходами: она уступает место. */
+@media (width <= 1480px) {
+  .mission-screen__hint {
+    display: none;
+  }
+
+  .mission-screen__nav {
+    margin-inline-start: auto;
+  }
+}
+
+/* Мобильный (макет 1:51): шапка сверху, сцена с ядром, панель слоя снизу с кнопками
+   «Слой N →» и Professional, под ней ряд слоёв без заголовка, подсказки и переходов.
+   Экран ровно по окну над таб-баром: длинный слой прокручивается в панели, а ряд слоёв
+   всегда виден, а не уходит под таб-бар. Сцена уступает панели место до 160 px. */
+@media (width <= 780px) {
+  .mission-screen {
+    grid-template:
+      'top' auto
+      'scene' minmax(160px, 1fr)
+      'panel' minmax(0, auto)
+      'layers' auto
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 480px;
+    padding-block-end: 0;
+  }
+
+  .mission-screen__scene {
+    min-height: 0;
+  }
+
+  /* Шапка и счётчик — отдельные ячейки сетки: счётчик ложится на сцену справа сверху. */
+  .mission-screen__top {
+    display: contents;
+  }
+
+  .mission-screen__heading {
+    grid-area: top;
+    max-width: none;
+    padding: var(--dq-space-3) var(--dq-space-4);
+  }
+
+  .mission-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .mission-screen__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .mission-screen__studied {
+    z-index: 1;
+    grid-area: scene;
+    place-self: start end;
+    min-width: 0;
+  }
+
+  .mission-screen__back {
+    z-index: 1;
+    display: inline-flex;
+    grid-area: scene;
+    gap: var(--dq-space-1);
+    place-self: start start;
+    padding: var(--dq-space-2) var(--dq-space-3);
+    font-family: var(--dq-font-family-mono);
+    font-size: var(--dq-font-size-xs);
+    color: var(--dq-color-text-base);
+    text-decoration: none;
+    background: var(--dq-color-glass-base);
+    border: 1px solid var(--dq-color-line-base);
+    border-radius: var(--dq-radius-md);
+    backdrop-filter: var(--dq-glass-blur, blur(8px));
+  }
+
+  .mission-screen__panel-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--dq-space-2);
+  }
+
+  /* Кадр держит ядро по центру: подписи меток всегда вправо, внутрь кадра. */
+  .mission-screen__label-mark--start {
+    inset-inline: -14px auto;
+  }
+
+  .mission-screen__dot:not(.mission-screen__dot--selected) + .mission-screen__label-mark {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .mission-screen__dot:not(.mission-screen__dot--selected)
+    + .mission-screen__label-mark:focus-visible {
+    opacity: 1;
+  }
+
+  .mission-screen__layers {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .mission-screen__layers-title,
+  .mission-screen__hint,
+  .mission-screen__nav {
+    display: none;
+  }
 }

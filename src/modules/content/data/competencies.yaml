@@ -209,6 +209,6 @@
   depth: growth
   label: { ru: WebGL / Three.js, en: WebGL / Three.js }
   summary:
-    ru: Подтверждённой экспертизы нет; в Dev Quest 3D-слой — отдельный заменяемый модуль с типизированным контрактом.
-    en: No proven expertise; in Dev Quest the 3D layer is a separate, replaceable module behind a typed contract.
+    ru: Подтверждённой экспертизы нет; в Dev Quest живые фоны — WebGL-шейдер без библиотек, подготовленный с помощью ИИ; Three.js не используется.
+    en: No proven expertise; in Dev Quest the live backdrops are a library-free WebGL shader prepared with AI assistance; Three.js is not used.
   publication: { status: approved-public, demo: none }

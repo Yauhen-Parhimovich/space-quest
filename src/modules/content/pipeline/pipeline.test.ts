@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { BuildMode, Locale, PublicationStatus, SectorId } from '../model';
-import { createCaseStudy, createContentBundle, createExperience, createSector } from '../testing';
+import { BuildMode, DemoKind, Locale, PublicationStatus, SectorId } from '../model';
+import {
+  createCaseStudy,
+  createContentBundle,
+  createExperience,
+  createLabExperiment,
+  createSector,
+} from '../testing';
 import { ContentValidationError } from '../validation';
 import { buildContentBundle } from './build.utils.ts';
 import { checkPublication, hasContentTodo } from './gating.utils.ts';
@@ -46,6 +52,42 @@ describe('checkIntegrity', () => {
     expect(checkIntegrity(bundle)).toEqual([
       { path: 'caseStudies.1.id', message: 'Duplicate id "G-01"' },
       { path: 'caseStudies.1.slug', message: 'Duplicate slug "fixture-case"' },
+    ]);
+  });
+
+  it('rejects demo "none" for a case with an implemented lab', () => {
+    const noDemo = { status: PublicationStatus.APPROVED_PUBLIC, demo: DemoKind.NONE };
+    const bundle = createContentBundle({
+      caseStudies: [createCaseStudy({ publication: noDemo })],
+      sectors: allSectors,
+    });
+    expect(checkIntegrity(bundle)).toEqual([
+      {
+        path: 'caseStudies.0.publication.demo',
+        message: 'G-01 has demo "none" but its lab L01 is implemented',
+      },
+    ]);
+  });
+
+  it('allows demo "none" while every lab of the case is planned', () => {
+    const planned = { status: PublicationStatus.PLANNED, demo: DemoKind.SYNTHETIC };
+    const noDemo = { status: PublicationStatus.APPROVED_PUBLIC, demo: DemoKind.NONE };
+    const bundle = createContentBundle({
+      caseStudies: [createCaseStudy({ publication: noDemo })],
+      labs: [createLabExperiment({ publication: planned })],
+      sectors: allSectors,
+    });
+    expect(checkIntegrity(bundle)).toEqual([]);
+  });
+
+  it('rejects a brief problem that repeats the summary', () => {
+    const brief = { problem: 'Fixture summary', decision: 'x', outcome: 'y' };
+    const bundle = createContentBundle({
+      caseStudies: [createCaseStudy({ brief })],
+      sectors: allSectors,
+    });
+    expect(getMessages(checkIntegrity(bundle))).toEqual([
+      'G-01 repeats its summary in brief.problem',
     ]);
   });
 });

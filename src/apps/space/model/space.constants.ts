@@ -46,3 +46,14 @@ export const PROFESSIONAL_SECTION_BY_ROUTE: Record<RouteName, ProfessionalSectio
   [RouteName.ARCHITECTURE]: ProfessionalSection.ABOUT,
   [RouteName.NOT_FOUND]: ProfessionalSection.HOME,
 };
+
+/**
+ * Экраны с движком сцены (перелёт по карте, полёт корабля): движок настраивается при открытии,
+ * поэтому при смене режима в HUD экран пересоздаётся. Остальные экраны следят за режимом через
+ * `useRenderSettings` и не теряют своё состояние.
+ */
+export const SCENE_ROUTES: ReadonlySet<RouteName> = new Set([
+  RouteName.GALAXY,
+  RouteName.SECTOR,
+  RouteName.SHIP,
+]);

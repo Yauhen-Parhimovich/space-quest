@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+import { TEXTS, TEXTS_EN } from './professional.constants.ts';
+import { getPageTitle } from './professional.utils.ts';
+
 test.describe('professional shell', () => {
   test('home renders in Russian by default', async ({ page }) => {
     await page.goto('/');
@@ -9,22 +12,22 @@ test.describe('professional shell', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(
       page
-        .getByRole('navigation', { name: 'Основная навигация' })
-        .getByRole('link', { name: 'Главная' }),
+        .getByRole('navigation', { name: TEXTS.nav.label })
+        .getByRole('link', { name: TEXTS.nav.home }),
     ).toHaveAttribute('aria-current', 'page');
   });
 
   test('rail navigation marks the current section', async ({ page }) => {
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Основная навигация' });
+    const nav = page.getByRole('navigation', { name: TEXTS.nav.label });
 
-    await nav.getByRole('link', { name: 'Проекты' }).click();
+    await nav.getByRole('link', { name: TEXTS.nav.projects }).click();
 
     await expect(page).toHaveURL(/\/projects$/);
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Решения. Не лозунги.' }),
+      page.getByRole('heading', { level: 1, name: getPageTitle(TEXTS.projects) }),
     ).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Проекты' })).toHaveAttribute(
+    await expect(nav.getByRole('link', { name: TEXTS.nav.projects })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -34,14 +37,14 @@ test.describe('professional shell', () => {
     await page.goto('/projects');
 
     await page
-      .getByRole('navigation', { name: 'Язык сайта' })
+      .getByRole('navigation', { name: TEXTS.locale.label })
       .getByRole('link', { name: 'English' })
       .click();
 
     await expect(page).toHaveURL(/\/en\/projects$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Solutions. Not slogans.' }),
+      page.getByRole('heading', { level: 1, name: getPageTitle(TEXTS_EN.projects) }),
     ).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/projects$/);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute(
@@ -53,8 +56,10 @@ test.describe('professional shell', () => {
   test('unknown routes show the 404 page with a way home', async ({ page }) => {
     await page.goto('/no-such-page');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Такой страницы нет' })).toBeVisible();
-    await page.getByRole('main').getByRole('link', { name: 'На главную' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: TEXTS.error.notFoundTitle }),
+    ).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: TEXTS.actions.toHome }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -77,8 +82,8 @@ test.describe('professional shell', () => {
     expect(overflow).toBe(0);
     await expect(
       page
-        .getByRole('navigation', { name: 'Основная навигация' })
-        .getByRole('link', { name: 'Проекты' }),
+        .getByRole('navigation', { name: TEXTS.nav.label })
+        .getByRole('link', { name: TEXTS.nav.projects }),
     ).toBeVisible();
   });
 });

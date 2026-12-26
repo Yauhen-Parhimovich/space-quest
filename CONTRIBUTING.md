@@ -33,7 +33,19 @@
 
 Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `core`, `revert`.
 `core` is used instead of the conventional `chore` (tooling, configuration, scaffolding, dependencies).
-Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `ci`, `tooling`, `release`.
+Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `lab`, `ui`, `deps`, `deps-dev` (Dependabot, dev dependencies), `ci`, `tooling`, `release`.
+
+## Changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and is written in
+Russian.
+
+- Every pull request into `develop` that changes what a visitor sees or how the project is built
+  adds a line to `## [Unreleased]` under `Added`, `Changed`, `Removed` or `Fixed`. Pure refactors
+  and test-only changes may skip it or join an existing line.
+- Describe the result for a visitor, not the code: no file names or internal step numbers.
+- A `release/<x.y.z>` branch renames `[Unreleased]` to `[x.y.z] — <date>`, adds a one-line summary
+  and bumps `version` in `package.json`; other branches never change the version.
 
 ## Code standards
 
@@ -80,9 +92,11 @@ Scopes: `professional`, `space`, `content`, `contracts`, `tokens`, `renderer`, `
 To save Actions minutes, CI runs by target:
 
 - pull request into `develop` — one light `Checks` job: branch name, commit messages, format, lint,
-  generated files, typecheck, knip, unit tests;
+  generated files, typecheck, knip, unit tests, plus a cheap build and bundle size budget;
 - pull request into `master` (`release/*`, `hotfix/*`) — everything above plus build, bundle size,
   e2e, Lighthouse and both visual suites;
+- the `full-ci` label on a pull request into `develop` — the same full set; adding the label re-runs
+  CI, other labels start an empty run;
 - manual run on any branch — the full set: `gh workflow run ci.yml --ref <branch>`; use it (or the
   Docker scripts below) when a change touches UI or screens;
 - pushes do not run CI: the code was checked in its pull request, Vercel deploys on its own.
@@ -161,5 +175,6 @@ Formatting is mandatory: the `pre-commit` hook rewrites staged files and CI runs
 
 - [ ] Branch is up to date with `develop`
 - [ ] `npm run check` passes; tests added or updated
+- [ ] `CHANGELOG.md` → `[Unreleased]` updated (or not needed)
 - [ ] No unapproved private or commercial data in public content
 - [ ] Screenshots attached for UI changes

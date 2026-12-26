@@ -1,8 +1,14 @@
 import type { ComputedRef } from 'vue';
 
-import type { ContentBundle, Locale, PublicationStatus } from '@modules/content';
+import type {
+  ContentBundle,
+  LabTrack,
+  Locale,
+  ProfessionalSection,
+  PublicationStatus,
+} from '@modules/content';
 import type { LabLabels } from '@modules/lab';
-import type { RenderMode, RenderPreference, SceneNodeKind } from '@modules/renderer';
+import type { RenderMode, RenderPreference } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
@@ -10,8 +16,11 @@ import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightDirection } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
+import type { MissionLayer } from '../mission';
+import type { RelayTexts } from '../relay';
+import type { SceneNotice } from '../scene';
 import type { TerminalTexts } from '../terminal';
-import type { RouteName } from './space.enums.ts';
+import type { BayFilter, RouteName } from './space.enums.ts';
 
 /** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
 type PlannedRouteName =
@@ -39,10 +48,17 @@ export type SpaceLocation = { name: RouteName; id: string };
 
 type ScreenTexts = { eyebrow: string; title: string; lead: string };
 
+/** Формы слова по категориям `Intl.PluralRules`; `other` — запасная для любой категории. */
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
 export type SpaceTexts = {
   skipLink: string;
   brandName: string;
   brandSub: string;
+  /** Короткая подпись знака в рейле HUD. */
+  brandCode: string;
+  /** Подпись переключателя режима сцены в верхней панели HUD. */
+  sceneMode: string;
   navLabel: string;
   mode: string;
   professional: string;
@@ -56,6 +72,16 @@ export type SpaceTexts = {
     sceneLabel: string;
     /** Подпись счётчика посещённых систем в HUD. */
     visited: string;
+    /** Действие панели выбранной системы: перелёт (3D, Lite) или переход (2D). */
+    fly: string;
+    go: string;
+    toProfessional: string;
+    /** Статус системы в панели выбранной: посещена или нет. */
+    statusVisited: string;
+    statusNew: string;
+    /** Подсказка ряда систем; в 2D — про статичный кадр. */
+    hint: string;
+    hintFlat: string;
   };
   sector: {
     eyebrow: string;
@@ -63,14 +89,40 @@ export type SpaceTexts = {
     gameOnly: string;
     /** Начало доступного имени сцены, к нему добавляется название сектора. */
     sceneLabel: string;
-    objectsTitle: string;
-    objectEyebrow: Record<SceneNodeKind, string>;
+    /** Ссылка назад на карту галактики. */
+    back: string;
+    /** Заголовок ряда меток под сценой, к нему добавляется число миссий. */
+    marksTitle: string;
+    missionEyebrow: string;
+    openMission: string;
+    /** Статус миссии в панели: кейс изучен или нет. */
+    statusPassed: string;
+    statusNew: string;
+    /** Подпись метки раздела Professional на станции. */
+    sectionSubtitle: string;
+    /** Метки разделов Professional на станциях (HELIX, CHRONOS, NEXUS): название и лид панели. */
+    sections: Partial<Record<ProfessionalSection, { title: string; lead: string }>>;
+    /** Станция RELAY: каналы связи вместо миссий. */
+    relay: RelayTexts;
+    hint: string;
+    hintFlat: string;
   };
   mission: {
     eyebrow: string;
     toProfessional: string;
-    /** Три слоя кейса: сводка за 30 секунд, инженерная глубина, исследование. */
-    layers: { brief: string; engineering: string; explore: string };
+    /** Слои миссии: сводка за 30 секунд, инженерная глубина, исследование и челлендж. */
+    layers: Record<MissionLayer, string>;
+    /** «Слой» — номер слоя на метке, в заголовке панели и на кнопке следующего слоя. */
+    layerTag: string;
+    /** Подпись метки челленджа под названием. */
+    challengeHint: string;
+    /** «Слоёв изучено» — счётчик открытых за визит слоёв. */
+    studied: string;
+    /** Заголовок ряда слоёв и доступное имя меток. */
+    layersTitle: string;
+    toSystem: string;
+    hint: string;
+    hintFlat: string;
     problem: string;
     decision: string;
     outcome: string;
@@ -90,8 +142,22 @@ export type SpaceTexts = {
   station: {
     baysTitle: string;
     openBay: string;
-    /** Подпись счётчика экспериментов отсека. */
-    experiments: string;
+    /** Надзаголовок панели отсека. */
+    bayEyebrow: string;
+    /** Позывные отсеков на метках станции. */
+    bayCodes: Record<LabTrack, string>;
+    /** «12 экспериментов» — чип панели отсека. */
+    experimentCount: PluralForms;
+    /** «6 песочниц из 12» — итог панели отсека. */
+    sandboxCount: PluralForms;
+    of: string;
+    restPlanned: string;
+    /** Пометки экспериментов в панели и в ряду: с песочницей / запланирован. */
+    sandboxTag: string;
+    plannedTag: string;
+    marksTitle: string;
+    hint: string;
+    hintFlat: string;
     experimentsTitle: string;
     /** Отсек без экспериментов в контенте. */
     empty: string;
@@ -100,11 +166,17 @@ export type SpaceTexts = {
     openExperiment: string;
     /** Эксперимент без песочницы. */
     plannedExperiment: string;
+    /** Фильтр отсека: подписи кнопок и короткие подписи для мобильного. */
+    filters: { label: string; full: Record<BayFilter, string>; short: Record<BayFilter, string> };
+    /** Пометка 2D рядом с примечанием отсека. */
+    flatNote: string;
+    /** Пустой отсек: переход в другой отсек, где песочницы уже есть («там 6 песочниц …»). */
+    emptyHint: { before: string; after: string };
     toBay: string;
     toStation: string;
     toProfessional: string;
     /** Экран эксперимента. */
-    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string };
+    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string; navLabel: string };
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };
@@ -116,6 +188,11 @@ export type SpaceTexts = {
     percentLabel: string;
     stats: { sectors: string; cases: string; experiments: string; achievements: string };
     achievementsTitle: string;
+    /** «Открыто 5 из 12»: слова вокруг чисел. */
+    openedCount: { before: string; between: string };
+    ranksTitle: string;
+    /** Перед порогом ранга: «от 20%». */
+    rankFrom: string;
     opened: string;
     locked: string;
     achievements: Record<AchievementId, { title: string; description: string }>;
@@ -154,11 +231,16 @@ export type SpaceTexts = {
     title: string;
     lead: string;
     options: Record<RenderPreference, { name: string; hint: string }>;
-    /** Подпись у WebGL-режимов на устройстве без WebGL. */
-    unavailable: string;
     /** «Сейчас на сценах: 3D» — режим, который выберут экраны. */
     current: string;
     modes: Record<RenderMode, string>;
+  };
+  /** Состояния сцены (9.D3): индикатор загрузки и уведомления HUD. */
+  sceneState: {
+    loading: string;
+    notices: Record<SceneNotice, { title: string; text: string }>;
+    retry: string;
+    close: string;
   };
   /** Architecture Explorer: подписи узлов описывают устройство сайта, не карьерные факты. */
   architecture: {
@@ -177,28 +259,42 @@ export type SpaceTexts = {
     contract: string;
     modes: Record<RenderMode, string>;
     notice: string;
+    /** Подсказка под схемой: как открыть подробности узла. */
+    hint: string;
+    flatNote: string;
   };
   echo: EchoTexts;
   terminal: TerminalTexts;
   /** Свободный полёт `/ship` (GDD §7); шапка экрана — в `planned.ship`. */
   ship: {
-    sceneLabel: string;
+    radarTitle: string;
     hint: string;
+    hintFlat: string;
+    pilotLabel: string;
     padLabel: string;
     pad: Record<FlightDirection, string>;
     toMap: string;
     courseTitle: string;
-    courseLead: string;
     /** Начало строки статуса, к нему добавляется название системы. */
     courseActive: string;
     arrived: string;
+    freeFlight: string;
+    nearest: string;
+    /** Метка корабля в кадре: позывной, начало строки курса и единица расстояния. */
+    tagTitle: string;
+    tagCourse: string;
+    distanceUnit: string;
     /** Сканер: кнопка, её подпись на перезарядке и сводки находок (GDD §7). */
     scan: {
       button: string;
       charging: string;
-      title: string;
-      /** Начало заголовка сводки системы, к нему добавляются название и тема сектора. */
-      system: string;
+      eyebrow: string;
+      idleTitle: string;
+      idleText: string;
+      /** Чип статуса у найденной системы. */
+      inRange: string;
+      open: string;
+      toProfessional: string;
       deepSpaceTitle: string;
       deepSpaceText: string;
       emptyTitle: string;
@@ -223,4 +319,17 @@ export type SpaceNav = {
   location: ComputedRef<SpaceLocation>;
   currentNav: ComputedRef<string>;
   professionalHref: ComputedRef<string>;
+};
+
+/** Размеры блока с горизонтальной прокруткой (подмножество `HTMLElement`). */
+export type ScrollBox = {
+  scrollLeft: number;
+  scrollWidth: number;
+  clientWidth: number;
+};
+
+/** Есть ли скрытое содержимое за левым (`start`) и правым (`end`) краем прокрутки. */
+export type ScrollEdges = {
+  start: boolean;
+  end: boolean;
 };

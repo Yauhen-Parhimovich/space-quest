@@ -7,10 +7,11 @@ import {
   SHIP_START,
   SHIP_STEP,
 } from './flight.constants.ts';
-import { FlightDirection, ScanTargetKind } from './flight.enums.ts';
+import { FlightDirection, FlightState, ScanTargetKind } from './flight.enums.ts';
 import {
   checkShipAtRest,
   getDirectionByKey,
+  getFlightState,
   getHeading,
   getNearestSystem,
   getScanEventId,
@@ -79,6 +80,17 @@ describe('stepShip', () => {
     const outside: ShipState = { ...atRest, position: { x: 1.1, y: 0.5 } };
     const ship = fly(outside, [], 600);
     expect(ship.position.x).toBeLessThanOrEqual(MAP_BOUNDS.max + 0.01);
+  });
+});
+
+describe('getFlightState', () => {
+  const moving: ShipState = { ...SHIP_START, velocity: { x: 0.2, y: 0 } };
+
+  it('prefers the autopilot course, then the arrival, then the motion', () => {
+    expect(getFlightState(moving, 'relay', 'forge')).toBe(FlightState.AUTOPILOT);
+    expect(getFlightState(SHIP_START, undefined, 'forge')).toBe(FlightState.ARRIVED);
+    expect(getFlightState(moving)).toBe(FlightState.MANUAL);
+    expect(getFlightState(SHIP_START)).toBe(FlightState.IDLE);
   });
 });
 

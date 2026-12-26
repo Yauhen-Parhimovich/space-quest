@@ -19,6 +19,11 @@
   --dq-color-status-success: #a9cfb5;
   --dq-color-status-danger: #e4a5a2;
   --dq-color-focus-ring: #f8e2ba;
+  --dq-color-glass-base: #1c1e23b8;
+  --dq-color-glass-soft: #1c1e238c;
+  --dq-color-glass-solid: #1c1e23eb;
+  --dq-color-select-base: #d8b476;
+  --dq-color-select-soft: #d8b47629;
   --dq-font-family-sans: 'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif;
   --dq-font-family-mono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
   --dq-font-size-3xs: 9px;
@@ -91,6 +96,33 @@
   --dq-z-overlay: 30;
   --dq-z-dialog: 40;
   --dq-z-toast: 50;
+}
+
+[data-theme='space'] {
+  --dq-color-bg-base: #050914;
+  --dq-color-bg-deep: #03060e;
+  --dq-color-surface-base: #08122a;
+  --dq-color-surface-card: #0a1630;
+  --dq-color-surface-elevated: #0d1b38;
+  --dq-color-surface-raised: #132447;
+  --dq-color-line-base: #3dd9ff47;
+  --dq-color-line-soft: #3dd9ff2e;
+  --dq-color-text-base: #eaf4ff;
+  --dq-color-text-muted: #a8bfde;
+  --dq-color-text-faint: #7d93b4;
+  --dq-color-text-on-accent: #050f1f;
+  --dq-color-accent-base: #3dd9ff;
+  --dq-color-accent-strong: #3dd9ff99;
+  --dq-color-accent-soft: #a6eeff;
+  --dq-color-focus-ring: #3dd9ff;
+  --dq-color-glass-base: #060e20b8;
+  --dq-color-glass-soft: #060e208c;
+  --dq-color-glass-solid: #060e20eb;
+  --dq-color-select-base: #ff9e42;
+  --dq-color-select-soft: #ff9e4229;
+  --dq-font-family-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+  --dq-shadow-md: 0 9px 30px #3dd9ff1f;
+  --dq-shadow-glow: 0 0 48px #3dd9ff40;
 }
 
 @media (prefers-reduced-motion: reduce) {

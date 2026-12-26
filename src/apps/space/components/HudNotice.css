@@ -1,0 +1,87 @@
+/* Уведомление сцены: над HUD сверху по центру; сама область нажатия не ловит — только панель. */
+.hud-notice {
+  position: fixed;
+  inset-block-start: var(--dq-space-4);
+  inset-inline: 0;
+  z-index: var(--dq-z-toast);
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--dq-space-4);
+  pointer-events: none;
+}
+
+.hud-notice__panel {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: center;
+  max-width: 440px;
+  padding: var(--dq-space-3) var(--dq-space-4);
+  pointer-events: auto;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-select-base);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--dq-color-bg-deep) 60%, transparent);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
+}
+
+.hud-notice__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-weight: var(--dq-font-weight-bold);
+  color: var(--dq-color-select-base);
+  border: 1px solid var(--dq-color-select-base);
+  border-radius: 50%;
+}
+
+.hud-notice__body {
+  min-width: 0;
+}
+
+.hud-notice__title,
+.hud-notice__text {
+  margin: 0;
+}
+
+.hud-notice__title {
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.hud-notice__text {
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.hud-notice__retry,
+.hud-notice__close {
+  flex: none;
+  min-height: 32px;
+  font: inherit;
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+}
+
+.hud-notice__retry {
+  padding: var(--dq-space-1) var(--dq-space-3);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-text-on-accent);
+  background: var(--dq-color-accent-base);
+  border-color: var(--dq-color-accent-base);
+}
+
+.hud-notice__close {
+  width: 32px;
+  font-size: var(--dq-font-size-lg);
+  line-height: 1;
+}
+
+.hud-notice__close:hover {
+  border-color: var(--dq-color-accent-strong);
+}

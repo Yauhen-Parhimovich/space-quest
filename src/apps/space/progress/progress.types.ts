@@ -11,6 +11,3 @@ type ProgressMigration = (data: Record<string, unknown>) => Record<string, unkno
 
 /** Миграции по исходной версии: `{ 1: v1 → v2 }`. */
 export type ProgressMigrations = Readonly<Record<number, ProgressMigration>>;
-
-/** Подмножество `Storage`, которое нужно прогрессу; в тестах подменяется. */
-export type ProgressStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

@@ -1,63 +1,89 @@
 import { expect, test } from '@playwright/test';
 
+import { TEXTS, TEXTS_EN } from './professional.constants.ts';
+import { formatMessage, getCaseLabel, getLabTitle } from './professional.utils.ts';
+
+const layers = TEXTS.case.layers;
+const apiIndependence = getCaseLabel('api-independence');
+
 test.describe('professional case study', () => {
   test('opens from the catalogue on the brief layer', async ({ page }) => {
     await page.goto('/projects');
-    const catalogue = page.getByRole('region', { name: 'Каталог кейсов' });
+    const catalogue = page.getByRole('region', { name: TEXTS.projects.catalogue.title });
 
-    await catalogue.getByRole('link', { name: 'API Independence' }).click();
+    await catalogue.getByRole('link', { name: apiIndependence }).click();
 
     await expect(page).toHaveURL(/\/projects\/api-independence$/);
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('API Independence');
-    await expect(main.getByRole('tab', { name: '01 · Обзор' })).toHaveAttribute(
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(apiIndependence);
+    await expect(main.getByRole('tab', { name: layers.brief })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    await expect(main.getByRole('heading', { name: 'Мой подход' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: TEXTS.case.brief.decision })).toBeVisible();
   });
 
   test('walks the layers and keeps the layer in the hash', async ({ page }) => {
     await page.goto('/projects/api-independence');
     const main = page.getByRole('main');
-    await expect(main.getByRole('tab', { name: '01 · Обзор' })).toBeVisible();
+    await expect(main.getByRole('tab', { name: layers.brief })).toBeVisible();
 
-    await main.getByRole('button', { name: /Понять инженерное решение/u }).click();
+    await main.getByRole('button', { name: layers.next.engineering }).click();
     await expect(page).toHaveURL(/#engineering$/);
-    await expect(main.getByRole('heading', { name: 'Доказательства' })).toBeVisible();
-    await expect(main.getByText('Подтверждено').first()).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
+    ).toBeVisible();
+    await expect(
+      main.getByText(TEXTS.projects.status['approved-public'].label).first(),
+    ).toBeVisible();
 
-    await main.getByRole('tab', { name: '02 · Инженерный разбор' }).press('ArrowRight');
+    await main.getByRole('tab', { name: layers.engineering }).press('ArrowRight');
     await expect(page).toHaveURL(/#explore$/);
-    await expect(main.getByRole('heading', { name: 'Contract Drift' })).toBeVisible();
-    await expect(main.getByText('SYNTHETIC').first()).toBeVisible();
+    await expect(main.getByRole('heading', { name: getLabTitle('contract-drift') })).toBeVisible();
+    await expect(main.getByText(TEXTS.projects.demo.synthetic.label).first()).toBeVisible();
   });
 
   test('deep-links straight into a layer', async ({ page }) => {
     await page.goto('/projects/complex-configuration#explore');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('tab', { name: '03 · Интерактивно' })).toHaveAttribute(
+    await expect(main.getByRole('tab', { name: layers.explore })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     // Кейс открывается миссией в Space (флаг `spaceEnabled`).
-    const missionLinks = await page.getByRole('link', { name: /Открыть как миссию/u }).all();
+    const missionLinks = await page
+      .getByRole('link', { name: TEXTS.case.explore.missionCta })
+      .all();
     expect(missionLinks.length).toBeGreaterThan(0);
     await Promise.all(
       missionLinks.map((link) => expect(link).toHaveAttribute('href', '/space/mission/G-02')),
     );
   });
 
+  test('links the case meta to its working sandboxes', async ({ page }) => {
+    await page.goto('/projects/complex-configuration');
+    const meta = page.getByRole('complementary', { name: TEXTS.case.meta.title });
+
+    await expect(meta.getByText(TEXTS.case.meta.demoNone, { exact: true })).toHaveCount(0);
+    await expect(
+      meta.getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'G-02' }) }),
+    ).toHaveAttribute('href', '/lab/complex-configuration');
+    await meta
+      .getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'L09' }) })
+      .click();
+    await expect(page).toHaveURL(/\/lab\/matrix-invariants$/);
+  });
+
   test('says honestly when a case has no approved sandbox', async ({ page }) => {
     await page.goto('/projects/barry#explore');
 
-    await expect(page.getByText('Песочница пока не утверждена')).toBeVisible();
+    await expect(page.getByText(TEXTS.case.explore.emptyTitle)).toBeVisible();
   });
 
   test('serves the English version and a 404 for unknown cases', async ({ page }) => {
     await page.goto('/en/projects/api-independence');
-    await expect(page.getByRole('tab', { name: '02 · Engineering' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: TEXTS_EN.case.layers.engineering })).toBeVisible();
 
     const response = await page.goto('/projects/unknown-case');
     expect(response?.status()).toBe(404);

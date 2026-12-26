@@ -19,3 +19,10 @@ export type ArchLayerGroup = { layer: ArchLayer; nodes: ArchNode[] };
 
 /** Реализация контракта рендерера и её состояние. */
 export type RenderModeStatus = { mode: RenderMode; status: ArchStatus };
+
+/** Точка и прямоугольник на поле схемы, в условных пикселях `ARCH_SCHEMA_SIZE`. */
+export type SchemaPoint = { x: number; y: number };
+export type SchemaBox = SchemaPoint & { width: number; height: number };
+
+/** Связь на схеме: путь SVG от зависимого узла к зависимости; `hot` — касается выбранного. */
+export type ArchEdge = { id: string; path: string; hot: boolean };

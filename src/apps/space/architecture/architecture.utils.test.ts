@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
+import { ARCH_NODES } from './architecture.constants.ts';
 import { ArchLayer, ArchNodeId } from './architecture.enums.ts';
 import {
+  buildArchEdges,
   buildArchLayers,
   checkLinked,
   getArchNode,
   getDependencies,
   getDependents,
+  getNodeBox,
+  toSchemaPercent,
 } from './architecture.utils.ts';
 import type { ArchNode } from './architecture.types.ts';
 
@@ -23,10 +27,7 @@ describe('architecture graph', () => {
 
   it('lists dependencies and dependents of the renderer contract', () => {
     expect(getIds(getDependencies(ArchNodeId.RENDERER))).toEqual([]);
-    expect(getIds(getDependents(ArchNodeId.RENDERER))).toEqual([
-      ArchNodeId.SPACE,
-      ArchNodeId.RENDERER_THREE,
-    ]);
+    expect(getIds(getDependents(ArchNodeId.RENDERER))).toEqual([ArchNodeId.SPACE]);
   });
 
   it('keeps Professional away from the renderer', () => {
@@ -60,5 +61,49 @@ describe('architecture graph', () => {
         );
       }
     }
+  });
+});
+
+describe('architecture schema', () => {
+  it('keeps every node inside its field and nodes from overlapping', () => {
+    const boxes = Object.values(ArchNodeId).map(getNodeBox);
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(840);
+      expect(box.y + box.height).toBeLessThanOrEqual(504);
+    }
+    for (const [index, a] of boxes.entries()) {
+      for (const b of boxes.slice(index + 1)) {
+        const apart =
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y;
+        expect(apart).toBe(true);
+      }
+    }
+  });
+
+  it('draws one edge per dependency and lights the selected node edges', () => {
+    const edges = buildArchEdges(ArchNodeId.RENDERER);
+    expect(edges.length).toBe(ARCH_NODES.reduce((sum, node) => sum + node.dependsOn.length, 0));
+    expect(edges.filter((edge) => edge.hot).map((edge) => edge.id)).toEqual(['space->renderer']);
+  });
+
+  it('routes same-row edges straight and cross-row edges as curves', () => {
+    const edges = buildArchEdges(ArchNodeId.SPACE);
+    expect(edges.find((edge) => edge.id === 'labs->content')?.path).toBe('M 225 267 L 210 267');
+    expect(edges.find((edge) => edge.id === 'space->ui')?.path).toBe(
+      'M 420 124 C 420 267 420 267 420 410',
+    );
+  });
+
+  it('converts a box into percentages of the field', () => {
+    expect(toSchemaPercent({ x: 420, y: 252, width: 84, height: 50.4 })).toEqual({
+      left: '50%',
+      top: '50%',
+      width: '10%',
+      height: '10%',
+    });
   });
 });

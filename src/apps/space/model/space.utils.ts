@@ -5,9 +5,18 @@ import type { LabDemo } from '@modules/lab-demos';
 
 import { NAV_BY_ROUTE, PROFESSIONAL_SECTION_BY_ROUTE } from './space.constants.ts';
 import { RouteName } from './space.enums.ts';
-import type { NavRouteName, SpaceLocation } from './space.types.ts';
+import type {
+  NavRouteName,
+  PluralForms,
+  ScrollBox,
+  ScrollEdges,
+  SpaceLocation,
+} from './space.types.ts';
 
 const routeNames: readonly unknown[] = Object.values(RouteName);
+
+// Дробный scrollLeft при масштабировании не доходит до края ровно — допуск в пиксель.
+const scrollEdgeTolerance = 1;
 
 export function checkRouteName(value: unknown): value is RouteName {
   return routeNames.includes(value);
@@ -51,7 +60,7 @@ export function getNavRouteName(name: RouteName): NavRouteName | undefined {
   return NAV_BY_ROUTE[name];
 }
 
-function getSectionPath(section: ProfessionalSection): string {
+export function getSectionPath(section: ProfessionalSection): string {
   return section === ProfessionalSection.HOME ? '/' : `/${section}`;
 }
 
@@ -85,4 +94,31 @@ export function buildProfessionalUrl(baseUrl: string, locale: Locale, path: stri
   const prefix = locale === Locale.RU ? '' : `/${locale}`;
   const tail = path === '/' && prefix !== '' ? '' : path;
   return `${base}${prefix}${tail}`;
+}
+
+/** Форма слова для числа по правилам локали: «1 эксперимент», «3 эксперимента», «12 экспериментов». */
+export function getPluralForm(locale: Locale, count: number, forms: PluralForms): string {
+  return forms[new Intl.PluralRules(locale).select(count)] ?? forms.other;
+}
+
+/** Где у прокручиваемой полосы скрыто содержимое; полоса без переполнения — нигде. */
+export function getScrollEdges(box: ScrollBox): ScrollEdges {
+  return {
+    start: box.scrollLeft > scrollEdgeTolerance,
+    end: box.scrollLeft + box.clientWidth < box.scrollWidth - scrollEdgeTolerance,
+  };
+}
+
+/**
+ * `scrollLeft`, при котором пункт (`itemStart` — его левый край от начала содержимого) стоит по
+ * центру полосы; у краёв — ближайшая допустимая прокрутка.
+ */
+export function getCenteredScrollLeft(
+  box: ScrollBox,
+  itemStart: number,
+  itemWidth: number,
+): number {
+  const maxScroll = Math.max(0, box.scrollWidth - box.clientWidth);
+  const centered = itemStart - (box.clientWidth - itemWidth) / 2;
+  return Math.min(maxScroll, Math.max(0, centered));
 }

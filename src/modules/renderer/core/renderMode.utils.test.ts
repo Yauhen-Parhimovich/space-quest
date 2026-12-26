@@ -70,8 +70,11 @@ describe('resolveRenderMode', () => {
     ).toBe(RenderMode.FULL);
   });
 
-  it('never enables a webgl mode without webgl', () => {
+  it('keeps a manual choice without webgl', () => {
     expect(resolveRenderMode({ preference: RenderPreference.FULL, capabilities: noWebgl })).toBe(
+      RenderMode.FULL,
+    );
+    expect(resolveRenderMode({ preference: RenderPreference.AUTO, capabilities: noWebgl })).toBe(
       RenderMode.FLAT,
     );
   });

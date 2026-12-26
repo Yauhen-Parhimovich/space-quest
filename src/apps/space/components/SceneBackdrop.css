@@ -1,0 +1,29 @@
+/* Окно в потоке: занимает остаток первого экрана под заголовком, нажатия проходят к слою. */
+.scene-backdrop {
+  min-height: max(320px, calc(100svh - 300px));
+  pointer-events: none;
+}
+
+/* Слой сцены — на весь экран за всем интерфейсом оболочки: рейл и панели HUD парят над ней. */
+.scene-backdrop__layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: auto;
+  background: var(--dq-color-bg-deep);
+}
+
+/* Затемнение сверху и снизу: заголовок и панели HUD остаются читаемыми поверх сцены. */
+.scene-backdrop__layer::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--dq-color-bg-base) 78%, transparent),
+    transparent 38%,
+    transparent 72%,
+    color-mix(in srgb, var(--dq-color-bg-base) 70%, transparent)
+  );
+}

@@ -274,15 +274,12 @@
             "patterns": [
               {
                 "group": [
-                  "three",
-                  "three/*",
-                  "@tresjs/*",
-                  "@modules/renderer-three",
+                  "@modules/space-assets",
                   "@modules/*/**",
                   "!@modules/*/testing",
                   "**/apps/space/**"
                 ],
-                "message": "Professional must not load Three.js or the space app; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
+                "message": "Professional must not load the space app or its assets; import modules only via @modules/<name> (or @modules/<name>/testing in tests)."
               },
               {
                 "group": [

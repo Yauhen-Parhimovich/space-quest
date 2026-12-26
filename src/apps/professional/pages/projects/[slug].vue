@@ -18,7 +18,6 @@
             <p class="dq-eyebrow">{{ labels.kind }}</p>
           </template>
           <p class="dq-heading-md">{{ item.title }}</p>
-          <p class="case-page__problem">{{ item.brief.problem }}</p>
           <template #footer>
             <app-tag v-for="tech in item.stack" :key="tech">{{ tech }}</app-tag>
           </template>
@@ -47,7 +46,12 @@
         </app-tabs>
       </div>
 
-      <case-meta :item="item" :sector="relations.sector" :mission-url="missionUrl" />
+      <case-meta
+        :item="item"
+        :sector="relations.sector"
+        :sandboxes="sandboxes"
+        :mission-url="missionUrl"
+      />
     </div>
   </div>
 </template>
@@ -56,10 +60,12 @@
 import { ButtonLink, CaseBrief, CaseEngineering, CaseExplore, CaseMeta } from '~/components';
 import { useContentBundle, usePageSeo, useRouteHashModel, useShellNav } from '~/composables';
 import {
+  buildLabEntries,
   CASE_LAYERS,
   CaseLayer,
   getCaseBySlug,
   getCaseRelations,
+  getCaseSandboxes,
   getMissionUrl,
   getNextLayer,
   Section,
@@ -111,6 +117,11 @@ const relations = computed<CaseRelations>(() =>
   content.value && item.value
     ? getCaseRelations(content.value, item.value)
     : { solutions: [], competencies: [], labs: [], sector: undefined },
+);
+const sandboxes = computed(() =>
+  content.value && item.value
+    ? getCaseSandboxes(buildLabEntries(content.value.caseStudies, content.value.labs), item.value)
+    : [],
 );
 /** Без готового Space ссылка на миссию не показывается. */
 const missionUrl = computed(() =>

@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { AchievementId, EchoFragment, ExplorerRank, JournalMetric } from './journal.enums.ts';
+import {
+  AchievementId,
+  EchoFragment,
+  ExplorerRank,
+  JournalMetric,
+  RankStepState,
+} from './journal.enums.ts';
 import {
   buildJournalSummary,
   checkExplorationComplete,
   getEarnedFragments,
   getExplorationPercent,
   getExplorerRank,
+  getRankLadder,
 } from './journal.utils.ts';
 import type { JournalStats } from './journal.types.ts';
 
@@ -146,6 +153,14 @@ describe('buildJournalSummary', () => {
     expect(getDoneIds(both)).toContain(AchievementId.FULL_LAB);
   });
 
+  it('does not let an empty bay block the full lab', () => {
+    const stats = withDone({ [JournalMetric.ENGINEERING_EXPERIMENTS]: 1 });
+    stats[JournalMetric.CREATIVE_EXPERIMENTS] = { done: 0, total: 0 };
+    expect(getDoneIds(stats)).toContain(AchievementId.FULL_LAB);
+    stats[JournalMetric.ENGINEERING_EXPERIMENTS] = { done: 0, total: 5 };
+    expect(getDoneIds(stats)).not.toContain(AchievementId.FULL_LAB);
+  });
+
   it('opens pilot and echo achievements', () => {
     const stats = withDone({ [JournalMetric.FLIGHTS]: 1, [JournalMetric.ECHO]: 5 });
     expect(getDoneIds(stats)).toEqual([
@@ -187,5 +202,34 @@ describe('getEarnedFragments', () => {
       [JournalMetric.ENGINEERING_EXPERIMENTS]: 3,
     });
     expect(getEarnedFragments(stats)).toEqual([]);
+  });
+
+  it('выдаёт четвёртый фрагмент, когда творческий отсек пуст', () => {
+    const stats = withDone({ [JournalMetric.ENGINEERING_EXPERIMENTS]: 1 });
+    stats[JournalMetric.CREATIVE_EXPERIMENTS] = { done: 0, total: 0 };
+    expect(getEarnedFragments(stats)).toEqual([EchoFragment.FOURTH]);
+  });
+});
+
+describe('getRankLadder', () => {
+  it('lists the ranks from the lowest and marks them around the current one', () => {
+    expect(getRankLadder(ExplorerRank.SECOND)).toEqual([
+      { rank: ExplorerRank.FIRST, from: 0, state: RankStepState.PASSED },
+      { rank: ExplorerRank.SECOND, from: 20, state: RankStepState.CURRENT },
+      { rank: ExplorerRank.THIRD, from: 42, state: RankStepState.AHEAD },
+      { rank: ExplorerRank.FOURTH, from: 70, state: RankStepState.AHEAD },
+      { rank: ExplorerRank.FIFTH, from: 100, state: RankStepState.AHEAD },
+    ]);
+  });
+
+  it('leaves nothing ahead on the last rank', () => {
+    const states = getRankLadder(ExplorerRank.FIFTH).map((step) => step.state);
+    expect(states).toEqual([
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.PASSED,
+      RankStepState.CURRENT,
+    ]);
   });
 });

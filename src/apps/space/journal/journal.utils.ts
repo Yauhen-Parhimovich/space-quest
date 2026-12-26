@@ -1,12 +1,13 @@
 import {
   ACHIEVEMENT_RULES,
   ALL,
+  ANY,
   ECHO_FRAGMENT_RULES,
   INCOMPLETE_PERCENT_CAP,
   PROGRESS_WEIGHTS,
   RANK_THRESHOLDS,
 } from './journal.constants.ts';
-import { ExplorerRank } from './journal.enums.ts';
+import { ExplorerRank, RankStepState } from './journal.enums.ts';
 import type { EchoFragment } from './journal.enums.ts';
 import type {
   AchievementCondition,
@@ -14,6 +15,7 @@ import type {
   JournalStats,
   JournalSummary,
   MetricCount,
+  RankStep,
 } from './journal.types.ts';
 
 /** Доля выполненного в диапазоне 0…1; пустой контент даёт 0, избыток обрезается. */
@@ -49,9 +51,33 @@ export function getExplorerRank(percent: number): ExplorerRank {
   return RANK_THRESHOLDS.find((item) => percent >= item.from)?.rank ?? ExplorerRank.FIRST;
 }
 
+/** Лестница рангов снизу вверх: ранги ниже текущего пройдены, выше — впереди. */
+export function getRankLadder(current: ExplorerRank): RankStep[] {
+  const ladder = RANK_THRESHOLDS.toReversed();
+  const index = ladder.findIndex((item) => item.rank === current);
+  return ladder.map((item, position) => ({
+    rank: item.rank,
+    from: item.from,
+    state: getStepState(position, index),
+  }));
+}
+
+function getStepState(position: number, current: number): RankStepState {
+  if (position === current) {
+    return RankStepState.CURRENT;
+  }
+  return position < current ? RankStepState.PASSED : RankStepState.AHEAD;
+}
+
 function checkCondition(stats: JournalStats, condition: AchievementCondition): boolean {
   const count = stats[condition.metric];
-  return condition.min === ALL ? checkMetricComplete(count) : count.done >= condition.min;
+  if (condition.min === ALL) {
+    return checkMetricComplete(count);
+  }
+  if (condition.min === ANY) {
+    return count.total === 0 || count.done > 0;
+  }
+  return count.done >= condition.min;
 }
 
 function getAchievements(stats: JournalStats): JournalAchievement[] {

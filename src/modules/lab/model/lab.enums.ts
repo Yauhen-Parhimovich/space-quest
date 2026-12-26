@@ -29,3 +29,11 @@ export type ExperimentAction = ValueOf<typeof ExperimentAction>;
 /** Вкладки рабочего пространства: живая песочница, исходный код и история решения. */
 export const WorkspaceTab = { DEMO: 'demo', CODE: 'code', STORY: 'story' } as const;
 export type WorkspaceTab = ValueOf<typeof WorkspaceTab>;
+
+/**
+ * Раскладка воркспейса: `stack` — одной колонкой (Professional), `split` — две стеклянные колонки
+ * HUD Space (рабочая область | параметры и инспектор), на узком экране — одна панель со свёрнутыми
+ * параметрами и инспектором.
+ */
+export const LabLayout = { STACK: 'stack', SPLIT: 'split' } as const;
+export type LabLayout = ValueOf<typeof LabLayout>;

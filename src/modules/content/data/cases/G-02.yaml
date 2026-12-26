@@ -45,4 +45,4 @@ explore: { labIds: [L09, L10], sectorId: forge }
 competencyIds: [complex-rules, vue, pinia-vuex, typescript]
 solutionIds: [S05, S06, S07, S08, S09, S12]
 related: []
-publication: { status: approved-public, demo: none }
+publication: { status: approved-public, demo: synthetic }

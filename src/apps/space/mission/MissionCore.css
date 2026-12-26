@@ -1,0 +1,111 @@
+.mission-core {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Пустой цилиндр: гасит нарисованное ядро концепта G, стекло остаётся видно по краям. */
+.mission-core__glass {
+  position: absolute;
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      color-mix(in srgb, var(--dq-color-accent-base) 10%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--dq-color-bg-deep) 55%, transparent),
+      color-mix(in srgb, var(--dq-color-bg-deep) 92%, transparent) 18% 82%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 55%, transparent)
+    );
+  border-radius: 16% / 6%;
+  backdrop-filter: var(--dq-glass-blur, blur(6px));
+}
+
+/* Тень за ядром: светлый фон комнаты не спорит со свечением фигур. */
+.mission-core__veil {
+  position: absolute;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--dq-color-bg-deep) 70%, transparent),
+    transparent 70%
+  );
+}
+
+.mission-core__field {
+  position: absolute;
+  overflow: visible;
+}
+
+.mission-core__base {
+  filter: blur(6px);
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 22%, transparent);
+}
+
+/* Фигуры ядра: циан — структура, оранжевый — правила и источник, свет — импульсы (доска 23:390). */
+.mission-core__shape {
+  --core-tone: var(--dq-color-accent-base);
+
+  fill: none;
+  stroke: var(--core-tone);
+  stroke-opacity: 0.75;
+  stroke-width: 1.5;
+}
+
+.mission-core__shape--rule {
+  --core-tone: var(--dq-color-select-base);
+}
+
+.mission-core__shape--light {
+  --core-tone: var(--dq-color-text-base);
+}
+
+.mission-core__shape--filled {
+  fill: color-mix(in srgb, var(--core-tone) 12%, transparent);
+}
+
+.mission-core__shape--solid {
+  fill: var(--core-tone);
+  stroke: none;
+}
+
+.mission-core__shape--dashed {
+  stroke-dasharray: 6 6;
+}
+
+.mission-core__shape--dotted {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5;
+}
+
+.mission-core__shape--glow {
+  filter: drop-shadow(0 0 4px var(--core-tone));
+}
+
+.mission-core__shape--thick {
+  stroke-opacity: 1;
+  stroke-width: 2.5;
+}
+
+.mission-core__shape--dim {
+  opacity: 0.45;
+}
+
+/* Импульс — короткий штрих пунктира по пути с pathLength="1". */
+.mission-core__shape--pulse {
+  filter: drop-shadow(0 0 4px var(--dq-color-select-base));
+  stroke-opacity: 1;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.06 0.94;
+}
+
+/* Выбранный слой миссии подсвечивает свои фигуры: ярче и толще. */
+.mission-core__shape--lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--core-tone));
+  stroke-opacity: 1;
+  stroke-width: 3;
+}

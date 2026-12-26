@@ -1,4 +1,15 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { TEXTS } from './space.constants.ts';
+
+/** Панель выбранной системы: в 3D и Lite — перелёт, в 2D — переход. */
+async function openSelectedSystem(page: Page): Promise<void> {
+  await page
+    .getByRole('button', { name: TEXTS.galaxy.fly })
+    .or(page.getByRole('link', { name: TEXTS.galaxy.go }))
+    .click();
+}
 
 /** Браузер без WebGL: любой запрос webgl-контекста возвращает `null`, как на слабом устройстве. */
 function disableWebgl(): void {
@@ -22,29 +33,28 @@ test.describe('space user journeys', () => {
   }) => {
     await page.goto('./');
     await page
-      .getByRole('list', { name: 'Карта галактики' })
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
       .getByRole('button', { name: 'ASTERION' })
       .click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('ASTERION');
-
-    await page
-      .getByRole('list', { name: 'Обзор системы ASTERION' })
-      .getByRole('button', { name: 'Исследовательская станция' })
-      .click();
+    await openSelectedSystem(page);
+    // Один экран для Asterion: сектор станции открывает саму станцию.
     await expect(page).toHaveURL(/\/space\/station$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.planned.station.title);
 
-    await page.getByRole('link', { name: 'Инженерная лаборатория' }).click();
-    await page.getByRole('link', { name: 'Запустить песочницу' }).first().click();
-    await expect(page.getByRole('region', { name: 'Песочница эксперимента' })).toBeVisible();
+    await page.getByRole('link', { name: TEXTS.station.openBay }).click();
+    await page.getByRole('link', { name: TEXTS.station.openExperiment }).first().click();
+    await expect(page.getByRole('region', { name: TEXTS.station.lab.sandboxLabel })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Архитектура' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Архитектура Dev Quest');
+    await page.getByRole('link', { name: TEXTS.nav.architecture }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      TEXTS.planned.architecture.title,
+    );
   });
 
   test('a mission switches to the same case in professional', async ({ page }) => {
     await page.goto('mission/G-01');
 
-    await expect(page.getByRole('link', { name: 'Открыть кейс в Professional' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: TEXTS.mission.toProfessional })).toHaveAttribute(
       'href',
       /\/projects\/[\w-]+$/,
     );
@@ -54,27 +64,29 @@ test.describe('space user journeys', () => {
     await page.addInitScript(disableWebgl);
     await page.goto('./');
 
-    await expect(page.locator('.flat-render-host')).toBeVisible();
-    await expect(page.locator('.three-render-host')).toHaveCount(0);
+    // Карта — нарисованный кадр: без WebGL она та же, только без кольца и дуги перелёта.
+    await expect(page.getByText(TEXTS.galaxy.hintFlat)).toBeVisible();
     await page
-      .getByRole('list', { name: 'Карта галактики' })
-      .getByRole('button', { name: 'FORGE' })
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+      .getByRole('button', { name: 'HELIX' })
       .click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+    await page.getByRole('link', { name: TEXTS.galaxy.go }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
   });
 
   test('on a slow device the visitor switches the scenes to 2d by hand', async ({ page }) => {
     await page.goto('journal');
-    const graphics = page.getByRole('group', { name: 'Графика' });
+    const graphics = page.getByRole('group', { name: TEXTS.graphics.title });
     await graphics.getByRole('radio', { name: /^2D/ }).check({ force: true });
-    await expect(graphics.getByRole('status')).toHaveText('Сейчас на сценах: 2D');
+    await expect(graphics.getByRole('status')).toHaveText(
+      `${TEXTS.graphics.current}: ${TEXTS.graphics.modes['2d']}`,
+    );
 
     await page.goto('./');
-    await expect(page.locator('.flat-render-host')).toBeVisible();
-    await expect(page.locator('.three-render-host')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: TEXTS.galaxy.go })).toBeVisible();
 
     await page.reload();
-    await expect(page.locator('.flat-render-host')).toBeVisible();
+    await expect(page.getByRole('link', { name: TEXTS.galaxy.go })).toBeVisible();
     await page.goto('journal');
     await expect(graphics.getByRole('radio', { name: /^2D/ })).toBeChecked();
   });
@@ -83,12 +95,19 @@ test.describe('space user journeys', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
 
-    const forge = page
-      .getByRole('list', { name: 'Карта галактики' })
-      .getByRole('button', { name: 'FORGE' });
-    await forge.focus();
+    const nexus = page
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+      .getByRole('button', { name: 'NEXUS' });
+    await nexus.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FORGE');
+    await expect(nexus).toHaveAttribute('aria-pressed', 'true');
+    // reduced motion: дуга не рисуется, система открывается сразу (в 2D — ссылкой).
+    await page
+      .getByRole('button', { name: TEXTS.galaxy.fly })
+      .or(page.getByRole('link', { name: TEXTS.galaxy.go }))
+      .focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('NEXUS');
   });
 
   test('a returning visitor gets the local progress back', async ({ page }) => {
@@ -97,6 +116,142 @@ test.describe('space user journeys', () => {
 
     await page.goto('./');
     await page.reload();
-    await expect(page.getByText(/Систем посещено\s*1\//)).toBeVisible();
+    await expect(page.getByText(new RegExp(`${TEXTS.galaxy.visited}\\s*1/`))).toBeVisible();
   });
+});
+
+/** Режим графики до открытия страницы — как ручной выбор посетителя в прошлый визит. */
+async function preferRenderMode(page: Page, preference: string): Promise<void> {
+  await page.addInitScript((value) => {
+    localStorage.setItem('dev-quest:space:render', value);
+  }, preference);
+}
+
+// Живой фон (9.R16): в «Полном» карта рисуется WebGL-холстом поверх картинки, в 2D — статика.
+test.describe('live backdrop', () => {
+  test('the full mode draws the map on a live canvas', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('./');
+
+    await expect(page.locator('.painted-backdrop canvas')).toHaveClass(/live-backdrop--ready/, {
+      timeout: 15_000,
+    });
+  });
+
+  test('the journal blurs its live planet under the panels', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('./journal');
+
+    await expect(page.locator('.painted-backdrop--blurred canvas')).toHaveClass(
+      /live-backdrop--ready/,
+      { timeout: 15_000 },
+    );
+  });
+
+  test('2d keeps the static picture without a canvas', async ({ page }) => {
+    await preferRenderMode(page, '2d');
+    await page.goto('./');
+
+    await expect(page.locator('.painted-backdrop--loaded')).toBeVisible();
+    await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
+  });
+
+  // 10.A2: экран без движка сцены не пересоздаётся, но режим из HUD применяется сразу.
+  test('switching to 2d on an open screen applies without leaving it', async ({ page }) => {
+    await preferRenderMode(page, '3d');
+    await page.goto('station');
+    const hint = page.locator('.station-screen__hint');
+    await expect(hint).not.toContainText(TEXTS.station.hintFlat);
+
+    await page
+      .getByRole('group', { name: TEXTS.sceneMode })
+      .getByRole('radio', { name: '2D', exact: true })
+      .check({ force: true });
+
+    await expect(page).toHaveURL(/\/station$/);
+    await expect(hint).toContainText(TEXTS.station.hintFlat);
+    await expect(page.locator('.painted-backdrop canvas')).toHaveCount(0);
+  });
+});
+
+/** Элемент не перекрыт: точка в его центре попадает в него самого, а не в таб-бар поверх. */
+async function checkOnTop(page: Page, selector: string): Promise<boolean[]> {
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit !== null && element.contains(hit);
+    }),
+  );
+}
+
+// 10.A4: на телефоне экран миссии — ровно окно над таб-баром, ряд слоёв не уходит под него.
+test.describe('mobile mission', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
+
+  test('the layer chips stay above the tab bar, a long layer scrolls in its panel', async ({
+    page,
+  }) => {
+    await page.goto('mission/G-01');
+    const chips = '.mission-screen__row .hud-row-chip';
+    await expect(page.locator(chips).first()).toBeVisible();
+    expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
+
+    await page.locator(chips).nth(1).click();
+
+    const panel = page.locator('.mission-screen__panel');
+    await expect(panel).toContainText(TEXTS.mission.layers.engineering);
+    expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
+    expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+      true,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+      await page.evaluate(() => window.innerHeight),
+    );
+  });
+});
+
+// 10.A6: таб-бар не входит в 390 px — край со скрытыми пунктами гаснет, активный пункт виден.
+test.describe('mobile nav', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
+
+  test('the tab bar fades its hidden edge and scrolls to the current section', async ({ page }) => {
+    const nav = page.locator('.space-shell__nav');
+    await page.goto('./');
+    await expect(nav).toHaveClass(/space-shell__nav--fade-end/);
+    await expect(nav).not.toHaveClass(/space-shell__nav--fade-start/);
+
+    await page.goto('architecture');
+    await expect(nav).toHaveClass(/space-shell__nav--fade-start/);
+    await expect
+      .poll(() =>
+        nav.evaluate((element) => {
+          const current = element.querySelector('[aria-current="page"]');
+          const strip = element.getBoundingClientRect();
+          const item = current?.getBoundingClientRect();
+          return item !== undefined && item.left >= strip.left - 1 && item.right <= strip.right + 1;
+        }),
+      )
+      .toBe(true);
+  });
+});
+
+// 10.A5: на десктопе панели свободного полёта стоят в полях экрана — не на рейле и не у края окна.
+test('the ship panels stay inside the screen in 2d on desktop', async ({ page }) => {
+  await preferRenderMode(page, '2d');
+  await page.goto('ship');
+  await expect(page.locator('.ship-screen--flat')).toBeVisible();
+
+  const screen = await page.locator('.ship-screen').boundingBox();
+  const panels = ['.ship-screen__pilot', '.ship-screen__scanner', '.ship-screen__course'];
+  const boxes = await Promise.all(panels.map((selector) => page.locator(selector).boundingBox()));
+  expect(screen).not.toBeNull();
+  for (const box of boxes) {
+    expect(box).not.toBeNull();
+    if (screen !== null && box !== null) {
+      expect(box.x).toBeGreaterThanOrEqual(screen.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(screen.x + screen.width);
+    }
+  }
+  expect((await checkOnTop(page, '.ship-screen__console .app-button')).every(Boolean)).toBe(true);
 });

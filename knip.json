@@ -4,7 +4,8 @@
     "scripts/*.ts",
     "src/shared/*/index.ts",
     "src/modules/*/index.ts",
-    "src/modules/*/testing/index.ts"
+    "src/modules/*/testing/index.ts",
+    "src/modules/*/registry/index.ts"
   ],
   "project": ["*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "src/**/*.{ts,vue}"],
   "nuxt": {

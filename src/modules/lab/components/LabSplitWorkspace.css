@@ -1,0 +1,308 @@
+/* Две стеклянные колонки HUD (макет 1:61): рабочая область | параметры и инспектор. Ширину правой
+   колонки и запас под её низом (там экран ставит свои кнопки) задаёт экран переменными. */
+.lab-split {
+  --lab-split-glass: color-mix(
+    in srgb,
+    var(--dq-color-glass-base, var(--dq-color-surface-card)) 92%,
+    transparent
+  );
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--lab-split-aside-width, 400px);
+  gap: var(--dq-space-4);
+  min-width: 0;
+}
+
+.lab-split__main,
+.lab-split__aside {
+  min-width: 0;
+  padding: var(--dq-space-5);
+  background: var(--lab-split-glass);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
+}
+
+/* Бейдж DEMO / SYNTHETIC — справа в строке вкладок. */
+.lab-split__main {
+  position: relative;
+}
+
+.lab-split__badge {
+  position: absolute;
+  top: calc(var(--dq-space-5) + 6px);
+  right: var(--dq-space-5);
+}
+
+.lab-split__body,
+.lab-split__sources,
+.lab-split__story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dq-space-4);
+}
+
+.lab-split__eyebrow,
+.lab-split :deep(.lab-controls__legend),
+.lab-split :deep(.lab-state-inspector__head h3) {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.lab-split__task {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: var(--dq-space-4);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-accent-base) 40%, transparent);
+  border-radius: var(--dq-radius-md);
+}
+
+.lab-split__task-text {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+}
+
+/* Пресеты чипами и «Сбросить» в одну строку. */
+.lab-split__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab-split__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  align-items: center;
+}
+
+.lab-split__presets-label {
+  margin-inline-end: var(--dq-space-1);
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-muted);
+}
+
+.lab-split__chip {
+  min-height: 28px;
+  padding: var(--dq-space-1) var(--dq-space-3);
+  font: inherit;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: var(--dq-color-glass-base, var(--dq-color-surface-card));
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+}
+
+.lab-split__chip:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+.lab-split__chip--pressed {
+  color: var(--dq-color-accent-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.lab-split__hint {
+  margin: calc(-1 * var(--dq-space-2)) 0 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.lab-split__visual {
+  display: grid;
+  gap: var(--dq-space-3);
+  min-width: 0;
+  padding: var(--dq-space-4);
+  background: color-mix(in srgb, var(--dq-color-bg-base) 45%, transparent);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-md);
+}
+
+.lab-split__source {
+  display: grid;
+  gap: var(--dq-space-2);
+  margin: 0;
+}
+
+.lab-split__source-label {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.lab-split__code {
+  padding: var(--dq-space-4);
+  margin: 0;
+  overflow: auto;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  background: color-mix(in srgb, var(--dq-color-bg-deep) 80%, transparent);
+  border-radius: var(--dq-radius-xs);
+}
+
+.lab-split__story p {
+  margin: 0;
+}
+
+/* Правая колонка: параметры, под чертой — инспектор; снизу запас под кнопки экрана. */
+.lab-split__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-5);
+  padding-block-end: calc(var(--dq-space-5) + var(--lab-split-aside-end, 0px));
+}
+
+.lab-split__section + .lab-split__section {
+  padding-block-start: var(--dq-space-5);
+  border-block-start: 1px solid var(--dq-color-line-soft);
+}
+
+/* Строки-переключатели нужны только на узком экране. */
+.lab-split__toggle {
+  display: none;
+}
+
+.lab-split :deep(.lab-state-inspector) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.lab-split :deep(.lab-state-inspector__code),
+.lab-split :deep(.lab-controls__input) {
+  background: color-mix(in srgb, var(--dq-color-bg-deep) 70%, transparent);
+}
+
+/* Узкий экран (макет 1:63): одна панель, параметры и инспектор — строками, раскрываются по нажатию. */
+@media (width <= 780px) {
+  .lab-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    padding: var(--dq-space-3);
+    background: var(--lab-split-glass);
+    border: 1px solid var(--dq-color-line-base);
+    border-radius: 18px;
+    backdrop-filter: var(--dq-glass-blur, blur(12px));
+  }
+
+  .lab-split__main,
+  .lab-split__aside {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .lab-split__aside {
+    gap: var(--dq-space-3);
+  }
+
+  /* Вкладки и бейдж в одну строку не помещаются: бейдж — над вкладками справа. */
+  .lab-split__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dq-space-2);
+  }
+
+  .lab-split__badge {
+    position: static;
+    justify-self: end;
+  }
+
+  .lab-split__presets-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lab-split__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .lab-split__chip {
+    flex: none;
+  }
+
+  .lab-split__section {
+    border: 1px solid var(--dq-color-line-base);
+    border-radius: var(--dq-radius-md);
+  }
+
+  .lab-split__section + .lab-split__section {
+    padding-block-start: 0;
+    border-block-start: 1px solid var(--dq-color-line-base);
+  }
+
+  .lab-split__toggle {
+    display: flex;
+    gap: var(--dq-space-3);
+    align-items: center;
+    inline-size: 100%;
+    min-height: 48px;
+    padding: var(--dq-space-2) var(--dq-space-4);
+    font: inherit;
+    color: var(--dq-color-text-base);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: inherit;
+  }
+
+  .lab-split__toggle-title {
+    flex: none;
+    font-size: var(--dq-font-size-sm);
+    color: var(--dq-color-text-muted);
+  }
+
+  .lab-split__toggle-summary {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--dq-font-family-mono);
+    font-size: var(--dq-font-size-xs);
+    white-space: nowrap;
+  }
+
+  .lab-split__toggle-mark {
+    margin-inline-start: auto;
+    font-size: var(--dq-font-size-2xs);
+    color: var(--dq-color-accent-base);
+  }
+
+  .lab-split__toggle[aria-expanded='true'] .lab-split__toggle-mark {
+    transform: rotate(180deg);
+  }
+
+  .lab-split__section-body {
+    padding: 0 var(--dq-space-4) var(--dq-space-4);
+  }
+
+  .lab-split__section-body--collapsed {
+    display: none;
+  }
+
+  /* Заголовок раздела уже в строке-переключателе. */
+  .lab-split :deep(.lab-controls__legend),
+  .lab-split :deep(.lab-state-inspector__head h3) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

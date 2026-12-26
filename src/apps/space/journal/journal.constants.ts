@@ -10,6 +10,12 @@ import type {
 export const ALL = 'all';
 
 /**
+ * Порог «хотя бы одно, если есть»: для треков экспериментов, которые в контенте могут быть
+ * пустыми (творческий трек пока без лабораторий) — иначе финал ECHO недостижим.
+ */
+export const ANY = 'any';
+
+/**
  * Вклад направлений в процент исследования (в сумме 100), веса прототипа; ECHO делится на
  * фрагменты, поэтому сюжет даёт плавный прирост (GDD §4).
  */
@@ -81,8 +87,8 @@ export const ACHIEVEMENT_RULES: readonly AchievementRule[] = [
   {
     id: AchievementId.FULL_LAB,
     requires: [
-      { metric: JournalMetric.ENGINEERING_EXPERIMENTS, min: 1 },
-      { metric: JournalMetric.CREATIVE_EXPERIMENTS, min: 1 },
+      { metric: JournalMetric.ENGINEERING_EXPERIMENTS, min: ANY },
+      { metric: JournalMetric.CREATIVE_EXPERIMENTS, min: ANY },
     ],
     hidden: false,
   },
@@ -105,8 +111,8 @@ export const ECHO_FRAGMENT_RULES: readonly EchoFragmentRule[] = [
   {
     fragment: EchoFragment.FOURTH,
     requires: [
-      { metric: JournalMetric.ENGINEERING_EXPERIMENTS, min: 1 },
-      { metric: JournalMetric.CREATIVE_EXPERIMENTS, min: 1 },
+      { metric: JournalMetric.ENGINEERING_EXPERIMENTS, min: ANY },
+      { metric: JournalMetric.CREATIVE_EXPERIMENTS, min: ANY },
     ],
   },
 ];

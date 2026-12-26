@@ -1,9 +1,10 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue';
 
-import { MAX_FRAME_SECONDS, SHIP_DEPTH, SHIP_START } from './flight.constants.ts';
+import { MAX_FRAME_SECONDS, SHIP_START } from './flight.constants.ts';
 import {
   checkShipAtRest,
   getDirectionByKey,
+  getFlightState,
   getNearestSystem,
   getThrust,
   jumpToSystem,
@@ -45,12 +46,8 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
   let frame: number | undefined;
   let lastTime: number | undefined;
 
-  const sceneShip = computed(() => ({
-    position: { ...ship.value.position, z: SHIP_DEPTH },
-    heading: ship.value.heading,
-  }));
-
   const nearestId = computed(() => getNearestSystem(ship.value.position, systems()));
+  const state = computed(() => getFlightState(ship.value, courseId.value, arrivedId.value));
 
   function findSystem(id: string | undefined): FlightSystem | undefined {
     return systems().find((system) => system.id === id);
@@ -191,5 +188,5 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     stopLoop();
   });
 
-  return { ship, sceneShip, courseId, arrivedId, nearestId, press, release, nudge, setCourse };
+  return { ship, courseId, arrivedId, nearestId, state, press, release, nudge, setCourse };
 }

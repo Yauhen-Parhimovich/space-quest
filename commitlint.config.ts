@@ -25,6 +25,8 @@ const config: UserConfig = {
         'lab',
         'ui',
         'deps',
+        // Dependabot пишет обновления dev-зависимостей со scope `deps-dev` — переименовать его нельзя.
+        'deps-dev',
         'ci',
         'tooling',
         'release',

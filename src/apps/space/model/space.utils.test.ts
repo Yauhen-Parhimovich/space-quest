@@ -14,10 +14,13 @@ import {
   checkRouteName,
   findLabDemo,
   getBayPath,
+  getCenteredScrollLeft,
   getLabPath,
   getNavRouteName,
+  getPluralForm,
   getProfessionalPath,
   getRouteParam,
+  getScrollEdges,
 } from './space.utils.ts';
 
 // У игрового сектора нет раздела в Professional.
@@ -94,5 +97,56 @@ describe('lab helpers', () => {
     expect(getLabPath('L01')).toBe('/station/lab/L01');
     expect(getBayPath('creative')).toBe('/station/creative');
     expect(getBayPath('engineering')).toBe('/station/engineering');
+  });
+});
+
+describe('getPluralForm', () => {
+  const ru = { one: 'песочница', few: 'песочницы', many: 'песочниц', other: 'песочницы' };
+
+  it('picks the Russian form by the count', () => {
+    expect([1, 3, 6, 21].map((count) => getPluralForm('ru', count, ru))).toEqual([
+      'песочница',
+      'песочницы',
+      'песочниц',
+      'песочница',
+    ]);
+  });
+
+  it('falls back to other for a missing form', () => {
+    expect(getPluralForm('en', 2, { one: 'sandbox', other: 'sandboxes' })).toBe('sandboxes');
+    expect(getPluralForm('ru', 5, { other: 'песочницы' })).toBe('песочницы');
+  });
+});
+
+describe('getScrollEdges', () => {
+  it('reports no hidden edge when the strip fits', () => {
+    expect(getScrollEdges({ scrollLeft: 0, scrollWidth: 360, clientWidth: 360 })).toEqual({
+      start: false,
+      end: false,
+    });
+  });
+
+  it('reports the hidden side at the start, middle and end of the scroll', () => {
+    const box = { scrollWidth: 420, clientWidth: 360 };
+    expect(getScrollEdges({ ...box, scrollLeft: 0 })).toEqual({ start: false, end: true });
+    expect(getScrollEdges({ ...box, scrollLeft: 30 })).toEqual({ start: true, end: true });
+    expect(getScrollEdges({ ...box, scrollLeft: 59.5 })).toEqual({ start: true, end: false });
+  });
+});
+
+describe('getCenteredScrollLeft', () => {
+  const box = { scrollLeft: 0, scrollWidth: 420, clientWidth: 360 };
+
+  it('centers an item in the middle of the strip', () => {
+    expect(getCenteredScrollLeft(box, 200, 60)).toBe(50);
+  });
+
+  it('clamps to the scroll range at both ends', () => {
+    expect(getCenteredScrollLeft(box, 0, 60)).toBe(0);
+    expect(getCenteredScrollLeft(box, 360, 60)).toBe(60);
+  });
+
+  it('does not scroll a strip without overflow', () => {
+    expect(getCenteredScrollLeft({ ...box, scrollWidth: 360 }, 300, 60)).toBe(0);
   });
 });

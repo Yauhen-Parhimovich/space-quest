@@ -29,3 +29,11 @@ export const EasterEggId = {
   ANSWER: '42',
 } as const;
 export type EasterEggId = ValueOf<typeof EasterEggId>;
+
+/** Вид строки журнала терминала: эхо ввода, обычный ответ или ответ-ошибка (оранжевым). */
+export const TerminalLineKind = {
+  INPUT: 'input',
+  OUTPUT: 'output',
+  ERROR: 'error',
+} as const;
+export type TerminalLineKind = ValueOf<typeof TerminalLineKind>;

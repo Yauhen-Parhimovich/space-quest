@@ -1,107 +1,136 @@
 import { expect, test } from '@playwright/test';
 
+import { LAB_TEXTS, TEXTS } from './professional.constants.ts';
+import { formatPlural, getCaseLabel, getLabTitle } from './professional.utils.ts';
+
+const workspace = TEXTS.lab.workspace;
+const urlState = LAB_TEXTS.urlState;
+
+/** Сводка списка в песочнице URL State — та же сборка, что в `UrlStatePreview`. */
+function getPageSummary(pageNumber: number, pageCount: number, total: number): string {
+  return `${urlState.page} ${pageNumber} ${urlState.of} ${pageCount} · ${total} ${urlState.tasks}`;
+}
+
+/** Имя поля «Макс.» в строке редактора матрицы (строки с единицы), как в `MatrixEditor`. */
+const secondRowMax = `${LAB_TEXTS.matrix.fields.max}, ${LAB_TEXTS.matrix.row} 2`;
+
 test.describe('professional lab', () => {
   test('lists sandboxes and planned experiments, filters by status in the URL', async ({
     page,
   }) => {
     await page.goto('/lab');
-    const catalogue = page.getByRole('region', { name: 'Каталог экспериментов' });
+    const catalogue = page.getByRole('region', { name: TEXTS.lab.catalogue.title });
 
     await expect(catalogue.getByRole('listitem')).toHaveCount(14);
-    await catalogue.getByRole('button', { name: 'Песочницы' }).click();
+    await catalogue.getByRole('button', { name: TEXTS.lab.filters.demo }).click();
 
     await expect(page).toHaveURL(/\/lab\?status=demo$/);
     await expect(catalogue.getByRole('listitem')).toHaveCount(8);
-    await expect(catalogue.getByText('8 записей')).toBeVisible();
+    await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 8))).toBeVisible();
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
     await page.goto('/lab');
-    await page.getByRole('link', { name: 'Complex Configuration' }).click();
+    await page.getByRole('link', { name: getCaseLabel('complex-configuration') }).click();
 
     await expect(page).toHaveURL(/\/lab\/complex-configuration$/);
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Complex Configuration');
-    await expect(main.getByText('Превысьте лимит тарифа', { exact: false })).toBeVisible();
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getCaseLabel('complex-configuration'),
+    );
+    await expect(main.getByText(LAB_TEXTS.planForm.task)).toBeVisible();
 
-    await main.getByRole('combobox', { name: 'Пресет' }).selectOption('over-limit');
-    await expect(main.getByText('Инвариант нарушен')).toBeVisible();
+    await main.getByRole('combobox', { name: workspace.fixture }).selectOption('over-limit');
+    await expect(main.getByText(workspace.invalid)).toBeVisible();
   });
 
   test('deep-links into the code tab of a sandbox', async ({ page }) => {
     await page.goto('/lab/api-independence#code');
 
-    await expect(page.getByRole('tab', { name: 'Код' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: workspace.tabs.code })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   test('blocks or degrades a drifted API response', async ({ page }) => {
     await page.goto('/lab/contract-drift');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Contract Drift');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(getLabTitle('contract-drift'));
     // Прямой заход: выбор до гидрации теряется, поэтому повторяем, пока песочница не ответит.
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Ответ API' }).selectOption('enum-drift');
-      await expect(main.getByText('Заблокирован: из ответа ничего не показано')).toBeVisible({
+      await main
+        .getByRole('combobox', { name: LAB_TEXTS.contractDrift.fields.variant.label })
+        .selectOption('enum-drift');
+      await expect(main.getByText(LAB_TEXTS.contractDrift.preview.decisions.blocked)).toBeVisible({
         timeout: 500,
       });
     }).toPass();
 
-    await main.getByRole('combobox', { name: 'Реакция клиента' }).selectOption('diagnostic');
-    await expect(
-      main.getByText('Частично: валидные поля показаны', { exact: false }),
-    ).toBeVisible();
-    await expect(main.getByText('недоступно')).toBeVisible();
+    await main
+      .getByRole('combobox', { name: LAB_TEXTS.contractDrift.fields.mode.label })
+      .selectOption('diagnostic');
+    await expect(main.getByText(LAB_TEXTS.contractDrift.preview.decisions.degraded)).toBeVisible();
+    await expect(main.getByText(LAB_TEXTS.contractDrift.preview.fallback)).toBeVisible();
   });
 
   test('shows a stale response and fixes it with a race strategy', async ({ page }) => {
     await page.goto('/lab/async-race');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Async Race Lab');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(getLabTitle('async-race'));
     // Прямой заход: выбор до гидрации теряется, поэтому повторяем, пока песочница не ответит.
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('stale');
-      await expect(main.getByText('Устарело: результаты старого запроса')).toBeVisible({
+      await main.getByRole('combobox', { name: workspace.fixture }).selectOption('stale');
+      await expect(main.getByText(LAB_TEXTS.asyncRace.preview.stale)).toBeVisible({
         timeout: 500,
       });
     }).toPass();
 
-    await main.getByRole('combobox', { name: 'Стратегия' }).selectOption('abort');
-    await expect(main.getByText('Актуально: результаты соответствуют вводу')).toBeVisible();
-    await expect(main.getByRole('cell', { name: 'отменён' })).toBeVisible();
+    await main
+      .getByRole('combobox', { name: LAB_TEXTS.asyncRace.fields.strategy.label })
+      .selectOption('abort');
+    await expect(main.getByText(LAB_TEXTS.asyncRace.preview.fresh)).toBeVisible();
+    await expect(
+      main.getByRole('cell', { name: LAB_TEXTS.asyncRace.preview.outcomes.aborted }),
+    ).toBeVisible();
   });
 
   test('catches a naive mapper with a fixture, not with a round-trip', async ({ page }) => {
     await page.goto('/lab/mapper-round-trip');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Mapper Round-trip Testing');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getLabTitle('mapper-round-trip'),
+    );
     // Прямой заход: выбор до гидрации теряется, поэтому повторяем, пока песочница не ответит.
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('yen');
-      await expect(main.getByText('Тесты падают')).toBeVisible({ timeout: 500 });
+      await main.getByRole('combobox', { name: workspace.fixture }).selectOption('yen');
+      await expect(main.getByText(LAB_TEXTS.mapper.preview.failed)).toBeVisible({ timeout: 500 });
     }).toPass();
 
-    await main.getByRole('checkbox', { name: 'Наивный маппер' }).uncheck();
-    await expect(main.getByText('Тесты проходят')).toBeVisible();
+    await main.getByRole('checkbox', { name: LAB_TEXTS.mapper.fields.naive.label }).uncheck();
+    await expect(main.getByText(LAB_TEXTS.mapper.preview.passed)).toBeVisible();
   });
 
   test('counts listeners a leaky custom element leaves behind', async ({ page }) => {
     await page.goto('/lab/framework-agnostic-ui');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Framework-agnostic UI');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getLabTitle('framework-agnostic-ui'),
+    );
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('leak');
-      await expect(main.getByText('Утечка: обработчики переживают виджеты')).toBeVisible({
+      await main.getByRole('combobox', { name: workspace.fixture }).selectOption('leak');
+      await expect(main.getByText(LAB_TEXTS.widget.preview.leak)).toBeVisible({
         timeout: 500,
       });
     }).toPass();
     const measured = main.getByRole('definition').nth(1);
     await expect(measured).toHaveText('5');
 
-    await main.getByRole('checkbox', { name: 'Очистка при отключении' }).check();
+    await main.getByRole('checkbox', { name: LAB_TEXTS.widget.fields.cleanup.label }).check();
     await expect(measured).toHaveText('2');
     await main.getByRole('button', { name: '4 / 5' }).first().click();
     await expect(main.getByText('Vue-хост: dq-rate { value: 4, previous: 3 }')).toBeVisible();
@@ -111,47 +140,53 @@ test.describe('professional lab', () => {
     await page.goto('/lab/url-state');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('URL State Explorer');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(getLabTitle('url-state'));
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('deep-link');
-      await expect(main.getByText('Стр. 2 из 3 · 13 задач')).toBeVisible({ timeout: 500 });
+      await main.getByRole('combobox', { name: workspace.fixture }).selectOption('deep-link');
+      await expect(main.getByText(getPageSummary(2, 3, 13))).toBeVisible({ timeout: 500 });
     }).toPass();
 
-    await main.getByRole('textbox', { name: 'Адрес' }).fill('?status=done&page=zero');
-    await main.getByRole('button', { name: 'Открыть' }).click();
+    await main
+      .getByRole('textbox', { name: LAB_TEXTS.urlState.address })
+      .fill('?status=done&page=zero');
+    await main.getByRole('button', { name: LAB_TEXTS.urlState.open }).click();
     await expect(main.getByText('page=zero')).toBeVisible();
-    await expect(main.getByText('Стр. 1 из 2 · 7 задач')).toBeVisible();
+    await expect(main.getByText(getPageSummary(1, 2, 7))).toBeVisible();
 
-    await main.getByRole('button', { name: 'Назад' }).click();
-    await expect(main.getByText('Стр. 2 из 3 · 13 задач')).toBeVisible();
+    await main.getByRole('button', { name: LAB_TEXTS.urlState.back }).click();
+    await expect(main.getByText(getPageSummary(2, 3, 13))).toBeVisible();
   });
 
   test('marks the exact cell that breaks a matrix invariant', async ({ page }) => {
     await page.goto('/lab/matrix-invariants');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Matrix Invariant Editor');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getLabTitle('matrix-invariants'),
+    );
     await expect(async () => {
-      await main.getByRole('combobox', { name: 'Пресет' }).selectOption('min-max');
+      await main.getByRole('combobox', { name: workspace.fixture }).selectOption('min-max');
       await expect(main.getByText('rows[1].max', { exact: false }).first()).toBeVisible({
         timeout: 500,
       });
     }).toPass();
-    await expect(main.getByRole('spinbutton', { name: 'Макс., строка 2' })).toHaveAttribute(
+    await expect(main.getByRole('spinbutton', { name: secondRowMax })).toHaveAttribute(
       'aria-invalid',
       'true',
     );
 
-    await main.getByRole('spinbutton', { name: 'Макс., строка 2' }).fill('40');
-    await main.getByRole('spinbutton', { name: 'Макс., строка 2' }).blur();
-    await expect(main.getByText('Все инварианты соблюдены')).toBeVisible();
+    await main.getByRole('spinbutton', { name: secondRowMax }).fill('40');
+    await main.getByRole('spinbutton', { name: secondRowMax }).blur();
+    await expect(main.getByText(LAB_TEXTS.matrix.valid)).toBeVisible();
   });
 
   test('marks a planned experiment honestly', async ({ page }) => {
     await page.goto('/lab/temporal-identity');
     const main = page.getByRole('main');
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Temporal Identity');
-    await expect(main.getByText('Эксперимент запланирован')).toBeVisible();
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getLabTitle('temporal-identity'),
+    );
+    await expect(main.getByText(TEXTS.lab.entry.plannedTitle)).toBeVisible();
   });
 });

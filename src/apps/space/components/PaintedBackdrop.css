@@ -1,0 +1,160 @@
+/* Область фона: пока картинка грузится или если её нет — градиент в тон фона, а не «пустой
+   чёрный» (9.D3). Тон приходит из реестра (`--backdrop-tone`). */
+.painted-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 55% 45%,
+      var(--backdrop-tone, var(--dq-color-surface-base)),
+      transparent 100%
+    ),
+    var(--dq-color-bg-deep);
+}
+
+/* Картинка в пикселях кадра: размер и сдвиг считает `getBackdropView`. */
+.painted-backdrop__image {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-inline-size: none;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition:
+    opacity 400ms ease-out,
+    filter 400ms ease-out;
+}
+
+.painted-backdrop--loaded .painted-backdrop__image {
+  opacity: 1;
+}
+
+/* Расфокус под HUD-экранами: фон приглушён и размыт, читаются только панели; живой холст —
+   вместе с картинкой. */
+.painted-backdrop--blurred .painted-backdrop__image,
+.painted-backdrop--blurred :deep(.live-backdrop) {
+  filter: blur(12px) brightness(0.6);
+}
+
+/* Виньетка: края и углы темнее — под панелями HUD и заголовком текст остаётся читаемым. */
+.painted-backdrop::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    color-mix(in srgb, var(--dq-color-bg-deep) 72%, transparent) 100%
+  );
+}
+
+/* Яркий кадр (RELAY, HELIX, 9.D3): справа, под панелью выбранного, ещё +10 % затемнения. */
+.painted-backdrop--bright::after {
+  background:
+    linear-gradient(
+      to right,
+      transparent 45%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 10%, transparent)
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      color-mix(in srgb, var(--dq-color-bg-deep) 72%, transparent) 100%
+    );
+}
+
+/* Живой слой (дуга перелёта) — над виньеткой, под метками, нажатия не ловит. */
+.painted-backdrop__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Метки над виньеткой; сам слой нажатия не ловит — только метки. */
+.painted-backdrop__anchors {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.painted-backdrop__anchor {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* Пока грузится: метки на местах, но приглушены — клик и клавиатура работают. */
+.painted-backdrop--loading .painted-backdrop__anchors {
+  opacity: 0.35;
+}
+
+/* Откат при ошибке: процедурный силуэт станции поверх градиента, метки — по той же карте точек. */
+.painted-backdrop__silhouette {
+  position: absolute;
+  inset-block-start: 45%;
+  inset-inline-start: 50%;
+  width: min(56vw, 640px);
+  pointer-events: none;
+  fill: none;
+  stroke: color-mix(in srgb, var(--dq-color-accent-base) 40%, transparent);
+  stroke-width: 1.5;
+  transform: translate(-50%, -50%);
+}
+
+.painted-backdrop__silhouette rect {
+  fill: color-mix(in srgb, var(--dq-color-accent-base) 8%, transparent);
+}
+
+/* Плашка загрузки — маленькая, в центре сцены. */
+.painted-backdrop__status {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+
+.painted-backdrop__loading {
+  display: inline-flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 999px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.painted-backdrop__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--dq-color-line-base);
+  border-top-color: var(--dq-color-accent-base);
+  border-radius: 50%;
+  animation: painted-backdrop-spin 900ms linear infinite;
+}
+
+@keyframes painted-backdrop-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-backdrop__image {
+    transition: none;
+  }
+
+  .painted-backdrop__spinner {
+    animation: none;
+  }
+}

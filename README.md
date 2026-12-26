@@ -25,7 +25,7 @@ Imports use the `@shared/*` and `@modules/*` aliases. The linter enforces the bo
 - `shared` never imports `modules` or `apps`; `modules` never import `apps`.
 - Modules are imported only through their public entry (`@modules/<name>`), never by deep path;
   test fixtures live in an optional `@modules/<name>/testing` entry.
-- The apps never import each other; Professional never loads Three.js or `@modules/renderer-three`.
+- The apps never import each other; Professional never loads the Space app or `@modules/space-assets`.
 
 ## Getting started
 

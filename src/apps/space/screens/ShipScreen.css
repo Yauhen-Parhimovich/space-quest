@@ -1,34 +1,58 @@
-.ship-screen,
-.ship-screen__course,
-.ship-screen__readout {
-  display: grid;
-  gap: var(--dq-space-4);
-}
-
+/* Экран на всю высоту окна (макет 1:53): сверху шапка на стекле и радар, в середине окно сцены,
+   внизу полоса «Курс». Поверх окна сцены — «Пульт пилота» слева снизу и «Данные сканера» справа
+   снизу (сетка с наложением). */
 .ship-screen {
-  gap: var(--dq-space-8);
-}
-
-/* HUD внизу слева — там на карте нет систем: крестик, выход и статус курса. */
-.ship-screen__hud {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template:
+    'top radar' auto
+    'scene scene' minmax(0, 1fr)
+    'course course' auto / minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
-  align-items: flex-end;
-  padding: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.ship-screen__status {
-  min-height: 1lh;
-  padding: var(--dq-space-1) var(--dq-space-3);
-  margin: 0;
-  color: var(--dq-color-text-muted);
-  background: var(--dq-color-bg-deep);
-  border-radius: var(--dq-radius-md);
+.ship-screen__heading {
+  grid-area: top;
+  place-self: start start;
+  max-width: 420px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
-.ship-screen__status:empty {
-  visibility: hidden;
+.ship-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.ship-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.ship-screen__radar {
+  grid-area: radar;
+  align-self: start;
+}
+
+.ship-screen__scene {
+  grid-area: scene;
+  min-height: 240px;
+}
+
+/* Пульт пилота: крестовина слева, справа скан с полосой заряда, статус курса и выход. */
+.ship-screen__pilot {
+  display: flex;
+  grid-area: scene;
+  gap: var(--dq-space-4);
+  place-self: end start;
+  align-items: center;
+  padding: var(--dq-space-3) var(--dq-space-4);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
 /* Крестик: стрелки по сторонам квадрата 3×3. */
@@ -58,23 +82,205 @@
   grid-area: right;
 }
 
-.ship-screen__readout {
+.ship-screen__console {
+  display: grid;
   gap: var(--dq-space-2);
+  width: 210px;
 }
 
-.ship-screen__readout-title {
-  color: var(--dq-color-accent-base);
+.ship-screen__key {
+  padding: 0 var(--dq-space-1);
+  margin-inline-start: var(--dq-space-1);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  opacity: 0.7;
 }
 
-.ship-screen__hint {
+/* Полоса заряда сканера: после скана заполняется за время перезарядки (1 с). */
+.ship-screen__charge {
+  display: block;
+  height: 3px;
+  background: var(--dq-color-accent-base);
+  border-radius: 2px;
+  transform-origin: left center;
+}
+
+.ship-screen__charge--charging {
+  animation: ship-screen-charge 1s linear;
+}
+
+@keyframes ship-screen-charge {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ship-screen__status {
+  min-height: 1lh;
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
+}
+
+.ship-screen__scanner {
+  grid-area: scene;
+  place-self: end end;
+  width: min(340px, 100%);
+}
+
+/* Название системы — позывным, но мельче, чем у карты галактики: панель уже. */
+.ship-screen__scanner :deep(.hud-selected-panel__title) {
+  font-size: var(--dq-font-size-xl);
+}
+
+/* Полоса «Курс»: стекло во всю ширину, чипы прокручиваются, подсказка справа. */
+.ship-screen__course {
+  display: flex;
+  grid-area: course;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-width: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-lg);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.ship-screen__course-title {
+  margin: 0;
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 .ship-screen__systems {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--dq-space-2);
-  padding: 0;
+  min-width: 0;
+  padding: 2px;
   margin: 0;
+  overflow-x: auto;
   list-style: none;
+  scrollbar-width: none;
+}
+
+.ship-screen__hint {
+  margin: 0 0 0 auto;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+}
+
+/* Пульт, сканер и «Курс» стоят в DOM после окна сцены, и оболочка выносит их на поля, как блоки
+   под сценой (`SpaceShell.css`, `.scene-backdrop ~ *`). Здесь они внутри сетки экрана — поля
+   снимаем, иначе на десктопе панели прилипают к краю окна и заходят на рейл (10.A5). */
+.ship-screen .ship-screen__pilot,
+.ship-screen .ship-screen__scanner,
+.ship-screen .ship-screen__course {
+  margin-inline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-screen__charge--charging {
+    animation: none;
+  }
+}
+
+/* Узкий десктоп: подсказка уступает место чипам. */
+@media (width <= 1180px) {
+  .ship-screen__hint {
+    display: none;
+  }
+}
+
+/* Мобильный (макет 1:55): мини-радар справа от шапки, кадр корабля, под ним сканер и пульт
+   своими строками, ряд систем без заголовка и подсказки. */
+@media (width <= 780px) {
+  .ship-screen {
+    grid-template-areas:
+      'top radar'
+      'scene scene'
+      'scanner scanner'
+      'pilot pilot'
+      'course course';
+    grid-template-rows: auto minmax(120px, 1fr) auto auto auto;
+    gap: var(--dq-space-2);
+    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    padding-block-end: 0;
+  }
+
+  .ship-screen__heading {
+    padding: var(--dq-space-3);
+  }
+
+  .ship-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+    line-height: 1.1;
+  }
+
+  .ship-screen__heading :deep(.dq-lead) {
+    font-size: var(--dq-font-size-xs);
+    line-height: 1.4;
+  }
+
+  /* Пульт в одну строку: крестовина помельче, статус виден в метке корабля и на радаре. */
+  .ship-screen .ship-screen__pilot {
+    grid-area: pilot;
+    justify-self: stretch;
+    padding: var(--dq-space-2) var(--dq-space-3);
+  }
+
+  .ship-screen__console {
+    flex: 1;
+    width: auto;
+  }
+
+  .ship-screen .ship-screen__scanner {
+    grid-area: scanner;
+    gap: var(--dq-space-1);
+    justify-self: stretch;
+    width: auto;
+    padding: var(--dq-space-2) var(--dq-space-3);
+  }
+
+  .ship-screen__scanner :deep(.hud-selected-panel__lead) {
+    font-size: var(--dq-font-size-xs);
+    line-height: 1.4;
+  }
+
+  .ship-screen__scanner :deep(.hud-selected-panel__title) {
+    font-size: var(--dq-font-size-lg);
+  }
+
+  .ship-screen__pad :deep(.app-button) {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .ship-screen .ship-screen__course {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .ship-screen__course-title,
+  .ship-screen__status,
+  .ship-screen__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

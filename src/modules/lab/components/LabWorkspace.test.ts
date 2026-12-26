@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, shallowRef } from 'vue';
 
 import {
@@ -10,7 +10,7 @@ import {
 
 import { useExperiment } from '../composables';
 import { createExperimentSession } from '../core';
-import { WorkspaceTab } from '../model';
+import { LAB_LAYOUT_KEY, LabLayout, WorkspaceTab } from '../model';
 import LabWorkspace from './LabWorkspace.vue';
 
 const WorkspaceHost = defineComponent({
@@ -45,8 +45,20 @@ const WorkspaceHost = defineComponent({
   `,
 });
 
-function mountWorkspace(withVisual = true) {
-  return mount(WorkspaceHost, { attachTo: document.body, props: { withVisual } });
+function mountWorkspace(withVisual = true, layout: LabLayout = LabLayout.STACK) {
+  return mount(WorkspaceHost, {
+    attachTo: document.body,
+    props: { withVisual },
+    global: { provide: { [LAB_LAYOUT_KEY]: layout } },
+  });
+}
+
+async function mountSplit() {
+  const wrapper = mountWorkspace(true, LabLayout.SPLIT);
+  // Раскладка грузится лениво: ждём модуль и отрисовку.
+  await vi.dynamicImportSettled();
+  await flushPromises();
+  return wrapper;
 }
 
 afterEach(() => {
@@ -140,5 +152,51 @@ describe('LabWorkspace', () => {
     const wrapper = mountWorkspace(false);
     expect(wrapper.find('.lab-workspace__grid--single').exists()).toBe(true);
     expect(wrapper.text()).not.toContain('Visualization');
+  });
+});
+
+describe('LabWorkspace — split layout', () => {
+  it('puts the workspace and the controls with the inspector into two columns', async () => {
+    const wrapper = await mountSplit();
+    expect(wrapper.find('.lab-workspace').exists()).toBe(false);
+    expect(wrapper.get('.lab-split__main').text()).toContain('Change resources and the plan limit');
+    expect(wrapper.get('.lab-split__main [data-test="usage"]').text()).toBe('80');
+    const aside = wrapper.get('.lab-split__aside');
+    expect(aside.findAll('.lab-controls__field')).toHaveLength(5);
+    expect(aside.text()).toContain('Valid');
+  });
+
+  it('loads fixtures from chips and resets to the default one', async () => {
+    const wrapper = await mountSplit();
+    const chips = wrapper.findAll('.lab-split__chip');
+    expect(chips.map((chip) => chip.text())).toEqual(['Within limit', 'Over limit']);
+    expect(chips[0]?.attributes('aria-pressed')).toBe('true');
+    await chips[1]?.trigger('click');
+    expect(chips[1]?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.text()).toContain('Resources exceed the plan limit.');
+    await wrapper.get('.lab-split__presets button.app-button').trigger('click');
+    expect(chips[0]?.attributes('aria-pressed')).toBe('true');
+    expect(wrapper.text()).toContain('#2 · Reset · valid');
+  });
+
+  it('summarizes collapsed controls and the inspector status and expands them on demand', async () => {
+    const wrapper = await mountSplit();
+    const [controls, inspector] = wrapper.findAll('.lab-split__toggle');
+    expect(controls?.text()).toContain('Standard · 12 / 15');
+    expect(inspector?.text()).toContain('Valid');
+    expect(controls?.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.findAll('.lab-split__section-body--collapsed')).toHaveLength(2);
+    await controls?.trigger('click');
+    expect(controls?.attributes('aria-expanded')).toBe('true');
+    expect(wrapper.findAll('.lab-split__section-body--collapsed')).toHaveLength(1);
+  });
+
+  it('shows code and story tabs in the main column', async () => {
+    const wrapper = await mountSplit();
+    const tabs = wrapper.findAll('[role="tab"]');
+    await tabs[1]?.trigger('click');
+    expect(wrapper.get('.lab-split__main figcaption').text()).toBe('invariant.ts');
+    await tabs[2]?.trigger('click');
+    expect(wrapper.get('.lab-split__main').text()).toContain('cross-field invariants');
   });
 });

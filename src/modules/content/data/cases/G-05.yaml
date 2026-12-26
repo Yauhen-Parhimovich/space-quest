@@ -40,4 +40,4 @@ competencyIds:
   [engineering-standards, web-components-file-api, code-review-mentoring, ui-components]
 solutionIds: [S11, S12, S13, S14, S15, S22, S23]
 related: []
-publication: { status: approved-public, demo: none }
+publication: { status: approved-public, demo: synthetic }

@@ -1,37 +1,109 @@
-.journal-screen,
-.journal-screen__achievements,
-.journal-screen__paints,
-.journal-screen__sound,
-.journal-screen__graphics,
-.journal-screen__summary,
-.journal-screen__reset {
+/* Журнал на всю высоту окна (макет 1:69): слева шапка и панель ранга во всю высоту, справа
+   достижения и под ними настройки. Планета на туманности — фоном в расфокусе. */
+.journal-screen {
   display: grid;
-  gap: var(--dq-space-6);
+  grid-template:
+    'top .' auto
+    'rank achievements' auto
+    'rank settings' minmax(0, 1fr)
+    / 440px minmax(0, 1fr);
+  gap: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.journal-screen {
-  gap: var(--dq-space-8);
+.journal-screen__heading,
+.journal-screen__rank,
+.journal-screen__achievements,
+.journal-screen__settings {
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.journal-screen__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+}
+
+.journal-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.journal-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+/* Окно сцены не занимает места: экран целиком на стекле, фон — слой сцены за ним. */
+.journal-screen__scene {
+  position: absolute;
+  min-height: 0;
+}
+
+/* Коды над блоками: «ТЕКУЩИЙ РАНГ», «ДОСТИЖЕНИЯ» — моноширинные, с разрядкой. */
+.journal-screen__code,
+.journal-screen__legend {
+  padding: 0;
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
 
 .journal-screen__note,
 .journal-screen__description {
-  max-width: 760px;
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
   color: var(--dq-color-text-muted);
+}
+
+.journal-screen__note:empty {
+  display: none;
+}
+
+/* Панель ранга: название, прогресс, счётчики 2×2, лестница рангов; сброс прижат книзу. */
+.journal-screen__rank {
+  display: flex;
+  flex-direction: column;
+  grid-area: rank;
+  gap: var(--dq-space-4);
+  min-width: 0;
+  padding: var(--dq-space-5);
+}
+
+.journal-screen__rank-title {
+  margin: 0;
+  font-size: var(--dq-font-size-2xl);
+  font-weight: var(--dq-font-weight-bold);
 }
 
 .journal-screen__progress {
   display: grid;
+  gap: var(--dq-space-3);
+  font-size: var(--dq-font-size-sm);
+}
+
+.journal-screen__row,
+.journal-screen__bar-row {
+  display: flex;
   gap: var(--dq-space-2);
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .journal-screen__bar {
   width: 100%;
-  height: 10px;
+  height: 6px;
   overflow: hidden;
   appearance: none;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
+  background: color-mix(in srgb, var(--dq-color-text-base) 12%, transparent);
+  border: 0;
+  border-radius: 999px;
 }
 
 .journal-screen__bar::-webkit-progress-bar {
@@ -39,46 +111,181 @@
 }
 
 .journal-screen__bar::-webkit-progress-value {
-  background: var(--dq-color-accent-strong);
+  background: var(--dq-color-accent-base);
+  border-radius: 999px;
 }
 
 .journal-screen__bar::-moz-progress-bar {
-  background: var(--dq-color-accent-strong);
+  background: var(--dq-color-accent-base);
+  border-radius: 999px;
 }
 
 .journal-screen__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-8);
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dq-space-2);
+  margin: 0 0 var(--dq-space-2);
 }
 
-/* dd идёт первым — число над подписью; порядок в DOM «термин → значение» сохранён стилем. */
 .journal-screen__stat {
-  display: flex;
-  flex-direction: column-reverse;
+  display: grid;
+  gap: var(--dq-space-1);
+  padding: var(--dq-space-3) var(--dq-space-3);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+  background: color-mix(in srgb, var(--dq-color-text-base) 3%, transparent);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: 10px;
 }
 
 .journal-screen__stat dd {
   margin: 0;
+  font-size: var(--dq-font-size-xl);
+  color: var(--dq-color-text-base);
 }
 
-.journal-screen__grid {
+/* Лестница рангов: пройденные с галочкой, текущий выделен рамкой, впереди — пустой ромб. */
+.journal-screen__ranks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--dq-space-4);
+  gap: var(--dq-space-1);
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
+.journal-screen__rank-step {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: center;
+  padding: var(--dq-space-2) var(--dq-space-3);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.journal-screen__rank-step::before {
+  width: 1em;
+  color: var(--dq-color-text-muted);
+  text-align: center;
+  content: '◇' / '';
+}
+
+.journal-screen__rank-step--passed::before {
+  color: var(--dq-color-accent-base);
+  content: '✓' / '';
+}
+
+.journal-screen__rank-step--current {
+  color: var(--dq-color-text-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 14%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.journal-screen__rank-step--current::before {
+  color: var(--dq-color-accent-base);
+  content: '◆' / '';
+}
+
+.journal-screen__rank-name {
+  flex: 1;
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-base);
+}
+
+.journal-screen__rank-step--current .journal-screen__rank-name {
+  font-weight: var(--dq-font-weight-bold);
+}
+
+.journal-screen__rank > .journal-screen__note {
+  margin-top: auto;
+}
+
+.journal-screen__reset {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+
+/* Достижения: код и счётчик сверху, сетка карточек 4 в ряд; открытые — в рамке акцента. */
+.journal-screen__achievements {
+  display: grid;
+  grid-area: achievements;
+  gap: var(--dq-space-4);
+  min-width: 0;
+  padding: var(--dq-space-5);
+}
+
+.journal-screen__count {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.journal-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.journal-screen__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-1);
+  min-height: 116px;
+  padding: var(--dq-space-3);
+  background: color-mix(in srgb, var(--dq-color-text-base) 3%, transparent);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: 8px;
+}
+
+.journal-screen__card--open {
+  background: color-mix(in srgb, var(--dq-color-accent-base) 8%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.journal-screen__card-title {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-bold);
+}
+
 .journal-screen__reward {
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-select-base);
+}
+
+.journal-screen__state {
+  padding-top: var(--dq-space-2);
+  margin: auto 0 0;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.journal-screen__card--open .journal-screen__state {
   color: var(--dq-color-accent-base);
 }
 
-.journal-screen__paints,
-.journal-screen__sound,
-.journal-screen__graphics {
+/* Настройки: окраска, звук и графика тремя колонками на одном стекле. */
+.journal-screen__settings {
+  display: grid;
+  grid-area: settings;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--dq-space-6);
+  align-content: start;
+  min-width: 0;
+  padding: var(--dq-space-5);
+}
+
+.journal-screen__group {
+  display: grid;
+  gap: var(--dq-space-3);
+  align-content: start;
   min-width: 0;
   padding: 0;
   margin: 0;
@@ -87,67 +294,184 @@
 
 /* legend не участвует в сетке fieldset: отступ до описания задаём сами. */
 .journal-screen__legend {
-  padding: 0;
-  margin-bottom: var(--dq-space-6);
+  margin-bottom: var(--dq-space-3);
 }
 
-.journal-screen__paint-list {
+.journal-screen__paint-list,
+.journal-screen__options {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--dq-space-4);
+  gap: var(--dq-space-2);
 }
 
-.journal-screen__paint,
-.journal-screen__option {
+/* Окраска: кружок цвета, имя под ним, отметка выбранной точкой, закрытой — замком. */
+.journal-screen__paint {
   display: grid;
-  grid-template-columns: auto auto;
-  gap: var(--dq-space-1) var(--dq-space-3);
-  align-items: center;
-  padding: var(--dq-space-3) var(--dq-space-4);
+  gap: var(--dq-space-1);
+  justify-items: center;
+  width: 56px;
+  font-size: var(--dq-font-size-2xs);
+  text-align: center;
   cursor: pointer;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
 }
 
-.journal-screen__option {
-  grid-template-columns: auto;
+.journal-screen__paint::after {
+  height: 1em;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-accent-base);
+  content: '';
 }
 
-.journal-screen__paint:has(:checked),
-.journal-screen__option:has(:checked) {
-  border-color: var(--dq-color-accent-strong);
+.journal-screen__paint:has(:checked)::after {
+  content: '●' / '';
 }
 
-.journal-screen__paint:has(:focus-visible),
-.journal-screen__option:has(:focus-visible) {
-  outline: 2px solid var(--dq-color-focus-ring);
-  outline-offset: 2px;
-}
-
-.journal-screen__paint--locked,
-.journal-screen__option--locked {
-  cursor: not-allowed;
-  opacity: 0.6;
+.journal-screen__paint--locked::after {
+  color: var(--dq-color-select-base);
+  content: '🔒' / '';
 }
 
 .journal-screen__swatch {
-  grid-row: span 2;
-  width: var(--dq-space-6);
+  width: 30px;
   aspect-ratio: 1;
   background: var(--paint-color);
-  border: 1px solid var(--dq-color-line-base);
+  border: 2px solid color-mix(in srgb, var(--dq-color-text-base) 25%, transparent);
   border-radius: var(--dq-radius-circle);
 }
 
+.journal-screen__paint--locked .journal-screen__swatch {
+  opacity: 0.6;
+}
+
+.journal-screen__paint:has(:checked) .journal-screen__swatch {
+  border-color: var(--dq-color-accent-base);
+}
+
+.journal-screen__paint--locked {
+  cursor: not-allowed;
+}
+
+.journal-screen__paint:has(:focus-visible) .journal-screen__swatch {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--dq-focus-ring-halo);
+}
+
+/* Громкость: подпись и проценты строкой, ниже полоса с заливкой до значения. */
 .journal-screen__volume {
   display: grid;
-  grid-template-columns: minmax(6rem, auto) minmax(0, 20rem) 3.5rem;
-  gap: var(--dq-space-4);
-  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: var(--dq-space-2);
+  font-size: var(--dq-font-size-xs);
 }
 
 .journal-screen__range {
+  grid-column: 1 / -1;
   width: 100%;
-  accent-color: var(--dq-color-accent-base);
+  height: 6px;
+  margin: 0 0 var(--dq-space-2);
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--dq-color-accent-base) var(--range-fill),
+    color-mix(in srgb, var(--dq-color-text-base) 12%, transparent) var(--range-fill)
+  );
+  border-radius: 999px;
+}
+
+.journal-screen__range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  background: var(--dq-color-text-base);
+  border: 2px solid var(--dq-color-accent-base);
+  border-radius: var(--dq-radius-circle);
+}
+
+.journal-screen__range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--dq-color-text-base);
+  border: 2px solid var(--dq-color-accent-base);
+  border-radius: var(--dq-radius-circle);
+}
+
+.journal-screen__range:focus-visible {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 4px;
+  box-shadow: var(--dq-focus-ring-halo);
+}
+
+/* Графика: режимы чипами, выбранный — в акценте. */
+.journal-screen__option {
+  padding: 6px var(--dq-space-3);
+  font-size: var(--dq-font-size-xs);
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--dq-color-text-base) 22%, transparent);
+  border-radius: 999px;
+}
+
+.journal-screen__option:has(:checked) {
+  color: var(--dq-color-accent-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.journal-screen__option:has(:focus-visible) {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--dq-focus-ring-halo);
+}
+
+.journal-screen__status {
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Планшет: панель ранга уже. */
+@media (width <= 1100px) {
+  .journal-screen {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+
+/* Узкий экран (макет 1:71): шапка без вводного абзаца, панели одна под другой, достижения —
+   2 в ряд. */
+@media (width <= 780px) {
+  .journal-screen {
+    grid-template:
+      'top' auto
+      'rank' auto
+      'achievements' auto
+      'settings' auto
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    min-height: 0;
+    padding-block-end: 0;
+  }
+
+  .journal-screen__heading {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .journal-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .journal-screen__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .journal-screen__rank,
+  .journal-screen__achievements,
+  .journal-screen__settings {
+    padding: var(--dq-space-4);
+  }
+
+  .journal-screen__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

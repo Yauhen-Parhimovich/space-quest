@@ -1,8 +1,6 @@
 import type { ComputedRef, ShallowRef } from 'vue';
 
-import type { SceneShip } from '@modules/renderer';
-
-import type { FlightDirection, ScanTargetKind } from './flight.enums.ts';
+import type { FlightDirection, FlightState, ScanTargetKind } from './flight.enums.ts';
 
 /** Вектор в нормализованных координатах карты: x вправо, y вниз, как у сцены. */
 export type FlightVector = { x: number; y: number };
@@ -54,12 +52,13 @@ export type ShipScan = {
 
 export type ShipFlight = {
   ship: ShallowRef<ShipState>;
-  sceneShip: ComputedRef<SceneShip>;
   /** Система, к которой летит автопилот. */
   courseId: ShallowRef<string | undefined>;
   /** Система, у которой автопилот остановился; сбрасывается ручным управлением. */
   arrivedId: ShallowRef<string | undefined>;
   nearestId: ComputedRef<string | undefined>;
+  /** Состояние полёта для `data-flight`. */
+  state: ComputedRef<FlightState>;
   press: (direction: FlightDirection) => void;
   release: (direction: FlightDirection) => void;
   nudge: (direction: FlightDirection) => void;

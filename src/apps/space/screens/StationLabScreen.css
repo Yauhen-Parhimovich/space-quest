@@ -1,21 +1,158 @@
-.station-lab,
-.station-lab__sandbox {
+/* Лаборатория на всю высоту окна (макет 1:61): сверху шапка на стекле и «← К отсеку», под ними
+   воркспейс в две стеклянные колонки. Кнопки выхода лежат поверх низа правой колонки: воркспейс
+   оставляет под ними запас (`--lab-split-aside-end`). Лаборатория — фоном в расфокусе. */
+.station-lab {
+  --lab-split-aside-width: 420px;
+  --lab-split-aside-end: 160px;
+
   display: grid;
-  gap: var(--dq-space-6);
+  grid-template:
+    'top back' auto
+    'work work' minmax(0, 1fr)
+    / minmax(0, 1fr) auto;
+  gap: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.station-lab {
-  gap: var(--dq-space-8);
+.station-lab__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.station-lab__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.station-lab__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+.station-lab__back {
+  display: inline-flex;
+  grid-area: back;
+  gap: var(--dq-space-1);
+  align-items: center;
+  align-self: start;
+  min-height: 36px;
+  padding: var(--dq-space-2) 14px;
+  font-size: var(--dq-font-size-md);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.station-lab__back:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+/* Окно сцены не занимает места: экран целиком на стекле, фон — слой сцены за ним. */
+.station-lab__scene {
+  position: absolute;
+  min-height: 0;
+}
+
+.station-lab__sandbox {
+  display: grid;
+  grid-area: work;
+  min-width: 0;
+}
+
+.station-lab__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .station-lab__planned {
-  padding: var(--dq-space-4) var(--dq-space-5);
-  border: 1px dashed var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-md);
+  align-self: start;
+  padding: var(--dq-space-5);
+  margin: 0;
+  background: var(--dq-color-glass-base);
+  border: 1px dashed var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
+/* Выход: Professional и «← К станции» — во всю ширину, одна под другой. */
 .station-lab__nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-5);
+  display: grid;
+  grid-area: work;
+  gap: var(--dq-space-3);
+  place-self: end;
+  width: var(--lab-split-aside-width);
+}
+
+.station-lab__nav :deep(.app-button) {
+  justify-content: center;
+}
+
+/* Кнопки внутри правой колонки, с её внутренним отступом. */
+.station-lab--sandbox .station-lab__nav {
+  z-index: 1;
+  padding: 0 var(--dq-space-5) var(--dq-space-5);
+}
+
+/* Без песочницы панели справа нет: кнопки — под заглушкой слева. */
+.station-lab:not(.station-lab--sandbox) .station-lab__nav {
+  justify-self: start;
+}
+
+.station-lab__note {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Мобильный (макет 1:63): шапка без вводного абзаца, «← К отсеку» справа; одна панель
+   воркспейса, кнопки выхода — под ней в потоке. */
+@media (width <= 780px) {
+  .station-lab {
+    grid-template:
+      'top' auto
+      'back' auto
+      'work' auto
+      'nav' auto
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    min-height: 0;
+    padding-block-end: 0;
+  }
+
+  .station-lab__heading {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .station-lab__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .station-lab__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .station-lab__back {
+    justify-self: end;
+  }
+
+  .station-lab .station-lab__nav {
+    grid-area: nav;
+    justify-self: stretch;
+    width: auto;
+    padding: 0;
+  }
 }

@@ -1,142 +1,49 @@
 import * as v from 'valibot';
 
+import { LiveMode } from '@modules/live-backdrop';
 import {
-  CameraTransition,
   detectCapabilities,
   getQualityPreset,
+  RenderMode,
   RenderPreference,
   resolveRenderMode,
   SceneKind,
   SceneNodeKind,
   SceneView,
 } from '@modules/renderer';
-import type { ContentBundle, Sector, SectorId } from '@modules/content';
-import type {
-  CameraRequest,
-  RenderCapabilities,
-  RenderMode,
-  SceneDescriptor,
-  ScenePoint,
-  SceneStationLights,
-} from '@modules/renderer';
+import type { Sector } from '@modules/content';
+import type { RenderCapabilities, SceneDescriptor } from '@modules/renderer';
 
-import {
-  DEFAULT_RENDER_PREFERENCE,
-  GALAXY_POSITIONS,
-  ORBIT_RADIUS,
-  SECTOR_BODIES,
-  STATION_NODE_ID,
-  STATION_PATH,
-  STATION_SECTOR_ID,
-} from './scene.constants.ts';
-import type { RenderSettings, SectorObject, StationTexts } from './scene.types.ts';
-
-/**
- * Режимы, которые упали в этой вкладке. Хранятся в памяти: следующий экран сразу берёт режим
- * ниже по цепочке, а перезагрузка страницы даёт 3D ещё одну попытку.
- */
-const failedRenderModes = new Set<RenderMode>();
-
-/** Точка на орбите вокруг центра сцены: первый объект сверху, дальше по часовой стрелке. */
-export function getOrbitPoint(
-  index: number,
-  count: number,
-  radius: number = ORBIT_RADIUS,
-): ScenePoint {
-  const angle = -Math.PI / 2 + (2 * Math.PI * index) / Math.max(count, 1);
-  return { x: 0.5 + radius * Math.cos(angle), y: 0.5 + radius * Math.sin(angle), z: 0 };
-}
+import { DEFAULT_RENDER_PREFERENCE, GALAXY_POSITIONS, SECTOR_SHAPES } from './scene.constants.ts';
+import type { RenderSettings } from './scene.types.ts';
 
 export function getSectorPath(sectorId: string): string {
   return `/sector/${sectorId}`;
 }
 
-/** Карта галактики: системы в порядке контента, положение — по раскладке макета. */
+/**
+ * Карта галактики: системы в порядке контента, положение — по раскладке макета; у особых систем
+ * свой вид (`SECTOR_SHAPES`).
+ */
 export function buildGalaxyScene(sectors: readonly Sector[]): SceneDescriptor {
   return {
     kind: SceneKind.GALAXY,
-    nodes: sectors.map((sector) => ({
-      id: sector.id,
-      kind: SceneNodeKind.SECTOR,
-      label: sector.name,
-      position: GALAXY_POSITIONS[sector.id],
-    })),
+    nodes: sectors.map((sector) => {
+      const shape = SECTOR_SHAPES[sector.id];
+      return {
+        id: sector.id,
+        kind: SceneNodeKind.SECTOR,
+        label: sector.name,
+        position: GALAXY_POSITIONS[sector.id],
+        ...(shape === undefined ? {} : { shape }),
+      };
+    }),
   };
 }
 
 /** Свободный полёт: та же карта галактики, камера строго сверху (GDD §7). */
 export function buildFlightScene(sectors: readonly Sector[]): SceneDescriptor {
   return { ...buildGalaxyScene(sectors), view: SceneView.TOP };
-}
-
-/** Объекты сектора: миссии его кейсов и, для ASTERION, исследовательская станция. */
-export function getSectorObjects(
-  content: ContentBundle,
-  sectorId: string,
-  station: StationTexts,
-): SectorObject[] {
-  const missions = content.caseStudies
-    .filter((item) => item.explore.sectorId === sectorId)
-    .map((item) => ({
-      id: item.id,
-      kind: SceneNodeKind.MISSION,
-      label: item.label,
-      title: item.title,
-      summary: item.summary,
-      path: `/mission/${item.id}`,
-    }));
-  if (sectorId !== STATION_SECTOR_ID) {
-    return missions;
-  }
-  const stationObject: SectorObject = {
-    id: STATION_NODE_ID,
-    kind: SceneNodeKind.STATION,
-    label: station.title,
-    title: station.title,
-    summary: station.lead,
-    path: STATION_PATH,
-  };
-  return [stationObject, ...missions];
-}
-
-/**
- * Обзор сектора: тело в цветах сектора в центре, объекты на орбите. Сектор станции рисуется как
- * станция, с огнями наград (`lights`); у других секторов огней нет.
- */
-export function buildSectorScene(
-  sectorId: SectorId,
-  objects: readonly SectorObject[],
-  lights?: SceneStationLights,
-): SceneDescriptor {
-  const isStation = sectorId === STATION_SECTOR_ID;
-  return {
-    kind: isStation ? SceneKind.STATION : SceneKind.SECTOR,
-    ...(isStation && lights !== undefined ? { lights } : {}),
-    focusId: sectorId,
-    body: SECTOR_BODIES[sectorId],
-    nodes: objects.map((item, index) => ({
-      id: item.id,
-      kind: item.kind,
-      label: item.label,
-      position: getOrbitPoint(index, objects.length),
-    })),
-  };
-}
-
-/** Камера: без цели — общий план; выбор объекта — перелёт к нему (2D заменит его на `cut`). */
-export function buildCameraRequest(targetId?: string): CameraRequest {
-  return targetId === undefined
-    ? { transition: CameraTransition.FLIGHT }
-    : { targetId, transition: CameraTransition.FLIGHT };
-}
-
-/** Режим упал на экране (`error` render host): дальше в этой вкладке он не выбирается. */
-export function recordRenderFailure(mode: RenderMode): void {
-  failedRenderModes.add(mode);
-}
-
-export function resetRenderFailures(): void {
-  failedRenderModes.clear();
 }
 
 /** Сохранённый выбор режима: неизвестное или испорченное значение — автоматика. */
@@ -146,9 +53,8 @@ export function parseRenderPreference(raw: string | null): RenderPreference {
 }
 
 /**
- * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика), возможностям устройства и упавшим режимам,
- * качество под режим, reduced motion от устройства. Сбой на текущем экране переводит сцену на
- * 2D в `AdaptiveRenderHost`; следующие экраны учитывают его через `recordRenderFailure`.
+ * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика) и возможностям
+ * устройства, качество под режим, reduced motion от устройства.
  */
 export function getRenderSettings(
   preference: RenderPreference = DEFAULT_RENDER_PREFERENCE,
@@ -157,11 +63,47 @@ export function getRenderSettings(
   const mode = resolveRenderMode({
     preference,
     capabilities,
-    failedModes: [...failedRenderModes],
+    failedModes: [],
   });
   return {
     mode,
     quality: getQualityPreset(mode, capabilities),
     reducedMotion: capabilities.reducedMotion,
   };
+}
+
+/**
+ * Режим живого фона (9.R16) по настройкам графики: 2D и reduced motion — статика, Lite — детали
+ * без параллакса, 3D — «Полный». Нет WebGL — решает сам холст: не создался — статика.
+ */
+export function getLiveMode(settings: RenderSettings): LiveMode {
+  if (settings.reducedMotion || settings.mode === RenderMode.FLAT) {
+    return LiveMode.OFF;
+  }
+  return settings.mode === RenderMode.LITE ? LiveMode.LITE : LiveMode.FULL;
+}
+
+/**
+ * Roving tabindex по меткам сцены (9.D3): куда перейти фокусу по клавише из позиции `current`
+ * среди `count` меток. ←/↑ — предыдущая, →/↓ — следующая (по кругу), Home/End — крайние; порядок —
+ * порядок DOM. Другая клавиша или пустой список — `undefined`.
+ */
+export function getRovingIndex(key: string, current: number, count: number): number | undefined {
+  if (count === 0) {
+    return undefined;
+  }
+  switch (key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return (current + 1) % count;
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return (current - 1 + count) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return undefined;
+  }
 }

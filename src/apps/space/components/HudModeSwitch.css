@@ -1,0 +1,42 @@
+/* Сегментный переключатель на стеклянной подложке: выбранный режим — циановая плашка. */
+.hud-mode-switch {
+  display: flex;
+  gap: 2px;
+  padding: var(--dq-space-1);
+  margin: 0;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.hud-mode-switch__option {
+  padding: 6px var(--dq-space-3);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-medium);
+  line-height: 1.2;
+  color: var(--dq-color-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 7px;
+  transition:
+    color var(--dq-motion-duration-fast) var(--dq-motion-easing-standard),
+    background var(--dq-motion-duration-fast) var(--dq-motion-easing-standard);
+}
+
+.hud-mode-switch__option:hover {
+  color: var(--dq-color-text-base);
+}
+
+.hud-mode-switch__option--selected,
+.hud-mode-switch__option--selected:hover {
+  color: var(--dq-color-text-on-accent);
+  background: var(--dq-color-accent-base);
+}
+
+.hud-mode-switch__option:has(:focus-visible) {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--dq-focus-ring-halo);
+}

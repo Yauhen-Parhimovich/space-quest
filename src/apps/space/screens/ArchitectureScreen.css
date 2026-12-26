@@ -1,166 +1,445 @@
-.architecture-screen,
-.architecture-screen__schema,
-.architecture-screen__detail,
-.architecture-screen__renderer {
-  display: grid;
-  gap: var(--dq-space-6);
-}
-
+/* Архитектура на всю высоту окна (макет 1:73): слева шапка и схема на стекле, справа панель
+   выбранного модуля и рендерера во всю высоту. Планета на туманности — фоном в расфокусе. */
 .architecture-screen {
-  gap: var(--dq-space-8);
+  display: grid;
+  grid-template:
+    'top detail' auto
+    'schema detail' minmax(0, 1fr)
+    / minmax(0, 1fr) 420px;
+  gap: var(--dq-space-4);
+  min-height: calc(100svh - 80px);
+  padding-block-end: var(--space-hud-inset);
 }
 
-.architecture-screen__note,
-.architecture-screen__text,
-.architecture-screen__notice,
-.architecture-screen__sub {
-  max-width: 760px;
+.architecture-screen__heading,
+.architecture-screen__schema,
+.architecture-screen__detail {
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.architecture-screen__heading {
+  grid-area: top;
+  justify-self: start;
+  max-width: 482px;
+  padding: var(--dq-space-4) var(--dq-space-5);
+}
+
+.architecture-screen__heading :deep(.dq-heading-lg) {
+  font-size: var(--dq-font-size-2xl);
+}
+
+.architecture-screen__heading :deep(.dq-lead) {
+  font-size: var(--dq-font-size-sm);
+}
+
+/* Окно сцены не занимает места: экран целиком на стекле, фон — слой сцены за ним. */
+.architecture-screen__scene {
+  position: absolute;
+  min-height: 0;
+}
+
+/* Коды над блоками: «МОДУЛИ DEV QUEST», «ВЫБРАННЫЙ МОДУЛЬ» — моноширинные, с разрядкой. */
+.architecture-screen__code {
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.architecture-screen__code--muted {
   color: var(--dq-color-text-muted);
 }
 
-.architecture-screen__label {
-  font-size: var(--dq-font-size-lg);
-  font-weight: var(--dq-font-weight-bold);
-  line-height: var(--dq-font-leading-tight);
-  letter-spacing: var(--dq-font-tracking-tight);
-  overflow-wrap: anywhere;
+.architecture-screen__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-base);
+  white-space: nowrap;
+  list-style: none;
+  background: color-mix(in srgb, var(--dq-color-accent-base) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-text-base) 22%, transparent);
+  border-radius: 999px;
 }
 
-.architecture-screen__layer {
-  display: grid;
-  gap: var(--dq-space-3);
+.architecture-screen__chip--on {
+  color: var(--dq-color-accent-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, transparent);
+  border-color: var(--dq-color-accent-strong);
+}
+
+/* Схема: строка кода с легендой, поле с полосами слоёв, связями и узлами, примечание внизу. */
+.architecture-screen__schema {
+  display: flex;
+  flex-direction: column;
+  grid-area: schema;
+  gap: var(--dq-space-4);
+  min-width: 0;
+  padding: var(--dq-space-5);
+}
+
+.architecture-screen__bar {
+  display: flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.architecture-screen__legend {
+  display: flex;
+  gap: var(--dq-space-2);
+  margin: 0;
+}
+
+/* Поле в пропорциях макета (840×504): узлы, полосы и связи стоят в долях поля. */
+.architecture-screen__field {
+  position: relative;
+  aspect-ratio: 840 / 504;
+}
+
+.architecture-screen__band {
+  position: absolute;
+  top: var(--slot-top);
+  left: var(--slot-left);
+  width: var(--slot-width);
+  height: var(--slot-height);
+  padding: var(--dq-space-3) 14px;
+  background: color-mix(in srgb, var(--dq-color-text-base) 2.5%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--dq-color-text-base) 8%, transparent);
+  border-radius: 12px;
+}
+
+.architecture-screen__edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.architecture-screen__edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dq-color-text-base) 25%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.architecture-screen__edge--hot {
+  stroke: var(--dq-color-accent-base);
+  stroke-width: 2;
+}
+
+/* Названия слоёв на десктопе видны на полосах; заголовки разделов — для чтения с экрана. */
+.architecture-screen__layer-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .architecture-screen__nodes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--dq-space-3);
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
+/* Высота узла — не меньше места на схеме: на узком поле метка не вылезает за рамку. */
+.architecture-screen__slot {
+  position: absolute;
+  top: var(--slot-top);
+  left: var(--slot-left);
+  width: var(--slot-width);
+  min-height: var(--slot-height);
+}
+
 .architecture-screen__node {
-  display: grid;
-  gap: var(--dq-space-2);
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-1);
+  align-items: flex-start;
   width: 100%;
-  height: 100%;
-  padding: var(--dq-space-4);
+  min-height: inherit;
+  padding: 10px var(--dq-space-3);
+  font: inherit;
   color: var(--dq-color-text-base);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-lg);
+  background: color-mix(in srgb, var(--dq-color-surface-base) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-accent-base) 35%, transparent);
+  border-radius: 12px;
   transition:
     border-color 0.2s,
     background-color 0.2s;
 }
 
 .architecture-screen__node:hover {
-  border-color: var(--dq-color-line-base);
-}
-
-.architecture-screen__node--selected {
-  background: var(--dq-color-surface-elevated);
-  border-color: var(--dq-color-accent-strong);
-}
-
-.architecture-screen__node--linked {
   border-color: var(--dq-color-accent-base);
 }
 
-/* Несвязанные узлы теряют фон, а не контраст текста (WCAG AA). */
+.architecture-screen__node--selected {
+  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, var(--dq-color-surface-base));
+  border-color: var(--dq-color-accent-base);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dq-color-accent-base) 45%, transparent);
+}
+
+.architecture-screen__node--linked {
+  border-color: var(--dq-color-accent-strong);
+}
+
+/* Несвязанные узлы теряют рамку, а не контраст текста (WCAG AA). */
 .architecture-screen__node--dimmed {
-  background: transparent;
+  border-color: color-mix(in srgb, var(--dq-color-accent-base) 18%, transparent);
+}
+
+/* Local Progress — часть Space, а не отдельный пакет: пунктирная рамка. */
+.architecture-screen__node--inner {
+  border-style: dashed;
+}
+
+.architecture-screen__node .architecture-screen__chip {
+  margin-top: auto;
+}
+
+.architecture-screen__name {
+  font-size: var(--dq-font-size-md);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: 1.2;
+}
+
+.architecture-screen__sub {
+  margin: 0;
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.architecture-screen__note {
+  margin: auto 0 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+/* Панель справа: выбранный модуль, связи, сменный рендерер с контрактом, примечание внизу. */
+.architecture-screen__detail {
+  display: flex;
+  flex-direction: column;
+  grid-area: detail;
+  gap: var(--dq-space-3);
+  min-width: 0;
+  padding: var(--dq-space-5);
+}
+
+.architecture-screen__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.architecture-screen__title {
+  margin: 0;
+  font-size: var(--dq-font-size-2xl);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: 1.2;
+}
+
+.architecture-screen__text,
+.architecture-screen__lead {
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.45;
+}
+
+.architecture-screen__lead {
+  color: var(--dq-color-text-muted);
 }
 
 .architecture-screen__facts {
   display: grid;
-  gap: var(--dq-space-4);
+  gap: var(--dq-space-2);
+  padding: var(--dq-space-3);
   margin: 0;
+  background: color-mix(in srgb, var(--dq-color-text-base) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-text-base) 14%, transparent);
+  border-radius: 10px;
 }
 
 .architecture-screen__fact {
   display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: var(--dq-space-2);
+  font-size: var(--dq-font-size-xs);
+}
+
+.architecture-screen__fact dt {
+  color: var(--dq-color-text-muted);
+}
+
+.architecture-screen__fact dd {
+  margin: 0;
 }
 
 .architecture-screen__paths,
 .architecture-screen__links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--dq-space-2);
-  align-items: center;
-  margin: 0;
+  gap: var(--dq-space-1) var(--dq-space-2);
 }
 
-.architecture-screen__paths code {
-  padding: var(--dq-space-1) var(--dq-space-2);
+.architecture-screen__paths code,
+.architecture-screen__none {
+  font-family: var(--dq-font-family-mono);
   overflow-wrap: anywhere;
-  background: var(--dq-color-surface-card);
-  border-radius: var(--dq-radius-sm);
 }
 
-.architecture-screen__flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-4);
-  align-items: stretch;
+.architecture-screen__link {
   padding: 0;
-  margin: 0;
-  list-style: none;
+  font-size: inherit;
+  color: var(--dq-color-accent-base);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  background: none;
+  border: 0;
 }
 
-.architecture-screen__step {
-  position: relative;
+.architecture-screen__renderer {
   display: grid;
-  gap: var(--dq-space-2);
-  align-content: center;
-  padding: var(--dq-space-4);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-lg);
-}
-
-/* Стрелка между шагами — декоративная, порядок передаёт нумерованный список. */
-.architecture-screen__step:not(:last-child)::after {
-  position: absolute;
-  top: 50%;
-  right: calc(-1 * var(--dq-space-4));
-  width: var(--dq-space-4);
-  color: var(--dq-color-text-faint);
-  text-align: center;
-  content: '→' / '';
-  transform: translateY(-50%);
+  gap: var(--dq-space-3);
+  padding-block-start: var(--dq-space-3);
+  border-block-start: 1px solid color-mix(in srgb, var(--dq-color-text-base) 12%, transparent);
 }
 
 .architecture-screen__modes {
-  display: grid;
-  gap: var(--dq-space-2);
+  display: flex;
+  gap: 6px;
   padding: 0;
   margin: 0;
-  list-style: none;
 }
 
-.architecture-screen__mode {
-  display: flex;
-  gap: var(--dq-space-3);
-  align-items: center;
-  justify-content: space-between;
+.architecture-screen__contract {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-text-muted);
 }
 
-/* На узком экране поток идёт сверху вниз, стрелка — под шагом. */
-@media (width <= 640px) {
-  .architecture-screen__flow {
-    flex-direction: column;
+.architecture-screen__code-block {
+  padding: var(--dq-space-3);
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--dq-font-size-xs);
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--dq-color-bg-deep) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-text-base) 12%, transparent);
+  border-radius: 10px;
+}
+
+.architecture-screen__notice {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.architecture-screen__detail > .architecture-screen__notice:first-of-type {
+  margin-top: auto;
+}
+
+/* Планшет: панель справа уже. */
+@media (width <= 1100px) {
+  .architecture-screen {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* Узкий экран (макет 1:75): шапка без вводного абзаца; схема — плитки по слоям, 2 в ряд,
+   без полос и связей; под ней панель выбранного модуля. */
+@media (width <= 780px) {
+  .architecture-screen {
+    grid-template:
+      'top' auto
+      'schema' auto
+      'detail' auto
+      / minmax(0, 1fr);
+    gap: var(--dq-space-3);
+    min-height: 0;
+    padding-block-end: 0;
   }
 
-  .architecture-screen__step:not(:last-child)::after {
-    top: auto;
-    right: 50%;
-    bottom: calc(-1 * var(--dq-space-4));
-    content: '↓' / '';
-    transform: translateX(50%);
+  .architecture-screen__heading {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .architecture-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .architecture-screen__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .architecture-screen__schema,
+  .architecture-screen__detail {
+    padding: var(--dq-space-4);
+  }
+
+  .architecture-screen__legend,
+  .architecture-screen__band,
+  .architecture-screen__edges {
+    display: none;
+  }
+
+  .architecture-screen__field {
+    display: grid;
+    gap: var(--dq-space-3);
+    aspect-ratio: auto;
+  }
+
+  .architecture-screen__layer-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--dq-space-2);
+    overflow: visible;
+    font-size: var(--dq-font-size-2xs);
+    color: var(--dq-color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    clip-path: none;
+  }
+
+  .architecture-screen__nodes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dq-space-2);
+  }
+
+  .architecture-screen__slot {
+    position: static;
+    width: auto;
+    min-height: 0;
+  }
+
+  .architecture-screen__node .architecture-screen__chip {
+    display: none;
+  }
+
+  .architecture-screen__note {
+    margin: 0;
+  }
+
+  .architecture-screen__title {
+    font-size: var(--dq-font-size-lg);
   }
 }
