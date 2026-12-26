@@ -1,4 +1,4 @@
-import { LabTrack, Locale, ProfessionalSection } from '@modules/content';
+import { getPublishedLabs, LabTrack, Locale, ProfessionalSection } from '@modules/content';
 import { LAB_DEMO_SOURCES, LAB_DEMOS } from '@modules/lab-demos';
 import type { CaseStudy, ContentBundle, LabExperiment, Sector } from '@modules/content';
 import type { LabDemo } from '@modules/lab-demos';
@@ -36,13 +36,24 @@ export function findCaseStudy(content: ContentBundle, id: string): CaseStudy | u
   return content.caseStudies.find((item) => item.id === id);
 }
 
-export function findLabExperiment(content: ContentBundle, id: string): LabExperiment | undefined {
-  return content.labs.find((lab) => lab.id === id);
-}
-
-/** Песочница эксперимента: та, чей источник — запись с этим ID; `undefined` — эксперимент запланирован. */
+/** Песочница эксперимента: та, чей источник — запись с этим ID; `undefined` — песочницы нет. */
 export function findLabDemo(labId: string): LabDemo | undefined {
   return LAB_DEMOS.find((demo) => LAB_DEMO_SOURCES[demo] === labId);
+}
+
+/**
+ * Эксперименты, которые Space показывает и засчитывает: опубликованные (`getPublishedLabs`) и с
+ * песочницей; с треком — только эксперименты этого отсека. Запланированных в Space нет нигде.
+ */
+export function getPlayableLabs(content: ContentBundle, track?: LabTrack): LabExperiment[] {
+  return getPublishedLabs(content.labs).filter(
+    (lab) => findLabDemo(lab.id) !== undefined && (track === undefined || lab.track === track),
+  );
+}
+
+/** Эксперимент станции по ID — только из играбельных (`getPlayableLabs`). */
+export function findPlayableLab(content: ContentBundle, id: string): LabExperiment | undefined {
+  return getPlayableLabs(content).find((lab) => lab.id === id);
 }
 
 /** Экран эксперимента на станции. */
@@ -79,7 +90,7 @@ export function getProfessionalPath(location: SpaceLocation, content: ContentBun
     return item ? `${fallback}/${item.slug}` : fallback;
   }
   if (location.name === RouteName.STATION_LAB) {
-    const lab = findLabExperiment(content, location.id);
+    const lab = findPlayableLab(content, location.id);
     return lab ? `${fallback}/${lab.slug}` : fallback;
   }
   return fallback;

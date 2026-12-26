@@ -167,10 +167,6 @@
 
 .station-screen__experiment-tag {
   font-size: var(--dq-font-size-2xs);
-  color: var(--dq-color-text-muted);
-}
-
-.station-screen__experiment-tag--sandbox {
   color: var(--dq-color-accent-base);
 }
 

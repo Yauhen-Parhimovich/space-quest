@@ -20,7 +20,7 @@ import type { MissionLayer } from '../mission';
 import type { RelayTexts } from '../relay';
 import type { SceneNotice } from '../scene';
 import type { TerminalTexts } from '../terminal';
-import type { BayFilter, RouteName } from './space.enums.ts';
+import type { RouteName } from './space.enums.ts';
 
 /** Экраны, шапки которых лежат в `texts.planned` (в каркасе они были заглушками). */
 type PlannedRouteName =
@@ -146,28 +146,21 @@ export type SpaceTexts = {
     bayEyebrow: string;
     /** Позывные отсеков на метках станции. */
     bayCodes: Record<LabTrack, string>;
-    /** «12 экспериментов» — чип панели отсека. */
+    /** «6 экспериментов» — чип панели отсека. */
     experimentCount: PluralForms;
-    /** «6 песочниц из 12» — итог панели отсека. */
+    /** «6 песочниц» — число экспериментов на экране отсека. */
     sandboxCount: PluralForms;
-    of: string;
-    restPlanned: string;
-    /** Пометки экспериментов в панели и в ряду: с песочницей / запланирован. */
+    /** Пометка эксперимента в панели и на карточке отсека. */
     sandboxTag: string;
-    plannedTag: string;
     marksTitle: string;
     hint: string;
     hintFlat: string;
     experimentsTitle: string;
-    /** Отсек без экспериментов в контенте. */
+    /** Отсек без песочниц. */
     empty: string;
     /** Пояснение под шапкой отсека: песочницы запускаются на станции. */
     sandboxNote: string;
     openExperiment: string;
-    /** Эксперимент без песочницы. */
-    plannedExperiment: string;
-    /** Фильтр отсека: подписи кнопок и короткие подписи для мобильного. */
-    filters: { label: string; full: Record<BayFilter, string>; short: Record<BayFilter, string> };
     /** Пометка 2D рядом с примечанием отсека. */
     flatNote: string;
     /** Пустой отсек: переход в другой отсек, где песочницы уже есть («там 6 песочниц …»). */
@@ -176,7 +169,7 @@ export type SpaceTexts = {
     toStation: string;
     toProfessional: string;
     /** Экран эксперимента. */
-    lab: { eyebrow: string; plannedLead: string; sandboxLabel: string; navLabel: string };
+    lab: { eyebrow: string; sandboxLabel: string; navLabel: string };
     /** Подписи воркспейса песочниц. */
     workspace: LabLabels;
   };

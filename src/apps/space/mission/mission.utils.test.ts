@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { loadContentBundle, Locale } from '@modules/content';
+import { getPublishedLabs, loadContentBundle, Locale } from '@modules/content';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { ContentBundle } from '@modules/content';
 
@@ -96,8 +96,9 @@ describe('mission view on the real content', () => {
     content = await loadContentBundle(Locale.RU);
   });
 
-  it('builds every case with its sector, brief and labs', () => {
+  it('builds every case with its sector, brief and published labs', () => {
     const context = { locale: Locale.RU, content, texts: SPACE_TEXTS.ru, professionalUrl: '/' };
+    const publishedIds = new Set(getPublishedLabs(content.labs).map((lab) => lab.id));
     for (const study of content.caseStudies) {
       const view = buildMissionView(context, study);
       const sector = findSector(content, study.explore.sectorId);
@@ -109,7 +110,9 @@ describe('mission view on the real content', () => {
         study.brief.decision,
         study.brief.outcome,
       ]);
-      expect(view.labs.map((lab) => lab.id)).toEqual(study.explore.labIds);
+      expect(view.labs.map((lab) => lab.id)).toEqual(
+        study.explore.labIds.filter((id) => publishedIds.has(id)),
+      );
       expect(view.claims.every((claim) => claim.status.length > 0)).toBe(true);
     }
   });

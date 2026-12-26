@@ -13,10 +13,12 @@ import {
   buildProfessionalUrl,
   checkRouteName,
   findLabDemo,
+  findPlayableLab,
   getBayPath,
   getCenteredScrollLeft,
   getLabPath,
   getNavRouteName,
+  getPlayableLabs,
   getPluralForm,
   getProfessionalPath,
   getRouteParam,
@@ -28,7 +30,17 @@ const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixt
 
 const content = createContentBundle({
   caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms' })],
-  labs: [createLabExperiment({ id: 'L01', slug: 'contract-drift' })],
+  labs: [
+    createLabExperiment({ id: 'L01', slug: 'contract-drift' }),
+    // Песочница есть, но эксперимент запланирован — в Space его нет.
+    createLabExperiment({
+      id: 'L02',
+      slug: 'planned-sandbox',
+      publication: { status: 'planned', demo: 'synthetic' },
+    }),
+    // Опубликован, но без песочницы.
+    createLabExperiment({ id: 'L05', slug: 'no-sandbox' }),
+  ],
   sectors: [createSector({ id: 'helix', name: 'HELIX', professionalSection: 'expertise' }), echo],
 });
 
@@ -67,6 +79,7 @@ describe('getProfessionalPath', () => {
     [RouteName.STATION_ENGINEERING, '', '/lab'],
     [RouteName.STATION_LAB, 'L01', '/lab/contract-drift'],
     [RouteName.STATION_LAB, 'L99', '/lab'],
+    [RouteName.STATION_LAB, 'L02', '/lab'],
     [RouteName.ARCHITECTURE, '', '/about'],
     [RouteName.TERMINAL, '', '/'],
     [RouteName.NOT_FOUND, '', '/'],
@@ -91,6 +104,15 @@ describe('lab helpers', () => {
   it('finds the sandbox by the experiment ID', () => {
     expect(findLabDemo('L01')).toBe('contract-drift');
     expect(findLabDemo('L05')).toBeUndefined();
+  });
+
+  it('keeps only published experiments with a sandbox', () => {
+    expect(getPlayableLabs(content).map((lab) => lab.id)).toEqual(['L01']);
+    expect(getPlayableLabs(content, 'engineering').map((lab) => lab.id)).toEqual(['L01']);
+    expect(getPlayableLabs(content, 'creative')).toEqual([]);
+    expect(findPlayableLab(content, 'L01')?.slug).toBe('contract-drift');
+    expect(findPlayableLab(content, 'L02')).toBeUndefined();
+    expect(findPlayableLab(content, 'L05')).toBeUndefined();
   });
 
   it('builds station paths', () => {

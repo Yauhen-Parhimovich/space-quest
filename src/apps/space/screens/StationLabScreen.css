@@ -77,16 +77,6 @@
   clip-path: inset(50%);
 }
 
-.station-lab__planned {
-  align-self: start;
-  padding: var(--dq-space-5);
-  margin: 0;
-  background: var(--dq-color-glass-base);
-  border: 1px dashed var(--dq-color-line-base);
-  border-radius: 18px;
-  backdrop-filter: var(--dq-glass-blur, blur(8px));
-}
-
 /* Выход: Professional и «← К станции» — во всю ширину, одна под другой. */
 .station-lab__nav {
   display: grid;
@@ -104,11 +94,6 @@
 .station-lab--sandbox .station-lab__nav {
   z-index: 1;
   padding: 0 var(--dq-space-5) var(--dq-space-5);
-}
-
-/* Без песочницы панели справа нет: кнопки — под заглушкой слева. */
-.station-lab:not(.station-lab--sandbox) .station-lab__nav {
-  justify-self: start;
 }
 
 .station-lab__note {

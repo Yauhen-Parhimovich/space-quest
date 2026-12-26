@@ -31,7 +31,15 @@ const content = createContentBundle({
       track: 'engineering',
       title: 'Fixture lab',
     }),
-    createLabExperiment({ id: 'L05', slug: 'planned-lab', track: 'engineering' }),
+    createLabExperiment({ id: 'L05', slug: 'no-sandbox-lab', track: 'engineering' }),
+    // Песочница есть, но эксперимент запланирован — Space его не показывает.
+    createLabExperiment({
+      id: 'L02',
+      slug: 'planned-lab',
+      track: 'engineering',
+      title: 'Planned lab',
+      publication: { status: 'planned', demo: 'synthetic' },
+    }),
   ],
   caseStudies: [
     createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
@@ -242,12 +250,12 @@ describe('App', () => {
     expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('Челлендж пройден');
   });
 
-  it('shows the station hub with both wings', async () => {
+  it('shows the station hub without the wing that has no sandboxes', async () => {
     const wrapper = await mountAt('/station');
 
     expect(wrapper.get('h1').text()).toBe('Исследовательская станция');
     expect(wrapper.text()).toContain('Инженерная лаборатория');
-    expect(wrapper.text()).toContain('Творческая площадка');
+    expect(wrapper.text()).not.toContain('Творческая площадка');
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
   });
 
@@ -265,51 +273,33 @@ describe('App', () => {
     expect(mission.find('.sector-screen').exists()).toBe(true);
   });
 
-  it('shows the selected wing with its experiments and opens it on a repeated pick', async () => {
+  it('shows only wings with sandboxes and opens the selected one on a repeated pick', async () => {
     const wrapper = await mountAt('/station');
     const panel = wrapper.get('.hud-selected-panel');
 
-    expect(panel.text()).toContain('2 эксперимента');
-    expect(panel.text()).toContain('1 песочница из 2 · остальные запланированы');
+    expect(panel.text()).toContain('1 эксперимент');
+    expect(panel.text()).toContain('Fixture lab');
+    expect(panel.text()).not.toContain('Planned lab');
+    expect(panel.text()).toContain(SPACE_TEXTS.ru.station.sandboxNote);
     expect(panel.get('a[href="/station/engineering"]').text()).toContain('Открыть отсек');
 
-    const creative = wrapper
-      .findAll('button')
-      .find((button) => button.text().includes('Творческая площадка · план'));
-    await creative?.trigger('click');
-    expect(panel.text()).toContain(SPACE_TEXTS.ru.station.empty);
-
-    await creative?.trigger('click');
+    const chips = wrapper.findAll('.station-screen__row button');
+    expect(chips.map((chip) => chip.text())).toEqual(['Инженерная лаборатория · 1']);
+    await chips[0]?.trigger('click');
     await flushPromises();
-    expect(wrapper.get('h1').text()).toBe('Творческая площадка');
+    expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
   });
 
-  it('lists lab experiments of the wing with links to the station sandbox', async () => {
+  it('lists only sandboxes of the wing with links to the station', async () => {
     const wrapper = await mountAt('/station/engineering');
 
     expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
     expect(wrapper.get('a[href="/station/lab/L01"]').text()).toContain('Запустить песочницу');
-    expect(wrapper.text()).toContain('Песочница запланирована');
-    expect(wrapper.text()).toContain('1 песочница из 2');
-    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
-  });
-
-  it('filters wing experiments by sandbox and planned', async () => {
-    const wrapper = await mountAt('/station/engineering');
-    const filters = wrapper.findAll('[role="group"] button');
-
-    expect(filters.map((button) => button.text())).toEqual([
-      'ВсеВсе · 2',
-      'С песочницейПесочницы · 1',
-      'ЗапланированыПлан · 1',
-    ]);
-    await filters[2]?.trigger('click');
-    expect(filters[2]?.attributes('aria-pressed')).toBe('true');
-    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('L05');
-    await filters[1]?.trigger('click');
-    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('1 песочница');
     expect(wrapper.text()).not.toContain('L05');
+    expect(wrapper.text()).not.toContain('Planned lab');
+    expect(wrapper.find('[role="group"]').exists()).toBe(false);
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
   });
 
   it('runs the sandbox on the station and counts the launch once', async () => {
@@ -328,10 +318,10 @@ describe('App', () => {
     expect(progress.checkRecorded(ProgressEventType.LAB_EXPERIMENT, 'L01')).toBe(true);
   });
 
-  it('shows a planned experiment without a sandbox and does not count it', async () => {
-    const wrapper = await mountAt('/station/lab/L05');
+  it.each(['L05', 'L02'])('shows not found for %s without a public sandbox', async (id) => {
+    const wrapper = await mountAt(`/station/lab/${id}`);
 
-    expect(wrapper.text()).toContain('Песочницы для этого эксперимента пока нет');
+    expect(wrapper.find('.not-found-screen').exists()).toBe(true);
     expect(useProgressStore().countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(0);
   });
 
@@ -339,7 +329,7 @@ describe('App', () => {
     const wrapper = await mountAt('/station/creative');
 
     expect(wrapper.get('h1').text()).toBe('Творческая площадка');
-    expect(wrapper.text()).toContain('пока запланированы');
+    expect(wrapper.text()).toContain(SPACE_TEXTS.ru.station.empty);
     expect(wrapper.text()).toContain('там 1 песочница');
     expect(wrapper.get('main a[href="/station/engineering"]').text()).toContain(
       'Инженерная лаборатория',

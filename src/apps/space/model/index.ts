@@ -1,16 +1,17 @@
 export { NAV_ROUTES, PROFESSIONAL_URL, SCENE_ROUTES } from './space.constants.ts';
-export { BayFilter, RouteName } from './space.enums.ts';
+export { RouteName } from './space.enums.ts';
 export {
   buildProfessionalUrl,
   checkRouteName,
   findCaseStudy,
   findLabDemo,
-  findLabExperiment,
+  findPlayableLab,
   findSector,
   getBayPath,
   getCenteredScrollLeft,
   getLabPath,
   getNavRouteName,
+  getPlayableLabs,
   getPluralForm,
   getProfessionalPath,
   getRouteParam,

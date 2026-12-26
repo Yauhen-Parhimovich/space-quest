@@ -1,3 +1,4 @@
+import { getPublishedLabs } from '@modules/content';
 import type { CaseStudy } from '@modules/content';
 
 import { findSector } from '../model';
@@ -72,10 +73,11 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
       back: `${texts.mission.toSystem} ${sectorTitle}`,
       path: getSectorPath(explore.sectorId),
     },
-    labs: explore.labIds.map((labId) => ({
-      id: labId,
-      title: content.labs.find((lab) => lab.id === labId)?.title ?? labId,
-    })),
+    // Запланированные эксперименты публично не показываются — в списке только опубликованные.
+    labs: explore.labIds.flatMap((labId) => {
+      const lab = getPublishedLabs(content.labs).find((item) => item.id === labId);
+      return lab ? [{ id: lab.id, title: lab.title }] : [];
+    }),
   };
 }
 
