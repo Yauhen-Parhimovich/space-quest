@@ -7,7 +7,7 @@ import { QualityPreset } from '@modules/renderer';
 import { StationBackdrop } from '@modules/space-assets';
 
 import { spaceContextKey } from '../composables';
-import { SPACE_TEXTS } from '../model';
+import { SPACE_TEXTS_RU } from '../model';
 import { SceneNotice, useSceneNoticeStore } from '../scene';
 import SceneBackdrop from './SceneBackdrop.vue';
 
@@ -16,7 +16,7 @@ const global = {
     [spaceContextKey]: {
       locale: 'ru',
       content: createContentBundle(),
-      texts: SPACE_TEXTS.ru,
+      texts: SPACE_TEXTS_RU,
       professionalUrl: '/',
     },
   },

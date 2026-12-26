@@ -9,7 +9,7 @@ import type { ContentBundle, Sector } from '@modules/content';
 
 import { spaceContextKey } from '../composables';
 import { EchoFragment } from '../journal';
-import { findSector, SPACE_TEXTS } from '../model';
+import { findSector, SPACE_TEXTS_RU } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { RelayChannel } from '../relay';
 import { SECTOR_BACKDROPS } from '../scene';
@@ -35,7 +35,7 @@ function getSector(id: string): Sector {
 /** Тип сектора в контексте приложения, как его вызывает экран сектора. */
 function setupSector(id: string): SectorSetup {
   const sector = getSector(id);
-  const context = { locale: Locale.RU, content, texts: SPACE_TEXTS.ru, professionalUrl: '/' };
+  const context = { locale: Locale.RU, content, texts: SPACE_TEXTS_RU, professionalUrl: '/' };
   const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, SECTOR_BACKDROPS[sector.id]));
   const app = createApp({});
   app.provide(spaceContextKey, context);
@@ -69,7 +69,7 @@ describe('sector views on the real content', () => {
 
     expect(marks.map((mark) => mark.id)).toEqual([...missionIds, sector.professionalSection]);
     expect(marks.at(-1)?.slot).toBe(BackdropSlot.SECTION);
-    expect(view.getMarksTitle()).toBe(`${SPACE_TEXTS.ru.sector.marksTitle} · ${missionIds.length}`);
+    expect(view.getMarksTitle()).toBe(`${SPACE_TEXTS_RU.sector.marksTitle} · ${missionIds.length}`);
   });
 
   it('marks a mission as passed and opens it from the panel', () => {
@@ -93,7 +93,7 @@ describe('sector views on the real content', () => {
 
     expect(marks.every((mark) => mark.slot === BackdropSlot.CHANNEL)).toBe(true);
     expect(view.buildPanel(sector, resume)?.action?.label).toBe(
-      SPACE_TEXTS.ru.sector.relay.channels.resume.action,
+      SPACE_TEXTS_RU.sector.relay.channels.resume.action,
     );
     expect(view.getInitialMarkId).toBeUndefined();
   });
@@ -115,8 +115,8 @@ describe('sector views on the real content', () => {
 
     expect(view.buildMarkView(first).signal).toBe(false);
     expect(view.getInitialMarkId?.()).toBe(EchoFragment.SECOND);
-    expect(view.buildPanel(sector, first)?.play).toBe(SPACE_TEXTS.ru.echo.play);
-    expect(view.getMarksTitle()).toBe(`${SPACE_TEXTS.ru.echo.marksTitle} · 2 / 5`);
+    expect(view.buildPanel(sector, first)?.play).toBe(SPACE_TEXTS_RU.echo.play);
+    expect(view.getMarksTitle()).toBe(`${SPACE_TEXTS_RU.echo.marksTitle} · 2 / 5`);
   });
 
   it('links a sector panel to Professional unless the sector is game-only', () => {
@@ -128,7 +128,7 @@ describe('sector views on the real content', () => {
     );
     expect(buildSectorPanel(echo.context, echo.sector).professional).toBeUndefined();
     expect(buildSectorPanel(echo.context, echo.sector).info.lead).toBe(
-      SPACE_TEXTS.ru.sector.gameOnly,
+      SPACE_TEXTS_RU.sector.gameOnly,
     );
   });
 });

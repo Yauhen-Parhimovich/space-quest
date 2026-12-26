@@ -18,7 +18,8 @@ export {
   getScrollEdges,
   getSectionPath,
 } from './space.utils.ts';
-export { SPACE_TEXTS } from './spaceTexts.constants.ts';
+export { SPACE_TEXTS_RU } from './spaceTextsRu.constants.ts';
+export { loadSpaceTexts } from './spaceTextsLoader.ts';
 export type {
   ScrollEdges,
   SpaceContext,

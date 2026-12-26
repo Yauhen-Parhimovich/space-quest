@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createCaseStudy, createContentBundle, createSector } from '@modules/content/testing';
 
-import { SPACE_TEXTS } from '../model';
+import { SPACE_TEXTS_RU } from '../model';
 import { ProgressEventType } from '../progress';
 import { TRAVEL_SECTORS } from './terminal.constants.ts';
 import { TerminalCommandType, TerminalLineKind } from './terminal.enums.ts';
@@ -18,7 +18,7 @@ function createEnv(visited: readonly string[] = [], secrets: readonly string[] =
     caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' })],
   });
   return {
-    texts: SPACE_TEXTS.ru.terminal,
+    texts: SPACE_TEXTS_RU.terminal,
     content,
     progress: {
       checkRecorded: (type, id) =>
@@ -52,7 +52,7 @@ describe('buildReply', () => {
     const reply = buildReply({ type: TerminalCommandType.SCAN }, createEnv(['forge']));
     expect(reply.lines.length).toBe(7);
     expect(reply.lines.join('\n')).not.toMatch(/echo/iu);
-    expect(reply.lines[1]).toContain(SPACE_TEXTS.ru.terminal.scan.visited);
+    expect(reply.lines[1]).toContain(SPACE_TEXTS_RU.terminal.scan.visited);
   });
 
   it('inspect finds a case by lower-case ID and rejects unknown ones', () => {
@@ -80,12 +80,12 @@ describe('buildReply', () => {
     const listen = { type: TerminalCommandType.LISTEN } as const;
     const four = ['echo-1', 'echo-2', 'echo-3', 'echo-4'];
     const weak = buildReply(listen, createEnv([], four.slice(0, 3)));
-    expect(weak).toEqual({ lines: [SPACE_TEXTS.ru.terminal.listen.weak], path: '' });
+    expect(weak).toEqual({ lines: [SPACE_TEXTS_RU.terminal.listen.weak], path: '' });
     const decoded = buildReply(listen, createEnv([], four));
     expect(decoded.secret).toBe('echo-5');
     const repeat = buildReply(listen, createEnv([], [...four, 'echo-5']));
     expect(repeat.secret).toBeUndefined();
-    expect(repeat.lines).toEqual([SPACE_TEXTS.ru.terminal.listen.repeat]);
+    expect(repeat.lines).toEqual([SPACE_TEXTS_RU.terminal.listen.repeat]);
   });
 });
 

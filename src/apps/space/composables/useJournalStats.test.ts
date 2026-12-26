@@ -7,7 +7,7 @@ import type { ContentBundle } from '@modules/content';
 
 import { DEEP_SPACE_SCAN_ID } from '../flight';
 import { buildJournalSummary, EchoFragment, getEarnedFragments, JournalMetric } from '../journal';
-import { SPACE_TEXTS } from '../model';
+import { SPACE_TEXTS_RU } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { useJournalStats } from './useJournalStats.ts';
 import { spaceContextKey } from './useSpaceContext.ts';
@@ -40,7 +40,7 @@ function getCompletedStats(content: ContentBundle): JournalStats {
   app.provide(spaceContextKey, {
     locale: Locale.RU,
     content,
-    texts: SPACE_TEXTS.ru,
+    texts: SPACE_TEXTS_RU,
     professionalUrl: '/',
   });
   return app.runWithContext(() => useJournalStats()).value;

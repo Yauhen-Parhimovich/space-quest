@@ -14,7 +14,7 @@ import type { Sector } from '@modules/content';
 import App from './App.vue';
 import { ShipChaseView } from './chase';
 import { spaceContextKey } from './composables';
-import { SPACE_TEXTS } from './model';
+import { SPACE_TEXTS_RU } from './model';
 import { ProgressEventType, useProgressStore } from './progress';
 import { createSpaceRouter, loadScreens } from './router';
 
@@ -75,7 +75,7 @@ async function mountAt(path: string, attached = false, bundle = content) {
         [spaceContextKey]: {
           locale: 'ru',
           content: bundle,
-          texts: SPACE_TEXTS.ru,
+          texts: SPACE_TEXTS_RU,
           professionalUrl: '/',
         },
       },
@@ -116,7 +116,7 @@ describe('App', () => {
   it('opens the selected sector from the panel in 2d', async () => {
     const wrapper = await mountAt('/');
 
-    expect(wrapper.get('.galaxy-screen__hint').text()).toBe(SPACE_TEXTS.ru.galaxy.hintFlat);
+    expect(wrapper.get('.galaxy-screen__hint').text()).toBe(SPACE_TEXTS_RU.galaxy.hintFlat);
     await wrapper.get('.hud-selected-panel a').trigger('click');
     await flushPromises();
 
@@ -154,7 +154,7 @@ describe('App', () => {
   it('opens the station for the asterion sector and counts the visit', async () => {
     const wrapper = await mountAt('/sector/asterion');
 
-    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS.ru.planned.station.title);
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.planned.station.title);
     expect(useProgressStore().checkRecorded(ProgressEventType.SECTOR_VISIT, 'asterion')).toBe(true);
   });
 
@@ -280,7 +280,7 @@ describe('App', () => {
     expect(panel.text()).toContain('1 эксперимент');
     expect(panel.text()).toContain('Fixture lab');
     expect(panel.text()).not.toContain('Planned lab');
-    expect(panel.text()).toContain(SPACE_TEXTS.ru.station.sandboxNote);
+    expect(panel.text()).toContain(SPACE_TEXTS_RU.station.sandboxNote);
     expect(panel.get('a[href="/station/engineering"]').text()).toContain('Открыть отсек');
 
     const chips = wrapper.findAll('.station-screen__row button');
@@ -329,7 +329,7 @@ describe('App', () => {
     const wrapper = await mountAt('/station/creative');
 
     expect(wrapper.get('h1').text()).toBe('Творческая площадка');
-    expect(wrapper.text()).toContain(SPACE_TEXTS.ru.station.empty);
+    expect(wrapper.text()).toContain(SPACE_TEXTS_RU.station.empty);
     expect(wrapper.text()).toContain('там 1 песочница');
     expect(wrapper.get('main a[href="/station/engineering"]').text()).toContain(
       'Инженерная лаборатория',

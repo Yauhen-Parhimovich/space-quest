@@ -8,7 +8,7 @@ import { loadContentBundle, Locale } from '@modules/content';
 
 import App from './App.vue';
 import { spaceContextKey } from './composables';
-import { PROFESSIONAL_URL, SPACE_TEXTS } from './model';
+import { loadSpaceTexts, PROFESSIONAL_URL } from './model';
 import { createSpaceRouter, prefetchScreens } from './router';
 
 /** Пока Space только на русском; переключатель языка появится вместе с EN-редактурой. */
@@ -16,12 +16,12 @@ const locale = Locale.RU;
 
 async function mountSpace(): Promise<void> {
   try {
-    const content = await loadContentBundle(locale);
+    const [content, texts] = await Promise.all([loadContentBundle(locale), loadSpaceTexts(locale)]);
     const app = createApp(App);
     app.provide(spaceContextKey, {
       locale,
       content,
-      texts: SPACE_TEXTS[locale],
+      texts,
       professionalUrl: PROFESSIONAL_URL,
     });
     app.use(createPinia());

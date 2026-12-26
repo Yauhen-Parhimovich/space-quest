@@ -4,7 +4,7 @@ import { getPublishedLabs, loadContentBundle, Locale } from '@modules/content';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { ContentBundle } from '@modules/content';
 
-import { findSector, SPACE_TEXTS } from '../model';
+import { findSector, SPACE_TEXTS_RU } from '../model';
 import { MISSION_LAB_ROOM, MISSION_ROOMS, STUDY_LAYERS } from './mission.constants.ts';
 import { MissionLayer } from './mission.enums.ts';
 import {
@@ -57,7 +57,7 @@ describe('mission rooms', () => {
 });
 
 describe('mission layers', () => {
-  const texts = SPACE_TEXTS.ru;
+  const texts = SPACE_TEXTS_RU;
 
   it('numbers study layers and marks the challenge with a flag', () => {
     const layers = [...STUDY_LAYERS, MissionLayer.CHALLENGE].map((layerId, index) =>
@@ -97,7 +97,7 @@ describe('mission view on the real content', () => {
   });
 
   it('builds every case with its sector, brief and published labs', () => {
-    const context = { locale: Locale.RU, content, texts: SPACE_TEXTS.ru, professionalUrl: '/' };
+    const context = { locale: Locale.RU, content, texts: SPACE_TEXTS_RU, professionalUrl: '/' };
     const publishedIds = new Set(getPublishedLabs(content.labs).map((lab) => lab.id));
     for (const study of content.caseStudies) {
       const view = buildMissionView(context, study);
