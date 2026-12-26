@@ -292,6 +292,10 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     },
     current: 'Scenes now use',
     modes: { '3d': 'Full', lite: 'Lite', '2d': '2D' },
+    cinematic: {
+      name: 'Cinematic flights',
+      hint: 'A flight scene on the way to a station; off — straight there',
+    },
   },
   sceneState: {
     loading: 'Loading the scene',

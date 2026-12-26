@@ -44,6 +44,9 @@ export const DEFAULT_RENDER_PREFERENCE: RenderPreference = RenderPreference.AUTO
 /** Ключ ручного выбора режима графики; не сбрасывается вместе с прогрессом. */
 export const RENDER_PREFERENCE_STORAGE_KEY = 'dev-quest:space:render';
 
+/** Ключ настройки «Киношные перелёты» (10.S9c): рядом с режимом графики, не сбрасывается с прогрессом. */
+export const CINEMATIC_PREFERENCE_STORAGE_KEY = 'dev-quest:space:cinematic';
+
 /** Параметр адреса карты: система, рядом с которой посетитель вернулся из свободного полёта. */
 export const GALAXY_SYSTEM_QUERY = 'system';
 

@@ -52,6 +52,11 @@ export function parseRenderPreference(raw: string | null): RenderPreference {
   return result.success ? result.output : DEFAULT_RENDER_PREFERENCE;
 }
 
+/** Киношные перелёты включены, пока посетитель явно их не выключил: чужие данные — «вкл». */
+export function parseCinematicPreference(raw: string | null): boolean {
+  return raw !== 'false';
+}
+
 /**
  * Настройки отрисовки: режим по выбору посетителя (по умолчанию — автоматика) и возможностям
  * устройства, качество под режим, reduced motion от устройства.

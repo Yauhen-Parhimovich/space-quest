@@ -79,6 +79,7 @@ import {
   GALAXY_SYSTEM_QUERY,
   getLabelOffset,
   getSectorPath,
+  useCinematicPreferenceStore,
   useRenderSettings,
 } from '../scene';
 
@@ -87,7 +88,8 @@ import {
  * картинка автора 07.12): нарисованный фон, станции —
  * метками по точкам кадра, кольцо выбора — живой слой поверх. Выбор метки или чипа ряда
  * показывает панель системы; «Лететь к системе» запускает киношный перелёт (слой в оболочке, он же
- * открывает сектор). В 2D и при reduced motion — без кольца и ролика, переход сразу. На узком экране кадр держит выбранную станцию.
+ * открывает сектор). В 2D и при reduced motion — без кольца и ролика, переход сразу; так же — с
+ * выключенной настройкой «Киношные перелёты». На узком экране кадр держит выбранную станцию.
  * После свободного полёта в адресе приходит ближайшая система — она выбрана, фокус на её чипе.
  */
 const { content, texts, locale, professionalUrl } = useSpaceContext();
@@ -96,13 +98,16 @@ const router = useRouter();
 const progress = useProgressStore();
 const sound = useSoundStore();
 const cinematic = useCinematicStore();
+const cinematicPreference = useCinematicPreferenceStore();
 
 const row = useTemplateRef<HTMLElement>('row');
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
-/** Ролика нет в 2D и при reduced motion: переход сразу. */
-const hasFlight = computed(() => !isFlat.value && !settings.value.reducedMotion);
+/** Ролика нет в 2D, при reduced motion и с выключенной настройкой «Киношные перелёты»: переход сразу. */
+const hasFlight = computed(
+  () => cinematicPreference.enabled && !isFlat.value && !settings.value.reducedMotion,
+);
 const quiet = ButtonVariant.QUIET;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 

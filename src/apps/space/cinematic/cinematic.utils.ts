@@ -10,9 +10,9 @@ import {
   CINEMATIC_FOV_WIDEN,
   CINEMATIC_HANDOFF_FADE,
   CINEMATIC_LITE_BOOST,
-  CINEMATIC_MAP_OPTIONS,
   CINEMATIC_MAP_START_ANGLE,
   CINEMATIC_PATH_STEP,
+  CINEMATIC_PHASE_CUES,
   CINEMATIC_PHASES,
   CINEMATIC_REVEAL_SOFT,
   CINEMATIC_SHORT_DURATIONS,
@@ -21,6 +21,7 @@ import {
   CINEMATIC_TURN_SPEED,
 } from './cinematic.constants.ts';
 import { CinematicPhase } from './cinematic.enums.ts';
+import type { SoundCue } from '../audio';
 import type { ChaseSystem } from '../chase';
 import type { FlightVector } from '../flight';
 import type {
@@ -203,6 +204,24 @@ export function buildCinematicFlight(route: CinematicRoute): CinematicFlight {
 }
 
 /**
+ * Пропуск ролика (клик, клавиша, Esc): время сразу переходит к началу прибытия — станция
+ * раскрывается в экран; если прибытие уже идёт, время не меняется.
+ */
+export function getSkipTime(flight: CinematicFlight, time: number): number {
+  const arrival = flight.timeline.at(-1);
+  const arrivalStart = flight.duration - (arrival?.duration ?? 0);
+  return Math.max(time, arrivalStart);
+}
+
+/** Звук, который начинается со сменой фазы (`previous` → `next`); без смены — ничего. */
+export function getPhaseCue(
+  previous: CinematicPhase | undefined,
+  next: CinematicPhase,
+): SoundCue | undefined {
+  return previous === next ? undefined : CINEMATIC_PHASE_CUES[next];
+}
+
+/**
  * Кадр ролика в момент времени (с от старта): чистая функция времени, не кадров — при любом FPS
  * и после пропуска (время = длительность) корабль стоит у цели.
  */
@@ -243,6 +262,7 @@ export function buildMapRoute(
   anchors: readonly CinematicAnchor[],
   targetId: string,
   aspect: number,
+  options: CinematicOptions,
 ): CinematicRoute | undefined {
   const target = anchors.find((anchor) => anchor.id === targetId);
   if (target === undefined) {
@@ -253,7 +273,7 @@ export function buildMapRoute(
     target: toVector(target.point),
     aspect,
     fromStation: false,
-    options: CINEMATIC_MAP_OPTIONS,
+    options,
   };
 }
 

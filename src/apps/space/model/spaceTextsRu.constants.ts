@@ -299,6 +299,10 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     },
     current: 'Сейчас на сценах',
     modes: { '3d': 'Полный', lite: 'Lite', '2d': '2D' },
+    cinematic: {
+      name: 'Киношные перелёты',
+      hint: 'Ролик полёта к станции; выключены — переход сразу',
+    },
   },
   sceneState: {
     loading: 'Загрузка сцены',

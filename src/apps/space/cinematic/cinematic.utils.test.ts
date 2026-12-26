@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SoundCue } from '../audio';
 import { SHIP_MAX_SPEED } from '../flight';
 import { GALAXY_CORE } from '../scene';
 import {
@@ -8,7 +9,6 @@ import {
   CINEMATIC_DURATIONS,
   CINEMATIC_FOV_WIDEN,
   CINEMATIC_LITE_BOOST,
-  CINEMATIC_MAP_OPTIONS,
   CINEMATIC_MAP_START_ANGLE,
   CINEMATIC_PHASES,
   CINEMATIC_STATION_START_ANGLE,
@@ -23,7 +23,9 @@ import {
   getCinematicVeil,
   getFieldOfView,
   getPhaseAt,
+  getPhaseCue,
   getRevealCircle,
+  getSkipTime,
   getSpeedAt,
   getStarStretch,
   getTimelineDuration,
@@ -229,18 +231,20 @@ describe('buildMapRoute', () => {
     { id: 'echo', point: { u: echo.x, v: echo.y } },
   ];
 
+  const options = { short: true, lite: false };
+
   it('flies from the galaxy core to the station on the map', () => {
-    expect(buildMapRoute(anchors, 'echo', aspect)).toEqual({
+    expect(buildMapRoute(anchors, 'echo', aspect, options)).toEqual({
       origin: { x: GALAXY_CORE.u, y: GALAXY_CORE.v },
       target: echo,
       aspect,
       fromStation: false,
-      options: CINEMATIC_MAP_OPTIONS,
+      options,
     });
   });
 
   it('has no route to a station missing from the map', () => {
-    expect(buildMapRoute(anchors, 'nowhere', aspect)).toBeUndefined();
+    expect(buildMapRoute(anchors, 'nowhere', aspect, options)).toBeUndefined();
   });
 
   it('places the stations in the same world as the route', () => {
@@ -253,6 +257,38 @@ describe('buildMapRoute', () => {
 function getVeil(phase: CinematicPhase, progress: number): ReturnType<typeof getCinematicVeil> {
   return getCinematicVeil({ phase, progress, start: 0 });
 }
+
+describe('skipping the flight', () => {
+  const flight = buildCinematicFlight({
+    origin: { x: GALAXY_CORE.u, y: GALAXY_CORE.v },
+    target: forge,
+    aspect,
+    fromStation: false,
+    options: { short: false, lite: false },
+  });
+  const arrivalStart = flight.duration - CINEMATIC_DURATIONS[CinematicPhase.ARRIVE];
+
+  it('jumps straight to the arrival at the station', () => {
+    expect(getSkipTime(flight, 0.2)).toBeCloseTo(arrivalStart);
+    expect(getPhaseAt(flight.timeline, getSkipTime(flight, 0.2))).toMatchObject({
+      phase: CinematicPhase.ARRIVE,
+      progress: 0,
+    });
+  });
+
+  it('leaves an arrival that is already playing alone', () => {
+    expect(getSkipTime(flight, flight.duration - 0.1)).toBe(flight.duration - 0.1);
+  });
+});
+
+describe('getPhaseCue', () => {
+  it('starts the thrust and the brake sounds once per phase', () => {
+    expect(getPhaseCue(CinematicPhase.TURN, CinematicPhase.BOOST)).toBe(SoundCue.THRUST);
+    expect(getPhaseCue(CinematicPhase.BOOST, CinematicPhase.BRAKE)).toBe(SoundCue.BRAKE);
+    expect(getPhaseCue(CinematicPhase.BOOST, CinematicPhase.BOOST)).toBeUndefined();
+    expect(getPhaseCue(CinematicPhase.BRAKE, CinematicPhase.ARRIVE)).toBeUndefined();
+  });
+});
 
 describe('getCinematicVeil', () => {
   it('closes the map frame by the end of the departure', () => {

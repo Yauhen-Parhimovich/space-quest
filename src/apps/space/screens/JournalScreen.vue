@@ -111,6 +111,16 @@
           </label>
         </div>
         <p class="journal-screen__status dq-mono" role="status">{{ renderStatus }}</p>
+        <label class="journal-screen__option journal-screen__cinematic">
+          <input
+            class="dq-visually-hidden"
+            type="checkbox"
+            :checked="cinematicPreference.enabled"
+            @change="handleCinematicChange"
+          />
+          <span>{{ labels.graphics.cinematic.name }}</span>
+          <span class="dq-visually-hidden">{{ labels.graphics.cinematic.hint }}</span>
+        </label>
       </fieldset>
     </div>
     <scene-backdrop class="journal-screen__scene" :painted="painted" />
@@ -130,14 +140,14 @@ import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
 import { useProgressStore } from '../progress';
-import { useRenderPreferenceStore, useRenderSettings } from '../scene';
+import { useCinematicPreferenceStore, useRenderPreferenceStore, useRenderSettings } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
 import type { JournalAchievement, MetricCount, RankStep } from '../journal';
 
 /**
  * Журнал исследователя (макеты 1:69–1:71): планета на туманности в расфокусе фоном; слева на
  * стекле ранг, прогресс, счётчики и лестница рангов со сбросом; справа сетка достижений и панель
- * настроек — окраска корабля, звук, графика. Скрытые достижения до открытия показываются без
+ * настроек — окраска корабля, звук, графика и «Киношные перелёты». Скрытые достижения до открытия показываются без
  * названия. Окраска выбирается только из открытых; что откроет закрытую — текст для скринридеров.
  * Сброс чистит только игровые данные этого браузера.
  */
@@ -147,6 +157,7 @@ const journalStats = useJournalStats();
 const { paints: paintOptions, selectPaint } = useShipCosmetics();
 const sound = useSoundStore();
 const render = useRenderPreferenceStore();
+const cinematicPreference = useCinematicPreferenceStore();
 
 const wasReset = ref(false);
 
@@ -326,6 +337,13 @@ const renderStatus = computed(
 
 function handleRenderChange(preference: RenderPreference): void {
   render.select(preference);
+}
+
+/** «Киношные перелёты» (10.S9c): выключены — карта открывает станцию сразу. */
+function handleCinematicChange(event: Event): void {
+  if (event.target instanceof HTMLInputElement) {
+    cinematicPreference.select(event.target.checked);
+  }
 }
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));

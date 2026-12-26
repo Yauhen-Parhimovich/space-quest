@@ -14,6 +14,7 @@ export {
 } from './scene.constants.ts';
 export type { SectorMark, StationLightSpot } from './scene.types.ts';
 export { SceneNotice } from './scene.enums.ts';
+export { useCinematicPreferenceStore } from './useCinematicPreferenceStore.ts';
 export { useRenderPreferenceStore } from './useRenderPreferenceStore.ts';
 export { useRenderSettings } from './useRenderSettings.ts';
 export { useSceneNoticeStore } from './useSceneNoticeStore.ts';

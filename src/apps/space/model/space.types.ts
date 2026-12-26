@@ -226,6 +226,8 @@ export type SpaceTexts = {
     /** «Сейчас на сценах: 3D» — режим, который выберут экраны. */
     current: string;
     modes: Record<RenderMode, string>;
+    /** Настройка «Киношные перелёты» (10.S9c): ролик полёта к станции вкл/выкл. */
+    cinematic: { name: string; hint: string };
   };
   /** Состояния сцены (9.D3): индикатор загрузки и уведомления HUD. */
   sceneState: {

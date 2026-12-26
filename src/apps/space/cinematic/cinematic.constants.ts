@@ -1,3 +1,4 @@
+import { SoundCue } from '../audio';
 import { CinematicPhase } from './cinematic.enums.ts';
 
 /**
@@ -80,5 +81,8 @@ export const CINEMATIC_HANDOFF_FADE = 1.4;
  */
 export const CINEMATIC_REVEAL_SOFT = 0.6;
 
-/** Маршрут с карты галактики: первый перелёт — полный ролик (повторный и Lite — 10.S9c). */
-export const CINEMATIC_MAP_OPTIONS = { short: false, lite: false } as const;
+/** Звук фаз (если звук включён): гул тяги на разгоне и торможение перед станцией. */
+export const CINEMATIC_PHASE_CUES: Readonly<Partial<Record<CinematicPhase, SoundCue>>> = {
+  [CinematicPhase.BOOST]: SoundCue.THRUST,
+  [CinematicPhase.BRAKE]: SoundCue.BRAKE,
+};

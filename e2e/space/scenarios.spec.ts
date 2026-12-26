@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { TEXTS } from './space.constants.ts';
 
@@ -108,6 +108,7 @@ test.describe('space user journeys', () => {
       .focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('NEXUS');
+    await expect(page.locator('.cinematic-layer')).toHaveCount(0);
   });
 
   test('a returning visitor gets the local progress back', async ({ page }) => {
@@ -256,23 +257,67 @@ test('the ship panels stay inside the screen in 2d on desktop', async ({ page })
   expect((await checkOnTop(page, '.ship-screen__console .app-button')).every(Boolean)).toBe(true);
 });
 
-// Киношный перелёт (10.S9b): ролик поверх приложения приводит на станцию, фокус — на её заголовке.
+/** Перелёт к HELIX в Lite на остановленных часах: слой ролика на экране, отсчёт пошёл. */
+async function startFlight(page: Page): Promise<Locator> {
+  await preferRenderMode(page, 'lite');
+  await page.clock.install();
+  await page.goto('./');
+  await page
+    .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+    .getByRole('button', { name: 'HELIX' })
+    .click();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.getByRole('button', { name: TEXTS.galaxy.fly }).click();
+  const layer = page.locator('.cinematic-layer');
+  await expect(layer).toBeAttached();
+  // Первые кадры ролика: старт отсчёта; дальше время прыжками, без отрисовки каждого кадра.
+  await page.clock.runFor(100);
+  return layer;
+}
+
+// Киношный перелёт (10.S9b, 10.S9c): ролик поверх приложения приводит на станцию, фокус — на её
+// заголовке. Время страницы — на часах Playwright: на CI кадр Lite может идти секундами, а
+// остановленные часы держат слой, пока тест не прокрутит время сам.
 test.describe('cinematic flight', () => {
   test('flies from the map to the station and announces the arrival', async ({ page }) => {
+    const layer = await startFlight(page);
+    await page.clock.fastForward(3000);
+    await expect(layer).toBeAttached();
+    await page.clock.fastForward(3000);
+
+    await expect(layer).toHaveCount(0);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('HELIX');
+    await expect(heading).toBeFocused();
+    await expect(page.getByText(`${TEXTS.galaxy.arrival}: HELIX`)).toBeAttached();
+  });
+
+  // Esc пропускает ролик к прибытию (на 1,2 с без пропуска корабль ещё в полёте) и не уводит назад
+  // на карту.
+  test('skips to the arrival on Esc', async ({ page }) => {
+    const layer = await startFlight(page);
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(100);
+    await page.clock.fastForward(1000);
+
+    await expect(layer).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+  });
+
+  test('opens the station at once with cinematic flights turned off', async ({ page }) => {
     await preferRenderMode(page, 'lite');
-    await page.goto('./');
+    await page.goto('journal');
+    await page
+      .getByRole('checkbox', { name: TEXTS.graphics.cinematic.name })
+      .uncheck({ force: true });
+    await page.getByRole('link', { name: TEXTS.nav.galaxy }).click();
     await page
       .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
       .getByRole('button', { name: 'HELIX' })
       .click();
     await page.getByRole('button', { name: TEXTS.galaxy.fly }).click();
 
-    const layer = page.locator('.cinematic-layer');
-    await expect(layer).toBeAttached();
-    await expect(layer).toHaveCount(0, { timeout: 10_000 });
-    const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText('HELIX');
-    await expect(heading).toBeFocused();
-    await expect(page.getByText(`${TEXTS.galaxy.arrival}: HELIX`)).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+    await expect(page.locator('.cinematic-layer')).toHaveCount(0);
   });
 });
