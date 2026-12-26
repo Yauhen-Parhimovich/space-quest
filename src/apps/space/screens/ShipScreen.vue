@@ -154,7 +154,7 @@ const labels = computed(() => ({
   pilot: texts.ship.pilotLabel,
   padLabel: texts.ship.padLabel,
   toMap: texts.ship.toMap,
-  hint: isFlat.value || settings.value.reducedMotion ? texts.ship.hintFlat : texts.ship.hint,
+  hint: texts.ship.hint,
   courseTitle: texts.ship.courseTitle,
   open: texts.ship.scan.open,
   toProfessional: texts.ship.scan.toProfessional,

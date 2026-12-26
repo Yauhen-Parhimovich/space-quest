@@ -16,7 +16,6 @@
       />
     </section>
     <nav class="station-lab__nav" :aria-label="labels.navLabel">
-      <p v-if="isFlat" class="station-lab__note">{{ labels.flatNote }}</p>
       <app-button :href="professionalHref" :variant="secondary">
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
@@ -37,7 +36,6 @@ import { computed, ref, watch } from 'vue';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabLayout, provideLabLayout, WorkspaceTab } from '@modules/lab';
 import { LabDemoHost } from '@modules/lab-demos';
-import { RenderMode } from '@modules/renderer';
 import { RoomBackdrop } from '@modules/space-assets';
 import type { LabExperiment } from '@modules/content';
 
@@ -65,7 +63,6 @@ const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
 
 const settings = useRenderSettings();
-const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const secondary = ButtonVariant.SECONDARY;
 const stationPath = STATION_PATH;
 
@@ -88,7 +85,6 @@ const labels = computed(() => ({
   toBay: texts.station.toBay,
   toStation: texts.station.toStation,
   toProfessional: texts.station.toProfessional,
-  flatNote: texts.station.flatNote,
 }));
 
 const workspaceLabels = computed(() => texts.station.workspace);

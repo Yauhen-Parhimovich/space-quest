@@ -96,12 +96,6 @@
   padding: 0 var(--dq-space-5) var(--dq-space-5);
 }
 
-.station-lab__note {
-  margin: 0;
-  font-size: var(--dq-font-size-xs);
-  color: var(--dq-color-text-muted);
-}
-
 /* Мобильный (макет 1:63): шапка без вводного абзаца, «← К отсеку» справа; одна панель
    воркспейса, кнопки выхода — под ней в потоке. */
 @media (width <= 780px) {

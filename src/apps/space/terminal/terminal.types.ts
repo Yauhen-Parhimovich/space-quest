@@ -76,7 +76,6 @@ export type TerminalTexts = {
   inspectPlaceholder: string;
   /** Подсказка внизу панели команд; во 2D — с примечанием про статичный кадр. */
   footnote: string;
-  footnoteFlat: string;
 };
 
 /** Доступ к прогрессу, который нужен ответам: две операции стора, без самого стора. */

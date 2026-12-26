@@ -1497,49 +1497,49 @@
     {
       "id": "forge",
       "name": "FORGE",
-      "topic": "Engineering Missions",
+      "topic": "Инженерные миссии",
       "summary": "Каталог инженерных кейсов, архитектурных задач и связанных миссий.",
       "professionalSection": "projects"
     },
     {
       "id": "helix",
       "name": "HELIX",
-      "topic": "Knowledge Network",
+      "topic": "Сеть знаний",
       "summary": "Компетенции, доказательства и инженерные взаимосвязи.",
       "professionalSection": "expertise"
     },
     {
       "id": "chronos",
       "name": "CHRONOS",
-      "topic": "Career Archive",
+      "topic": "Архив карьеры",
       "summary": "Путь через сложные продукты, модернизацию и техническую ответственность.",
       "professionalSection": "experience"
     },
     {
       "id": "asterion",
       "name": "ASTERION",
-      "topic": "Research Station",
-      "summary": "Engineering Lab и Creative Playground в едином исследовательском комплексе.",
+      "topic": "Исследовательская станция",
+      "summary": "Инженерная лаборатория и творческая площадка в едином исследовательском комплексе.",
       "professionalSection": "lab"
     },
     {
       "id": "nexus",
       "name": "NEXUS",
-      "topic": "Identity Core",
+      "topic": "Ядро профиля",
       "summary": "Профессиональный профиль, принципы и архитектура вселенной.",
       "professionalSection": "about"
     },
     {
       "id": "relay",
       "name": "RELAY",
-      "topic": "Communication Array",
+      "topic": "Узел связи",
       "summary": "Резюме и средства связи.",
       "professionalSection": "contact"
     },
     {
       "id": "echo",
       "name": "ECHO",
-      "topic": "Signal",
+      "topic": "Сигнал",
       "summary": "Слабый сигнал на краю карты. Игровой сектор без профессионального раздела."
     }
   ]

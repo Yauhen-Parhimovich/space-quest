@@ -63,8 +63,6 @@ export type SpaceTexts = {
   mode: string;
   professional: string;
   nav: Record<NavRouteName, string>;
-  /** Короткие подписи экранов для верхней панели. */
-  trail: Record<RouteName, string>;
   galaxy: ScreenTexts & {
     sectorsTitle: string;
     sectorEyebrow: string;
@@ -162,7 +160,6 @@ export type SpaceTexts = {
     sandboxNote: string;
     openExperiment: string;
     /** Пометка 2D рядом с примечанием отсека. */
-    flatNote: string;
     /** Пустой отсек: переход в другой отсек, где песочницы уже есть («там 6 песочниц …»). */
     emptyHint: { before: string; after: string };
     toBay: string;
@@ -254,7 +251,6 @@ export type SpaceTexts = {
     notice: string;
     /** Подсказка под схемой: как открыть подробности узла. */
     hint: string;
-    flatNote: string;
   };
   echo: EchoTexts;
   terminal: TerminalTexts;
@@ -262,7 +258,6 @@ export type SpaceTexts = {
   ship: {
     radarTitle: string;
     hint: string;
-    hintFlat: string;
     pilotLabel: string;
     padLabel: string;
     pad: Record<FlightDirection, string>;

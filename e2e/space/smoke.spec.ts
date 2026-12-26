@@ -85,7 +85,7 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
   await expect(page.getByText(`${TEXTS.ship.arrived} RELAY`)).toBeVisible();
 
   await page.getByRole('button', { name: TEXTS.ship.scan.button }).click();
-  await expect(page.getByText(`${TEXTS.ship.scan.eyebrow} / Communication Array`)).toBeVisible();
+  await expect(page.getByText(`${TEXTS.ship.scan.eyebrow} / Узел связи`)).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(TEXTS.ship.scan.open) })).toHaveAttribute(
     'href',
     /\/sector\/relay$/,

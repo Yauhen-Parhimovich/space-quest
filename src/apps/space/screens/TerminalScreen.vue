@@ -100,7 +100,6 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { AppButton } from '@shared/ui';
-import { RenderMode } from '@modules/renderer';
 import { GalaxyBackdrop } from '@modules/space-assets';
 
 import { SceneBackdrop, ScreenHeader } from '../components';
@@ -137,7 +136,6 @@ type LogEntry = { id: number; text: string; kind: TerminalLineKind };
 type CommandButton = { command: string; label: string; hint: string };
 
 const settings = useRenderSettings();
-const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 
 const draft = ref('');
 const inspectTarget = ref('');
@@ -174,7 +172,7 @@ const labels = computed(() => ({
   inspectCode: texts.terminal.codes.inspect,
   inspectTitle: texts.terminal.inspectTitle,
   inspectPlaceholder: texts.terminal.inspectPlaceholder,
-  footnote: isFlat.value ? texts.terminal.footnoteFlat : texts.terminal.footnote,
+  footnote: texts.terminal.footnote,
 }));
 
 const lineClasses: Record<TerminalLineKind, string> = {

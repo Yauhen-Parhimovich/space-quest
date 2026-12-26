@@ -1,49 +1,49 @@
 # Секторы Space. Тексты описывают структуру сайта, а не карьерные факты (прототип app.js).
 - id: forge
   name: FORGE
-  topic: { ru: Engineering Missions, en: Engineering Missions }
+  topic: { ru: Инженерные миссии, en: Engineering Missions }
   summary:
     ru: Каталог инженерных кейсов, архитектурных задач и связанных миссий.
     en: Catalogue of engineering cases, architecture problems and related missions.
   professionalSection: projects
 - id: helix
   name: HELIX
-  topic: { ru: Knowledge Network, en: Knowledge Network }
+  topic: { ru: Сеть знаний, en: Knowledge Network }
   summary:
     ru: Компетенции, доказательства и инженерные взаимосвязи.
     en: Competencies, evidence and the links between them.
   professionalSection: expertise
 - id: chronos
   name: CHRONOS
-  topic: { ru: Career Archive, en: Career Archive }
+  topic: { ru: Архив карьеры, en: Career Archive }
   summary:
     ru: Путь через сложные продукты, модернизацию и техническую ответственность.
     en: A path through complex products, modernization and technical ownership.
   professionalSection: experience
 - id: asterion
   name: ASTERION
-  topic: { ru: Research Station, en: Research Station }
+  topic: { ru: Исследовательская станция, en: Research Station }
   summary:
-    ru: Engineering Lab и Creative Playground в едином исследовательском комплексе.
+    ru: Инженерная лаборатория и творческая площадка в едином исследовательском комплексе.
     en: Engineering Lab and Creative Playground in one research complex.
   professionalSection: lab
 - id: nexus
   name: NEXUS
-  topic: { ru: Identity Core, en: Identity Core }
+  topic: { ru: Ядро профиля, en: Identity Core }
   summary:
     ru: Профессиональный профиль, принципы и архитектура вселенной.
     en: Professional profile, principles and the architecture of the universe.
   professionalSection: about
 - id: relay
   name: RELAY
-  topic: { ru: Communication Array, en: Communication Array }
+  topic: { ru: Узел связи, en: Communication Array }
   summary:
     ru: Резюме и средства связи.
     en: Resume and ways to get in touch.
   professionalSection: contact
 - id: echo
   name: ECHO
-  topic: { ru: Signal, en: Signal }
+  topic: { ru: Сигнал, en: Signal }
   summary:
     ru: Слабый сигнал на краю карты. Игровой сектор без профессионального раздела.
     en: A faint signal at the edge of the map. A game-only sector with no professional section.

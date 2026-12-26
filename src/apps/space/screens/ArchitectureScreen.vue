@@ -114,7 +114,6 @@
         <pre class="architecture-screen__code-block dq-mono">{{ contract }}</pre>
       </div>
       <p class="architecture-screen__notice">{{ labels.notice }}</p>
-      <p v-if="isFlat" class="architecture-screen__notice dq-mono">{{ labels.flatNote }}</p>
     </section>
     <scene-backdrop class="architecture-screen__scene" :painted="painted" />
   </div>
@@ -157,7 +156,6 @@ import type { ArchNode, SchemaBox } from '../architecture';
 const { texts } = useSpaceContext();
 
 const settings = useRenderSettings();
-const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 
 const selected = ref<ArchNodeId>(DEFAULT_ARCH_NODE);
 

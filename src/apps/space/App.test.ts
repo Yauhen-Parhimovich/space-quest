@@ -116,7 +116,7 @@ describe('App', () => {
   it('opens the selected sector from the panel in 2d', async () => {
     const wrapper = await mountAt('/');
 
-    expect(wrapper.get('.galaxy-screen__hint').text()).toContain('без WebGL');
+    expect(wrapper.get('.galaxy-screen__hint').text()).toBe(SPACE_TEXTS.ru.galaxy.hintFlat);
     await wrapper.get('.hud-selected-panel a').trigger('click');
     await flushPromises();
 

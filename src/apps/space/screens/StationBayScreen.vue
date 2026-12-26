@@ -53,7 +53,6 @@ import { computed } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabTrack } from '@modules/content';
-import { RenderMode } from '@modules/renderer';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SceneBackdrop, ScreenHeader } from '../components';
@@ -73,7 +72,6 @@ const { content, texts, locale } = useSpaceContext();
 const { professionalHref } = useSpaceNav();
 
 const settings = useRenderSettings();
-const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const quiet = ButtonVariant.QUIET;
 const stationPath = STATION_PATH;
 
@@ -122,11 +120,7 @@ const emptyHint = computed(() => {
   };
 });
 
-const noteLabel = computed(() =>
-  isFlat.value
-    ? `${texts.station.sandboxNote} · ${texts.station.flatNote}`
-    : texts.station.sandboxNote,
-);
+const noteLabel = texts.station.sandboxNote;
 
 function buildCards(bayTrack: LabTrack): BayCardView[] {
   return getPlayableLabs(content, bayTrack).map(({ id, title, summary }) => ({
