@@ -1,6 +1,6 @@
 import type { ComputedRef, ShallowRef } from 'vue';
 
-import type { FlightDirection, FlightState, ScanTargetKind } from './flight.enums.ts';
+import type { FlightControl, FlightState, ScanTargetKind } from './flight.enums.ts';
 
 /** Вектор в нормализованных координатах карты: x вправо, y вниз, как у сцены. */
 export type FlightVector = { x: number; y: number };
@@ -11,6 +11,9 @@ export type ShipState = {
   velocity: FlightVector;
   heading: number;
 };
+
+/** Ввод пилота за кадр: поворот −1…1 (минус — влево), тяга и тормоз. */
+export type PilotInput = { turn: number; thrust: boolean; brake: boolean };
 
 /** Система, к которой можно проложить курс. */
 export type FlightSystem = { id: string; position: FlightVector };
@@ -26,6 +29,8 @@ export type ShipFlightOptions = {
   onExit: () => void;
   /** Пробел: сканировать. */
   onScan: () => void;
+  /** Enter или «Стыковка» у системы: открыть её экран. */
+  onDock: (id: string) => void;
 };
 
 /** Результат скана: система с id, глубокий космос или пусто. */
@@ -57,10 +62,14 @@ export type ShipFlight = {
   /** Система, у которой автопилот остановился; сбрасывается ручным управлением. */
   arrivedId: ShallowRef<string | undefined>;
   nearestId: ComputedRef<string | undefined>;
+  /** Система в радиусе стыковки; дальше — `undefined`. */
+  dockId: ComputedRef<string | undefined>;
   /** Состояние полёта для `data-flight`. */
   state: ComputedRef<FlightState>;
-  press: (direction: FlightDirection) => void;
-  release: (direction: FlightDirection) => void;
-  nudge: (direction: FlightDirection) => void;
+  press: (control: FlightControl) => void;
+  release: (control: FlightControl) => void;
+  nudge: (control: FlightControl) => void;
   setCourse: (id: string) => void;
+  /** Стыковка с системой рядом; если рядом нет — ничего. */
+  dock: () => void;
 };

@@ -22,11 +22,15 @@ export function buildShipSystems(context: SpaceContext): ShipSystems {
   return { flight, chase };
 }
 
-/** Строка для скринридера и HUD: куда летим или у какой системы стоим; иначе пусто. */
+/**
+ * Строка для скринридера и HUD: куда летим, у какой системы стоим, иначе подсказка стыковки с
+ * системой рядом; иначе пусто.
+ */
 export function getShipStatus(
   context: SpaceContext,
   courseId?: string,
   arrivedId?: string,
+  dockId?: string,
 ): string {
   const { content, texts } = context;
   const course = courseId === undefined ? undefined : findSector(content, courseId);
@@ -34,7 +38,11 @@ export function getShipStatus(
     return `${texts.ship.courseActive} ${course.name}`;
   }
   const arrived = arrivedId === undefined ? undefined : findSector(content, arrivedId);
-  return arrived === undefined ? '' : `${texts.ship.arrived} ${arrived.name}`;
+  if (arrived !== undefined) {
+    return `${texts.ship.arrived} ${arrived.name}`;
+  }
+  const dock = dockId === undefined ? undefined : findSector(content, dockId);
+  return dock === undefined ? '' : `${texts.ship.dockReady} ${dock.name}`;
 }
 
 /** Строка метки корабля: курс с расстоянием, иначе статус или «Свободный полёт». */

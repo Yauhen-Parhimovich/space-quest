@@ -55,23 +55,27 @@
   backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
-/* Крестик: стрелки по сторонам квадрата 3×3. */
+/* Пульт от корабля: тяга сверху, тормоз снизу, повороты по бокам, стыковка в центре 3×3. */
 .ship-screen__pad {
   display: grid;
   grid-template-areas:
-    '. up .'
-    'left . right'
-    '. down .';
+    '. thrust .'
+    'left dock right'
+    '. brake .';
   gap: var(--dq-space-1);
   touch-action: none;
 }
 
-.ship-screen__pad-button--up {
-  grid-area: up;
+.ship-screen__pad-button--thrust {
+  grid-area: thrust;
 }
 
-.ship-screen__pad-button--down {
-  grid-area: down;
+.ship-screen__pad-button--brake {
+  grid-area: brake;
+}
+
+.ship-screen__dock {
+  grid-area: dock;
 }
 
 .ship-screen__pad-button--left {

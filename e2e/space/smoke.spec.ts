@@ -74,9 +74,9 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
 
   const screen = page.locator('[data-flight]');
   await expect(screen).toHaveAttribute('data-flight', FlightState.IDLE);
-  await page.keyboard.down('KeyD');
+  await page.keyboard.down('KeyW');
   await expect(screen).toHaveAttribute('data-flight', FlightState.MANUAL);
-  await page.keyboard.up('KeyD');
+  await page.keyboard.up('KeyW');
 
   await page
     .getByRole('region', { name: TEXTS.ship.courseTitle })
@@ -98,6 +98,33 @@ test('free flight plots a course and returns to the nearest system', async ({ pa
       .getByRole('region', { name: TEXTS.galaxy.sectorsTitle })
       .getByRole('button', { name: 'RELAY' }),
   ).toBeFocused();
+});
+
+test('free flight steers from the ship and docks at a station with Enter', async ({ page }) => {
+  await page.goto('ship');
+  const screen = page.locator('[data-flight]');
+  const dock = page.getByRole('button', { name: TEXTS.ship.dock });
+  await expect(dock).toBeDisabled();
+
+  // Поворот на месте не трогает корабль с места, тяга — разгоняет.
+  await page.keyboard.down('KeyA');
+  await expect(screen).toHaveAttribute('data-flight', FlightState.IDLE);
+  await page.keyboard.up('KeyA');
+  await page.keyboard.down('ArrowUp');
+  await expect(screen).toHaveAttribute('data-flight', FlightState.MANUAL);
+  await page.keyboard.up('ArrowUp');
+
+  await page
+    .getByRole('region', { name: TEXTS.ship.courseTitle })
+    .getByRole('button', { name: 'RELAY' })
+    .click();
+  await expect(page.getByText(`${TEXTS.ship.arrived} RELAY`)).toBeVisible();
+  await expect(dock).toBeEnabled();
+
+  // Enter на кнопке курса нажал бы её — снимаем фокус с кнопки.
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/space\/sector\/relay$/);
 });
 
 test('free flight fits a mobile viewport and keeps the course above navigation', async ({
@@ -129,4 +156,7 @@ test('free flight fits a mobile viewport and keeps the course above navigation',
   await expect(page.getByText(`${TEXTS.ship.arrived} FORGE`)).toBeVisible();
   await page.getByRole('button', { name: TEXTS.ship.scan.button }).click();
   await expect(page.getByRole('link', { name: new RegExp(TEXTS.ship.scan.open) })).toBeVisible();
+
+  await page.getByRole('button', { name: TEXTS.ship.dock }).click();
+  await expect(page).toHaveURL(/\/space\/sector\/forge$/);
 });

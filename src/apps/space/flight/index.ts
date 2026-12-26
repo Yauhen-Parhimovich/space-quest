@@ -4,7 +4,7 @@ export {
   SCAN_RADIUS,
   SHIP_MAX_SPEED,
 } from './flight.constants.ts';
-export { FlightDirection, ScanTargetKind } from './flight.enums.ts';
+export { FlightControl, ScanTargetKind } from './flight.enums.ts';
 export { useShipFlight } from './useShipFlight.ts';
 export { useShipScan } from './useShipScan.ts';
 export type { FlightSystem, FlightVector, ScanTarget, ShipState } from './flight.types.ts';

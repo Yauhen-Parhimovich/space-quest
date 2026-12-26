@@ -1,4 +1,4 @@
-export { PAD_GLYPHS } from './ship.constants.ts';
+export { DOCK_GLYPH, PAD_GLYPHS } from './ship.constants.ts';
 export {
   buildShipReadout,
   buildShipSystems,

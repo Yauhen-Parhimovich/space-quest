@@ -1,26 +1,28 @@
 import {
   AUTOPILOT_SPEED,
-  BOUNDARY_PULL,
+  CONTROL_KEYS,
   DEEP_SPACE_EDGE,
   DEEP_SPACE_SCAN_ID,
   DEEP_SPACE_SYSTEM_ID,
-  DIRECTION_KEYS,
-  DIRECTION_VECTORS,
+  DOCK_RADIUS,
   MAP_BOUNDS,
   SCAN_RADIUS,
   SHIP_ACCELERATION,
-  SHIP_DAMPING,
+  SHIP_BRAKE,
+  SHIP_DRAG,
   SHIP_MAX_SPEED,
   SHIP_NUDGE_SPEED,
   SHIP_REST_SPEED,
   SHIP_STEP,
+  SHIP_TURN_RATE,
+  SHIP_TURN_STEP,
 } from './flight.constants.ts';
-import { FlightState, ScanTargetKind } from './flight.enums.ts';
-import type { FlightDirection } from './flight.enums.ts';
+import { FlightControl, FlightState, ScanTargetKind } from './flight.enums.ts';
 import type {
   AutopilotStep,
   FlightSystem,
   FlightVector,
+  PilotInput,
   ScanTarget,
   ShipState,
 } from './flight.types.ts';
@@ -38,72 +40,73 @@ export function getHeading(direction: FlightVector, fallback: number): number {
   return getLength(direction) < Number.EPSILON ? fallback : Math.atan2(direction.x, -direction.y);
 }
 
-export function getDirectionByKey(code: string): FlightDirection | undefined {
-  return DIRECTION_KEYS[code];
+/** Угол в пределах −π…π: курс не копит обороты. */
+function wrapAngle(angle: number): number {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
-/** Тяга по нажатым направлениям: единичный вектор (диагональ не быстрее), без нажатий — ноль. */
-export function getThrust(directions: Iterable<FlightDirection>): FlightVector {
-  let x = 0;
-  let y = 0;
-  for (const direction of new Set(directions)) {
-    x += DIRECTION_VECTORS[direction].x;
-    y += DIRECTION_VECTORS[direction].y;
-  }
-  const length = Math.hypot(x, y);
-  return length < Number.EPSILON ? { x: 0, y: 0 } : { x: x / length, y: y / length };
+/** Единичный вектор носа: курс 0 — вверх (−y). */
+function getForward(heading: number): FlightVector {
+  return { x: Math.sin(heading), y: -Math.cos(heading) };
 }
 
-/** Возврат за мягкую границу: сила растёт с глубиной выхода, внутри карты её нет. */
-function getBoundaryPull(value: number): number {
-  if (value < MAP_BOUNDS.min) {
-    return (MAP_BOUNDS.min - value) * BOUNDARY_PULL;
-  }
-  if (value > MAP_BOUNDS.max) {
-    return (MAP_BOUNDS.max - value) * BOUNDARY_PULL;
-  }
-  return 0;
-}
-
-/**
- * Кадр полёта с инерцией: тяга разгоняет, скорость затухает, граница возвращает, скорость
- * ограничена. Корабль поворачивается по движению.
- */
-export function stepShip(ship: ShipState, thrust: FlightVector, seconds: number): ShipState {
-  const damping = Math.exp(-SHIP_DAMPING * seconds);
-  let vx =
-    (ship.velocity.x +
-      (thrust.x * SHIP_ACCELERATION + getBoundaryPull(ship.position.x)) * seconds) *
-    damping;
-  let vy =
-    (ship.velocity.y +
-      (thrust.y * SHIP_ACCELERATION + getBoundaryPull(ship.position.y)) * seconds) *
-    damping;
-  const speed = Math.hypot(vx, vy);
-  if (speed > SHIP_MAX_SPEED) {
-    vx = (vx / speed) * SHIP_MAX_SPEED;
-    vy = (vy / speed) * SHIP_MAX_SPEED;
-  }
-  if (speed < SHIP_REST_SPEED && getLength(thrust) < Number.EPSILON) {
-    vx = 0;
-    vy = 0;
-  }
-  const velocity = { x: vx, y: vy };
+function clampToMap(position: FlightVector): FlightVector {
   return {
-    position: { x: ship.position.x + vx * seconds, y: ship.position.y + vy * seconds },
-    velocity,
-    heading: getHeading(velocity, ship.heading),
+    x: clamp(position.x, MAP_BOUNDS.min, MAP_BOUNDS.max),
+    y: clamp(position.y, MAP_BOUNDS.min, MAP_BOUNDS.max),
   };
 }
 
-/** Корабль стоит и не возвращается от границы — кадры можно не считать. */
+/** Корабль с курсом и скоростью вдоль носа: скорость всегда направлена туда, куда смотрит нос. */
+function buildShip(position: FlightVector, heading: number, speed: number): ShipState {
+  const forward = getForward(heading);
+  // Стоящий корабль — ровно ноль, без «−0» от синуса курса.
+  const velocity = speed === 0 ? { x: 0, y: 0 } : { x: forward.x * speed, y: forward.y * speed };
+  return { position, velocity, heading: wrapAngle(heading) };
+}
+
+export function getControlByKey(code: string): FlightControl | undefined {
+  return CONTROL_KEYS[code];
+}
+
+/** Ввод пилота по зажатым органам управления: встречные повороты гасят друг друга. */
+export function getPilotInput(controls: Iterable<FlightControl>): PilotInput {
+  const held = new Set(controls);
+  const right = held.has(FlightControl.RIGHT) ? 1 : 0;
+  const left = held.has(FlightControl.LEFT) ? 1 : 0;
+  return {
+    turn: right - left,
+    thrust: held.has(FlightControl.THRUST),
+    brake: held.has(FlightControl.BRAKE),
+  };
+}
+
+/**
+ * Кадр полёта от корабля (прототип v3): поворот носа (на месте — медленнее), тяга разгоняет вдоль
+ * носа, тормоз гасит скорость, без тяги корабль понемногу останавливается. Задний ход не нужен:
+ * развернуться быстрее. Край карты держит корабль.
+ */
+export function stepShip(ship: ShipState, input: PilotInput, seconds: number): ShipState {
+  const speed = getLength(ship.velocity);
+  const agility = 0.45 + 0.55 * Math.min(1, (speed / SHIP_MAX_SPEED) * 3 + 0.3);
+  const heading = ship.heading + input.turn * SHIP_TURN_RATE * agility * seconds;
+  const acceleration =
+    (input.thrust ? SHIP_ACCELERATION : -SHIP_DRAG) - (input.brake ? SHIP_BRAKE : 0);
+  let nextSpeed = clamp(speed + acceleration * seconds, 0, SHIP_MAX_SPEED);
+  if (nextSpeed < SHIP_REST_SPEED && !input.thrust) {
+    nextSpeed = 0;
+  }
+  const forward = getForward(heading);
+  const position = clampToMap({
+    x: ship.position.x + forward.x * nextSpeed * seconds,
+    y: ship.position.y + forward.y * nextSpeed * seconds,
+  });
+  return buildShip(position, heading, nextSpeed);
+}
+
+/** Корабль стоит — кадры можно не считать. */
 export function checkShipAtRest(ship: ShipState): boolean {
-  const inside =
-    ship.position.x >= MAP_BOUNDS.min &&
-    ship.position.x <= MAP_BOUNDS.max &&
-    ship.position.y >= MAP_BOUNDS.min &&
-    ship.position.y <= MAP_BOUNDS.max;
-  return inside && getLength(ship.velocity) < SHIP_REST_SPEED;
+  return getLength(ship.velocity) < SHIP_REST_SPEED;
 }
 
 /** Состояние полёта: курс автопилота важнее прибытия, движение по инерции — ручной полёт. */
@@ -121,27 +124,44 @@ export function getFlightState(
   return checkShipAtRest(ship) ? FlightState.IDLE : FlightState.MANUAL;
 }
 
-/** Шаг без анимации (reduced motion): сдвиг на `SHIP_STEP` внутри границ, без инерции. */
-export function moveShipByStep(ship: ShipState, direction: FlightDirection): ShipState {
-  const vector = DIRECTION_VECTORS[direction];
-  return {
-    position: {
-      x: clamp(ship.position.x + vector.x * SHIP_STEP, MAP_BOUNDS.min, MAP_BOUNDS.max),
-      y: clamp(ship.position.y + vector.y * SHIP_STEP, MAP_BOUNDS.min, MAP_BOUNDS.max),
-    },
-    velocity: { x: 0, y: 0 },
-    heading: getHeading(vector, ship.heading),
-  };
+/** Поворот на шаг: влево — против часовой стрелки. */
+function getTurnStep(control: FlightControl): number {
+  if (control === FlightControl.LEFT) {
+    return -SHIP_TURN_STEP;
+  }
+  return control === FlightControl.RIGHT ? SHIP_TURN_STEP : 0;
 }
 
-/** Толчок кнопкой крестика: добавляет скорость в направлении, дальше работает инерция. */
-export function nudgeShip(ship: ShipState, direction: FlightDirection): ShipState {
-  const vector = DIRECTION_VECTORS[direction];
-  const velocity = {
-    x: ship.velocity.x + vector.x * SHIP_NUDGE_SPEED,
-    y: ship.velocity.y + vector.y * SHIP_NUDGE_SPEED,
-  };
-  return { ...ship, velocity, heading: getHeading(velocity, ship.heading) };
+/**
+ * Шаг без анимации (reduced motion): поворот на 15° или сдвиг на `SHIP_STEP` вперёд, тормоз — шаг
+ * назад, чтобы кнопка не была мёртвой у стоящего корабля. Без инерции, внутри карты.
+ */
+export function moveShipByStep(ship: ShipState, control: FlightControl): ShipState {
+  const heading = ship.heading + getTurnStep(control);
+  const forward = getForward(heading);
+  let distance = 0;
+  if (control === FlightControl.THRUST) {
+    distance = SHIP_STEP;
+  } else if (control === FlightControl.BRAKE) {
+    distance = -SHIP_STEP;
+  }
+  const position = clampToMap({
+    x: ship.position.x + forward.x * distance,
+    y: ship.position.y + forward.y * distance,
+  });
+  return buildShip(position, heading, 0);
+}
+
+/** Толчок кнопкой пульта с клавиатуры: поворот на шаг, прибавка или сброс скорости; дальше — инерция. */
+export function nudgeShip(ship: ShipState, control: FlightControl): ShipState {
+  const speed = getLength(ship.velocity);
+  let nextSpeed = speed;
+  if (control === FlightControl.THRUST) {
+    nextSpeed = Math.min(SHIP_MAX_SPEED, speed + SHIP_NUDGE_SPEED);
+  } else if (control === FlightControl.BRAKE) {
+    nextSpeed = Math.max(0, speed - SHIP_NUDGE_SPEED);
+  }
+  return buildShip(ship.position, ship.heading + getTurnStep(control), nextSpeed);
 }
 
 /** Автопилот: ровно к цели с постоянной скоростью; последний кадр ставит корабль в точку. */
@@ -191,6 +211,20 @@ export function getNearestSystem(
     }
   }
   return nearest;
+}
+
+/** Система, с которой можно состыковаться: ближайшая в радиусе стыковки, иначе `undefined`. */
+export function getDockTarget(
+  position: FlightVector,
+  systems: readonly FlightSystem[],
+): string | undefined {
+  const nearest = getNearestSystem(position, systems);
+  const system = systems.find((item) => item.id === nearest);
+  if (system === undefined) {
+    return undefined;
+  }
+  const distance = Math.hypot(system.position.x - position.x, system.position.y - position.y);
+  return distance <= DOCK_RADIUS ? system.id : undefined;
 }
 
 /** Корабль у края карты — в зоне глубокого космоса (GDD §6–7). */

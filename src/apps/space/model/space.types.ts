@@ -14,7 +14,7 @@ import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
 import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
-import type { FlightDirection } from '../flight';
+import type { FlightControl } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { MissionLayer } from '../mission';
 import type { RelayTexts } from '../relay';
@@ -260,7 +260,9 @@ export type SpaceTexts = {
     hint: string;
     pilotLabel: string;
     padLabel: string;
-    pad: Record<FlightDirection, string>;
+    pad: Record<FlightControl, string>;
+    dock: string;
+    dockReady: string;
     toMap: string;
     courseTitle: string;
     /** Начало строки статуса, к нему добавляется название системы. */
