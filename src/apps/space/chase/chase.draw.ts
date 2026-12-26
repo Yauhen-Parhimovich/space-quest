@@ -13,10 +13,12 @@ import {
 } from './chase.constants.ts';
 import {
   getChaseLayout,
+  getDustStreak,
   getShipLean,
   getSkyOffset,
   getStationViews,
   projectItem,
+  widenLayout,
 } from './chase.utils.ts';
 import type {
   ChaseFrame,
@@ -128,7 +130,7 @@ function drawStation(
 }
 
 function drawDust(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: ChaseLayout): void {
-  const streak = frame.animated ? frame.speed * 140 : 0;
+  const streak = getDustStreak(frame.speed, frame.stretch, frame.animated);
   for (const item of frame.field.dust) {
     const point = projectItem(item, layout);
     const near = Math.min(1, 1.6 / item.z);
@@ -453,7 +455,7 @@ function drawShip(context: CanvasRenderingContext2D, frame: ChaseFrame, layout: 
 
 /** Кадр целиком; холст уже в масштабе устройства (`setTransform` с dpr). */
 export function drawChaseFrame(context: CanvasRenderingContext2D, frame: ChaseFrame): void {
-  const layout = getChaseLayout(frame.width, frame.height);
+  const layout = widenLayout(getChaseLayout(frame.width, frame.height), frame.fieldOfView);
   const { bank, zoom } = frame.camera;
   context.clearRect(0, 0, frame.width, frame.height);
   context.save();

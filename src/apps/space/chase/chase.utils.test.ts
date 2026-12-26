@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DUST_COUNT,
+  DUST_STREAK,
   FIELD_FAR,
   FIELD_NEAR,
   ROCK_COUNT,
   SHIP_ROLL_LIMIT,
   SHIP_ROLL_PER_TURN,
+  STAR_STRETCH,
 } from './chase.constants.ts';
 import {
   buildChaseSystems,
@@ -15,11 +17,13 @@ import {
   easeTowards,
   getAngleDelta,
   getChaseLayout,
+  getDustStreak,
   getShipForward,
   getShipLean,
   getSkyOffset,
   getStationViews,
   moveField,
+  widenLayout,
 } from './chase.utils.ts';
 import type { ShipState } from '../flight';
 
@@ -129,5 +133,24 @@ describe('chase utils', () => {
     );
     expect(view?.id).toBe('forge');
     expect(Math.abs((view?.x ?? 0) - layout.vanish.x)).toBeLessThan(layout.focal * 0.4);
+  });
+});
+
+describe('widenLayout', () => {
+  it('shortens the focal length for a wider field of view only', () => {
+    const layout = getChaseLayout(1440, 900);
+    expect(widenLayout(layout, 1)).toEqual(layout);
+    const wide = widenLayout(layout, 1.2);
+    expect(wide.focal).toBeCloseTo(layout.focal / 1.2);
+    expect(wide.vanish).toEqual(layout.vanish);
+    expect(wide.shipWidth).toBe(layout.shipWidth);
+  });
+});
+
+describe('getDustStreak', () => {
+  it('stretches stars into lines on top of the speed streaks', () => {
+    expect(getDustStreak(0.5, 0, true)).toBe(0.5 * DUST_STREAK);
+    expect(getDustStreak(1, 1, true)).toBe(DUST_STREAK + STAR_STRETCH);
+    expect(getDustStreak(1, 1, false)).toBe(0);
   });
 });

@@ -35,6 +35,13 @@ export const ASTEROID_ROWS = 2;
 export const ROCK_COUNT = 26;
 export const DUST_COUNT = 220;
 
+/**
+ * Пыль полосами: длина хвоста (px на единицу глубины) на предельной скорости и прибавка при
+ * растяжении звёзд 1 (разгон киношного перелёта 10.D9).
+ */
+export const DUST_STREAK = 140;
+export const STAR_STRETCH = 420;
+
 /** Глубина поля: ближе `FIELD_NEAR` частица пролетела, дальше `FIELD_FAR` — ещё не видна. */
 export const FIELD_NEAR = 0.25;
 export const FIELD_FAR = 13;

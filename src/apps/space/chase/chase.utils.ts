@@ -2,6 +2,7 @@ import {
   ASTEROID_COLUMNS,
   ASTEROID_ROWS,
   DUST_COUNT,
+  DUST_STREAK,
   FIELD_FAR,
   FIELD_NEAR,
   FIELD_SIDE_LIMIT,
@@ -13,6 +14,7 @@ import {
   SHIP_SLIDE_PER_TURN,
   SHIP_SPRITE_RATIO,
   SHIP_TAIL,
+  STAR_STRETCH,
   STATION_LIFTS,
   STATION_NEAR_DISTANCE,
   STATION_VIEW_ANGLE,
@@ -146,6 +148,19 @@ export function getChaseLayout(width: number, height: number): ChaseLayout {
     },
     focal: Math.max(width, height) * 0.55,
   };
+}
+
+/** Раскладка с полем зрения: шире поле — короче фокус, частицы быстрее уходят к краям. */
+export function widenLayout(layout: ChaseLayout, fieldOfView: number): ChaseLayout {
+  return { ...layout, focal: layout.focal / Math.max(fieldOfView, 0.1) };
+}
+
+/**
+ * Длина хвоста пылинки на единицу глубины (px): полосы по скорости, звёзды тянутся в линии при
+ * растяжении. Статичный кадр — точки.
+ */
+export function getDustStreak(speed: number, stretch: number, animated: boolean): number {
+  return animated ? speed * DUST_STREAK + stretch * STAR_STRETCH : 0;
 }
 
 /**
