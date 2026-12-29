@@ -75,6 +75,25 @@ test.describe('professional home', () => {
     await expect(contacts.getByRole('link').first()).toHaveAttribute('href', /^mailto:/);
   });
 
+  for (const width of [1024, 1200, 1280, 1440, 1920]) {
+    test(`hero keeps the public profiles on one line at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const links = page
+        .getByRole('list', { name: TEXTS.home.contacts.label })
+        .locator('a[href*="github.com"], a[href*="linkedin.com"]');
+      await expect(links).toHaveCount(2);
+
+      await expect
+        .poll(() =>
+          links.evaluateAll(
+            (items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size,
+          ),
+        )
+        .toBe(1);
+    });
+  }
+
   test('phone shows the name, role and contact button before the first scroll', async ({
     page,
   }) => {

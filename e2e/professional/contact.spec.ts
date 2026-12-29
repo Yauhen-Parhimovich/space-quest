@@ -39,6 +39,25 @@ test.describe('professional contact', () => {
     );
   });
 
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    test(`email fits one line at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/contact');
+      const value = page.getByRole('main').getByText(email, { exact: true });
+
+      // Строк столько, сколько прямоугольников у текста: перенос даёт второй.
+      await expect
+        .poll(() =>
+          value.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+          }),
+        )
+        .toBe(1);
+    });
+  }
+
   test('copies the email address', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/contact');
