@@ -1508,7 +1508,7 @@
       "id": "forge",
       "name": "FORGE",
       "topic": "Engineering Missions",
-      "summary": "Catalogue of engineering cases, architecture problems and related missions.",
+      "summary": "Catalogue of engineering missions and architecture problems.",
       "professionalSection": "projects"
     },
     {
@@ -1550,7 +1550,7 @@
       "id": "echo",
       "name": "ECHO",
       "topic": "Signal",
-      "summary": "A faint signal at the edge of the map. A game-only sector with no professional section."
+      "summary": "A faint signal at the edge of the map. A game-only system with no professional section."
     }
   ]
 }

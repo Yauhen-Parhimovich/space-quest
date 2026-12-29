@@ -3,8 +3,8 @@
   name: FORGE
   topic: { ru: Инженерные миссии, en: Engineering Missions }
   summary:
-    ru: Каталог инженерных кейсов, архитектурных задач и связанных миссий.
-    en: Catalogue of engineering cases, architecture problems and related missions.
+    ru: Каталог инженерных миссий и архитектурных задач.
+    en: Catalogue of engineering missions and architecture problems.
   professionalSection: projects
 - id: helix
   name: HELIX
@@ -45,5 +45,5 @@
   name: ECHO
   topic: { ru: Сигнал, en: Signal }
   summary:
-    ru: Слабый сигнал на краю карты. Игровой сектор без профессионального раздела.
-    en: A faint signal at the edge of the map. A game-only sector with no professional section.
+    ru: Слабый сигнал на краю карты. Игровая система без профессионального раздела.
+    en: A faint signal at the edge of the map. A game-only system with no professional section.

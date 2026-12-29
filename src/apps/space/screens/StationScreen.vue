@@ -215,9 +215,9 @@ function buildBay(track: LabTrack, name: BayRouteName): BayView {
   };
 }
 
-/** «6 экспериментов». */
+/** «6 песочниц». */
 function getCountLabel(total: number): string {
-  return `${total} ${getPluralForm(locale, total, texts.station.experimentCount)}`;
+  return `${total} ${getPluralForm(locale, total, texts.station.sandboxCount)}`;
 }
 
 function getSceneLabel(bayId: string): { title: string; subtitle: string; selected: boolean } {

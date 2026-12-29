@@ -159,7 +159,6 @@ export type SpaceTexts = {
     /** Позывные отсеков на метках станции. */
     bayCodes: Record<LabTrack, string>;
     /** «6 экспериментов» — чип панели отсека. */
-    experimentCount: PluralForms;
     /** «6 песочниц» — число экспериментов на экране отсека. */
     sandboxCount: PluralForms;
     /** Пометка эксперимента в панели и на карточке отсека. */

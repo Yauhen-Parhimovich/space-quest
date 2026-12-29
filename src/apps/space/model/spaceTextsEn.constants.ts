@@ -23,7 +23,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     title: 'Galaxy map',
     lead: 'Each system reveals one side of the engineering experience. The essentials are available right away, without flight or 3D.',
     sectorsTitle: 'Systems',
-    sectorEyebrow: 'Sector',
+    sectorEyebrow: 'System',
     sceneLabel: 'Galaxy map',
     visited: 'Systems visited',
     fly: 'Fly to the system',
@@ -39,7 +39,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     eyebrow: 'Discovery / Station',
     toProfessional: 'Open the section in Professional',
     gameOnly:
-      'A game-only sector: there is no professional material here and nothing important is hidden.',
+      'A game-only system: there is no professional material here and nothing important is hidden.',
     sceneLabel: 'System overview',
     back: 'Galaxy map',
     marksTitle: 'Missions',
@@ -51,7 +51,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     sections: {
       expertise: {
         title: 'Competencies',
-        lead: 'Competency areas backed by evidence from the cases — in detail in Professional.',
+        lead: 'Competency areas backed by evidence from the projects — in detail in Professional.',
       },
       experience: {
         title: 'Archive',
@@ -92,7 +92,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
   },
   mission: {
     eyebrow: 'Mission report',
-    toProfessional: 'Open the case in Professional',
+    toProfessional: 'Open the project in Professional',
     layers: {
       brief: 'Brief',
       engineering: 'Engineering depth',
@@ -104,7 +104,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     studied: 'Layers studied',
     layersTitle: 'Layers',
     seeing: 'What you see',
-    hologramAlt: 'Case hologram',
+    hologramAlt: 'Mission hologram',
     toSystem: 'To system',
     hint: '1–3 — layers · Tab — through the marks',
     hintFlat: '1–3 — layers',
@@ -116,13 +116,13 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     tradeoffs: 'Trade-offs',
     claims: 'Claims and their status',
     sector: 'System',
-    labs: 'Lab experiments',
+    labs: 'Mission sandboxes',
     challenge: {
       title: 'Challenge · Pick the trade-off',
-      lead: 'Optional: which option is the trade-off of this very case? The others come from other missions.',
-      wrongMark: 'Not this case',
+      lead: 'Optional: which option is the trade-off of this very mission? The others come from other missions.',
+      wrongMark: 'Not this mission',
       retry: 'No match — try another option.',
-      passed: 'Correct: this is the trade-off of this case. Challenge passed.',
+      passed: 'Correct: this is the trade-off of this mission. Challenge passed.',
     },
     status: {
       'verified-private': 'Verified',
@@ -136,7 +136,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     station: {
       eyebrow: 'Asterion / Research complex',
       title: 'Research station',
-      lead: 'Lab wings where experiments run as sandboxes right on the station.',
+      lead: 'Lab wings where sandboxes run right on the station.',
     },
     'station-engineering': {
       eyebrow: 'Asterion / Engineering lab',
@@ -146,7 +146,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     'station-creative': {
       eyebrow: 'Asterion / Creative playground',
       title: 'Creative playground',
-      lead: 'Shaders, physics, procedural generation and motion — planned experiments.',
+      lead: 'Shaders, physics, procedural generation and motion — planned sandboxes.',
     },
     terminal: {
       eyebrow: 'Command center / Asterion',
@@ -174,13 +174,12 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     openBay: 'Open wing',
     bayEyebrow: 'Bay / Wing',
     bayCodes: { engineering: 'ENGINEERING', creative: 'CREATIVE' },
-    experimentCount: { one: 'experiment', other: 'experiments' },
     sandboxCount: { one: 'sandbox', other: 'sandboxes' },
     sandboxTag: 'sandbox',
     marksTitle: 'Wings',
     hint: 'Pick a wing on the station or in the row · Enter — open the wing',
     hintFlat: 'Tab — through the wings · Enter — open the wing',
-    experimentsTitle: 'Wing experiments',
+    experimentsTitle: 'Wing sandboxes',
     empty: 'This wing has no sandboxes yet.',
     sandboxNote: 'Sandboxes run right on the station and use synthetic data.',
     openExperiment: 'Launch the sandbox',
@@ -189,13 +188,13 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     toStation: 'To the station',
     toProfessional: 'Open the lab in Professional',
     lab: {
-      eyebrow: 'Asterion / Experiment',
-      sandboxLabel: 'Experiment sandbox',
+      eyebrow: 'Asterion / Sandbox',
+      sandboxLabel: 'Sandbox',
       navLabel: 'Leave the lab',
     },
     workspace: {
       tabs: { demo: 'Sandbox', code: 'Code', story: 'Story' },
-      tabList: 'Experiment views',
+      tabList: 'Sandbox views',
       task: 'Current task',
       synthetic: 'DEMO / SYNTHETIC',
       fixture: 'Preset',
@@ -227,7 +226,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     stats: {
       sectors: 'Systems',
       cases: 'Missions',
-      experiments: 'Experiments',
+      experiments: 'Sandboxes',
       achievements: 'Achievements',
     },
     achievementsTitle: 'Achievements',
@@ -338,7 +337,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       labs: {
         name: 'Research Labs',
         sub: '@modules/lab · lab-demos',
-        text: 'Workspace shell, eight experiment modules and ready sandboxes for both apps. Data is synthetic.',
+        text: 'Workspace shell, eight sandbox modules for both apps. Data is synthetic.',
       },
       renderer: {
         name: 'Renderer API',
@@ -403,7 +402,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
         'I recorded not only the answers but what was paid for them.',
       ],
       'echo-4': [
-        'My experiments are still in the station lab — precise ones and merely beautiful ones.',
+        'My sandboxes are still in the station lab — precise ones and merely beautiful ones.',
         'The signal is almost complete. The rest is heard only in the quiet of the terminal.',
       ],
       'echo-5': [
@@ -427,21 +426,21 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       help: 'list the commands',
       map: 'open the galaxy map',
       travel: 'travel <system> — fly to a system: forge, helix, chronos, asterion, nexus, relay',
-      status: 'how many systems, missions and experiments are explored',
+      status: 'how many systems, missions and sandboxes are explored',
       scan: 'show the systems and their visited marks',
       journal: 'open the explorer journal',
-      inspect: 'inspect <case> — open a mission by ID or name, for example inspect g-01',
+      inspect: 'inspect <mission> — open a mission by ID or name, for example inspect g-01',
       ship: 'open free flight',
     },
     usage: {
       travel: 'Usage: travel <system>. Systems: forge, helix, chronos, asterion, nexus, relay.',
-      inspect: 'Usage: inspect <case>, for example inspect g-01.',
+      inspect: 'Usage: inspect <mission>, for example inspect g-01.',
     },
     unknown: 'Unknown command. Type help to see the list.',
-    inspectMissing: 'No such case. Cases are opened from the galaxy map.',
+    inspectMissing: 'No such mission. Missions are opened from the galaxy map.',
     opening: 'Opening:',
     destinations: { map: 'galaxy map', journal: 'explorer journal', ship: 'free flight' },
-    status: { sectors: 'Systems', cases: 'Missions', experiments: 'Experiments' },
+    status: { sectors: 'Systems', cases: 'Missions', experiments: 'Sandboxes' },
     scan: { title: 'Scanning systems:', visited: 'visited', unvisited: 'not visited' },
     eggs: {
       coffee: 'The station coffee machine is empty, but the smell is bracing. Keep exploring.',
@@ -449,8 +448,8 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     },
     listen: {
       weak: 'The signal is too weak. Collect more fragments and try again.',
-      decoded: 'Signal decoded. The last fragment is waiting in the ECHO sector.',
-      repeat: 'The signal is already decoded. The record is waiting in the ECHO sector.',
+      decoded: 'Signal decoded. The last fragment is waiting at the ECHO station.',
+      repeat: 'The signal is already decoded. The record is waiting at the ECHO station.',
     },
     buttonsTitle: 'Commands as buttons',
     codes: { log: 'Terminal log', commands: 'Commands', travel: 'Travel', inspect: 'Inspect' },
@@ -466,8 +465,8 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       ship: 'Free flight',
     },
     travelTitle: 'Fly to a system',
-    inspectTitle: 'Open a case',
-    inspectPlaceholder: 'Choose a case',
+    inspectTitle: 'Open a mission',
+    inspectPlaceholder: 'Choose a mission',
     footnote: 'Tip: whitelisted commands only; history lives while the screen is open.',
   },
   ship: {

@@ -276,7 +276,7 @@ describe('App', () => {
     const wrapper = await mountAt('/station');
     const panel = wrapper.get('.hud-selected-panel');
 
-    expect(panel.text()).toContain('1 эксперимент');
+    expect(panel.text()).toContain('1 песочница');
     expect(panel.text()).toContain('Fixture lab');
     expect(panel.text()).not.toContain('Planned lab');
     expect(panel.text()).toContain(SPACE_TEXTS_RU.station.sandboxNote);

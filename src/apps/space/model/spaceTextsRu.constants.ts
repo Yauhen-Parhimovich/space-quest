@@ -23,7 +23,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     title: 'Карта галактики',
     lead: 'Каждая система раскрывает одну сторону инженерного опыта. Основные сведения доступны сразу, без полёта и живых сцен.',
     sectorsTitle: 'Системы',
-    sectorEyebrow: 'Сектор',
+    sectorEyebrow: 'Система',
     sceneLabel: 'Карта галактики',
     visited: 'Систем посещено',
     fly: 'Лететь к системе',
@@ -38,7 +38,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
   sector: {
     eyebrow: 'Открытия / Станция',
     toProfessional: 'Открыть раздел в Professional',
-    gameOnly: 'Игровой сектор: профессиональных материалов здесь нет, ничего важного не скрыто.',
+    gameOnly: 'Игровая система: профессиональных материалов здесь нет, ничего важного не скрыто.',
     sceneLabel: 'Обзор системы',
     back: 'Карта галактики',
     marksTitle: 'Миссии',
@@ -50,7 +50,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     sections: {
       expertise: {
         title: 'Компетенции',
-        lead: 'Области компетенций с доказательствами из кейсов — подробно в Professional.',
+        lead: 'Области компетенций с доказательствами из проектов — подробно в Professional.',
       },
       experience: {
         title: 'Архив',
@@ -91,7 +91,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
   },
   mission: {
     eyebrow: 'Отчёт миссии',
-    toProfessional: 'Открыть кейс в Professional',
+    toProfessional: 'Открыть проект в Professional',
     layers: {
       brief: 'Сводка',
       engineering: 'Инженерная глубина',
@@ -99,11 +99,11 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       challenge: 'Челлендж',
     },
     layerTag: 'Слой',
-    challengeHint: 'Выбери компромисс',
+    challengeHint: 'Выберите компромисс',
     studied: 'Слоёв изучено',
     layersTitle: 'Слои',
     seeing: 'Что вы видите',
-    hologramAlt: 'Голограмма кейса',
+    hologramAlt: 'Голограмма миссии',
     toSystem: 'К системе',
     hint: '1–3 — слои · Tab — по меткам',
     hintFlat: '1–3 — слои',
@@ -115,13 +115,13 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     tradeoffs: 'Компромиссы',
     claims: 'Утверждения и их статус',
     sector: 'Система',
-    labs: 'Эксперименты лаборатории',
+    labs: 'Песочницы миссии',
     challenge: {
-      title: 'Челлендж · Выбери компромисс',
-      lead: 'Необязательно: какой из вариантов — компромисс именно этого кейса? Остальные взяты из других миссий.',
-      wrongMark: 'Не этот кейс',
+      title: 'Челлендж · Выберите компромисс',
+      lead: 'Необязательно: какой из вариантов — компромисс именно этой миссии? Остальные взяты из других миссий.',
+      wrongMark: 'Не эта миссия',
       retry: 'Не совпало — попробуйте другой вариант.',
-      passed: 'Верно: это компромисс этого кейса. Челлендж пройден.',
+      passed: 'Верно: это компромисс этой миссии. Челлендж пройден.',
     },
     status: {
       'verified-private': 'Подтверждено',
@@ -135,7 +135,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     station: {
       eyebrow: 'Asterion / Исследовательский комплекс',
       title: 'Исследовательская станция',
-      lead: 'Отсеки лабораторий, где эксперименты запускаются как песочницы прямо на станции.',
+      lead: 'Отсеки лабораторий, где песочницы запускаются прямо на станции.',
     },
     'station-engineering': {
       eyebrow: 'Asterion / Инженерная лаборатория',
@@ -145,7 +145,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     'station-creative': {
       eyebrow: 'Asterion / Творческая площадка',
       title: 'Творческая площадка',
-      lead: 'Шейдеры, физика, процедурная генерация и motion — запланированные эксперименты.',
+      lead: 'Шейдеры, физика, процедурная генерация и motion — запланированные песочницы.',
     },
     terminal: {
       eyebrow: 'Командный центр / Asterion',
@@ -173,18 +173,12 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     openBay: 'Открыть отсек',
     bayEyebrow: 'Отсек',
     bayCodes: { engineering: 'ИНЖЕНЕРНЫЙ', creative: 'ТВОРЧЕСКИЙ' },
-    experimentCount: {
-      one: 'эксперимент',
-      few: 'эксперимента',
-      many: 'экспериментов',
-      other: 'эксперимента',
-    },
     sandboxCount: { one: 'песочница', few: 'песочницы', many: 'песочниц', other: 'песочницы' },
     sandboxTag: 'песочница',
     marksTitle: 'Отсеки',
     hint: 'Выберите отсек на станции или в ряду · Enter — открыть отсек',
     hintFlat: 'Tab — по отсекам · Enter — открыть отсек',
-    experimentsTitle: 'Эксперименты отсека',
+    experimentsTitle: 'Песочницы отсека',
     empty: 'В этом отсеке пока нет песочниц.',
     sandboxNote: 'Песочницы запускаются прямо на станции и работают на синтетических данных.',
     openExperiment: 'Запустить песочницу',
@@ -193,13 +187,13 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     toStation: 'К станции',
     toProfessional: 'Открыть лабораторию в Professional',
     lab: {
-      eyebrow: 'Asterion / Эксперимент',
-      sandboxLabel: 'Песочница эксперимента',
+      eyebrow: 'Asterion / Песочница',
+      sandboxLabel: 'Песочница',
       navLabel: 'Переходы из лаборатории',
     },
     workspace: {
       tabs: { demo: 'Песочница', code: 'Код', story: 'История' },
-      tabList: 'Вид эксперимента',
+      tabList: 'Вид песочницы',
       task: 'Текущая задача',
       synthetic: 'Демо / синтетические данные',
       fixture: 'Пресет',
@@ -231,7 +225,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     stats: {
       sectors: 'Систем',
       cases: 'Миссий',
-      experiments: 'Экспериментов',
+      experiments: 'Песочниц',
       achievements: 'Достижений',
     },
     achievementsTitle: 'Достижения',
@@ -345,7 +339,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       labs: {
         name: 'Лаборатории',
         sub: '@modules/lab · lab-demos',
-        text: 'Каркас воркспейса, восемь модулей экспериментов и готовые песочницы для обоих приложений. Данные синтетические.',
+        text: 'Каркас воркспейса, восемь модулей песочниц для обоих приложений. Данные синтетические.',
       },
       renderer: {
         name: 'API рендерера',
@@ -434,26 +428,26 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       help: 'список команд',
       map: 'открыть карту галактики',
       travel: 'travel <система> — лететь в систему: forge, helix, chronos, asterion, nexus, relay',
-      status: 'сколько систем, миссий и экспериментов уже изучено',
+      status: 'сколько систем, миссий и песочниц уже изучено',
       scan: 'показать системы и отметку посещения',
       journal: 'открыть журнал исследователя',
-      inspect: 'inspect <кейс> — открыть миссию по ID или названию, например inspect g-01',
+      inspect: 'inspect <миссия> — открыть миссию по ID или названию, например inspect g-01',
       ship: 'открыть свободный полёт',
     },
     usage: {
       travel:
         'Использование: travel <система>. Системы: forge, helix, chronos, asterion, nexus, relay.',
-      inspect: 'Использование: inspect <кейс>, например inspect g-01.',
+      inspect: 'Использование: inspect <миссия>, например inspect g-01.',
     },
     unknown: 'Неизвестная команда. Введите help, чтобы увидеть список.',
-    inspectMissing: 'Такого кейса нет. Кейсы открываются с карты галактики.',
+    inspectMissing: 'Такой миссии нет. Миссии открываются с карты галактики.',
     opening: 'Открываю:',
     destinations: {
       map: 'карта галактики',
       journal: 'журнал исследователя',
       ship: 'свободный полёт',
     },
-    status: { sectors: 'Системы', cases: 'Миссии', experiments: 'Эксперименты' },
+    status: { sectors: 'Системы', cases: 'Миссии', experiments: 'Песочницы' },
     scan: { title: 'Сканирование систем:', visited: 'посещена', unvisited: 'не посещена' },
     eggs: {
       coffee: 'Кофе-автомат станции пуст, но запах бодрит. Продолжайте исследование.',
@@ -461,8 +455,8 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     },
     listen: {
       weak: 'Сигнал слишком слаб. Соберите больше фрагментов и попробуйте снова.',
-      decoded: 'Сигнал расшифрован. Последний фрагмент — в секторе ECHO.',
-      repeat: 'Сигнал уже расшифрован. Запись ждёт в секторе ECHO.',
+      decoded: 'Сигнал расшифрован. Последний фрагмент — на станции ECHO.',
+      repeat: 'Сигнал уже расшифрован. Запись ждёт на станции ECHO.',
     },
     buttonsTitle: 'Команды кнопками',
     codes: { log: 'Лог', commands: 'Команды', travel: 'travel', inspect: 'inspect' },
@@ -478,8 +472,8 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       ship: 'Свободный полёт',
     },
     travelTitle: 'Лететь в систему',
-    inspectTitle: 'Открыть кейс',
-    inspectPlaceholder: 'Выберите кейс',
+    inspectTitle: 'Открыть миссию',
+    inspectPlaceholder: 'Выберите миссию',
     footnote: 'Подсказка: команды из белого списка; история живёт, пока открыт экран.',
   },
   ship: {
