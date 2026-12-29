@@ -1,6 +1,7 @@
 export * from './ButtonLink';
 export * from './FeaturedCases';
 export * from './LocaleSwitch';
+export * from './ShellBottomNav';
 export * from './ShellTopbar';
 export * from './TextLink';
 export * from './case';

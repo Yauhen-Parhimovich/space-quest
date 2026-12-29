@@ -1,15 +1,17 @@
+import type { IconName } from './ui.enums.ts';
+
 /** Одна вкладка `AppTabs`; `id` служит и значением deep-link (`#id`). */
 export type TabItem = {
   id: string;
   label: string;
 };
 
-/** Пункт `AppNavRail`. `glyph` — декоративный символ, скрытый от вспомогательных технологий. */
+/** Пункт `AppNavRail`. `icon` — декоративная иконка, скрытая от вспомогательных технологий. */
 export type NavItem = {
   id: string;
   label: string;
   href: string;
-  glyph?: string;
+  icon?: IconName;
 };
 
 /** Семантический уровень заголовка секции; визуальный размер от него не зависит. */

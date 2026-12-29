@@ -1,0 +1,13 @@
+.app-icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-icon--filled {
+  fill: currentcolor;
+  stroke: none;
+}

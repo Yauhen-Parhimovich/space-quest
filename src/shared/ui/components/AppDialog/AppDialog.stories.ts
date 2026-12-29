@@ -1,6 +1,8 @@
 import { shallowRef } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 
+import { DialogPlacement } from '@shared/ui/model';
+
 import AppButton from '../AppButton/AppButton.vue';
 import AppDialog from './AppDialog.vue';
 
@@ -32,6 +34,19 @@ export const Default: Story = {
           </template>
         </app-dialog>
       </div>
+    `,
+  }),
+};
+
+export const Bottom: Story = {
+  args: { title: 'Ещё', description: 'Лист у нижнего края.', placement: DialogPlacement.BOTTOM },
+  render: (args) => ({
+    components: { AppDialog },
+    setup: () => ({ args, open: shallowRef(true) }),
+    template: `
+      <app-dialog v-bind="args" v-model:open="open">
+        <p class="dq-body-sm">Свайп вниз за шапку, Esc или клик по фону закрывают лист.</p>
+      </app-dialog>
     `,
   }),
 };

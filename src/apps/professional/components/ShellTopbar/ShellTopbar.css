@@ -14,15 +14,18 @@
 }
 
 .shell-topbar__trail {
-  font-size: var(--dq-font-size-2xs);
+  display: flex;
+  gap: var(--dq-space-2);
+  align-items: center;
+  font-weight: var(--dq-font-weight-medium);
   color: var(--dq-color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--dq-font-tracking-widest);
 }
 
-.shell-topbar__glyph {
-  font-size: var(--dq-font-size-lg);
+.shell-topbar__sigil {
+  display: none;
+  font-size: var(--dq-font-size-xl);
   line-height: 1;
+  color: var(--dq-color-accent-base);
 }
 
 .shell-topbar__actions {
@@ -31,24 +34,33 @@
   align-items: center;
 }
 
+.shell-topbar__actions :deep(.shell-topbar__write) {
+  display: none;
+}
+
 @media (width <= 780px) {
   .shell-topbar {
-    min-height: 55px;
+    min-height: 56px;
+    padding-block: var(--dq-space-2);
     padding-inline: var(--dq-space-4);
   }
 
-  .shell-topbar__actions {
-    gap: var(--dq-space-2);
-  }
-}
-
-@media (width <= 430px) {
   .shell-topbar__trail {
+    color: var(--dq-color-text-base);
+  }
+
+  .shell-topbar__sigil {
+    display: block;
+  }
+
+  .shell-topbar__actions :deep(.shell-topbar__wide) {
     display: none;
   }
 
-  .shell-topbar {
-    justify-content: flex-end;
+  .shell-topbar__actions :deep(.shell-topbar__write) {
+    display: inline-flex;
+    min-height: 40px;
+    font-size: var(--dq-font-size-md);
   }
 }
 

@@ -12,15 +12,20 @@
     "lab": "Лаборатория",
     "about": "Обо мне",
     "resume": "Резюме",
-    "contact": "Контакт"
+    "contact": "Контакт",
+    "more": "Ещё",
+    "close": "Закрыть"
   },
   "actions": {
     "label": "Быстрые действия",
     "spaceShort": "Dev Quest Space",
-    "toHome": "На главную"
+    "toHome": "На главную",
+    "write": "Написать",
+    "spaceLead": "Интерактивная версия портфолио"
   },
   "locale": {
-    "label": "Язык сайта"
+    "label": "Язык сайта",
+    "title": "Язык"
   },
   "footer": {
     "copyright": "© {year} {name}",

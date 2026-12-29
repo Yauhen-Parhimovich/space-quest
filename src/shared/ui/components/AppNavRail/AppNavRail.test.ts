@@ -1,10 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
+import { IconName } from '@shared/ui/model';
+
 import AppNavRail from './AppNavRail.vue';
 
 const items = [
-  { id: 'home', label: 'Home', href: '/', glyph: '◆' },
+  { id: 'home', label: 'Home', href: '/', icon: IconName.HOME },
   { id: 'projects', label: 'Projects', href: '/projects' },
 ];
 
@@ -15,7 +17,7 @@ describe('AppNavRail', () => {
     const links = wrapper.findAll('a');
     expect(links[0]?.attributes('aria-current')).toBeUndefined();
     expect(links[1]?.attributes('aria-current')).toBe('page');
-    expect(wrapper.get('.app-nav-rail__glyph').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true');
   });
 
   it('keeps labels for screen readers in compact mode', () => {

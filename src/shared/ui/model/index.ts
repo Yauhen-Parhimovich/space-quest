@@ -4,6 +4,8 @@ export {
   ButtonVariant,
   CardVariant,
   CopyStatus,
+  DialogPlacement,
+  IconName,
   SkeletonShape,
   Tone,
   TooltipPlacement,

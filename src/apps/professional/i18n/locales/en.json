@@ -12,15 +12,20 @@
     "lab": "Lab",
     "about": "About",
     "resume": "Resume",
-    "contact": "Contact"
+    "contact": "Contact",
+    "more": "More",
+    "close": "Close"
   },
   "actions": {
     "label": "Quick actions",
     "spaceShort": "Dev Quest Space",
-    "toHome": "Back to home"
+    "toHome": "Back to home",
+    "write": "Get in touch",
+    "spaceLead": "An interactive version of the portfolio"
   },
   "locale": {
-    "label": "Site language"
+    "label": "Site language",
+    "title": "Language"
   },
   "footer": {
     "copyright": "© {year} {name}",

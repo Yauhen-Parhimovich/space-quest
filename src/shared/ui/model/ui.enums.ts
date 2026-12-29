@@ -40,6 +40,29 @@ export type SkeletonShape = ValueOf<typeof SkeletonShape>;
 export const TooltipPlacement = { TOP: 'top', BOTTOM: 'bottom' } as const;
 export type TooltipPlacement = ValueOf<typeof TooltipPlacement>;
 
+/** Стороны появления `AppDialog`: окно по центру или лист, прижатый к нижнему краю. */
+export const DialogPlacement = { CENTER: 'center', BOTTOM: 'bottom' } as const;
+export type DialogPlacement = ValueOf<typeof DialogPlacement>;
+
+/** Иконки набора `AppIcon`; разделы Professional называются так же, как их иконки. */
+export const IconName = {
+  HOME: 'home',
+  PROJECTS: 'projects',
+  EXPERTISE: 'expertise',
+  EXPERIENCE: 'experience',
+  LAB: 'lab',
+  ABOUT: 'about',
+  RESUME: 'resume',
+  CONTACT: 'contact',
+  MORE: 'more',
+  MENU: 'menu',
+  CLOSE: 'close',
+  SPACE: 'space',
+  GLOBE: 'globe',
+  CHEVRON: 'chevron',
+} as const;
+export type IconName = ValueOf<typeof IconName>;
+
 /** Результат последней попытки копирования в `AppCopyButton`. */
 export const CopyStatus = { IDLE: 'idle', COPIED: 'copied', FAILED: 'failed' } as const;
 export type CopyStatus = ValueOf<typeof CopyStatus>;

@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { TEXTS, TEXTS_EN } from './professional.constants.ts';
@@ -70,6 +71,48 @@ test.describe('professional shell', () => {
 
     const sitemap = await request.get('/sitemap_index.xml');
     expect(sitemap.ok()).toBe(true);
+  });
+
+  test('phone gets a labelled bottom bar and a «More» sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: TEXTS.nav.label });
+    const more = nav.getByRole('button', { name: TEXTS.nav.more });
+    const sheet = page.getByRole('dialog', { name: TEXTS.nav.more });
+
+    await expect(nav.getByRole('link')).toHaveText([
+      TEXTS.nav.home,
+      TEXTS.nav.projects,
+      TEXTS.nav.experience,
+      TEXTS.nav.resume,
+    ]);
+    await expect(nav.getByRole('link', { name: TEXTS.nav.home })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: TEXTS.actions.write }),
+    ).toHaveAttribute('href', '/contact');
+
+    await more.click();
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('link', { name: TEXTS.actions.spaceShort })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await sheet.getByRole('link', { name: TEXTS.nav.expertise }).click();
+    await expect(page).toHaveURL(/\/expertise$/);
+    await expect(sheet).toBeHidden();
+
+    await more.click();
+    await sheet.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/en\/expertise$/);
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   test('mobile layout has no horizontal overflow', async ({ page }) => {
