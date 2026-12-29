@@ -94,8 +94,11 @@ test.describe('professional shell', () => {
       page.getByRole('banner').getByRole('link', { name: TEXTS.actions.write }),
     ).toHaveAttribute('href', '/contact');
 
-    await more.click();
-    await expect(sheet).toBeVisible();
+    // Клик до гидрации теряется, поэтому повторяем, пока лист не откроется.
+    await expect(async () => {
+      await more.click({ timeout: 1000 });
+      await expect(sheet).toBeVisible({ timeout: 500 });
+    }).toPass();
     await expect(sheet.getByRole('link', { name: TEXTS.actions.spaceShort })).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);

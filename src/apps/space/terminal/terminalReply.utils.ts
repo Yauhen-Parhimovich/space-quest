@@ -1,7 +1,7 @@
 import type { ContentBundle } from '@modules/content';
 
 import { getListenResult, LISTEN_FRAGMENT, ListenResult } from '../echo';
-import { NAV_ROUTES, RouteName } from '../model';
+import { getMissionPath, NAV_ROUTES, RouteName } from '../model';
 import { ProgressEventType } from '../progress';
 import { getSectorPath } from '../scene';
 import { HELP_ORDER, TRAVEL_SECTORS } from './terminal.constants.ts';
@@ -71,7 +71,7 @@ function buildInspect(env: TerminalEnv, target: string): TerminalReply {
   const item = findCaseByTarget(env.content, target);
   return item === undefined
     ? say(env.texts.inspectMissing)
-    : goTo(`/mission/${item.id}`, `${env.texts.opening} ${item.title}`);
+    : goTo(getMissionPath(item.id), `${env.texts.opening} ${item.title}`);
 }
 
 function buildTravel(env: TerminalEnv, sectorId: string): TerminalReply {

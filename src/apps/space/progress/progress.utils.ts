@@ -34,6 +34,11 @@ export function setShipPaint(state: ProgressState, paint: string): ProgressState
   return state.shipPaint === paint ? state : { ...state, shipPaint: paint };
 }
 
+/** Включает и завершает быстрый маршрут; то же значение — то же состояние. */
+export function setQuickRoute(state: ProgressState, active: boolean): ProgressState {
+  return Boolean(state.quickRoute) === active ? state : { ...state, quickRoute: active };
+}
+
 /** Оставляет первое срабатывание каждой пары «тип + ID» (защита от правки хранилища руками). */
 function toUniqueEvents(events: ProgressEvent[]): ProgressEvent[] {
   const seen = new Set<string>();

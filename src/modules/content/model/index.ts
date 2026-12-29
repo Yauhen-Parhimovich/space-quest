@@ -1,5 +1,5 @@
 export { ContentBundleSchema } from './bundle.schema.ts';
-export { CASE_ID_PREFIX, DEFAULT_LOCALE } from './content.constants.ts';
+export { CASE_ID_PREFIX, DEFAULT_LOCALE, SPACE_TOUR_MINUTES } from './content.constants.ts';
 export {
   BuildMode,
   CaseKind,

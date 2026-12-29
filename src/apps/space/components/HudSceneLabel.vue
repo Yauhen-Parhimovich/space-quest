@@ -1,5 +1,6 @@
 <template>
   <button :class="classes" type="button" :aria-pressed="selected" @click="handleClick">
+    <span v-if="tag" class="hud-scene-label__tag">{{ tag }}</span>
     <span class="hud-scene-label__title">{{ title }}</span>
     <span class="hud-scene-label__subtitle">{{ subtitle }}</span>
   </button>
@@ -17,6 +18,7 @@ const emit = defineEmits<HudSceneLabelEmits>();
 const classes = computed(() => ({
   'hud-scene-label': true,
   'hud-scene-label--selected': Boolean(props.selected),
+  'hud-scene-label--next': props.tag !== undefined,
   'hud-scene-label--signal': Boolean(props.signal),
 }));
 

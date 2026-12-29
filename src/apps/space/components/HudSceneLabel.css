@@ -46,11 +46,23 @@
   color: var(--dq-color-text-muted);
 }
 
+.hud-scene-label__tag {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  line-height: 1;
+  color: var(--dq-color-select-base);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hud-scene-label--next,
 .hud-scene-label--selected,
 .hud-scene-label--selected:hover {
   border-color: var(--dq-color-select-base);
 }
 
+.hud-scene-label--next::before,
 .hud-scene-label--selected::before {
   background: var(--dq-color-select-base);
 }

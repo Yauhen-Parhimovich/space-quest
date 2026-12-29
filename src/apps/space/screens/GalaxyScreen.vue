@@ -11,10 +11,29 @@
         </span>
       </p>
     </div>
+    <intro-card
+      v-if="isIntroOpen"
+      :steps="steps"
+      @start="handleRouteStart"
+      @close="handleIntroClose"
+    />
+    <first-action-hint
+      class="galaxy-screen__hint-card"
+      :shown="isHintShown"
+      @dismiss="dismissHint"
+    />
+    <route-tracker
+      v-if="tracker"
+      ref="trackerPanel"
+      class="galaxy-screen__route"
+      :tracker="tracker"
+      @finish="finishRoute"
+    />
     <scene-backdrop class="galaxy-screen__scene" :painted="painted">
       <template #anchor="{ anchor }">
         <div class="galaxy-screen__marker">
           <span v-if="checkRingShown(anchor.id)" class="galaxy-screen__ring" aria-hidden="true" />
+          <span v-if="getNextTag(anchor.id)" class="galaxy-screen__target" aria-hidden="true" />
           <hud-scene-label
             class="galaxy-screen__label"
             :style="getLabelStyle(anchor.id)"
@@ -52,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
@@ -63,14 +82,18 @@ import type { Sector } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';
 import {
+  FirstActionHint,
   HudRowChip,
   HudSceneLabel,
   HudSelectedPanel,
+  IntroCard,
+  RouteTracker,
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
 import { useCinematicStore, useSpaceContext } from '../composables';
 import { buildProfessionalUrl, CinematicKind, getProfessionalPath, RouteName } from '../model';
+import { useOnboarding } from '../onboarding';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildGalaxyAnchors,
@@ -83,6 +106,7 @@ import {
   useCinematicPreferenceStore,
   useRenderSettings,
 } from '../scene';
+import type { HudSceneLabelProps } from '../components';
 
 /**
  * Карта галактики — звёздная система (раскладка HUD по макетам 1:41 / 10:56 / 10:182, фон —
@@ -91,6 +115,7 @@ import {
  * показывает панель системы; «Лететь к системе» запускает киношный перелёт (слой в оболочке, он же
  * открывает сектор). В 2D и при reduced motion — без кольца и ролика, переход сразу; так же — с
  * выключенной настройкой «Киношные перелёты». На узком экране кадр держит выбранную станцию.
+ * Поверх карты — знакомство (10.S1): карточка первого визита, быстрый маршрут, подсказка.
  * После свободного полёта в адресе приходит ближайшая система — она выбрана, фокус на её чипе.
  */
 const { content, texts, locale, professionalUrl } = useSpaceContext();
@@ -102,6 +127,19 @@ const cinematic = useCinematicStore();
 const cinematicPreference = useCinematicPreferenceStore();
 
 const row = useTemplateRef<HTMLElement>('row');
+const trackerPanel = useTemplateRef('trackerPanel');
+
+const {
+  steps,
+  isIntroOpen,
+  isHintShown,
+  tracker,
+  getNextTag,
+  closeIntro,
+  startRoute,
+  finishRoute,
+  dismissHint,
+} = useOnboarding();
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
@@ -162,15 +200,16 @@ const chips = computed(() =>
     id: sector.id,
     props: {
       label: sector.name,
+      tag: getNextTag(sector.id),
       selected: sector.id === selectedId.value,
       visited: checkVisited(sector.id),
     },
   })),
 );
 
-/** Система из адреса (возврат из свободного полёта), иначе первая по порядку. */
+/** Система из адреса (возврат из полёта), иначе следующая по маршруту, иначе первая по порядку. */
 function getInitialId(): string | undefined {
-  const id = route.query[GALAXY_SYSTEM_QUERY];
+  const id = route.query[GALAXY_SYSTEM_QUERY] ?? tracker.value?.current?.sectorId;
   const fromQuery = content.sectors.find((sector) => sector.id === id);
   return (fromQuery ?? content.sectors[0])?.id;
 }
@@ -204,16 +243,12 @@ function buildPanel(sector: Sector): {
   };
 }
 
-function getSceneLabel(id: string): {
-  title: string;
-  subtitle: string;
-  selected: boolean;
-  signal: boolean;
-} {
+function getSceneLabel(id: string): HudSceneLabelProps {
   const sector = content.sectors.find((item) => item.id === id);
   return {
     title: sector?.name ?? id,
     subtitle: sector?.subtitle ?? '',
+    tag: getNextTag(id),
     selected: id === selectedId.value,
     signal: id === SectorId.ECHO,
   };
@@ -235,6 +270,7 @@ function handleSelect(id: string): void {
     return;
   }
   selectedId.value = id;
+  dismissHint();
   sound.play(SoundCue.SELECT);
 }
 
@@ -244,6 +280,7 @@ async function handleFly(): Promise<void> {
   if (id === undefined) {
     return;
   }
+  dismissHint();
   const path = getSectorPath(id);
   if (!hasFlight.value) {
     await router.push(path);
@@ -257,18 +294,33 @@ async function handleFly(): Promise<void> {
   }
 }
 
-/** Возврат из свободного полёта: чип ближайшей системы получает фокус. */
-function focusReturnedSystem(): void {
-  if (typeof route.query[GALAXY_SYSTEM_QUERY] !== 'string') {
-    return;
-  }
+/** Маршрут начат: выбрана система его следующей точки, фокус — на трекере. */
+async function handleRouteStart(): Promise<void> {
+  startRoute();
+  selectedId.value = tracker.value?.current?.sectorId ?? selectedId.value;
+  await nextTick();
+  trackerPanel.value?.focus();
+}
+
+async function handleIntroClose(): Promise<void> {
+  closeIntro();
+  await nextTick();
+  focusSelectedSystem();
+}
+
+/** Фокус на чипе выбранной системы — после карточки знакомства и свободного полёта. */
+function focusSelectedSystem(): void {
   const item = [...(row.value?.querySelectorAll<HTMLElement>('[data-sector-id]') ?? [])].find(
     (element) => element.dataset['sectorId'] === selectedId.value,
   );
   item?.querySelector('button')?.focus();
 }
 
-onMounted(focusReturnedSystem);
+onMounted(() => {
+  if (typeof route.query[GALAXY_SYSTEM_QUERY] === 'string') {
+    focusSelectedSystem();
+  }
+});
 </script>
 
 <style scoped src="./GalaxyScreen.css" />

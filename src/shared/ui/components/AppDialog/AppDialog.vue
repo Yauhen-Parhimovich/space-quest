@@ -13,7 +13,17 @@
         @touchstart.passive="handleTouchStart"
         @touchend.passive="handleTouchEnd"
       >
-        <h2 :id="titleId" class="dq-title">{{ title }}</h2>
+        <div class="app-dialog__heading">
+          <p v-if="eyebrow" class="app-dialog__eyebrow">{{ eyebrow }}</p>
+          <h2
+            :id="titleId"
+            class="dq-title app-dialog__title"
+            :tabindex="titleTabindex"
+            :autofocus="titleAutofocus"
+          >
+            {{ title }}
+          </h2>
+        </div>
         <app-button
           :variant="ButtonVariant.QUIET"
           :size="ButtonSize.SM"
@@ -50,6 +60,8 @@ import type { AppDialogProps, AppDialogSlots } from './AppDialog.types.ts';
 const {
   title,
   description,
+  eyebrow,
+  focusTitle = false,
   closeLabel = 'Закрыть',
   placement = DialogPlacement.CENTER,
 } = defineProps<AppDialogProps>();
@@ -66,6 +78,8 @@ const descriptionId = `${baseId}-description`;
 let touchStartY: number | undefined;
 
 const classes = computed(() => ['app-dialog', `app-dialog--${placement}`]);
+const titleTabindex = computed(() => (focusTitle ? -1 : undefined));
+const titleAutofocus = computed(() => focusTitle || undefined);
 const describedBy = computed(() => (description ? descriptionId : undefined));
 
 function syncDialog(isOpen: boolean): void {
