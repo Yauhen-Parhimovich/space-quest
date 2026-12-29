@@ -185,15 +185,6 @@
   white-space: nowrap;
 }
 
-/* Пульт, сканер и «Курс» стоят в DOM после окна сцены, и оболочка выносит их на поля, как блоки
-   под сценой (`SpaceShell.css`, `.scene-backdrop ~ *`). Здесь они внутри сетки экрана — поля
-   снимаем, иначе на десктопе панели прилипают к краю окна и заходят на рейл (10.A5). */
-.ship-screen .ship-screen__pilot,
-.ship-screen .ship-screen__scanner,
-.ship-screen .ship-screen__course {
-  margin-inline: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ship-screen__charge--charging {
     animation: none;

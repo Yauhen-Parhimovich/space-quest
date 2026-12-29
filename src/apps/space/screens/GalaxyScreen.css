@@ -230,6 +230,11 @@
     justify-content: flex-end;
   }
 
+  /* Ниже, чем на десктопе: иначе трекер маршрута на 390×844 уходит под таб-бар. */
+  .galaxy-screen__scene {
+    min-height: 224px;
+  }
+
   .galaxy-screen__panel {
     grid-area: panel;
     justify-self: stretch;
