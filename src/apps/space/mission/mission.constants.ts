@@ -1,115 +1,84 @@
 import { RoomBackdrop } from '@modules/space-assets';
 
-import { buildMigrationFrontCore, buildReuseNetworkCore, buildSingleSourceCore } from './cores';
 import { MissionLayer } from './mission.enums.ts';
-import type { MissionCoreRegistry, MissionRoom, MissionRoomRegistry } from './mission.types.ts';
+import type { MissionRoom, MissionRoomRegistry } from './mission.types.ts';
 
 /**
- * Общая лаборатория (концепт G, фон `room-lab`) — комната кейса без своей. Нарисованное ядро
- * в её стеклянном цилиндре гасится затемнением `glass`, как «пустой цилиндр» на доске 23:390;
- * поле ядра — внутри цилиндра с отступами доски. Мобильный кадр (макет 1:51): цилиндр по центру
- * между шапкой и нижней панелью слоя, фокус — центр ядра.
+ * Общая лаборатория (концепт G, фон `room-lab`) — комната кейса без своей (сейчас своя есть у
+ * всех): в стеклянном цилиндре остаётся нарисованное ядро фона. Мобильный кадр (макет 1:51):
+ * цилиндр по центру между шапкой и нижней панелью слоя, фокус — центр ядра.
  */
 export const MISSION_LAB_ROOM: MissionRoom = {
   backdrop: RoomBackdrop.LAB,
-  core: { from: { u: 0.4, v: 0.072 }, to: { u: 0.604, v: 0.545 } },
-  glass: { from: { u: 0.388, v: 0.05 }, to: { u: 0.616, v: 0.56 } },
   focus: { u: 0.5, v: 0.3 },
   portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
 };
 
 /**
- * Свои лаборатории кейсов (9.R15, `space-prompts.md` §4): фон, поле ядра над эмиттером комнаты
- * и кадр. Заполняется по мере готовности картинок; остальные кейсы — в общей лаборатории.
+ * Свои лаборатории кейсов (9.R15, `space-prompts.md` §4): фон и кадр; голограмма кейса садится
+ * на проектор комнаты по своей записи в `MISSION_HOLOGRAMS` (10.S8).
  */
 export const MISSION_ROOMS: MissionRoomRegistry = {
-  // Пещера-серверная: голограмма (10.S8) над кольцом в мостике; `core` её не касается.
+  // Пещера-серверная: голограмма (10.S8) над кольцом в мостике.
   'G-01': {
     backdrop: RoomBackdrop.CASE_G01,
-    core: { from: { u: 0.173, v: 0.2 }, to: { u: 0.367, v: 0.66 } },
     focus: { u: 0.27, v: 0.43 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Чистая комната: голограмма (10.S8) на стеклянной плите; `core` её не касается.
+  // Чистая комната: голограмма (10.S8) на стеклянной плите.
   'G-02': {
     backdrop: RoomBackdrop.CASE_G02,
-    core: { from: { u: 0.22, v: 0.28 }, to: { u: 0.38, v: 0.66 } },
     focus: { u: 0.3, v: 0.47 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Невесомость: голограмма (10.S8) в рамке манипуляторов; `core` её не касается.
+  // Невесомость: голограмма (10.S8) в рамке манипуляторов.
   'G-03': {
     backdrop: RoomBackdrop.CASE_G03,
-    core: { from: { u: 0.299, v: 0.26 }, to: { u: 0.471, v: 0.67 } },
     focus: { u: 0.385, v: 0.465 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Старый цех: ядро на латунной линзе машины, верх — в тёмной колонне; за линзой машина — с тенью.
+  // Старый цех: голограмма (10.S8) на латунной линзе машины.
   'G-04': {
     backdrop: RoomBackdrop.CASE_G04,
-    core: { from: { u: 0.25, v: 0.27 }, to: { u: 0.43, v: 0.68 } },
-    veil: true,
     focus: { u: 0.34, v: 0.475 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Амфитеатр: ядро над круглым столом; за ним окно с планетой — с тенью.
+  // Амфитеатр: голограмма (10.S8) над круглым столом.
   'G-05': {
     backdrop: RoomBackdrop.CASE_G05,
-    core: { from: { u: 0.393, v: 0.11 }, to: { u: 0.587, v: 0.57 } },
-    veil: true,
     focus: { u: 0.49, v: 0.34 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Пульт над стадионом: голограмма (10.S8) над линзой; `core` её не касается.
+  // Пульт над стадионом: голограмма (10.S8) над линзой.
   'G-06': {
     backdrop: RoomBackdrop.CASE_G06,
-    core: { from: { u: 0.215, v: 0.18 }, to: { u: 0.426, v: 0.68 } },
     focus: { u: 0.321, v: 0.43 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Оранжерея-библиотека: голограмма (10.S8) над латунной сферой; `core` её не касается.
+  // Оранжерея-библиотека: голограмма (10.S8) над латунной сферой.
   'H-01': {
     backdrop: RoomBackdrop.CASE_H01,
-    core: { from: { u: 0.2, v: 0.12 }, to: { u: 0.39, v: 0.56 } },
     focus: { u: 0.295, v: 0.34 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Ателье: голограмма (10.S8) между платформой и лампой; `core` её не касается.
+  // Ателье: голограмма (10.S8) между платформой и лампой.
   'H-02': {
     backdrop: RoomBackdrop.CASE_H02,
-    core: { from: { u: 0.265, v: 0.28 }, to: { u: 0.43, v: 0.64 } },
     focus: { u: 0.347, v: 0.46 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Детская лаборатория: голограмма (10.S8) над кольцом в полу; `core` её не касается.
+  // Детская лаборатория: голограмма (10.S8) над кольцом в полу.
   'H-03': {
     backdrop: RoomBackdrop.CASE_H03,
-    core: { from: { u: 0.3, v: 0.28 }, to: { u: 0.49, v: 0.72 } },
     focus: { u: 0.395, v: 0.5 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-  // Обсерватория: ядро на хрустальном постаменте — кристалл светит сквозь него; с тенью.
+  // Обсерватория: голограмма (10.S8) на кристалле постамента.
   'H-04': {
     backdrop: RoomBackdrop.CASE_H04,
-    core: { from: { u: 0.24, v: 0.28 }, to: { u: 0.42, v: 0.7 } },
-    veil: true,
     focus: { u: 0.33, v: 0.49 },
     portraitFraming: { at: { u: 0.5, v: 0.4 }, zoom: 1 },
   },
-};
-
-/** Время статичного кадра ядра (2D, low, reduced motion), с. */
-export const CORE_STATIC_TIME = 0;
-
-/**
- * Реестр голо-ядер по id кейса (доска 23:390): у каждого кейса своя метафора его сути. Кейс с
- * нарисованной голограммой (`MISSION_HOLOGRAMS`, 10.S8) из реестра уходит; кейс без ядра и без
- * голограммы показывает нарисованное ядро фона.
- */
-export const MISSION_CORES: MissionCoreRegistry = {
-  'G-04': buildMigrationFrontCore,
-  'G-05': buildReuseNetworkCore,
-  'H-04': buildSingleSourceCore,
 };
 
 /** Слои, которые считает счётчик «изучено»; челлендж необязателен. */

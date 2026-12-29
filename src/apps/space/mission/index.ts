@@ -1,4 +1,3 @@
-export { default as MissionCore } from './MissionCore.vue';
 export { default as MissionHologram } from './MissionHologram.vue';
 export { placeCaseHologram } from './hologram';
 export { STUDY_LAYERS } from './mission.constants.ts';

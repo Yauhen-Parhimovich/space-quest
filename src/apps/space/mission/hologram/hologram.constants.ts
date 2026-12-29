@@ -6,7 +6,7 @@ import type { CaseHologramRegistry } from './hologram.types.ts';
 
 /**
  * Голограммы кейсов (10.S8; макет 10.D8 — прототип `lab-holograms.html`, константа `HOLO`):
- * посадка на комнату и узлы меток слоёв. Заполняется партиями: G-01 → FORGE → HELIX.
+ * посадка на комнату и узлы меток слоёв. Голограмма есть у каждого из 10 кейсов.
  */
 export const MISSION_HOLOGRAMS: CaseHologramRegistry = {
   // Пещера-серверная: остриё — на кольце в мостике; сверху три API, кольцо-шлюз, поток вниз.
@@ -53,6 +53,37 @@ export const MISSION_HOLOGRAMS: CaseHologramRegistry = {
       [MissionLayer.BRIEF]: { at: { u: 0.5, v: 0.32 }, side: LabelSide.START },
       [MissionLayer.ENGINEERING]: { at: { u: 0.5, v: 0.55 }, side: LabelSide.END },
       [MissionLayer.EXPLORE]: { at: { u: 0.5, v: 0.8 }, side: LabelSide.START },
+    },
+  },
+  // Старый цех: остриё — на латунной линзе машины; башня, слева старая часть, справа новая.
+  'G-04': {
+    asset: HologramAsset.CASE_G04,
+    size: { width: 1086, height: 1448 },
+    anchor: { u: 0.5, v: 0.96 },
+    base: { u: 0.34, v: 0.68 },
+    height: 0.43,
+    tone: '#ffb865',
+    nodes: {
+      // В `HOLO` — шов v 0.3: на 1280×800 метка уходила под шапку; узлы ниже по старой, шву, новой.
+      [MissionLayer.BRIEF]: { at: { u: 0.36, v: 0.5 }, side: LabelSide.START },
+      [MissionLayer.ENGINEERING]: { at: { u: 0.5, v: 0.42 }, side: LabelSide.END },
+      [MissionLayer.EXPLORE]: { at: { u: 0.62, v: 0.66 }, side: LabelSide.END },
+    },
+  },
+  // Амфитеатр: остриё — на круглом столе; общий модуль-кристалл питает острова-приложения.
+  'G-05': {
+    asset: HologramAsset.CASE_G05,
+    size: { width: 1086, height: 1448 },
+    anchor: { u: 0.503, v: 0.964 },
+    base: { u: 0.49, v: 0.575 },
+    // В `HOLO` — 0.46: стол высоко, на 1280×800 шапка закрывала голограмму до кристалла.
+    height: 0.38,
+    tone: '#5cc8ff',
+    nodes: {
+      // Верхний остров (в `HOLO` — исследование) под шапкой: узлы — кристалл, нижний остров, луч.
+      [MissionLayer.BRIEF]: { at: { u: 0.5, v: 0.53 }, side: LabelSide.END },
+      [MissionLayer.ENGINEERING]: { at: { u: 0.27, v: 0.63 }, side: LabelSide.START },
+      [MissionLayer.EXPLORE]: { at: { u: 0.5, v: 0.8 }, side: LabelSide.END },
     },
   },
   // Пульт над стадионом: остриё — на линзе; новое поколение вокруг прежнего ядра.
@@ -111,6 +142,22 @@ export const MISSION_HOLOGRAMS: CaseHologramRegistry = {
       [MissionLayer.BRIEF]: { at: { u: 0.22, v: 0.3 }, side: LabelSide.START },
       [MissionLayer.ENGINEERING]: { at: { u: 0.5, v: 0.28 }, side: LabelSide.END },
       [MissionLayer.EXPLORE]: { at: { u: 0.5, v: 0.6 }, side: LabelSide.START },
+    },
+  },
+  // Обсерватория: нарисованный кристалл — на настоящем кристалле постамента; источник и две ветви.
+  'H-04': {
+    asset: HologramAsset.CASE_H04,
+    size: { width: 1086, height: 1448 },
+    anchor: { u: 0.505, v: 0.76 },
+    base: { u: 0.33, v: 0.53 },
+    height: 0.38,
+    tone: '#6fb6ff',
+    mount: HologramMount.CRYSTAL,
+    nodes: {
+      // В `HOLO` — документ и галактика (v 0.26 / 0.22): на 1280×800 под шапкой; узлы на ветвях.
+      [MissionLayer.BRIEF]: { at: { u: 0.5, v: 0.76 }, side: LabelSide.END },
+      [MissionLayer.ENGINEERING]: { at: { u: 0.4, v: 0.52 }, side: LabelSide.START },
+      [MissionLayer.EXPLORE]: { at: { u: 0.6, v: 0.52 }, side: LabelSide.END },
     },
   },
 };

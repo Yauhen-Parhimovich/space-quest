@@ -3,12 +3,12 @@ import type { QualityPreset } from '@modules/renderer';
 import type { ProjectPoint } from '../components';
 import type { CaseHologram } from './hologram';
 import type { MissionLayer } from './mission.enums.ts';
-import type { CoreFrame } from './mission.types.ts';
+import type { RoomFrame } from './mission.types.ts';
 
 export type MissionHologramProps = {
   hologram: CaseHologram;
   /** Кадр голограммы на комнате (`getHologramFrame`). */
-  frame: CoreFrame;
+  frame: RoomFrame;
   /** Выбранный слой: его узел светится. */
   layer: MissionLayer;
   /** Перевод точки кадра в пиксели области фона (слот `overlay` нарисованного фона). */

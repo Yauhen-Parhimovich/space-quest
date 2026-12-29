@@ -224,7 +224,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
-    // Лаборатория кейса G-02 (9.R15) — чистая комната: эмиттер — стеклянная плита на столе; планшеты и стойки стола, челлендж — манипулятор слева. Метки в порядке `MissionLayer`.
+    // Лаборатория кейса G-02 (9.R15) — чистая комната: эмиттер — стеклянная плита на столе; планшеты и стойки стола, челлендж — планшет слева (манипулятор вверху уходил под шапку миссии, 10.S8c). Метки в порядке `MissionLayer`.
     id: RoomBackdrop.CASE_G02,
     tone: '#1f3756',
     size: { width: 1672, height: 941 },
@@ -234,7 +234,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.15, 0.53, BackdropSlot.LAYER),
       point(0.47, 0.58, BackdropSlot.LAYER),
       point(0.4, 0.69, BackdropSlot.LAYER),
-      point(0.1, 0.21, BackdropSlot.LAYER),
+      point(0.09, 0.58, BackdropSlot.LAYER),
     ],
   },
   {
@@ -282,7 +282,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
     ],
   },
   {
-    // Лаборатория кейса G-06 (9.R15) — пульт над стадионом: эмиттер — линза в пульте слева; экраны и клавиши пульта, челлендж — монитор слева. Метки в порядке `MissionLayer`.
+    // Лаборатория кейса G-06 (9.R15) — пульт над стадионом: эмиттер — линза в пульте слева; экраны и клавиши пульта, челлендж — круглый экран слева (верхний монитор уходил под шапку миссии, 10.S8c). Метки в порядке `MissionLayer`.
     id: RoomBackdrop.CASE_G06,
     tone: '#392824',
     size: { width: 1672, height: 941 },
@@ -292,7 +292,7 @@ export const SPACE_BACKDROPS: readonly SpaceBackdrop[] = [
       point(0.18, 0.62, BackdropSlot.LAYER),
       point(0.46, 0.61, BackdropSlot.LAYER),
       point(0.5, 0.7, BackdropSlot.LAYER),
-      point(0.12, 0.42, BackdropSlot.LAYER),
+      point(0.105, 0.63, BackdropSlot.LAYER),
     ],
   },
   {

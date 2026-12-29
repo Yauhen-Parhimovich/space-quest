@@ -8,7 +8,9 @@ const routes = [
   'sector/forge',
   'sector/relay',
   'sector/echo',
-  'mission/G-01',
+  ...['G-01', 'G-02', 'G-03', 'G-04', 'G-05', 'G-06', 'H-01', 'H-02', 'H-03', 'H-04'].map(
+    (id) => `mission/${id}`,
+  ),
   'station',
   'station/engineering',
   'station/lab/L01',

@@ -69,9 +69,34 @@ describe('getHologramLayout', () => {
     expect(layout.pool.left + layout.pool.width / 2).toBeCloseTo(150);
     expect(layout.pool.top + layout.pool.height / 2).toBeCloseTo(100);
   });
+
+  it('gives a crystal the projector cone from its seat', () => {
+    const from = { x: 100, y: 0 };
+    const to = { x: 200, y: 200 };
+    const base = { x: 150, y: 150 };
+
+    expect(getHologramLayout(from, to, base, HologramMount.CRYSTAL)).toEqual(
+      getHologramLayout(from, to, base),
+    );
+  });
 });
 
 describe('mission holograms registry', () => {
+  it('gives every case of the board its own hologram', () => {
+    expect(holograms.map(({ id }) => id).toSorted()).toEqual([
+      'G-01',
+      'G-02',
+      'G-03',
+      'G-04',
+      'G-05',
+      'G-06',
+      'H-01',
+      'H-02',
+      'H-03',
+      'H-04',
+    ]);
+  });
+
   it('returns nothing for a case without a hologram', () => {
     expect(findCaseHologram('X-99')).toBeUndefined();
   });

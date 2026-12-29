@@ -149,10 +149,13 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   createHologram(HologramAsset.CASE_G01, '2026-12-26'),
   createHologram(HologramAsset.CASE_G02, '2026-12-26'),
   createHologram(HologramAsset.CASE_G03, '2026-12-29'),
+  createHologram(HologramAsset.CASE_G04, '2026-12-27'),
+  createHologram(HologramAsset.CASE_G05, '2026-12-27'),
   createHologram(HologramAsset.CASE_G06, '2026-12-27'),
   createHologram(HologramAsset.CASE_H01, '2026-12-28'),
   createHologram(HologramAsset.CASE_H02, '2026-12-29'),
   createHologram(HologramAsset.CASE_H03, '2026-12-28'),
+  createHologram(HologramAsset.CASE_H04, '2026-12-29'),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
   createFlightLayer(
     FlightLayer.SHIP,
@@ -184,6 +187,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * одну; G-01 укладывается в запас, light поднять с партией FORGE.
  * 10.S8b: FORGE (6 голограмм, ~60 / ~25 КиБ, light занято ≈1866) — light 1792 → 2048 с запасом
  * под HELIX (G-04, G-05, H-04, ещё ~75 КиБ); full укладывается в 7168.
+ * 10.S8c: HELIX (G-04, G-05, H-04, ~60 / ~25 КиБ) — light занято ≈1939, бюджеты без изменений.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
   [AssetTier.FULL]: 7168,

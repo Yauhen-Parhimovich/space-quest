@@ -43,6 +43,15 @@
   );
 }
 
+/* Кристалл (H-04): кристалл фона уже светится — свечение у точки посадки слабее. */
+.mission-hologram--crystal .mission-hologram__pool {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--hologram-tone) 35%, transparent),
+    transparent
+  );
+}
+
 .mission-hologram__body {
   overflow: hidden;
 }

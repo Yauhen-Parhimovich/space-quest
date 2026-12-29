@@ -8,10 +8,10 @@ import {
   POOL_RADIUS,
 } from './hologram.constants.ts';
 import { HologramMount } from './hologram.enums.ts';
-import type { CoreFrame } from '../mission.types.ts';
+import type { RoomFrame } from '../mission.types.ts';
 import type { CaseHologram, HologramLayout, PixelBox, PlacedHologram } from './hologram.types.ts';
 
-/** Голограмма кейса; у кейса без неё — `undefined` (остаётся SVG-ядро). */
+/** Голограмма кейса; у кейса без неё — `undefined` (остаётся нарисованное ядро фона). */
 export function findCaseHologram(caseId: string): CaseHologram | undefined {
   return MISSION_HOLOGRAMS[caseId];
 }
@@ -20,7 +20,7 @@ export function findCaseHologram(caseId: string): CaseHologram | undefined {
  * Кадр голограммы на комнате в долях её кадра: высота — доля высоты комнаты, ширина — по
  * пропорциям картинки, точка картинки `anchor` совпадает с точкой комнаты `base`.
  */
-export function getHologramFrame(hologram: CaseHologram, room: PixelSize): CoreFrame {
+export function getHologramFrame(hologram: CaseHologram, room: PixelSize): RoomFrame {
   const { anchor, base, height, size } = hologram;
   const width = (height * room.height * size.width) / size.height / room.width;
   const from = { u: base.u - anchor.u * width, v: base.v - anchor.v * height };
@@ -39,7 +39,7 @@ export function placeCaseHologram(
 }
 
 /** Точка картинки голограммы (доли её кадра) в долях кадра комнаты. */
-export function toRoomPoint(frame: CoreFrame, point: FramePoint): FramePoint {
+export function toRoomPoint(frame: RoomFrame, point: FramePoint): FramePoint {
   return {
     u: frame.from.u + point.u * (frame.to.u - frame.from.u),
     v: frame.from.v + point.v * (frame.to.v - frame.from.v),

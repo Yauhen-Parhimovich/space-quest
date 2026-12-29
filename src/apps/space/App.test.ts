@@ -215,14 +215,13 @@ describe('App', () => {
     wrapper.unmount();
   });
 
-  it('puts the case holo core into the lab cylinder and lights its shapes for the layer', async () => {
+  it('draws the case hologram over its lab instead of a vector core', async () => {
     const wrapper = await mountAt('/mission/G-04');
-    expect(wrapper.get('.mission-core').attributes('aria-hidden')).toBe('true');
-    expect(wrapper.findAll('.mission-core__shape').length).toBeGreaterThan(5);
-    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(false);
+    const image = wrapper.get('.mission-hologram__image');
 
-    await wrapper.findAll('.mission-screen__row button')[1]?.trigger('click');
-    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(true);
+    expect(wrapper.find('.mission-core').exists()).toBe(false);
+    expect(image.attributes('src')).toContain('hologram-g-04');
+    wrapper.unmount();
   });
 
   it('counts the mission inspection once per case', async () => {

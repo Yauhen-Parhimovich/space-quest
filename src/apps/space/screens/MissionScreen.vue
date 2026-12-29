@@ -43,14 +43,6 @@
           :alt="labels.hologramAlt"
           :described-by="seeingTarget"
         />
-        <mission-core
-          v-else
-          :case-id="view.id"
-          :room="room"
-          :layer="layer"
-          :project="project"
-          :animated="animated"
-        />
       </template>
     </scene-backdrop>
 
@@ -177,7 +169,6 @@ import {
   buildMissionView,
   getKeyLayer,
   getMissionRoom,
-  MissionCore,
   MissionHologram,
   MissionLayer,
   placeCaseHologram,
@@ -192,8 +183,8 @@ import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
- * лаборатория, `getMissionRoom`), над её эмиттером голограмма кейса (10.S8; до замены — SVG-ядро),
- * метки слоёв 1–3 — на узлах голограммы (у ядра — на пультах), челлендж — на своём пульте; в шапке
+ * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8),
+ * метки слоёв 1–3 — на узлах голограммы, челлендж — на своём пульте; в шапке
  * строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
@@ -210,7 +201,7 @@ useEscapeBack(() => view.value?.sector.path);
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
-/** Живое ядро — в 3D выше `low` и без reduced motion; иначе статичный кадр (9.D3). */
+/** Живая голограмма — в 3D выше `low` и без reduced motion; иначе статичный кадр (9.D3). */
 const animated = computed(
   () =>
     !isFlat.value && settings.value.quality !== QualityPreset.LOW && !settings.value.reducedMotion,
@@ -220,7 +211,7 @@ const secondary = ButtonVariant.SECONDARY;
 const seeingId = 'mission-hologram-seeing';
 const room = computed(() => getMissionRoom(id));
 const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, room.value.backdrop));
-/** Нарисованная голограмма кейса на комнате (10.S8); без неё — SVG-ядро. */
+/** Нарисованная голограмма кейса на комнате (10.S8); без неё — нарисованное ядро фона. */
 const placed = computed(() => placeCaseHologram(id, backdrop.value));
 
 const layer = shallowRef<MissionLayer>(MissionLayer.BRIEF);

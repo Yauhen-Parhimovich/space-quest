@@ -1,7 +1,7 @@
 import type { FramePoint, HologramAsset, PixelSize } from '@modules/space-assets';
 
 import type { MissionLayer } from '../mission.enums.ts';
-import type { CoreFrame } from '../mission.types.ts';
+import type { RoomFrame } from '../mission.types.ts';
 import type { HologramMount, LabelSide } from './hologram.enums.ts';
 
 /** Узел голограммы под метку слоя: точка на картинке (доли её кадра) и сторона подписи. */
@@ -25,11 +25,11 @@ export type CaseHologram = {
   nodes: Readonly<Partial<Record<MissionLayer, HologramNode>>>;
 };
 
-/** Реестр голограмм: id кейса → голограмма; у кейса без неё — SVG-ядро. */
+/** Реестр голограмм: id кейса → голограмма; у кейса без неё — нарисованное ядро фона. */
 export type CaseHologramRegistry = Readonly<Partial<Record<string, CaseHologram>>>;
 
 /** Голограмма, посаженная на комнату: кадр — в долях кадра комнаты (`getHologramFrame`). */
-export type PlacedHologram = { hologram: CaseHologram; frame: CoreFrame };
+export type PlacedHologram = { hologram: CaseHologram; frame: RoomFrame };
 
 /** Прямоугольник в пикселях области фона. */
 export type PixelBox = { left: number; top: number; width: number; height: number };

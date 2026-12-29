@@ -81,7 +81,7 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
       title: source.title,
       lead: source.summary,
     },
-    // Строка описывает картинку: у кейса с SVG-ядром её нет.
+    // Строка описывает картинку: у кейса без голограммы её нет.
     hologram: findCaseHologram(source.id) ? (source.hologram ?? '') : '',
     brief: [
       { id: 'problem', label: texts.mission.problem, text: brief.problem },

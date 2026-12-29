@@ -75,16 +75,19 @@ export type VistaBackdrop = ValueOf<typeof VistaBackdrop>;
 
 /**
  * Голограммы миссий (10.S8, id в реестре): нарисованная метафора кейса на чёрном фоне — ложится
- * на комнату наложением `screen`. Заполняется партиями: G-01 → FORGE → HELIX.
+ * на комнату наложением `screen`. Голограмма есть у каждого из 10 кейсов.
  */
 export const HologramAsset = {
   CASE_G01: 'hologram-g-01',
   CASE_G02: 'hologram-g-02',
   CASE_G03: 'hologram-g-03',
+  CASE_G04: 'hologram-g-04',
+  CASE_G05: 'hologram-g-05',
   CASE_G06: 'hologram-g-06',
   CASE_H01: 'hologram-h-01',
   CASE_H02: 'hologram-h-02',
   CASE_H03: 'hologram-h-03',
+  CASE_H04: 'hologram-h-04',
 } as const;
 export type HologramAsset = ValueOf<typeof HologramAsset>;
 
