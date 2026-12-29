@@ -78,7 +78,8 @@
       "eyebrow": "Dev Quest Space",
       "title": "Dev Quest Space — an interactive version of the portfolio",
       "text": "The same projects as missions: flights between systems, sandboxes and challenges.",
-      "cta": "Open Dev Quest Space"
+      "cta": "Open Dev Quest Space",
+      "facts": "A first look takes about {minutes} minutes. Opening it loads up to {open} MB; station backdrops load along the way, up to {total} MB in total."
     },
     "roleFocus": "Complex business applications, Vue & TypeScript"
   },

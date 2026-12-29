@@ -20,6 +20,11 @@
   color: var(--dq-color-text-muted);
 }
 
+.home-portal__facts {
+  font-size: var(--dq-font-size-sm);
+  color: var(--dq-color-text-muted);
+}
+
 .home-portal__orb {
   position: absolute;
   top: 50%;

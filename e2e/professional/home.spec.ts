@@ -37,6 +37,8 @@ test.describe('professional home', () => {
       'href',
       '/space/',
     );
+    // Числа — из сборки; в строке не осталось неподставленных параметров.
+    await expect(page.locator('.home-portal__facts')).toHaveText(/^[^{}]*\d+ минут[^{}]*\d МБ\.$/);
   });
 
   test('featured cases come from content in editorial order', async ({ page }) => {

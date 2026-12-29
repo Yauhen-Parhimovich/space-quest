@@ -51,6 +51,7 @@
     "test:screens:docker": "docker run --rm --ipc=host -v \\\"$PWD\\\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.66.1-noble sh -c \\\"npm ci --ignore-scripts && npm run build && npx playwright test --config playwright.screens.config.ts\\\"",
     "og:generate": "tsx scripts/generate-og-images.ts",
     "size:check": "tsx scripts/check-bundle-size.ts",
+    "size:write": "tsx scripts/check-bundle-size.ts --write",
     "lighthouse": "lhci autorun"
   },
   "dependencies": {
