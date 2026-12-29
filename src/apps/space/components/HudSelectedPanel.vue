@@ -1,5 +1,5 @@
 <template>
-  <section class="hud-selected-panel" aria-live="polite">
+  <section class="hud-selected-panel" data-scene-hud aria-live="polite">
     <p class="hud-selected-panel__eyebrow">{{ eyebrow }}</p>
     <div class="hud-selected-panel__title-row">
       <h2 class="hud-selected-panel__title">{{ title }}</h2>

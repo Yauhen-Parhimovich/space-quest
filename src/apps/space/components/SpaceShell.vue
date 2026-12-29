@@ -1,7 +1,7 @@
 <template>
   <div :class="shellClasses">
     <a class="space-shell__skip" href="#main">{{ labels.skipLink }}</a>
-    <nav class="space-shell__rail" :aria-label="labels.navLabel">
+    <nav class="space-shell__rail" data-scene-hud :aria-label="labels.navLabel">
       <router-link class="space-shell__brand" :to="galaxyPath" :title="labels.brandTitle">
         <span class="space-shell__sigil" aria-hidden="true">⬡</span>
         <span class="space-shell__brand-code">{{ labels.brandCode }}</span>
@@ -34,10 +34,11 @@
     </div>
     <div class="space-shell__main">
       <header class="space-shell__controls">
-        <p class="space-shell__title">{{ screenTitle }}</p>
-        <hud-mode-switch class="space-shell__mode" />
+        <p class="space-shell__title" data-scene-hud>{{ screenTitle }}</p>
+        <hud-mode-switch class="space-shell__mode" data-scene-hud />
         <button
           :class="soundClasses"
+          data-scene-hud
           type="button"
           :aria-pressed="sound.enabled"
           :aria-label="labels.sound"
@@ -46,7 +47,11 @@
         >
           <app-icon :name="IconName.SOUND" :size="18" />
         </button>
-        <a class="space-shell__control space-shell__professional" :href="professionalHref">
+        <a
+          class="space-shell__control space-shell__professional"
+          data-scene-hud
+          :href="professionalHref"
+        >
           {{ labels.professional }}
           <app-icon :name="IconName.EXTERNAL" :size="16" />
         </a>

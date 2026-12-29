@@ -1,5 +1,11 @@
 <template>
-  <section ref="root" class="route-tracker" aria-labelledby="route-tracker-title" tabindex="-1">
+  <section
+    ref="root"
+    class="route-tracker"
+    data-scene-hud
+    aria-labelledby="route-tracker-title"
+    tabindex="-1"
+  >
     <div class="route-tracker__head">
       <h2 id="route-tracker-title" class="route-tracker__title">{{ labels.routeTitle }}</h2>
       <span class="route-tracker__count">{{ tracker.count }}</span>

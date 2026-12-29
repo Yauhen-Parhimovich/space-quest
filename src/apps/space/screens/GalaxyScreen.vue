@@ -1,8 +1,8 @@
 <template>
   <div class="galaxy-screen">
     <div class="galaxy-screen__top">
-      <screen-header class="galaxy-screen__heading" v-bind="header" />
-      <p class="galaxy-screen__visited">
+      <screen-header class="galaxy-screen__heading" data-scene-hud v-bind="header" />
+      <p class="galaxy-screen__visited" data-scene-hud>
         <span class="galaxy-screen__visited-row">
           {{ labels.visited }} <strong>{{ visited.text }}</strong>
         </span>
@@ -56,7 +56,7 @@
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
+    <section class="galaxy-screen__systems" data-scene-hud aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="galaxy-screen__systems-title">
         {{ labels.sectorsTitle }}
       </h2>

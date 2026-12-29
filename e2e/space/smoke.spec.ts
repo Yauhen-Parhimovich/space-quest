@@ -214,3 +214,60 @@ for (const viewport of hudViewports) {
     });
   });
 }
+
+/** Экраны с подписями на сцене: они не должны уходить под блоки HUD и за край окна. */
+const labelRoutes = [
+  './',
+  'sector/forge',
+  'sector/helix',
+  'sector/nexus',
+  'sector/relay',
+  'station',
+  'mission/G-01',
+  'mission/G-05',
+  'mission/H-01',
+];
+const labelViewports = [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 600 },
+  { width: 1440, height: 900 },
+];
+
+for (const viewport of labelViewports) {
+  test(`scene labels stay clear of the hud at ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await runInOrder(labelRoutes, async (route) => {
+      await page.goto(route);
+      await expect(page.locator('.painted-backdrop--loaded')).toBeVisible();
+      await expect(page.locator('.hud-scene-label').first()).toBeAttached();
+      // Шрифты и панели меняют размеры после первой отрисовки: ждём, пока подписи встанут.
+      await expect.poll(() => page.evaluate(findCoveredLabels), { message: route }).toEqual([]);
+    });
+  });
+}
+
+/** Видимые подписи, которые пересекают блок HUD или край окна. */
+function findCoveredLabels(): string[] {
+  const { clientWidth, clientHeight } = document.documentElement;
+  const blocks = [...document.querySelectorAll('[data-scene-hud]')]
+    .map((block) => block.getBoundingClientRect())
+    .filter(({ width, height }) => width > 2 && height > 2);
+  return [...document.querySelectorAll('.hud-scene-label')].flatMap((label) => {
+    const { visibility, opacity } = getComputedStyle(label);
+    const { left, top, right, bottom } = label.getBoundingClientRect();
+    const isShown = visibility === 'visible' && opacity !== '0';
+    const isCovered =
+      left < 0 ||
+      top < 0 ||
+      right > clientWidth ||
+      bottom > clientHeight ||
+      blocks.some(
+        (block) =>
+          left < block.right && right > block.left && top < block.bottom && bottom > block.top,
+      );
+    return isShown && isCovered ? [label.textContent.trim()] : [];
+  });
+}

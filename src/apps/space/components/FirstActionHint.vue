@@ -1,6 +1,6 @@
 <template>
   <div class="first-action-hint" role="status">
-    <div v-if="shown" class="first-action-hint__panel">
+    <div v-if="shown" class="first-action-hint__panel" data-scene-hud>
       <p class="first-action-hint__text">{{ labels.hint }}</p>
       <button
         class="first-action-hint__close"

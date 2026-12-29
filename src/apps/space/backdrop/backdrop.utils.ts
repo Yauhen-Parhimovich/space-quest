@@ -4,6 +4,7 @@ import type { BackdropView, FramePoint, PixelSize, SpaceBackdrop } from '@module
 
 import { ANCHOR_INSET } from './backdrop.constants.ts';
 import type { LiveModeInput, PixelStyle, PlacedAnchor } from './backdrop.types.ts';
+import type { LabelPlacement } from './labels.types.ts';
 
 /**
  * Режим живого фона: только у фона с живой сценой (маска или `live`). Без маски и под
@@ -55,4 +56,16 @@ export function placeAnchors<T extends { point: FramePoint }>(
       anchor,
       style: { left: `${position.x}px`, top: `${position.y}px` },
     }));
+}
+
+/** Поправка — переменными: их читает `HudSceneLabel`. */
+export function buildLabelStyle(placement?: LabelPlacement): PixelStyle {
+  if (!placement) {
+    return {};
+  }
+  return {
+    '--label-shift-x': `${placement.x}px`,
+    '--label-shift-y': `${placement.y}px`,
+    '--label-visibility': placement.hidden ? 'hidden' : 'visible',
+  };
 }
