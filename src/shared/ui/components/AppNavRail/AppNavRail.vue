@@ -15,9 +15,7 @@
             :aria-current="getAriaCurrent(item)"
             :title="getTitle(item)"
           >
-            <span v-if="item.glyph" class="app-nav-rail__glyph" aria-hidden="true">
-              {{ item.glyph }}
-            </span>
+            <app-icon v-if="item.icon" :name="item.icon" :size="22" />
             <span :class="labelClasses">{{ item.label }}</span>
           </a>
         </slot>
@@ -32,10 +30,11 @@ import { computed } from 'vue';
 
 import type { NavItem } from '@shared/ui/model';
 
+import { AppIcon } from '../AppIcon';
 import type { AppNavRailProps, AppNavRailSlots } from './AppNavRail.types.ts';
 
 /**
- * Вертикальная основная навигация. `compact` оставляет только глифы (Space). Приложения
+ * Вертикальная основная навигация. `compact` оставляет только иконки. Приложения
  * рендерят router-ссылки через слот `link`, сами применяя `linkClass` и `aria-current`.
  */
 const {
@@ -58,7 +57,7 @@ function getAriaCurrent(item: NavItem): 'page' | undefined {
   return checkCurrent(item) ? 'page' : undefined;
 }
 
-/** Компактная панель скрывает подписи, поэтому нативный tooltip называет глиф. */
+/** Компактная панель скрывает подписи, поэтому нативный tooltip называет иконку. */
 function getTitle(item: NavItem): string | undefined {
   return compact ? item.label : undefined;
 }

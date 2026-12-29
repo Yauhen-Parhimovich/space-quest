@@ -41,6 +41,8 @@ export default defineNuxtConfig({
   css: [`${alias['@shared']}/ui/styles/global.css`],
   app: {
     head: {
+      // `cover` включает `env(safe-area-inset-*)`: нижняя панель стоит над полосой системного жеста.
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       meta: [{ name: 'theme-color', content: tokens.color.bg.base }],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },

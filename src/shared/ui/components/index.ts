@@ -1,5 +1,6 @@
 export * from './AppButton';
 export * from './AppLink';
+export * from './AppIcon';
 export * from './AppTag';
 export * from './AppStatusBadge';
 export * from './AppCard';

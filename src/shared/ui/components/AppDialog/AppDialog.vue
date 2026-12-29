@@ -1,14 +1,18 @@
 <template>
   <dialog
     ref="dialog"
-    class="app-dialog"
+    :class="classes"
     :aria-labelledby="titleId"
     :aria-describedby="describedBy"
     @close="handleClose"
     @click="handleBackdropClick"
   >
     <div class="app-dialog__surface">
-      <header class="app-dialog__header">
+      <header
+        class="app-dialog__header"
+        @touchstart.passive="handleTouchStart"
+        @touchend.passive="handleTouchEnd"
+      >
         <h2 :id="titleId" class="dq-title">{{ title }}</h2>
         <app-button
           :variant="ButtonVariant.QUIET"
@@ -17,7 +21,7 @@
           :aria-label="closeLabel"
           @click="close"
         >
-          <span aria-hidden="true">✕</span>
+          <app-icon :name="IconName.CLOSE" :size="20" />
         </app-button>
       </header>
       <p v-if="description" :id="descriptionId" class="dq-body-sm app-dialog__description">
@@ -32,16 +36,23 @@
 <script setup lang="ts">
 import { computed, onMounted, useId, useTemplateRef, watch } from 'vue';
 
-import { ButtonSize, ButtonVariant } from '@shared/ui/model';
+import { ButtonSize, ButtonVariant, DialogPlacement, IconName } from '@shared/ui/model';
 
 import AppButton from '../AppButton/AppButton.vue';
+import AppIcon from '../AppIcon/AppIcon.vue';
+import { SWIPE_CLOSE_DISTANCE } from './AppDialog.constants.ts';
 import type { AppDialogProps, AppDialogSlots } from './AppDialog.types.ts';
 
 /**
  * Модальное окно на нативном `<dialog>`: focus trap, Esc, top layer и возврат фокуса дают
  * браузер. Клик по подложке тоже закрывает его.
  */
-const { title, description, closeLabel = 'Закрыть' } = defineProps<AppDialogProps>();
+const {
+  title,
+  description,
+  closeLabel = 'Закрыть',
+  placement = DialogPlacement.CENTER,
+} = defineProps<AppDialogProps>();
 
 const slots = defineSlots<AppDialogSlots>();
 
@@ -52,6 +63,9 @@ const baseId = useId();
 const titleId = `${baseId}-title`;
 const descriptionId = `${baseId}-description`;
 
+let touchStartY: number | undefined;
+
+const classes = computed(() => ['app-dialog', `app-dialog--${placement}`]);
 const describedBy = computed(() => (description ? descriptionId : undefined));
 
 function syncDialog(isOpen: boolean): void {
@@ -78,6 +92,22 @@ function handleBackdropClick(event: MouseEvent): void {
   if (event.target === dialog.value) {
     close();
   }
+}
+
+function handleTouchStart(event: TouchEvent): void {
+  touchStartY = placement === DialogPlacement.BOTTOM ? event.touches[0]?.clientY : undefined;
+}
+
+function handleTouchEnd(event: TouchEvent): void {
+  const endY = event.changedTouches[0]?.clientY;
+  if (
+    touchStartY !== undefined &&
+    endY !== undefined &&
+    endY - touchStartY > SWIPE_CLOSE_DISTANCE
+  ) {
+    close();
+  }
+  touchStartY = undefined;
 }
 
 watch(open, syncDialog);

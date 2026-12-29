@@ -19,7 +19,7 @@
             :aria-current="getAriaCurrent(current)"
             :title="item.label"
           >
-            <span class="shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
+            <app-icon v-if="item.icon" :name="item.icon" :size="22" />
             <span class="shell__collapsible">{{ item.label }}</span>
           </nuxt-link>
         </template>
@@ -51,17 +51,18 @@
         </app-footer>
       </div>
     </div>
+    <shell-bottom-nav />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ShellTopbar, TextLink } from '~/components';
+import { ShellBottomNav, ShellTopbar, TextLink } from '~/components';
 import { useContentBundle, useShellNav } from '~/composables';
 import { getProfileLinks, Section } from '~/model';
 import { computed } from 'vue';
 import type { DefaultLayoutSlots } from '~/model';
 
-import { AppFooter, AppLink, AppNavRail } from '@shared/ui';
+import { AppFooter, AppIcon, AppLink, AppNavRail } from '@shared/ui';
 
 defineSlots<DefaultLayoutSlots>();
 

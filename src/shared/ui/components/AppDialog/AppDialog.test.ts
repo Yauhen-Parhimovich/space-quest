@@ -2,6 +2,8 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, shallowRef } from 'vue';
 
+import { DialogPlacement } from '@shared/ui/model';
+
 import AppDialog from './AppDialog.vue';
 
 const DialogHost = defineComponent({
@@ -55,4 +57,24 @@ describe('AppDialog', () => {
     await wrapper.get('dialog').trigger('click');
     expect(wrapper.vm.open).toBe(false);
   });
+
+  it.each([
+    { placement: DialogPlacement.BOTTOM, distance: 80, closes: true },
+    { placement: DialogPlacement.BOTTOM, distance: 20, closes: false },
+    { placement: DialogPlacement.CENTER, distance: 80, closes: false },
+  ])(
+    'swipe down by $distance px on a $placement dialog: closes = $closes',
+    async ({ placement, distance, closes }) => {
+      const wrapper = mount(AppDialog, {
+        props: { title: 'More', open: true, placement },
+        attachTo: document.body,
+      });
+      const header = wrapper.get('header');
+
+      await header.trigger('touchstart', { touches: [{ clientY: 100 }] });
+      await header.trigger('touchend', { changedTouches: [{ clientY: 100 + distance }] });
+
+      expect(wrapper.emitted('update:open') !== undefined).toBe(closes);
+    },
+  );
 });
