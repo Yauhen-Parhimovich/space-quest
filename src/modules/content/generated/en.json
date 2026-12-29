@@ -1518,6 +1518,7 @@
       "id": "forge",
       "name": "FORGE",
       "topic": "Engineering Missions",
+      "subtitle": "Architecture of complex interfaces",
       "summary": "Catalogue of engineering missions and architecture problems.",
       "professionalSection": "projects"
     },
@@ -1525,6 +1526,7 @@
       "id": "helix",
       "name": "HELIX",
       "topic": "Knowledge Network",
+      "subtitle": "Competencies and evidence",
       "summary": "Competencies, evidence and the links between them.",
       "professionalSection": "expertise"
     },
@@ -1532,6 +1534,7 @@
       "id": "chronos",
       "name": "CHRONOS",
       "topic": "Career Archive",
+      "subtitle": "Experience: products and roles",
       "summary": "A path through complex products, modernization and technical ownership.",
       "professionalSection": "experience"
     },
@@ -1539,6 +1542,7 @@
       "id": "asterion",
       "name": "ASTERION",
       "topic": "Research Station",
+      "subtitle": "Sandboxes on synthetic data",
       "summary": "Engineering Lab and Creative Playground in one research complex.",
       "professionalSection": "lab"
     },
@@ -1546,6 +1550,7 @@
       "id": "nexus",
       "name": "NEXUS",
       "topic": "Identity Core",
+      "subtitle": "Profile and principles",
       "summary": "Professional profile, principles and the architecture of the universe.",
       "professionalSection": "about"
     },
@@ -1553,6 +1558,7 @@
       "id": "relay",
       "name": "RELAY",
       "topic": "Communication Array",
+      "subtitle": "Resume and contacts",
       "summary": "Resume and ways to get in touch.",
       "professionalSection": "contact"
     },
@@ -1560,7 +1566,8 @@
       "id": "echo",
       "name": "ECHO",
       "topic": "Signal",
-      "summary": "A faint signal at the edge of the map. A game-only system with no professional section."
+      "subtitle": "A game-only system with no professional section",
+      "summary": "A faint signal at the edge of the map."
     }
   ]
 }

@@ -64,13 +64,13 @@ export const GALAXY_LABEL_OFFSETS: Readonly<Record<SectorId, ScreenPoint>> = {
   [SectorId.FORGE]: { x: 60, y: 30 },
   [SectorId.HELIX]: { x: -106, y: 43 },
   [SectorId.CHRONOS]: { x: 64, y: -82 },
-  [SectorId.ASTERION]: { x: 110, y: -50 },
+  [SectorId.ASTERION]: { x: 110, y: -38 },
   // NEXUS — слева у станции, но правее рельса: кадр по центру сдвинут влево (D-098).
   [SectorId.NEXUS]: { x: -190, y: 40 },
   // RELAY — под станцией слева: справа подпись уходит под карточку системы.
   [SectorId.RELAY]: { x: -150, y: 60 },
   // ECHO — слева от станции: справа подпись уходит под карточку системы.
-  [SectorId.ECHO]: { x: -110, y: -20 },
+  [SectorId.ECHO]: { x: -160, y: 4 },
 };
 
 /**

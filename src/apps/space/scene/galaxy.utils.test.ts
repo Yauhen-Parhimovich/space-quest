@@ -19,7 +19,7 @@ const backdrop: SpaceBackdrop = {
 };
 
 function createSector(id: Sector['id']): Sector {
-  return { id, name: id.toUpperCase(), topic: 'Topic', summary: 'Summary' };
+  return { id, name: id.toUpperCase(), topic: 'Topic', subtitle: 'Subtitle', summary: 'Summary' };
 }
 
 describe('galaxy anchors', () => {
@@ -33,7 +33,7 @@ describe('galaxy anchors', () => {
   });
 
   it('places station labels by the mockup offsets', () => {
-    expect(getLabelOffset('echo')).toEqual({ x: -110, y: -20 });
+    expect(getLabelOffset('echo')).toEqual({ x: -160, y: 4 });
     expect(getLabelOffset('unknown')).toEqual({ x: 48, y: -80 });
   });
 });

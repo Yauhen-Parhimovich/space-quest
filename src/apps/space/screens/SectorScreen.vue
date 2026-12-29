@@ -141,6 +141,7 @@ const hasMarks = computed(() => marks.value.length > 0);
 const header = computed(() => ({
   eyebrow: `${texts.sector.eyebrow} / ${sector.value?.topic ?? ''}`,
   title: sector.value?.name ?? '',
+  subtitle: sector.value?.subtitle ?? '',
   lead: sector.value?.summary ?? '',
 }));
 

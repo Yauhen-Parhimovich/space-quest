@@ -26,7 +26,13 @@ import {
 } from './space.utils.ts';
 
 // У игрового сектора нет раздела в Professional.
-const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+const echo: Sector = {
+  id: 'echo',
+  name: 'ECHO',
+  topic: 'Signal',
+  subtitle: 'Game system',
+  summary: 'Fixture summary',
+};
 
 const content = createContentBundle({
   caseStudies: [createCaseStudy({ id: 'G-01', slug: 'complex-forms' })],
