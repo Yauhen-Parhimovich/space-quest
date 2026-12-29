@@ -1,6 +1,6 @@
 .space-shell {
   /* Рейл парит над сценой: отступ 16 + ширина 76 + зазор 16 (макет 1:41). */
-  --space-rail-width: 76px;
+  --space-rail-width: 92px;
   --space-hud-inset: var(--dq-space-4);
   --space-scene-start: calc(var(--space-rail-width) + 2 * var(--space-hud-inset));
   --space-scene-bottom: 0px;
@@ -58,7 +58,7 @@
   gap: 6px;
   align-items: center;
   width: var(--space-rail-width);
-  padding: 14px var(--dq-space-2);
+  padding: 14px var(--dq-space-1);
   overflow-y: auto;
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-line-base);

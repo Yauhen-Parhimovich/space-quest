@@ -34,6 +34,11 @@
   right: var(--dq-space-5);
 }
 
+/* Длинный статус переносится, а не распирает карточку на телефоне. */
+.lab-split :deep(.app-status-badge) {
+  white-space: normal;
+}
+
 .lab-split__body,
 .lab-split__sources,
 .lab-split__story {

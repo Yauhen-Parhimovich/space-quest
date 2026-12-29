@@ -50,6 +50,14 @@
   overscroll-behavior: contain;
 }
 
+/* Панель плотнее общей: на 1280×800 обе кнопки видны без прокрутки. */
+@media (width > 780px) {
+  .station-screen .station-screen__panel {
+    gap: var(--dq-space-2);
+    padding-block: var(--dq-space-3);
+  }
+}
+
 /* Название отсека — словами, а не позывным: обычный шрифт без разрядки (макет 1:57). */
 .station-screen__panel :deep(.hud-selected-panel__title) {
   font-family: var(--dq-font-family-sans);

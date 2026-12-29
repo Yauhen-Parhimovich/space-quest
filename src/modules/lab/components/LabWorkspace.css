@@ -4,6 +4,11 @@
   min-width: 0;
 }
 
+/* Длинный статус переносится, а не распирает страницу на телефоне. */
+.lab-workspace :deep(.app-status-badge) {
+  white-space: normal;
+}
+
 .lab-workspace__task {
   padding: var(--dq-space-5);
   background: var(--dq-color-surface-card);

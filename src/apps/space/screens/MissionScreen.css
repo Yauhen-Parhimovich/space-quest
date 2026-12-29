@@ -6,7 +6,7 @@
     'top top' auto
     'scene panel' minmax(0, 1fr)
     'layers layers' auto
-    / minmax(0, 1fr) min(400px, 42%);
+    / minmax(0, 1fr) min(384px, 42%);
   gap: var(--dq-space-4);
   height: calc(100svh - 80px);
   min-height: 560px;
@@ -309,6 +309,12 @@
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
+}
+
+/* Чипы плотнее общих: четыре слоя и переходы стоят в одну строку на 1280 px. */
+.mission-screen__row :deep(.hud-row-chip) {
+  padding-inline: 10px;
+  letter-spacing: 0.04em;
 }
 
 .mission-screen__hint {

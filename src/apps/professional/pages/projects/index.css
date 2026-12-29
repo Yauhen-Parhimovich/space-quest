@@ -9,7 +9,7 @@
 }
 
 .projects-page__accent {
-  color: var(--dq-color-accent-strong);
+  color: var(--dq-color-accent-base);
 }
 
 .projects-page__lead {

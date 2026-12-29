@@ -21,6 +21,11 @@ export default {
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep', 'global'] }],
     // Цвета берутся только из дизайн-токенов (src/shared/tokens).
     'color-no-hex': true,
+    // Тёмный акцент не проходит AA как текст: только линии, обводки и фоны (10.D7).
+    'declaration-property-value-disallowed-list': [
+      { color: ['/--dq-color-accent-strong/'] },
+      { message: 'Use var(--dq-color-accent-base) for text' },
+    ],
     'function-disallowed-list': [
       ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color'],
       { message: 'Use a design token: var(--dq-color-*)' },
