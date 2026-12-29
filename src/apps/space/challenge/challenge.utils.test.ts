@@ -6,12 +6,17 @@ import {
   createLabExperiment,
 } from '@modules/content/testing';
 
-import { buildChallenge, findNextChallenge } from './challenge.utils.ts';
+import { buildChallenge, checkChallenge, findNextChallenge } from './challenge.utils.ts';
 
-function createCase(id: string, tradeoffs: string[]) {
+const seeds = Array.from({ length: 400 }, (_, index) => index * 7919);
+
+type CaseOverrides = Parameters<typeof createCaseStudy>[0];
+
+function createCase(id: string, tradeoffs: string[], overrides: CaseOverrides = {}) {
   return createCaseStudy({
     id,
     engineering: { context: 'ctx', tradeoffs, claims: [] },
+    ...overrides,
   });
 }
 
@@ -27,7 +32,7 @@ const content = createContentBundle({
 
 describe('buildChallenge', () => {
   it('mixes the first trade-off of the case with trade-offs of other cases', () => {
-    const challenge = buildChallenge(content, 'G-01');
+    const challenge = buildChallenge(content, 'G-01', 1);
 
     expect(challenge?.options.map((option) => option.text).toSorted()).toEqual([
       'other-a',
@@ -40,23 +45,23 @@ describe('buildChallenge', () => {
   });
 
   it('is deterministic and gives options unique ids', () => {
-    const first = buildChallenge(content, 'G-02');
-    expect(buildChallenge(content, 'G-02')).toEqual(first);
+    const first = buildChallenge(content, 'G-02', 1);
+    expect(buildChallenge(content, 'G-02', 1)).toEqual(first);
     expect(new Set(first?.options.map((option) => option.id)).size).toBe(first?.options.length);
   });
 
   it('returns nothing for an unknown case or a case without trade-offs', () => {
-    expect(buildChallenge(content, 'G-99')).toBeUndefined();
-    expect(buildChallenge(content, 'G-05')).toBeUndefined();
+    expect(buildChallenge(content, 'G-99', 1)).toBeUndefined();
+    expect(buildChallenge(content, 'G-05', 1)).toBeUndefined();
   });
 
   it('returns nothing when other cases offer no distractors', () => {
     const single = createContentBundle({ caseStudies: [createCase('G-01', ['own'])] });
-    expect(buildChallenge(single, 'G-01')).toBeUndefined();
+    expect(buildChallenge(single, 'G-01', 1)).toBeUndefined();
   });
 
   it('names the mission every option comes from', () => {
-    const options = buildChallenge(content, 'G-01')?.options ?? [];
+    const options = buildChallenge(content, 'G-01', 1)?.options ?? [];
     const sources = options.map((option) => [option.text, option.source.id]);
 
     expect(new Map(sources.map(([text, id]) => [text, id]))).toEqual(
@@ -85,13 +90,80 @@ describe('buildChallenge', () => {
       ],
     });
 
-    expect(buildChallenge(bundle, 'G-01')?.debrief).toEqual({
+    expect(buildChallenge(bundle, 'G-01', 1)?.debrief).toEqual({
       decision: 'Fixture decision',
       price: 'own',
       gain: 'Fixture outcome',
       alternatives,
       labId: 'L01',
     });
+  });
+});
+
+describe('buildChallenge options', () => {
+  const domains = createContentBundle({
+    caseStudies: [
+      createCase('G-01', ['own'], {
+        competencyIds: ['vue'],
+        explore: { labIds: [], sectorId: 'forge' },
+      }),
+      createCase('G-02', ['far-1'], {
+        competencyIds: ['testing'],
+        explore: { labIds: [], sectorId: 'nexus' },
+      }),
+      createCase('G-03', ['far-2'], {
+        competencyIds: ['testing'],
+        explore: { labIds: [], sectorId: 'nexus' },
+      }),
+      createCase('G-04', ['skill'], {
+        competencyIds: ['vue'],
+        explore: { labIds: [], sectorId: 'chronos' },
+      }),
+      createCase('G-05', ['same-1', 'same-2', 'Alternatives — a, b.'], {
+        competencyIds: ['testing'],
+        explore: { labIds: [], sectorId: 'forge' },
+      }),
+    ],
+  });
+
+  it('prefers the same system, then a shared competency, one option per mission', () => {
+    const texts = new Set<string>();
+    for (const seed of seeds) {
+      const options = buildChallenge(domains, 'G-01', seed)?.options ?? [];
+      const sources = options.map((option) => option.source.id);
+      for (const option of options) {
+        texts.add(option.text);
+      }
+
+      expect(options).toHaveLength(4);
+      expect(new Set(sources).size).toBe(4);
+      expect(sources).toEqual(expect.arrayContaining(['G-01', 'G-04', 'G-05']));
+    }
+    // Все компромиссы пула встречаются, строка альтернатив — никогда.
+    expect([...texts].toSorted()).toEqual(['far-1', 'far-2', 'own', 'same-1', 'same-2', 'skill']);
+  });
+
+  it.each(['G-01', 'G-02', 'G-05'])('spreads the right answer of %s over all positions', (id) => {
+    const counts = [0, 0, 0, 0];
+    for (const seed of seeds) {
+      const options = buildChallenge(domains, id, seed)?.options ?? [];
+      const position = options.findIndex((option) => option.correct);
+      counts[position] = (counts[position] ?? 0) + 1;
+    }
+
+    // Поровну было бы по 100 из 400; допуск — около четырёх стандартных отклонений.
+    for (const count of counts) {
+      expect(count).toBeGreaterThan(65);
+      expect(count).toBeLessThan(135);
+    }
+  });
+});
+
+describe('checkChallenge', () => {
+  it('agrees with the built challenge', () => {
+    for (const id of ['G-01', 'G-04', 'G-05', 'G-99']) {
+      expect(checkChallenge(content, id)).toBe(buildChallenge(content, id, 1) !== undefined);
+    }
   });
 });
 

@@ -1,3 +1,4 @@
+import { createRandom } from '@modules/renderer';
 import type { CaseStudy, ContentBundle } from '@modules/content';
 
 import { findPlayableLab } from '../model';
@@ -27,20 +28,82 @@ function buildDebrief(content: ContentBundle, study: CaseStudy, price: string): 
   };
 }
 
-/** Детерминированная позиция верного варианта: одинакова при каждом открытии миссии. */
-function getCorrectIndex(caseId: string, count: number): number {
-  const sum = Array.from(caseId).reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return sum % count;
+/** Зерно миссии: из одного зерна сессии у каждой миссии свой порядок (хеш FNV-1a). */
+function getMissionSeed(seed: number, caseId: string): number {
+  return Array.from(`${seed}:${caseId}`).reduce(
+    (hash, char) => Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0,
+    0x811c9dc5,
+  );
+}
+
+function shuffle<T>(items: readonly T[], random: () => number): T[] {
+  return items
+    .map((item) => ({ item, order: random() }))
+    .toSorted((first, second) => first.order - second.order)
+    .map(({ item }) => item);
+}
+
+/** Близость миссии к текущей: 0 — та же система, 1 — общая компетенция, 2 — остальные. */
+function getDistance(current: CaseStudy, other: CaseStudy): number {
+  if (other.explore.sectorId === current.explore.sectorId) {
+    return 0;
+  }
+  return other.competencyIds.some((id) => current.competencyIds.includes(id)) ? 1 : 2;
+}
+
+/** Компромиссы чужой миссии, которые годятся в неверные варианты; список альтернатив — не цена. */
+function getForeignTradeoffs(current: CaseStudy, other: CaseStudy): string[] {
+  return other.engineering.tradeoffs.filter(
+    (text) => !ALTERNATIVES_PREFIX.test(text) && !current.engineering.tradeoffs.includes(text),
+  );
+}
+
+function getRivals(content: ContentBundle, current: CaseStudy): CaseStudy[] {
+  return content.caseStudies.filter(
+    (other) => other.id !== current.id && getForeignTradeoffs(current, other).length > 0,
+  );
+}
+
+/** Неверные варианты: не больше одного от миссии, сначала из миссий того же домена. */
+function pickDistractors(
+  content: ContentBundle,
+  current: CaseStudy,
+  random: () => number,
+): OptionDraft[] {
+  const rivals = shuffle(getRivals(content, current), random).toSorted(
+    (first, second) => getDistance(current, first) - getDistance(current, second),
+  );
+  const picked: OptionDraft[] = [];
+  for (const rival of rivals) {
+    const text = shuffle(getForeignTradeoffs(current, rival), random).find(
+      (item) => !picked.some((option) => option.text === item),
+    );
+    if (text !== undefined && picked.length < MAX_DISTRACTORS) {
+      picked.push(buildOption(rival, text, false));
+    }
+  }
+  return picked;
+}
+
+/** Есть ли у миссии челлендж: нужен свой компромисс и хотя бы один чужой. От зерна не зависит. */
+export function checkChallenge(content: ContentBundle, caseId: string): boolean {
+  const current = content.caseStudies.find((item) => item.id === caseId);
+  return (
+    current !== undefined &&
+    current.engineering.tradeoffs.length > 0 &&
+    getRivals(content, current).length > 0
+  );
 }
 
 /**
  * Челлендж «выбери компромисс»: верный вариант — первый компромисс текущего кейса, неверные —
- * по одному компромиссу из других кейсов (текст только из контента). Без кейса, компромиссов
- * или чужих вариантов челленджа нет.
+ * компромиссы других кейсов, сначала того же домена (текст только из контента). Набор и порядок
+ * задаёт зерно сессии: в одной сессии челлендж не меняется, а позиция верного ответа случайна.
  */
 export function buildChallenge(
   content: ContentBundle,
   caseId: string,
+  seed: number,
 ): MissionChallenge | undefined {
   const current = content.caseStudies.find((item) => item.id === caseId);
   const correct = current?.engineering.tradeoffs[0];
@@ -48,25 +111,13 @@ export function buildChallenge(
     return undefined;
   }
 
-  const own = new Set(current.engineering.tradeoffs);
-  const distractors: OptionDraft[] = [];
-  for (const other of content.caseStudies) {
-    const candidate = other.id === caseId ? undefined : other.engineering.tradeoffs[0];
-    if (
-      candidate !== undefined &&
-      !own.has(candidate) &&
-      !distractors.some((item) => item.text === candidate) &&
-      distractors.length < MAX_DISTRACTORS
-    ) {
-      distractors.push(buildOption(other, candidate, false));
-    }
-  }
+  const random = createRandom(getMissionSeed(seed, caseId));
+  const distractors = pickDistractors(content, current, random);
   if (distractors.length === 0) {
     return undefined;
   }
 
-  const drafts = [...distractors];
-  drafts.splice(getCorrectIndex(caseId, drafts.length + 1), 0, buildOption(current, correct, true));
+  const drafts = shuffle([...distractors, buildOption(current, correct, true)], random);
   return {
     caseId,
     options: drafts.map(({ text, correct: isCorrect, source }, index) => ({
@@ -88,6 +139,6 @@ export function findNextChallenge(
   const ids: string[] = content.caseStudies.map((study) => study.id);
   const start = ids.indexOf(caseId) + 1;
   return [...ids.slice(start), ...ids.slice(0, start)].find(
-    (id) => id !== caseId && !checkPassed(id) && buildChallenge(content, id) !== undefined,
+    (id) => id !== caseId && !checkPassed(id) && checkChallenge(content, id),
   );
 }
