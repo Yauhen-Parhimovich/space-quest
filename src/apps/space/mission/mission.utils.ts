@@ -3,6 +3,7 @@ import { BackdropSlot } from '@modules/space-assets';
 import type { CaseStudy } from '@modules/content';
 import type { SpaceBackdrop } from '@modules/space-assets';
 
+import { ChallengeKind } from '../challenge';
 import { findSector } from '../model';
 import { buildSlotMarks, getSectorPath } from '../scene';
 import { findCaseHologram, getHologramFrame, LabelSide, toRoomPoint } from './hologram';
@@ -45,14 +46,15 @@ export function buildMissionLayer(
   texts: SpaceTexts,
   layerId: MissionLayer,
   index: number,
+  challengeKind: ChallengeKind = ChallengeKind.TRADEOFF,
 ): MissionLayerView {
   const name = texts.mission.layers[layerId];
   if (layerId === MissionLayer.CHALLENGE) {
     return {
       id: layerId,
       tag: name,
-      name: texts.mission.challengeHint,
-      subtitle: texts.mission.challengeHint,
+      name: texts.mission.challengeHint[challengeKind],
+      subtitle: texts.mission.challengeHint[challengeKind],
       chip: `⚑ ${name}`,
     };
   }

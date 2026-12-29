@@ -42,6 +42,18 @@ engineering:
         ru: Две миграции сборки с vue-cli / Webpack на Vite.
         en: Two build migrations from vue-cli / Webpack to Vite.
       status: approved-public
+challenge:
+  steps:
+    ru:
+      - 'Перевести приложение с Vue 2 на Vue 3'
+      - 'Страница за страницей перевести код с JavaScript на TypeScript'
+      - 'Перенести состояние из Vuex в Pinia: сначала хранилища работают вместе, затем Vuex удаляется'
+      - 'Перевести сборку с Webpack на Vite'
+    en:
+      - 'Move the application from Vue 2 to Vue 3'
+      - 'Convert the code from JavaScript to TypeScript page by page'
+      - 'Move the state from Vuex to Pinia: both stores coexist at first, then Vuex is removed'
+      - 'Move the build from Webpack to Vite'
 explore: { labIds: [L07, L12], sectorId: chronos }
 competencyIds: [legacy-modernization, vue, typescript, pinia-vuex, vite-webpack]
 solutionIds: [S16, S17, S18]

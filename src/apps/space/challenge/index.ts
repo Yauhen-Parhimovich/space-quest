@@ -1,3 +1,15 @@
-export { buildChallenge, checkChallenge, findNextChallenge } from './challenge.utils.ts';
+export { ChallengeKind } from './challenge.enums.ts';
+export {
+  buildChallenge,
+  checkChallenge,
+  countPlacedSteps,
+  findNextChallenge,
+  moveStep,
+} from './challenge.utils.ts';
 export { getChallengeSeed } from './challengeSeed.utils.ts';
-export type { ChallengeDebrief, ChallengeOption, MissionChallenge } from './challenge.types.ts';
+export type {
+  ChallengeDebrief,
+  ChallengeOption,
+  ChallengeStep,
+  MissionChallenge,
+} from './challenge.types.ts';

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import contentRu from '@modules/content/generated/ru.json' with { type: 'json' };
 import { CHALLENGE_SEED_KEY } from '@apps/space/challenge/challenge.constants.ts';
@@ -20,6 +20,25 @@ export async function openChallenge(page: Page, caseId: string): Promise<void> {
     .locator('.mission-screen__row')
     .getByRole('button', { name: TEXTS.mission.layers.challenge })
     .click();
+}
+
+/** Действия строго по очереди: каждое ждёт предыдущее. */
+export async function runInOrder<T>(
+  items: readonly T[],
+  action: (item: T) => Promise<void>,
+): Promise<void> {
+  await items.reduce(async (previous, item) => {
+    await previous;
+    await action(item);
+  }, Promise.resolve());
+}
+
+/** Ручки шагов миссии в верном порядке (челлендж «расставьте шаги»). */
+export function getStepHandles(page: Page, caseId: string): Locator[] {
+  const study = contentRu.caseStudies.find((item) => item.id === caseId);
+  return (study?.challenge?.steps ?? []).map((text) =>
+    page.locator('.mission-steps__item').filter({ hasText: text }).getByRole('button'),
+  );
 }
 
 /** Отвечает на челлендж компромиссом миссии `sourceId`: какой из них показан, решает зерно. */

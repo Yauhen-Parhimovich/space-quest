@@ -1,0 +1,75 @@
+.mission-steps {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.mission-steps__help {
+  margin: 0;
+  font-size: var(--dq-font-size-xs);
+  line-height: 1.5;
+  color: var(--dq-color-text-muted);
+}
+
+.mission-steps__list {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mission-steps__item {
+  display: grid;
+  grid-template-columns: auto 1fr 44px;
+  gap: var(--dq-space-3);
+  align-items: center;
+  min-height: 44px;
+  padding-inline-start: var(--dq-space-4);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-sm);
+}
+
+.mission-steps__item--active {
+  background: var(--dq-color-surface-raised);
+  border-color: var(--dq-color-accent-strong);
+}
+
+.mission-steps__number {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-accent-base);
+}
+
+.mission-steps__text {
+  padding-block: var(--dq-space-2);
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.4;
+}
+
+/* `touch-action: none` — только у ручки: за текст список по-прежнему прокручивается пальцем. */
+.mission-steps__handle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 44px;
+  padding: 0;
+  color: var(--dq-color-text-muted);
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dq-radius-sm);
+}
+
+.mission-steps__item--active .mission-steps__handle {
+  color: var(--dq-color-accent-base);
+  cursor: grabbing;
+}
+
+/* Три полоски ручки. */
+.mission-steps__grip {
+  width: 16px;
+  height: 10px;
+  background: linear-gradient(currentcolor, currentcolor) center / 100% 2px no-repeat;
+  border-block: 2px solid currentcolor;
+}

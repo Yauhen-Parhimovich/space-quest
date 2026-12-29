@@ -3,7 +3,13 @@ import type { CaseStudy, ContentBundle } from '@modules/content';
 
 import { findPlayableLab } from '../model';
 import { ALTERNATIVES_PREFIX, MAX_DISTRACTORS } from './challenge.constants.ts';
-import type { ChallengeDebrief, ChallengeOption, MissionChallenge } from './challenge.types.ts';
+import { ChallengeKind } from './challenge.enums.ts';
+import type {
+  ChallengeDebrief,
+  ChallengeOption,
+  ChallengeStep,
+  MissionChallenge,
+} from './challenge.types.ts';
 
 type OptionDraft = Omit<ChallengeOption, 'id'>;
 
@@ -18,10 +24,11 @@ function getAlternatives(tradeoffs: readonly string[]): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-function buildDebrief(content: ContentBundle, study: CaseStudy, price: string): ChallengeDebrief {
+function buildDebrief(content: ContentBundle, study: CaseStudy): ChallengeDebrief {
   return {
     decision: study.brief.decision,
-    price,
+    steps: [...(study.challenge?.steps ?? [])],
+    price: study.engineering.tradeoffs[0] ?? '',
     gain: study.brief.outcome,
     alternatives: getAlternatives(study.engineering.tradeoffs),
     labId: study.explore.labIds.find((labId) => findPlayableLab(content, labId) !== undefined),
@@ -85,9 +92,39 @@ function pickDistractors(
   return picked;
 }
 
-/** Есть ли у миссии челлендж: нужен свой компромисс и хотя бы один чужой. От зерна не зависит. */
+/** Шаги вперемешку; если зерно дало верный порядок, первый шаг уходит в конец. */
+function shuffleSteps(texts: readonly string[], random: () => number): ChallengeStep[] {
+  const steps = texts.map((text, position) => ({ id: `${position}`, text, position }));
+  const shuffled = shuffle(steps, random);
+  return countPlacedSteps(shuffled) === steps.length
+    ? moveStep(shuffled, 0, steps.length - 1)
+    : shuffled;
+}
+
+/** Сколько шагов стоит на своих местах. */
+export function countPlacedSteps(steps: readonly ChallengeStep[]): number {
+  return steps.filter((step, index) => step.position === index).length;
+}
+
+/** Переставляет шаг с места `from` на место `to`, остальные сдвигаются. */
+export function moveStep(
+  steps: readonly ChallengeStep[],
+  from: number,
+  to: number,
+): ChallengeStep[] {
+  const rest = steps.filter((_step, index) => index !== from);
+  return [...rest.slice(0, to), ...steps.slice(from, from + 1), ...rest.slice(to)];
+}
+
+/**
+ * Есть ли у миссии челлендж: нужны шаги либо свой компромисс и хотя бы один чужой. От зерна не
+ * зависит.
+ */
 export function checkChallenge(content: ContentBundle, caseId: string): boolean {
   const current = content.caseStudies.find((item) => item.id === caseId);
+  if (current?.challenge) {
+    return true;
+  }
   return (
     current !== undefined &&
     current.engineering.tradeoffs.length > 0 &&
@@ -96,7 +133,7 @@ export function checkChallenge(content: ContentBundle, caseId: string): boolean 
 }
 
 /**
- * Челлендж «выбери компромисс»: верный вариант — первый компромисс текущего кейса, неверные —
+ * Челлендж миссии. Есть шаги в контенте — «расставьте шаги», иначе «выберите компромисс»: верный вариант — первый компромисс текущего кейса, неверные —
  * компромиссы других кейсов, сначала того же домена (текст только из контента). Набор и порядок
  * задаёт зерно сессии: в одной сессии челлендж не меняется, а позиция верного ответа случайна.
  */
@@ -106,12 +143,21 @@ export function buildChallenge(
   seed: number,
 ): MissionChallenge | undefined {
   const current = content.caseStudies.find((item) => item.id === caseId);
-  const correct = current?.engineering.tradeoffs[0];
-  if (current === undefined || correct === undefined) {
+  if (current === undefined) {
     return undefined;
   }
 
   const random = createRandom(getMissionSeed(seed, caseId));
+  const debrief = buildDebrief(content, current);
+  if (current.challenge) {
+    const steps = shuffleSteps(current.challenge.steps, random);
+    return { kind: ChallengeKind.ORDER, caseId, steps, debrief };
+  }
+
+  const correct = current.engineering.tradeoffs[0];
+  if (correct === undefined) {
+    return undefined;
+  }
   const distractors = pickDistractors(content, current, random);
   if (distractors.length === 0) {
     return undefined;
@@ -119,6 +165,7 @@ export function buildChallenge(
 
   const drafts = shuffle([...distractors, buildOption(current, correct, true)], random);
   return {
+    kind: ChallengeKind.TRADEOFF,
     caseId,
     options: drafts.map(({ text, correct: isCorrect, source }, index) => ({
       id: `${index}`,
@@ -126,7 +173,7 @@ export function buildChallenge(
       correct: isCorrect,
       source,
     })),
-    debrief: buildDebrief(content, current, correct),
+    debrief,
   };
 }
 

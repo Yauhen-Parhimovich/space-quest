@@ -5,8 +5,17 @@ import {
   createContentBundle,
   createLabExperiment,
 } from '@modules/content/testing';
+import type { ContentBundle } from '@modules/content';
 
-import { buildChallenge, checkChallenge, findNextChallenge } from './challenge.utils.ts';
+import { ChallengeKind } from './challenge.enums.ts';
+import {
+  buildChallenge,
+  checkChallenge,
+  countPlacedSteps,
+  findNextChallenge,
+  moveStep,
+} from './challenge.utils.ts';
+import type { ChallengeOption, ChallengeStep } from './challenge.types.ts';
 
 const seeds = Array.from({ length: 400 }, (_, index) => index * 7919);
 
@@ -30,24 +39,33 @@ const content = createContentBundle({
   ],
 });
 
+function getOptions(bundle: ContentBundle, id: string, seed: number): ChallengeOption[] {
+  const challenge = buildChallenge(bundle, id, seed);
+  return challenge?.kind === ChallengeKind.TRADEOFF ? challenge.options : [];
+}
+
+function getSteps(bundle: ContentBundle, id: string, seed: number): ChallengeStep[] {
+  const challenge = buildChallenge(bundle, id, seed);
+  return challenge?.kind === ChallengeKind.ORDER ? challenge.steps : [];
+}
+
 describe('buildChallenge', () => {
   it('mixes the first trade-off of the case with trade-offs of other cases', () => {
-    const challenge = buildChallenge(content, 'G-01', 1);
+    const options = getOptions(content, 'G-01', 1);
 
-    expect(challenge?.options.map((option) => option.text).toSorted()).toEqual([
+    expect(options.map((option) => option.text).toSorted()).toEqual([
       'other-a',
       'other-b',
       'own-1',
     ]);
-    expect(challenge?.options.filter((option) => option.correct).map((o) => o.text)).toEqual([
-      'own-1',
-    ]);
+    expect(options.filter((option) => option.correct).map((o) => o.text)).toEqual(['own-1']);
   });
 
   it('is deterministic and gives options unique ids', () => {
     const first = buildChallenge(content, 'G-02', 1);
     expect(buildChallenge(content, 'G-02', 1)).toEqual(first);
-    expect(new Set(first?.options.map((option) => option.id)).size).toBe(first?.options.length);
+    const ids = getOptions(content, 'G-02', 1).map((option) => option.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('returns nothing for an unknown case or a case without trade-offs', () => {
@@ -61,7 +79,7 @@ describe('buildChallenge', () => {
   });
 
   it('names the mission every option comes from', () => {
-    const options = buildChallenge(content, 'G-01', 1)?.options ?? [];
+    const options = getOptions(content, 'G-01', 1);
     const sources = options.map((option) => [option.text, option.source.id]);
 
     expect(new Map(sources.map(([text, id]) => [text, id]))).toEqual(
@@ -92,6 +110,7 @@ describe('buildChallenge', () => {
 
     expect(buildChallenge(bundle, 'G-01', 1)?.debrief).toEqual({
       decision: 'Fixture decision',
+      steps: [],
       price: 'own',
       gain: 'Fixture outcome',
       alternatives,
@@ -129,7 +148,7 @@ describe('buildChallenge options', () => {
   it('prefers the same system, then a shared competency, one option per mission', () => {
     const texts = new Set<string>();
     for (const seed of seeds) {
-      const options = buildChallenge(domains, 'G-01', seed)?.options ?? [];
+      const options = getOptions(domains, 'G-01', seed);
       const sources = options.map((option) => option.source.id);
       for (const option of options) {
         texts.add(option.text);
@@ -146,7 +165,7 @@ describe('buildChallenge options', () => {
   it.each(['G-01', 'G-02', 'G-05'])('spreads the right answer of %s over all positions', (id) => {
     const counts = [0, 0, 0, 0];
     for (const seed of seeds) {
-      const options = buildChallenge(domains, id, seed)?.options ?? [];
+      const options = getOptions(domains, id, seed);
       const position = options.findIndex((option) => option.correct);
       counts[position] = (counts[position] ?? 0) + 1;
     }
@@ -156,6 +175,43 @@ describe('buildChallenge options', () => {
       expect(count).toBeGreaterThan(65);
       expect(count).toBeLessThan(135);
     }
+  });
+});
+
+describe('steps to order', () => {
+  const steps = ['one', 'two', 'three', 'four'];
+  const bundle = createContentBundle({
+    caseStudies: [createCase('G-01', ['price'], { challenge: { steps } })],
+  });
+
+  it('asks for the order even when no other mission offers a trade-off', () => {
+    expect(checkChallenge(bundle, 'G-01')).toBe(true);
+    expect(buildChallenge(bundle, 'G-01', 1)?.debrief).toMatchObject({ steps, price: 'price' });
+  });
+
+  it('never starts with the right order and keeps every step', () => {
+    for (const seed of seeds) {
+      const shuffled = getSteps(bundle, 'G-01', seed);
+      expect(countPlacedSteps(shuffled)).toBeLessThan(steps.length);
+      expect(
+        shuffled
+          .toSorted((first, second) => first.position - second.position)
+          .map((step) => step.text),
+      ).toEqual(steps);
+    }
+  });
+
+  it.each([
+    [0, 2, 'bca'],
+    [2, 0, 'cab'],
+    [1, 1, 'abc'],
+  ])('moves a step from %i to %i', (from, to, expected) => {
+    const list = ['a', 'b', 'c'].map((text, position) => ({ id: text, text, position }));
+    expect(
+      moveStep(list, from, to)
+        .map((step) => step.text)
+        .join(''),
+    ).toBe(expected);
   });
 });
 

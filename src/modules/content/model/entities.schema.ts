@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-import { CASE_ID_PREFIX } from './content.constants.ts';
+import { CASE_ID_PREFIX, MIN_CHALLENGE_STEPS } from './content.constants.ts';
 import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './content.enums.ts';
 import {
   CaseStudyIdSchema,
@@ -147,6 +147,18 @@ export const CaseStudySchema = v.pipe(
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),
+    /**
+     * Шаги челленджа «расставьте шаги» в Space в верном порядке (10.S4b); без поля миссия
+     * спрашивает компромисс.
+     */
+    challenge: v.optional(
+      v.strictObject({
+        steps: v.pipe(
+          uniqueArray(TextSchema),
+          v.minLength(MIN_CHALLENGE_STEPS, 'Too few challenge steps to order'),
+        ),
+      }),
+    ),
     /** Слой 3: практическое изучение в лаборатории и Space. */
     explore: v.strictObject({
       labIds: uniqueArray(LabExperimentIdSchema),

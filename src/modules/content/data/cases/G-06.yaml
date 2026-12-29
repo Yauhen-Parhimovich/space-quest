@@ -36,6 +36,20 @@ engineering:
         ru: Функциональный код нового поколения продукта реализован мной.
         en: I implemented the functional code of the new product generation.
       status: approved-public
+challenge:
+  steps:
+    ru:
+      - 'Определить, какие модули прежнего поколения уже решают нужные задачи'
+      - 'Сохранить и адаптировать проверенные модули'
+      - 'Переработать доменную модель'
+      - 'Подключить новые интеграции с backend'
+      - 'Выпустить новое поколение и развивать его от релиза к релизу'
+    en:
+      - 'Find out which modules of the previous generation already solve the right problems'
+      - 'Keep and adapt the proven modules'
+      - 'Rework the domain model'
+      - 'Connect the new backend integrations'
+      - 'Ship the new generation and evolve it release by release'
 explore: { labIds: [L03, L10], sectorId: forge }
 competencyIds: [ownership, hierarchies-identity, pinia-vuex, modularity, typescript]
 solutionIds: [S01, S08, S09, S10, S12, S17]

@@ -27,7 +27,8 @@
         <h3 class="mission-challenge__label">{{ labels.rest }}</h3>
       </template>
       <p v-else class="dq-body">{{ labels.lead }}</p>
-      <ul class="mission-challenge__options">
+      <mission-steps v-if="hasSteps" :steps="steps" @check="handleCheck" />
+      <ul v-else class="mission-challenge__options">
         <li v-for="option in restOptions" :key="option.id">
           <button class="mission-challenge__option" type="button" @click="handleChoose(option)">
             {{ option.text }}
@@ -42,13 +43,16 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 
+import { ChallengeKind, countPlacedSteps } from '../challenge';
 import { useSpaceContext } from '../composables';
 import MissionDebrief from './MissionDebrief.vue';
-import type { ChallengeOption } from '../challenge';
+import MissionSteps from './MissionSteps.vue';
+import type { ChallengeOption, ChallengeStep } from '../challenge';
 import type { MissionChallengeEmits, MissionChallengeProps } from './MissionChallenge.types.ts';
 
 /**
- * Необязательный челлендж миссии: выбрать компромисс этого кейса среди чужих (макет 10.D4).
+ * Необязательный челлендж миссии (макет 10.D4): выбрать компромисс этого кейса среди чужих или
+ * расставить его шаги по порядку — тогда неверная проверка говорит, сколько шагов на месте.
  * Верный ответ сообщает родителю через `pass` и открывает разбор; неверный называет миссию, из
  * которой взят вариант, даёт подсказку и убирает вариант из списка — попытки не ограничены.
  * После ответа фокус на заголовке, итог объявляет `role="status"`; сама секция молчит
@@ -63,17 +67,37 @@ const heading = useTemplateRef<HTMLElement>('heading');
 
 /** Неверные ответы по порядку; разобран последний. */
 const wrongOptions = ref<ChallengeOption[]>([]);
+/** Сколько шагов стояло на местах при последней неверной проверке порядка. */
+const placedCount = ref<number>();
 const solvedNow = ref(false);
 
 const isSolved = computed(() => passed || solvedNow.value);
 
-const labels = computed(() => texts.mission.challenge);
+const steps = computed(() => (challenge.kind === ChallengeKind.ORDER ? challenge.steps : []));
+const hasSteps = computed(() => challenge.kind === ChallengeKind.ORDER);
 
-const restOptions = computed(() =>
-  challenge.options.filter((option) => !wrongOptions.value.some((item) => item.id === option.id)),
-);
+/** Тексты задания: у порядка шагов заголовки свои, подсказка и примечание общие. */
+const labels = computed(() => {
+  const { order, ...common } = texts.mission.challenge;
+  const { title: orderTitle, lead, passed: orderPassed, wrong, rest } = order;
+  return hasSteps.value
+    ? { ...common, title: orderTitle, lead, passed: orderPassed, wrong, rest }
+    : common;
+});
+
+const restOptions = computed(() => {
+  const options = challenge.kind === ChallengeKind.TRADEOFF ? challenge.options : [];
+  return options.filter((option) => !wrongOptions.value.some((item) => item.id === option.id));
+});
 
 const mistake = computed(() => {
+  if (placedCount.value !== undefined) {
+    const { order, of } = texts.mission.challenge;
+    return {
+      text: order.wrongText,
+      source: `${order.placed} ${placedCount.value} ${of} ${steps.value.length}`,
+    };
+  }
   const option = wrongOptions.value.at(-1);
   const { before, open, close } = texts.mission.challenge.wrongSource;
   return (
@@ -84,35 +108,54 @@ const mistake = computed(() => {
   );
 });
 
-const hintText = computed(
-  () => `${challenge.debrief.decision} ${texts.mission.challenge.hintQuestion}`,
-);
+const hintText = computed(() => {
+  const { decision } = challenge.debrief;
+  return hasSteps.value ? decision : `${decision} ${labels.value.hintQuestion}`;
+});
 
 const title = computed(() => {
   if (isSolved.value) {
-    return texts.mission.challenge.passed;
+    return labels.value.passed;
   }
-  return mistake.value ? texts.mission.challenge.wrong : texts.mission.challenge.title;
+  return mistake.value ? labels.value.wrong : labels.value.title;
 });
 
 /** Объявляется только ответ этого визита: разбор пройденного раньше открывается молча. */
 const statusText = computed(() => {
   if (solvedNow.value) {
-    return texts.mission.challenge.passed;
+    return labels.value.passed;
   }
-  return mistake.value ? `${texts.mission.challenge.wrong}. ${mistake.value.source}` : '';
+  return mistake.value ? `${labels.value.wrong}. ${mistake.value.source}` : '';
 });
+
+function solve(): void {
+  solvedNow.value = true;
+  emit('pass');
+}
+
+/** Нажатая кнопка может исчезнуть: без переноса фокус ушёл бы на страницу. */
+async function focusHeading(): Promise<void> {
+  await nextTick();
+  heading.value?.focus();
+}
 
 async function handleChoose(option: ChallengeOption): Promise<void> {
   if (option.correct) {
-    solvedNow.value = true;
-    emit('pass');
+    solve();
   } else {
     wrongOptions.value = [...wrongOptions.value, option];
   }
-  // Нажатая кнопка исчезает из списка: без переноса фокус ушёл бы на страницу.
-  await nextTick();
-  heading.value?.focus();
+  await focusHeading();
+}
+
+async function handleCheck(ordered: ChallengeStep[]): Promise<void> {
+  const placed = countPlacedSteps(ordered);
+  if (placed === ordered.length) {
+    solve();
+  } else {
+    placedCount.value = placed;
+  }
+  await focusHeading();
 }
 </script>
 

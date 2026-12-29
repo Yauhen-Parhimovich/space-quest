@@ -12,6 +12,7 @@ import type { RenderMode, RenderPreference } from '@modules/renderer';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
+import type { ChallengeKind } from '../challenge';
 import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
 import type { FlightControl } from '../flight';
@@ -124,8 +125,8 @@ export type SpaceTexts = {
     layers: Record<MissionLayer, string>;
     /** «Слой» — номер слоя на метке, в заголовке панели и на кнопке следующего слоя. */
     layerTag: string;
-    /** Подпись метки челленджа под названием. */
-    challengeHint: string;
+    /** Подпись метки челленджа под названием: что нужно сделать. */
+    challengeHint: Record<ChallengeKind, string>;
     /** «Слоёв изучено» — счётчик открытых за визит слоёв. */
     studied: string;
     /** Заголовок ряда слоёв и доступное имя меток. */
@@ -146,7 +147,7 @@ export type SpaceTexts = {
     claims: string;
     sector: string;
     labs: string;
-    /** Необязательный челлендж «выбери компромисс». */
+    /** Необязательный челлендж: «выберите компромисс», тексты «расставьте шаги» — в `order`. */
     challenge: {
       title: string;
       lead: string;
@@ -168,6 +169,30 @@ export type SpaceTexts = {
       /** «Проверить в песочнице» — к тексту добавляется код песочницы. */
       checkLab: string;
       nextMission: string;
+      /** «Расставьте шаги»: перетаскивание, клавиатура и проверка порядка (10.S4b). */
+      order: {
+        title: string;
+        lead: string;
+        /** Подсказка управления; описывает и ручки шагов. */
+        help: string;
+        passed: string;
+        wrong: string;
+        /** «На своих местах: 2 из 5». */
+        placed: string;
+        wrongText: string;
+        rest: string;
+        check: string;
+        /** Имя ручки: «Переместить шаг 2: …». */
+        handle: string;
+        /** Объявления для скринридера. */
+        grabbed: string;
+        dropped: string;
+        canceled: string;
+        position: string;
+        /** Заголовки разбора: верный порядок и цена. */
+        steps: string;
+        price: string;
+      };
     };
     /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
     status: Record<PublicationStatus, string>;

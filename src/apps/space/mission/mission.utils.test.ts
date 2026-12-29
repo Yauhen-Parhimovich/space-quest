@@ -4,6 +4,7 @@ import { getPublishedLabs, loadContentBundle, Locale } from '@modules/content';
 import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { ContentBundle } from '@modules/content';
 
+import { ChallengeKind } from '../challenge';
 import { findSector, SPACE_TEXTS_RU } from '../model';
 import { findCaseHologram, getHologramFrame } from './hologram';
 import { MISSION_LAB_ROOM, MISSION_ROOMS, STUDY_LAYERS } from './mission.constants.ts';
@@ -60,7 +61,10 @@ describe('mission layers', () => {
       chip: `2 · ${engineering}`,
     });
     expect(layers[3]?.chip).toBe(`⚑ ${texts.mission.layers[MissionLayer.CHALLENGE]}`);
-    expect(layers[3]?.subtitle).toBe(texts.mission.challengeHint);
+    expect(layers[3]?.subtitle).toBe(texts.mission.challengeHint.tradeoff);
+    expect(buildMissionLayer(texts, MissionLayer.CHALLENGE, 3, ChallengeKind.ORDER).subtitle).toBe(
+      texts.mission.challengeHint.order,
+    );
   });
 
   it('selects a layer by keys 1–3, but not in fields or with modifiers', () => {
