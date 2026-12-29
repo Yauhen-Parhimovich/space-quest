@@ -73,7 +73,7 @@ if (!entry.value) {
 }
 
 const labels = computed(() => ({
-  eyebrow: t('lab.entry.eyebrow', { id: entry.value?.id ?? '' }),
+  eyebrow: t('lab.eyebrow'),
   back: t('lab.entry.back'),
   case: t('lab.entry.case'),
   status: t(`lab.status.${entry.value?.status ?? LabEntryStatus.DEMO}`),

@@ -194,7 +194,7 @@
       "status": "Status",
       "demo": "Demo",
       "demoNone": "None",
-      "sandbox": "Sandbox {id}",
+      "sandbox": "Sandbox “{title}”",
       "spaceCta": "Play this project in Dev Quest Space",
       "notice": {
         "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
@@ -280,7 +280,6 @@
       "demo": "Sandbox"
     },
     "entry": {
-      "eyebrow": "Lab / {id}",
       "back": "All sandboxes",
       "case": "Read the project"
     },

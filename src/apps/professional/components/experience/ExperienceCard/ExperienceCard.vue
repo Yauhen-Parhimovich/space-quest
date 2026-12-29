@@ -33,7 +33,6 @@
       <ul class="experience-card__cases" role="list">
         <li v-for="caseItem in entry.cases" :key="caseItem.id" class="experience-card__case">
           <text-link :to="getCaseTo(caseItem)">{{ caseItem.label }}</text-link>
-          <span class="dq-meta">{{ caseItem.id }}</span>
         </li>
       </ul>
     </div>

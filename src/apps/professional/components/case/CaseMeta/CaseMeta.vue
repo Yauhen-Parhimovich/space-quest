@@ -56,9 +56,9 @@ const demoValue = computed(() =>
     : t(`projects.demo.${item.publication.demo}.label`),
 );
 const sandboxLinks = computed<CaseMetaLink[]>(() =>
-  sandboxes.map(({ id, slug }) => ({
+  sandboxes.map(({ id, slug, title }) => ({
     id,
-    label: t('case.meta.sandbox', { id }),
+    label: t('case.meta.sandbox', { title }),
     to: localePath(getLabPath(slug)),
   })),
 );
