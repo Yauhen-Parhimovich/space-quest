@@ -117,7 +117,8 @@
   }
 
   .expertise-map__node {
-    position: static;
+    position: relative;
+    inset: auto;
     max-width: none;
     translate: none;
   }

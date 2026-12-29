@@ -482,9 +482,11 @@
     backdrop-filter: none;
   }
 
-  /* На мобильном ряд один в строке и прокручивается вбок. */
+  /* На мобильном ряд один в строке и прокручивается вбок; поле — под зону нажатия чипов. */
   .mission-screen__row {
     flex-shrink: 1;
+    padding-block: 4px;
+    margin-block: -2px;
   }
 
   .mission-screen__layers-title,

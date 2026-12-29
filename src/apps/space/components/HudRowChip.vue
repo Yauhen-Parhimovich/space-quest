@@ -17,6 +17,7 @@ const emit = defineEmits<HudRowChipEmits>();
 
 const classes = computed(() => ({
   'hud-row-chip': true,
+  'dq-touch-target': true,
   'hud-row-chip--selected': Boolean(props.selected),
   'hud-row-chip--next': props.tag !== undefined,
   'hud-row-chip--visited': Boolean(props.visited),

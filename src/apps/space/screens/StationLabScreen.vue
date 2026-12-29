@@ -1,7 +1,7 @@
 <template>
   <div v-if="view" :class="rootClass">
     <screen-header class="station-lab__heading" v-bind="view.header" />
-    <router-link class="station-lab__back" :to="view.bayPath">
+    <router-link class="station-lab__back dq-touch-target" :to="view.bayPath">
       <span aria-hidden="true">←</span> {{ labels.toBay }}
     </router-link>
     <section class="station-lab__sandbox" aria-labelledby="station-lab-title">

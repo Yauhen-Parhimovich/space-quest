@@ -374,7 +374,16 @@
   .terminal-screen__command {
     display: block;
     width: auto;
+    min-height: 44px;
     white-space: nowrap;
+  }
+
+  .terminal-screen__chip {
+    min-height: 36px;
+  }
+
+  .terminal-screen__select {
+    min-height: 44px;
   }
 }
 
@@ -393,7 +402,7 @@
 
   .terminal-screen__chips {
     flex-wrap: nowrap;
-    padding-inline: var(--dq-space-4);
+    padding: 4px var(--dq-space-4);
     margin-inline: calc(-1 * var(--dq-space-4));
     overflow-x: auto;
   }

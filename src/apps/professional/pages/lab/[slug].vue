@@ -7,7 +7,7 @@
         <p class="dq-lead lab-entry-page__lead">{{ entry.summary }}</p>
         <div class="lab-entry-page__meta">
           <app-status-badge :tone="statusTone">{{ labels.status }}</app-status-badge>
-          <text-link v-if="hasCase" :to="paths.case">{{ labels.case }}</text-link>
+          <text-link v-if="hasCase" standalone :to="paths.case">{{ labels.case }}</text-link>
         </div>
       </div>
       <button-link :to="paths.lab" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">

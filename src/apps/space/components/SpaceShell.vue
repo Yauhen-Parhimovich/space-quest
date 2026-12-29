@@ -48,7 +48,7 @@
           <app-icon :name="IconName.SOUND" :size="18" />
         </button>
         <a
-          class="space-shell__control space-shell__professional"
+          class="space-shell__control space-shell__professional dq-touch-target"
           data-scene-hud
           :href="professionalHref"
         >

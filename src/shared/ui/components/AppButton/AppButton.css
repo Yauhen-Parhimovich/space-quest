@@ -82,3 +82,10 @@
     transform: rotate(360deg);
   }
 }
+
+/* До 44 px зону нажатия дополняет `dq-touch-target`. */
+@media (width <= 780px) {
+  .app-button--sm {
+    min-height: 36px;
+  }
+}

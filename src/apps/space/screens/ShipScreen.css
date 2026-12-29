@@ -269,8 +269,8 @@
   }
 
   .ship-screen__pad :deep(.app-button) {
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 40px;
+    min-height: 40px;
   }
 
   .ship-screen .ship-screen__course {
@@ -289,10 +289,21 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+
+  /* Поле под зону нажатия чипов: ряд с прокруткой её обрезал бы; высота ряда прежняя. */
+  .ship-screen__systems {
+    padding-block: 4px;
+    margin-block: -2px;
+  }
 }
 
 /* Низкий телефон (360×740): вводный абзац виден только скринридерам, место отдано кадру корабля. */
 @media (width <= 780px) and (height <= 780px) {
+  /* Сцена ниже: крестовина с зонами нажатия 44 px не выталкивает ряд курса под таб-бар. */
+  .ship-screen {
+    grid-template-rows: auto minmax(90px, 1fr) auto auto auto;
+  }
+
   .ship-screen__heading :deep(.dq-lead) {
     position: absolute;
     width: 1px;

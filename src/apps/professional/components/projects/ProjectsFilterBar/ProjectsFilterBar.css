@@ -62,3 +62,9 @@
 .projects-filter-bar__input:hover {
   border-color: var(--dq-color-accent-base);
 }
+
+@media (width <= 780px) {
+  .projects-filter-bar__input {
+    min-height: 44px;
+  }
+}

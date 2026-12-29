@@ -214,7 +214,11 @@ function getBodyClass(isOpen: boolean): Record<string, boolean> {
 }
 
 function getFixtureClass(fixture: FixtureChip): Record<string, boolean> {
-  return { 'lab-split__chip': true, 'lab-split__chip--pressed': fixture.pressed };
+  return {
+    'lab-split__chip': true,
+    'dq-touch-target': true,
+    'lab-split__chip--pressed': fixture.pressed,
+  };
 }
 
 function handleFixture(id: string): void {

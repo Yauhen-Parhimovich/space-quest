@@ -240,11 +240,14 @@
 
   .lab-split__chips {
     flex-wrap: nowrap;
+    padding-block: 4px;
+    margin-block: -4px;
     overflow-x: auto;
   }
 
   .lab-split__chip {
     flex: none;
+    min-height: 36px;
   }
 
   .lab-split__section {

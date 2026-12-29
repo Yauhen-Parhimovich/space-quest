@@ -20,7 +20,7 @@
       <ul class="home-hero__contacts" role="list" :aria-label="labels.contacts">
         <li v-for="contact in contacts" :key="contact.href" class="home-hero__contact">
           <span v-if="contact.tag" class="home-hero__tag dq-meta">{{ contact.tag }}</span>
-          <app-link :href="contact.href" :external-label="labels.newTab">
+          <app-link standalone :href="contact.href" :external-label="labels.newTab">
             {{ contact.text }}
           </app-link>
         </li>

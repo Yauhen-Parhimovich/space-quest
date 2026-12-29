@@ -5,7 +5,7 @@
         v-for="option in CASE_FILTERS"
         :key="option"
         type="button"
-        class="projects-filter-bar__filter"
+        class="projects-filter-bar__filter dq-touch-target"
         :aria-pressed="checkSelected(option)"
         :disabled="disabled"
         @click="handleFilterSelect(option)"

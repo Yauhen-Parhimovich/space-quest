@@ -13,6 +13,8 @@ import '@shared/ui/styles/global.css'; // Inter (self-hosted), tokens, reset, ba
 - `typography.css` — semantic-agnostic scale: `.dq-display`, `.dq-heading-{lg,md,sm}`, `.dq-title`,
   `.dq-subtitle`, `.dq-lead`, `.dq-body`, `.dq-body-sm`, `.dq-caption`, `.dq-eyebrow`, `.dq-meta`,
   `.dq-mono`, plus `.dq-visually-hidden`.
+- `touch.css` — `.dq-touch-target`: invisible 44×44 px hit area below 780 px for controls that are at
+  least 36 px high and 8 px apart. Links outside running text use `<AppLink standalone>`.
 
 ## Components
 

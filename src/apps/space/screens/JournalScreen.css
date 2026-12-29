@@ -496,4 +496,19 @@
   .journal-screen__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Зона нажатия 44 px: полоса рисуется по центру, запас вокруг неё прозрачный. */
+  .journal-screen__range {
+    height: 44px;
+    margin-block: -12px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 6px;
+  }
+
+  .journal-screen__option {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
 }

@@ -42,3 +42,9 @@
   border: 1px solid color-mix(in srgb, var(--dq-color-accent-strong) 50%, transparent);
   border-radius: var(--dq-radius-lg);
 }
+
+@media (width <= 780px) {
+  .case-meta__links {
+    row-gap: 0;
+  }
+}

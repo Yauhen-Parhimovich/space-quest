@@ -3,7 +3,7 @@
     <nuxt-link
       v-for="item in items"
       :key="item.code"
-      class="locale-switch__link"
+      class="locale-switch__link dq-touch-target"
       :to="item.path"
       :lang="item.code"
       :hreflang="item.code"

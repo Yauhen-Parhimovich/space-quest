@@ -276,6 +276,12 @@
   .galaxy-screen__route ~ .galaxy-screen__systems {
     display: none;
   }
+
+  /* Поле под зону нажатия чипов: ряд с прокруткой её обрезал бы; высота ряда прежняя. */
+  .galaxy-screen__row {
+    padding-block: 4px;
+    margin-block: -2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

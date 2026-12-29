@@ -17,7 +17,7 @@
         </span>
       </p>
     </div>
-    <router-link class="mission-screen__back" data-scene-hud :to="view.sector.path">
+    <router-link class="mission-screen__back dq-touch-target" data-scene-hud :to="view.sector.path">
       <span aria-hidden="true">←</span> {{ view.sector.title }}
     </router-link>
     <scene-backdrop class="mission-screen__scene" :painted="painted">

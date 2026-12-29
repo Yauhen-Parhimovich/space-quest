@@ -70,7 +70,11 @@
       </h3>
       <ul class="terminal-screen__chips" aria-labelledby="terminal-travel-title">
         <li v-for="chip in travelChips" :key="chip.command">
-          <button class="terminal-screen__chip dq-mono" type="button" @click="handleButton(chip)">
+          <button
+            class="terminal-screen__chip dq-touch-target dq-mono"
+            type="button"
+            @click="handleButton(chip)"
+          >
             {{ chip.label }}
           </button>
         </li>

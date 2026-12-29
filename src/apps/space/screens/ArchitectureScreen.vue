@@ -90,7 +90,7 @@
             <button
               v-for="link in relation.links"
               :key="link.id"
-              class="architecture-screen__link dq-mono"
+              class="architecture-screen__link dq-touch-target dq-mono"
               type="button"
               @click="handleSelect(link.id)"
             >

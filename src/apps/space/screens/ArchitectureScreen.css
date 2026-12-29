@@ -465,4 +465,12 @@
   .architecture-screen__title {
     font-size: var(--dq-font-size-lg);
   }
+
+  .architecture-screen__links {
+    gap: var(--dq-space-2);
+  }
+
+  .architecture-screen__link {
+    min-height: 36px;
+  }
 }

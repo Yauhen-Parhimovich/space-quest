@@ -8,7 +8,7 @@
         <div v-for="row in rows" :key="row.id" class="case-meta__row">
           <dt>{{ row.term }}</dt>
           <dd v-if="row.hasLinks" class="case-meta__links">
-            <text-link v-for="link in row.links" :key="link.id" :to="link.to">
+            <text-link v-for="link in row.links" :key="link.id" standalone :to="link.to">
               {{ link.label }}
             </text-link>
           </dd>
