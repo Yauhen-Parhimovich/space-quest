@@ -17,6 +17,7 @@ import type { EchoTexts } from '../echo';
 import type { FlightControl } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { MissionLayer } from '../mission';
+import type { OnboardingTexts } from '../onboarding';
 import type { RelayTexts } from '../relay';
 import type { SceneNotice } from '../scene';
 import type { TerminalTexts } from '../terminal';
@@ -91,6 +92,7 @@ export type SpaceTexts = {
     /** Объявление скринридеру по окончании киношного перелёта: «Прибытие: FORGE». */
     arrival: string;
   };
+  onboarding: OnboardingTexts;
   sector: {
     eyebrow: string;
     toProfessional: string;

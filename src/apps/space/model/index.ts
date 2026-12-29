@@ -10,6 +10,7 @@ export {
   getBayPath,
   getCenteredScrollLeft,
   getLabPath,
+  getMissionPath,
   getNavRouteName,
   getPlayableLabs,
   getPluralForm,

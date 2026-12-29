@@ -88,6 +88,18 @@
   width: min(300px, 100%);
 }
 
+/* Маршрут и подсказка — слева снизу над сценой; в разметке до сцены, поэтому подняты слоем. */
+.galaxy-screen__route,
+.galaxy-screen__hint-card {
+  z-index: 1;
+  grid-area: scene;
+  place-self: end start;
+}
+
+.galaxy-screen__route {
+  width: min(430px, 100%);
+}
+
 /* Метка станции: точка кадра — центр кольца, подпись сдвинута по макету (`getLabelOffset`). */
 .galaxy-screen__marker {
   position: relative;
@@ -106,6 +118,11 @@
   white-space: normal;
 }
 
+/* Строка «Дальше» делает метку выше — поднята, чтобы не задеть соседнюю на 1280 px. */
+.galaxy-screen__label.hud-scene-label--next {
+  margin-block-start: -7px;
+}
+
 /* Кольцо выбора — эллипс на площадке станции, мягко пульсирует. */
 .galaxy-screen__ring {
   position: absolute;
@@ -118,6 +135,18 @@
   border-radius: 50%;
   box-shadow: 0 0 18px color-mix(in srgb, var(--dq-color-select-base) 45%, transparent);
   animation: galaxy-ring 2.4s ease-in-out infinite;
+}
+
+/* Следующая точка маршрута: концентрические кольца, видны и в 2D. */
+.galaxy-screen__target {
+  position: absolute;
+  inset: -34px;
+  pointer-events: none;
+  border: 1.5px solid var(--dq-color-select-base);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--dq-color-select-base) 12%, transparent),
+    0 0 0 38px color-mix(in srgb, var(--dq-color-select-base) 6%, transparent);
 }
 
 @keyframes galaxy-ring {
@@ -178,6 +207,10 @@
     inset-inline-start: -40px;
   }
 
+  .galaxy-screen__label.hud-scene-label--next {
+    margin-block-start: -36px;
+  }
+
   /* Отступ снизу под таб-бар уже даёт оболочка: экран занимает остаток окна над ним.
      Карточка системы — своей строкой под сценой (макет 10:182): иначе она закрывает выбранную
      станцию, на которую смотрит кадр. */
@@ -203,6 +236,12 @@
     width: auto;
   }
 
+  .galaxy-screen__route {
+    grid-area: systems;
+    justify-self: stretch;
+    width: auto;
+  }
+
   .galaxy-screen__systems {
     padding: 0;
     background: none;
@@ -220,6 +259,12 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /* На маршруте место ряда систем занимает трекер (макет 10.D3): вместе они ушли бы под таб-бар.
+     Системы остаются метками на карте. */
+  .galaxy-screen__route ~ .galaxy-screen__systems {
+    display: none;
   }
 }
 

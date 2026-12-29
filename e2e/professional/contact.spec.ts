@@ -42,9 +42,13 @@ test.describe('professional contact', () => {
   test('copies the email address', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/contact');
-    await page.getByRole('button', { name: TEXTS.contact.email.copy }).click();
-
-    await expect(page.getByRole('button', { name: TEXTS.contact.copied })).toBeVisible();
+    // Клик до гидрации теряется, поэтому повторяем до результата.
+    await expect(async () => {
+      await page.getByRole('button', { name: TEXTS.contact.email.copy }).click({ timeout: 1000 });
+      await expect(page.getByRole('button', { name: TEXTS.contact.copied })).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email);
   });
 });

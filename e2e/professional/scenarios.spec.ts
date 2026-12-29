@@ -40,8 +40,11 @@ test.describe('professional user journeys', () => {
       .click();
     const main = page.getByRole('main');
 
-    await main.getByRole('tab', { name: TEXTS.case.layers.engineering }).click();
-    await expect(page).toHaveURL(/#engineering$/);
+    // Клик до гидрации теряется, поэтому повторяем, пока хеш не сменится.
+    await expect(async () => {
+      await main.getByRole('tab', { name: TEXTS.case.layers.engineering }).click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
     await expect(
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();

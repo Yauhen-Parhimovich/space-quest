@@ -19,6 +19,8 @@ export const ProgressStateSchema = v.object({
    * существует ли она ещё, решает приложение — иначе базовая.
    */
   shipPaint: v.optional(v.pipe(v.string(), v.nonEmpty())),
+  /** Посетитель идёт по быстрому маршруту (v3); шаги засчитывают обычные события. */
+  quickRoute: v.optional(v.boolean()),
 });
 
 /** Минимум, который нужен, чтобы понять версию сохранённых данных до миграций. */

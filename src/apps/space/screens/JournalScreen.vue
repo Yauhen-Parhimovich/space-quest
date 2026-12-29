@@ -35,6 +35,11 @@
           {{ labels.reset }}
         </app-button>
         <p class="journal-screen__note" role="status">{{ resetStatus }}</p>
+        <router-link v-slot="{ href, navigate }" custom :to="INTRO_PATH">
+          <app-button :href="href" :variant="ButtonVariant.QUIET" @click="navigate">
+            {{ introLabel }}
+          </app-button>
+        </router-link>
       </div>
     </section>
     <section class="journal-screen__achievements" aria-labelledby="journal-achievements-title">
@@ -139,6 +144,7 @@ import { SceneBackdrop, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
 import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
+import { INTRO_PATH } from '../onboarding';
 import { useProgressStore } from '../progress';
 import { useCinematicPreferenceStore, useRenderPreferenceStore, useRenderSettings } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
@@ -149,6 +155,7 @@ import type { JournalAchievement, MetricCount, RankStep } from '../journal';
  * стекле ранг, прогресс, счётчики и лестница рангов со сбросом; справа сетка достижений и панель
  * настроек — окраска корабля, звук, графика и «Киношные перелёты». Скрытые достижения до открытия показываются без
  * названия. Окраска выбирается только из открытых; что откроет закрытую — текст для скринридеров.
+ * «Показать знакомство» открывает карту с карточкой первого визита.
  * Сброс чистит только игровые данные этого браузера.
  */
 const { texts } = useSpaceContext();
@@ -168,6 +175,8 @@ const labels = computed(() => ({
   sound: texts.sound,
   graphics: texts.graphics,
 }));
+
+const introLabel = computed(() => texts.onboarding.again);
 
 const settings = useRenderSettings();
 

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { FIRST_VISIT_STATE, TEXTS } from '../space/space.constants.ts';
 import { getScreenName, openScreen } from './screens.utils.ts';
 
 /** Экраны каркаса по одному на тип; baseURL уже указывает на `/space/`. */
@@ -27,3 +28,25 @@ for (const route of routes) {
     await expect(page).toHaveScreenshot(`${getScreenName(route)}.png`, { fullPage: true });
   });
 }
+
+// Знакомство (10.S1): карточка первого визита, подсказка и карта с начатым маршрутом.
+test.describe('first visit', () => {
+  test.use({ storageState: FIRST_VISIT_STATE });
+
+  test('space intro card', async ({ page }) => {
+    await openScreen(page, '');
+    await expect(page).toHaveScreenshot('intro-card.png');
+  });
+
+  test('space first action hint', async ({ page }) => {
+    await openScreen(page, '');
+    await page.getByRole('button', { name: TEXTS.onboarding.explore }).click();
+    await expect(page).toHaveScreenshot('intro-hint.png', { fullPage: true });
+  });
+
+  test('space quick route', async ({ page }) => {
+    await openScreen(page, '');
+    await page.getByRole('button', { name: TEXTS.onboarding.start }).click();
+    await expect(page).toHaveScreenshot('intro-route.png', { fullPage: true });
+  });
+});

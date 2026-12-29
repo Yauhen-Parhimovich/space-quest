@@ -1,6 +1,8 @@
 import process from 'node:process';
 import { defineConfig, devices } from '@playwright/test';
 
+import { buildReturningState } from './e2e/space/space.state.ts';
+
 const isCI = process.env['CI'] === 'true';
 
 const apps = [
@@ -36,6 +38,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: `http://localhost:${port}${path}`,
+        storageState: buildReturningState(`http://localhost:${port}`),
         viewport,
         isMobile,
         reducedMotion: 'reduce',

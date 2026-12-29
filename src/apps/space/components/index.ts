@@ -1,4 +1,7 @@
+export { default as FirstActionHint } from './FirstActionHint.vue';
+export { default as IntroCard } from './IntroCard.vue';
 export { default as MissionChallenge } from './MissionChallenge.vue';
+export { default as RouteTracker } from './RouteTracker.vue';
 export { default as SceneBackdrop } from './SceneBackdrop.vue';
 export { default as ScreenActions } from './ScreenActions.vue';
 export { default as ScreenHeader } from './ScreenHeader.vue';
@@ -8,3 +11,4 @@ export { default as HudSceneLabel } from './HudSceneLabel.vue';
 export { default as HudSelectedPanel } from './HudSelectedPanel.vue';
 export { default as HudFlightRadar } from './HudFlightRadar.vue';
 export type { ProjectPoint } from './PaintedBackdrop.types.ts';
+export type { HudSceneLabelProps } from './HudSceneLabel.types.ts';

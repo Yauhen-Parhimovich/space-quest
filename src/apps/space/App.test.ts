@@ -603,3 +603,65 @@ describe('App', () => {
     expect(current.text()).toContain('Галактика');
   });
 });
+
+describe('onboarding', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the card once, then a hint until the first action', async () => {
+    const wrapper = await mountAt('/', true);
+    expect(wrapper.get('dialog').attributes('open')).toBeDefined();
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+
+    await wrapper.findAll('.intro-card__actions button')[1]?.trigger('click');
+    await flushPromises();
+    expect(wrapper.find('dialog').exists()).toBe(false);
+    expect(document.activeElement?.textContent.trim()).toBe('FORGE');
+    expect(wrapper.get('.first-action-hint__panel').text()).toContain(
+      SPACE_TEXTS_RU.onboarding.hint,
+    );
+
+    await wrapper.findAll('.galaxy-screen__row button')[1]?.trigger('click');
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+    wrapper.unmount();
+
+    const again = await mountAt('/');
+    expect(again.find('dialog').exists()).toBe(false);
+    expect(again.find('.first-action-hint__panel').exists()).toBe(false);
+  });
+
+  it('leads along the quick route by progress events and ends on demand', async () => {
+    const wrapper = await mountAt('/', true, relayContent);
+    await wrapper.get('.intro-card__actions button').trigger('click');
+    await flushPromises();
+
+    // В фикстуре нет ASTERION: в маршруте миссия и RELAY.
+    expect(wrapper.get('.hud-row-chip--next').text()).toBe('FORGE Дальше · 1/2');
+    expect(wrapper.get('.route-tracker__step--current a').attributes('href')).toBe('/mission/G-01');
+
+    const progress = useProgressStore();
+    progress.recordEvent(ProgressEventType.CASE_INSPECTED, 'G-01');
+    await flushPromises();
+    expect(wrapper.get('.hud-row-chip--next').text()).toContain('RELAY');
+
+    progress.recordEvent(ProgressEventType.SECTOR_VISIT, 'relay');
+    await flushPromises();
+    expect(wrapper.get('.route-tracker').text()).toContain(SPACE_TEXTS_RU.onboarding.completed);
+
+    await wrapper.get('.route-tracker__finish').trigger('click');
+    expect(wrapper.find('.route-tracker').exists()).toBe(false);
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+  });
+
+  it('brings the card back from the journal', async () => {
+    const first = await mountAt('/');
+    await first.findAll('.intro-card__actions button')[1]?.trigger('click');
+    first.unmount();
+
+    const wrapper = await mountAt('/journal');
+    await wrapper.get('a[href="/?intro=1"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('dialog').exists()).toBe(true);
+  });
+});

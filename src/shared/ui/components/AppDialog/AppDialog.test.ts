@@ -31,6 +31,15 @@ describe('AppDialog', () => {
     expect(dialog.attributes('aria-describedby')).toBe(dialog.get('p').attributes('id'));
   });
 
+  it('shows an eyebrow and moves the initial focus to the title on demand', () => {
+    const wrapper = mount(AppDialog, {
+      props: { title: 'Welcome', eyebrow: 'First visit', focusTitle: true },
+    });
+
+    expect(wrapper.get('.app-dialog__eyebrow').text()).toBe('First visit');
+    expect(wrapper.get('h2').attributes()).toHaveProperty('autofocus');
+  });
+
   it('opens and closes with the model', async () => {
     const wrapper = mount(DialogHost, { attachTo: document.body });
     const element = wrapper.get('dialog').element;

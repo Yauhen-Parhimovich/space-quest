@@ -28,8 +28,11 @@ test.describe('professional case study', () => {
     const main = page.getByRole('main');
     await expect(main.getByRole('tab', { name: layers.brief })).toBeVisible();
 
-    await main.getByRole('button', { name: layers.next.engineering }).click();
-    await expect(page).toHaveURL(/#engineering$/);
+    // Клик до гидрации теряется, поэтому повторяем до результата.
+    await expect(async () => {
+      await main.getByRole('button', { name: layers.next.engineering }).click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
     await expect(
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();

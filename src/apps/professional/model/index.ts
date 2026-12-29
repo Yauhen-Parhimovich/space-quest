@@ -50,7 +50,7 @@ export {
   getProfileLinks,
   getResumePdfPath,
 } from './profile.utils.ts';
-export { SPACE_TOUR_MINUTES, SPACE_WEIGHT } from './portal.constants.ts';
+export { SPACE_WEIGHT } from './portal.constants.ts';
 export { BAR_SECTIONS, MORE_SECTIONS, RAIL_SECTIONS } from './shell.constants.ts';
 export { Section } from './shell.enums.ts';
 export { getSectionFromRouteName, getSectionPath } from './shell.utils.ts';

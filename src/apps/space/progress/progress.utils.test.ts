@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProgressEventType } from './progress.enums.ts';
+import { IntroPart, ProgressEventType } from './progress.enums.ts';
 import {
   addProgressEvent,
   checkEventRecorded,
   createEmptyProgress,
   migrateProgress,
   parseStoredProgress,
+  setQuickRoute,
   setShipPaint,
 } from './progress.utils.ts';
 import type { ProgressEvent } from './progress.types.ts';
@@ -45,21 +46,44 @@ describe('setShipPaint', () => {
   });
 });
 
+describe('setQuickRoute', () => {
+  it('turns the route on and off and keeps the same state for the same value', () => {
+    const empty = createEmptyProgress();
+    const active = setQuickRoute(empty, true);
+
+    expect(active.quickRoute).toBe(true);
+    expect(setQuickRoute(active, true)).toBe(active);
+    expect(setQuickRoute(empty, false)).toBe(empty);
+    expect(setQuickRoute(active, false).quickRoute).toBe(false);
+  });
+});
+
 describe('migrateProgress', () => {
   it('accepts data of the current version and drops duplicates', () => {
     const state = migrateProgress({
-      schemaVersion: 2,
+      schemaVersion: 3,
       events: [visitForge, visitForge],
       shipPaint: 'brass',
     });
 
-    expect(state).toEqual({ schemaVersion: 2, events: [visitForge], shipPaint: 'brass' });
+    expect(state).toEqual({ schemaVersion: 3, events: [visitForge], shipPaint: 'brass' });
   });
 
-  it('moves v1 progress to v2 without a ship paint', () => {
-    const state = migrateProgress({ schemaVersion: 1, events: [visitForge] });
+  it.each([1, 2])('counts the introduction as seen for v%i progress with events', (version) => {
+    const state = migrateProgress({ schemaVersion: version, events: [visitForge] });
 
-    expect(state).toEqual({ schemaVersion: 2, events: [visitForge] });
+    expect(state).toEqual({
+      schemaVersion: 3,
+      events: [
+        visitForge,
+        { type: ProgressEventType.INTRO_SEEN, id: IntroPart.CARD, at },
+        { type: ProgressEventType.INTRO_SEEN, id: IntroPart.HINT, at },
+      ],
+    });
+  });
+
+  it('keeps the introduction ahead for v2 progress without events', () => {
+    expect(migrateProgress({ schemaVersion: 2, events: [] })).toEqual(createEmptyProgress());
   });
 
   it('runs migrations along the version chain', () => {
@@ -76,7 +100,7 @@ describe('migrateProgress', () => {
   it.each([
     ['not an object', 'progress'],
     ['no version', { events: [] }],
-    ['a version from the future', { schemaVersion: 3, events: [] }],
+    ['a version from the future', { schemaVersion: 4, events: [] }],
     ['an empty ship paint', { schemaVersion: 2, events: [], shipPaint: '' }],
     ['an unknown event type', { schemaVersion: 1, events: [{ ...visitForge, type: 'click' }] }],
     ['an empty event id', { schemaVersion: 1, events: [{ ...visitForge, id: '' }] }],
@@ -96,7 +120,7 @@ describe('parseStoredProgress', () => {
   });
 
   it('parses stored progress', () => {
-    const raw = JSON.stringify({ schemaVersion: 1, events: [visitForge] });
+    const raw = JSON.stringify({ schemaVersion: 3, events: [visitForge] });
 
     expect(parseStoredProgress(raw).events).toEqual([visitForge]);
   });

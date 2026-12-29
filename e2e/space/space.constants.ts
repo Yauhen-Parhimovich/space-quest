@@ -5,3 +5,6 @@ import { SPACE_TEXTS_RU } from '@apps/space/model/spaceTextsRu.constants.ts';
  * тесты. Файл берётся напрямую, мимо `index.ts`: публичный API `model` тянет Vue-компоненты.
  */
 export const TEXTS = SPACE_TEXTS_RU;
+
+/** Пустое хранилище — первый визит. */
+export const FIRST_VISIT_STATE = { cookies: [], origins: [] };

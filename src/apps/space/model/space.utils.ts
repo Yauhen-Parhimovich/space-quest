@@ -56,6 +56,11 @@ export function findPlayableLab(content: ContentBundle, id: string): LabExperime
   return getPlayableLabs(content).find((lab) => lab.id === id);
 }
 
+/** Экран миссии. */
+export function getMissionPath(caseId: string): string {
+  return `/mission/${caseId}`;
+}
+
 /** Экран эксперимента на станции. */
 export function getLabPath(labId: string): string {
   return `/station/lab/${labId}`;

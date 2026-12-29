@@ -16,10 +16,11 @@
 </template>
 
 <script setup lang="ts">
-import { SPACE_TOUR_MINUTES, SPACE_WEIGHT } from '~/model';
+import { SPACE_WEIGHT } from '~/model';
 import { computed } from 'vue';
 
 import { AppButton } from '@shared/ui';
+import { SPACE_TOUR_MINUTES } from '@modules/content';
 
 import type { HomePortalBannerProps } from './HomePortalBanner.types.ts';
 

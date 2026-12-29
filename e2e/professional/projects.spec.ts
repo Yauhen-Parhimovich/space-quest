@@ -31,9 +31,13 @@ test.describe('professional projects catalogue', () => {
     await page.goto('/projects');
     const catalogue = page.getByRole('region', { name: TEXTS.projects.catalogue.title });
 
-    await catalogue.getByRole('button', { name: TEXTS.projects.filters.independent }).click();
-
-    await expect(page).toHaveURL(/\/projects\?kind=independent$/);
+    // Клик до гидрации теряется, поэтому повторяем до результата.
+    await expect(async () => {
+      await catalogue
+        .getByRole('button', { name: TEXTS.projects.filters.independent })
+        .click({ timeout: 1000 });
+      await expect(page).toHaveURL(/\/projects\?kind=independent$/, { timeout: 500 });
+    }).toPass();
     await expect(
       catalogue.getByRole('button', { name: TEXTS.projects.filters.independent }),
     ).toHaveAttribute('aria-pressed', 'true');
