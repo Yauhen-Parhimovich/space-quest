@@ -12,7 +12,7 @@
 
 .app-empty-state__icon {
   font-size: var(--dq-font-size-2xl);
-  color: var(--dq-color-accent-strong);
+  color: var(--dq-color-accent-base);
 }
 
 .app-empty-state__title {

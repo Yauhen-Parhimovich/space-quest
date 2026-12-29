@@ -27,9 +27,10 @@ export const tokens = {
     text: {
       base: '#f3f0e9',
       muted: '#a4a4a8',
-      faint: '#73757b',
+      faint: '#96989e',
       onAccent: '#08090b',
     },
+    /** `strong` — только линии, обводки и фоны: как текст он не проходит AA, текстом идёт `base`. */
     accent: {
       base: '#d8b476',
       strong: '#a67d48',
@@ -62,11 +63,12 @@ export const tokens = {
       sans: "'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif",
       mono: "ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace",
     },
+    /** `3xs` — только надзаголовки капсом с разрядкой; остальной текст не мельче 12 px. */
     size: {
-      '3xs': '9px',
-      '2xs': '10px',
-      xs: '11px',
-      sm: '12px',
+      '3xs': '11px',
+      '2xs': '12px',
+      xs: '12px',
+      sm: '13px',
       md: '13px',
       base: '15px',
       lg: '20px',
