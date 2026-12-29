@@ -1590,6 +1590,20 @@
         "status": "planned",
         "demo": "synthetic"
       }
+    },
+    {
+      "id": "L13",
+      "slug": "shader-nebula",
+      "title": "Shader Nebula",
+      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.",
+      "track": "creative",
+      "competencyIds": [
+        "webgl-three"
+      ],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "synthetic"
+      }
     }
   ],
   "projects": [

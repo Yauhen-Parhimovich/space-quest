@@ -28,6 +28,7 @@ const demoComponents: Readonly<Record<LabDemo, Component>> = {
   [LabDemo.WIDGET]: defineAsyncComponent(async () => import('./LabWidgetDemo.vue')),
   [LabDemo.URL_STATE]: defineAsyncComponent(async () => import('./LabUrlStateDemo.vue')),
   [LabDemo.MATRIX]: defineAsyncComponent(async () => import('./LabMatrixDemo.vue')),
+  [LabDemo.NEBULA]: defineAsyncComponent(async () => import('./LabNebulaDemo.vue')),
 };
 
 const demoComponent = computed(() => demoComponents[props.demo]);

@@ -52,6 +52,20 @@ test.describe('space user journeys', () => {
     );
   });
 
+  test('the creative wing opens its sandbox from the station', async ({ page }) => {
+    await page.goto('station');
+    await page
+      .getByRole('button', { name: TEXTS.planned['station-creative'].title })
+      .last()
+      .click();
+    await page.getByRole('link', { name: TEXTS.station.openBay }).click();
+    await expect(page).toHaveURL(/\/station\/creative$/);
+
+    await page.getByRole('link', { name: TEXTS.station.openExperiment }).click();
+    await expect(page).toHaveURL(/\/station\/lab\/L13$/);
+    await expect(page.locator('.nebula-preview canvas')).toBeVisible();
+  });
+
   test('a mission switches to the same case in professional', async ({ page }) => {
     await page.goto('mission/G-01');
 

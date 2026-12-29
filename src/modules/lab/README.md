@@ -18,7 +18,8 @@ Research Station in Space). All experiment data is synthetic.
 An `ExperimentDefinition<TInput, TOutput>` describes behaviour only:
 
 - `controls` — `number | select | toggle | text`; a control id is tied to an input key of the
-  matching type (a number control can only point at a `number` field).
+  matching type (a number control can only point at a `number` field). A number control with
+  `slider` is a range input applied while dragging.
 - `fixtures` — named synthetic inputs; the first one is the default and the target of `reset`.
 - `evaluate(input)` — pure and total: returns `{ output, issues }`. An `error` issue makes the
   snapshot invalid, a `warning` does not; `controlId` links an issue to its field.

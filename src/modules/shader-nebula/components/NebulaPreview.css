@@ -1,0 +1,19 @@
+.nebula-preview {
+  display: grid;
+  gap: var(--dq-space-3);
+  min-width: 0;
+}
+
+.nebula-preview__canvas {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--dq-color-surface-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-xs);
+}
+
+.nebula-preview__note {
+  margin: 0;
+  color: var(--dq-color-text-muted);
+}

@@ -19,8 +19,8 @@ test.describe('professional lab', () => {
     await page.goto('/lab');
     const catalogue = page.getByRole('region', { name: TEXTS.lab.catalogue.title });
 
-    await expect(catalogue.getByRole('listitem')).toHaveCount(8);
-    await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 8))).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(9);
+    await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 9))).toBeVisible();
     await expect(catalogue.getByText(getLabTitle('temporal-identity'))).toHaveCount(0);
   });
 
@@ -173,6 +173,22 @@ test.describe('professional lab', () => {
     await main.getByRole('spinbutton', { name: secondRowMax }).fill('40');
     await main.getByRole('spinbutton', { name: secondRowMax }).blur();
     await expect(main.getByText(LAB_TEXTS.matrix.valid)).toBeVisible();
+  });
+
+  test('draws the nebula shader and counts the cost of a slider', async ({ page }) => {
+    await page.goto('/lab/shader-nebula');
+    const main = page.getByRole('main');
+    const { fields, preview } = LAB_TEXTS.nebula;
+
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(getLabTitle('shader-nebula'));
+    await expect(main.getByRole('img', { name: preview.canvas })).toBeVisible();
+    await expect(async () => {
+      await main.getByRole('slider', { name: fields.octaves.label }).fill('2');
+      await expect(main.getByText(`${preview.samples}: 6`)).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    await page.getByRole('tab', { name: workspace.tabs.code }).click();
+    await expect(main.getByText('gl_FragColor', { exact: false })).toBeVisible();
   });
 
   test('has no page for a planned experiment', async ({ page }) => {

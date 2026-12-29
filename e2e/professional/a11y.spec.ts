@@ -23,6 +23,7 @@ const routes = [
   '/lab/framework-agnostic-ui',
   '/lab/url-state',
   '/lab/matrix-invariants',
+  '/lab/shader-nebula',
   '/about',
   '/resume',
   '/contact',

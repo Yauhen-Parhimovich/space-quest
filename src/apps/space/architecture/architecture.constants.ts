@@ -22,6 +22,7 @@ const EXPERIMENT_MODULES = [
   'framework-agnostic',
   'mapper-roundtrip',
   'matrix-invariants',
+  'shader-nebula',
   'url-state',
 ];
 
@@ -97,15 +98,15 @@ export const ARCH_NODES: readonly ArchNode[] = [
     // Живой фон (9.R16) — те же нарисованные кадры, ожившие в шейдере: часть узла ассетов.
     paths: ['src/modules/space-assets', 'src/modules/live-backdrop'],
     aliases: ['@modules/space-assets', '@modules/live-backdrop'],
-    dependsOn: [],
+    dependsOn: [ArchNodeId.UI],
   },
   {
     id: ArchNodeId.UI,
     layer: ArchLayer.SHARED,
     status: ArchStatus.LIVE,
     // Общий слой: UI-кит, токены и безопасное хранилище браузера (10.E5).
-    paths: ['src/shared/ui', 'src/shared/tokens', 'src/shared/storage'],
-    aliases: ['@shared/ui', '@shared/tokens', '@shared/storage'],
+    paths: ['src/shared/ui', 'src/shared/tokens', 'src/shared/storage', 'src/shared/webgl'],
+    aliases: ['@shared/ui', '@shared/tokens', '@shared/storage', '@shared/webgl'],
     dependsOn: [],
   },
 ];

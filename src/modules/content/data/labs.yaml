@@ -115,3 +115,14 @@
   track: engineering
   competencyIds: [api-contracts, legacy-modernization]
   publication: { status: planned, demo: synthetic }
+# Творческий отсек. Идея не из KB: решение автора 29.12.2026 (10.S7, вариант «а»).
+- id: L13
+  slug: shader-nebula
+  title: { ru: Шейдер-туманность, en: Shader Nebula }
+  summary:
+    ru: Туманность, которую рисует один WebGL-шейдер без библиотек; ползунки шума, цвета и скорости и его исходный код.
+    en: A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.
+  track: creative
+  competencyIds: [webgl-three]
+  # Реализован 29.12.2026 с помощью ИИ: WebGL 1 + Vue, unit-тесты модуля и e2e, внешних данных нет.
+  publication: { status: implemented-unverified, demo: synthetic }

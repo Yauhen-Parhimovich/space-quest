@@ -1,3 +1,4 @@
+import { linkProgram } from '@shared/webgl';
 import type { LiveEffect } from '@modules/space-assets';
 
 import { REST_DEPTH } from '../model';
@@ -20,40 +21,6 @@ const uniformNames = [
 ] as const;
 
 type UniformName = (typeof uniformNames)[number];
-
-function compileShader(
-  gl: WebGLRenderingContext,
-  type: number,
-  source: string,
-): WebGLShader | undefined {
-  const shader = gl.createShader(type);
-  if (!shader) {
-    return undefined;
-  }
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS) !== true) {
-    gl.deleteShader(shader);
-    return undefined;
-  }
-  return shader;
-}
-
-function linkProgram(gl: WebGLRenderingContext, fragmentSource: string): WebGLProgram | undefined {
-  const vertex = compileShader(gl, gl.VERTEX_SHADER, LIVE_VERTEX_SHADER);
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  if (!vertex || !fragment) {
-    return undefined;
-  }
-  const program = gl.createProgram();
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPos');
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) === true ? program : undefined;
-}
 
 function createTexture(gl: WebGLRenderingContext, upload: (target: number) => void): WebGLTexture {
   const texture = gl.createTexture();
@@ -109,7 +76,7 @@ export function createLiveRenderer(
   if (!gl) {
     return undefined;
   }
-  const program = linkProgram(gl, fragmentSource);
+  const program = linkProgram(gl, LIVE_VERTEX_SHADER, fragmentSource);
   if (!program) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return undefined;
