@@ -43,7 +43,9 @@ export {
   findContact,
   getCompetencyLabels,
   getContactHref,
+  getContactPrintText,
   getContactText,
+  getProfileLinks,
   getResumePdfPath,
 } from './profile.utils.ts';
 export { RAIL_SECTIONS } from './shell.constants.ts';

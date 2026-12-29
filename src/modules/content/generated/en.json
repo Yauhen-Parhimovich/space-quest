@@ -14,7 +14,7 @@
     ],
     "location": "Belarus · open to remote work and relocation",
     "education": "Polotsk State University — Industrial and Civil Engineering (degree not completed).",
-    "languages": "Russian — native; English — basic.",
+    "languages": "Russian — native; English — reading docs and async written communication; interviews in Russian.",
     "contacts": [
       {
         "kind": "email",
@@ -23,6 +23,16 @@
       {
         "kind": "telegram",
         "value": "@Yauhen_Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "GitHub",
+        "value": "https://github.com/Yauhen-Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "LinkedIn",
+        "value": "https://www.linkedin.com/in/yauhen-parhimovich/"
       }
     ],
     "publication": {

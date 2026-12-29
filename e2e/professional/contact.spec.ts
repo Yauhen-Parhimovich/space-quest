@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { TEXTS } from './professional.constants.ts';
+import { CONTENT, TEXTS } from './professional.constants.ts';
 import { getContact, getPageTitle } from './professional.utils.ts';
 
 const email = getContact('email');
@@ -21,6 +21,22 @@ test.describe('professional contact', () => {
       `https://t.me/${getContact('telegram').replace(/^@/u, '')}`,
     );
     await expect(telegram).toHaveAttribute('target', '_blank');
+  });
+
+  test('links public profiles on the page and in the footer', async ({ page }) => {
+    await page.goto('/contact');
+    const links = CONTENT.profile.contacts.filter((contact) => contact.kind === 'link');
+    const section = page.getByRole('region', { name: TEXTS.contact.links });
+    const footer = page.getByRole('navigation', { name: TEXTS.footer.links });
+
+    expect(links.length).toBeGreaterThan(0);
+    await Promise.all(
+      links.flatMap(({ value }) =>
+        [section, footer].map((area) =>
+          expect(area.locator(`a[href="${value}"]`)).toHaveAttribute('target', '_blank'),
+        ),
+      ),
+    );
   });
 
   test('copies the email address', async ({ page, context }) => {

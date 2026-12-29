@@ -23,6 +23,14 @@
   gap: var(--dq-space-5);
 }
 
+.contact-page__links,
+.contact-page__links-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2) var(--dq-space-5);
+  align-items: baseline;
+}
+
 .contact-page__footer {
   display: flex;
   flex-wrap: wrap;

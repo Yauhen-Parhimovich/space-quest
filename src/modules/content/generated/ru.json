@@ -14,7 +14,7 @@
     ],
     "location": "Беларусь · удалённая работа или релокация",
     "education": "Полоцкий государственный университет — промышленное и гражданское строительство (неоконченное высшее).",
-    "languages": "Русский — родной; английский — базовый.",
+    "languages": "Русский — родной; английский — чтение документации и письменная переписка; собеседования на русском.",
     "contacts": [
       {
         "kind": "email",
@@ -23,6 +23,16 @@
       {
         "kind": "telegram",
         "value": "@Yauhen_Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "GitHub",
+        "value": "https://github.com/Yauhen-Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "LinkedIn",
+        "value": "https://www.linkedin.com/in/yauhen-parhimovich/"
       }
     ],
     "publication": {

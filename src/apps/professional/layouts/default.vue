@@ -38,6 +38,14 @@
               <text-link v-for="link in footerLinks" :key="link.section" :to="link.href">
                 {{ link.label }}
               </text-link>
+              <app-link
+                v-for="link in profileLinks"
+                :key="link.href"
+                :href="link.href"
+                :external-label="labels.newTab"
+              >
+                {{ link.label }}
+              </app-link>
             </nav>
           </template>
         </app-footer>
@@ -49,11 +57,11 @@
 <script setup lang="ts">
 import { ShellTopbar, TextLink } from '~/components';
 import { useContentBundle, useShellNav } from '~/composables';
-import { Section } from '~/model';
+import { getProfileLinks, Section } from '~/model';
 import { computed } from 'vue';
 import type { DefaultLayoutSlots } from '~/model';
 
-import { AppFooter, AppNavRail } from '@shared/ui';
+import { AppFooter, AppLink, AppNavRail } from '@shared/ui';
 
 defineSlots<DefaultLayoutSlots>();
 
@@ -68,6 +76,7 @@ const labels = computed(() => ({
   label: t('nav.label'),
   brandSub: t('site.brandSub'),
   links: t('footer.links'),
+  newTab: t('contact.newTab'),
 }));
 
 const profileName = computed(() => content.value?.profile.name ?? '');
@@ -82,6 +91,7 @@ const footerLinks = computed(() =>
     href: getLocalizedPath(section),
   })),
 );
+const profileLinks = computed(() => getProfileLinks(content.value?.profile.contacts ?? []));
 
 function getAriaCurrent(current: boolean): 'page' | undefined {
   return current ? 'page' : undefined;

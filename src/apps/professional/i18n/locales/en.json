@@ -400,6 +400,7 @@
     "copied": "Copied",
     "copyFailed": "Could not copy",
     "resume": "Open the resume",
-    "newTab": "(opens in a new tab)"
+    "newTab": "opens in a new tab",
+    "links": "Profiles"
   }
 }

@@ -1,4 +1,5 @@
-# KB A.1 и A.4; локация, образование, языки и контакты — из CV-пакета автора.
+# KB A.1 и A.4; локация, образование, контакты — из CV-пакета автора;
+# языки и публичные ссылки — ответ автора на вопрос 16 KB (29.12.2026).
 name: { ru: Евгений Пархимович, en: Yauhen Parhimovich }
 role: Senior Frontend Engineer
 headline:
@@ -27,9 +28,11 @@ education:
   ru: Полоцкий государственный университет — промышленное и гражданское строительство (неоконченное высшее).
   en: Polotsk State University — Industrial and Civil Engineering (degree not completed).
 languages:
-  ru: Русский — родной; английский — базовый.
-  en: Russian — native; English — basic.
+  ru: Русский — родной; английский — чтение документации и письменная переписка; собеседования на русском.
+  en: Russian — native; English — reading docs and async written communication; interviews in Russian.
 contacts:
   - { kind: email, value: yauhen.parhimovich@gmail.com }
   - { kind: telegram, value: '@Yauhen_Parhimovich' }
+  - { kind: link, label: GitHub, value: 'https://github.com/Yauhen-Parhimovich' }
+  - { kind: link, label: LinkedIn, value: 'https://www.linkedin.com/in/yauhen-parhimovich/' }
 publication: { status: approved-public, demo: none }
