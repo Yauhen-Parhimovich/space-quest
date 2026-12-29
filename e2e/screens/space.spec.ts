@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 import { FIRST_VISIT_STATE, TEXTS } from '../space/space.constants.ts';
-import { chooseOption, openChallenge, setChallengeSeed } from '../space/space.utils.ts';
+import {
+  chooseOption,
+  getCodeLine,
+  openChallenge,
+  setChallengeSeed,
+} from '../space/space.utils.ts';
 import { getScreenName, openScreen } from './screens.utils.ts';
 
 /** Экраны каркаса по одному на тип; baseURL уже указывает на `/space/`. */
@@ -47,6 +52,16 @@ test('space mission steps', async ({ page }) => {
   await expect(page).toHaveScreenshot('mission-steps.png', { fullPage: true });
   await page.getByRole('button', { name: TEXTS.mission.challenge.order.check }).click();
   await expect(page).toHaveScreenshot('mission-steps-wrong.png', { fullPage: true });
+});
+
+// Челлендж «найдите нарушение» (10.S4c): фрагмент, неверная строка и разбор.
+test('space mission violation', async ({ page }) => {
+  await openChallenge(page, 'G-03');
+  await expect(page).toHaveScreenshot('mission-violation.png', { fullPage: true });
+  await getCodeLine(page, 'G-03', false).click();
+  await expect(page).toHaveScreenshot('mission-violation-wrong.png', { fullPage: true });
+  await getCodeLine(page, 'G-03', true).click();
+  await expect(page).toHaveScreenshot('mission-violation-passed.png', { fullPage: true });
 });
 
 // Знакомство (10.S1): карточка первого визита, подсказка и карта с начатым маршрутом.

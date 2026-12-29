@@ -127,6 +127,31 @@ export const ProjectSchema = v.strictObject({
 });
 export type Project = v.InferOutput<typeof ProjectSchema>;
 
+/** Синтетический фрагмент кода: ровно одна строка нарушает правило, о котором спрашивает вопрос. */
+const ChallengeViolationSchema = v.strictObject({
+  question: TextSchema,
+  lines: v.pipe(
+    v.array(
+      v.pipe(
+        v.strictObject({
+          /** Отступ значим, поэтому строка не обрезается; пустая разделяет фрагмент. */
+          code: v.string(),
+          note: v.optional(TextSchema),
+          violation: v.optional(v.boolean()),
+        }),
+        v.check(
+          ({ code, note }) => (code.trim() === '') === (note === undefined),
+          'Every line of code needs a note, a blank line has none',
+        ),
+      ),
+    ),
+    v.check(
+      (lines) => lines.filter((line) => line.violation === true).length === 1,
+      'Exactly one line must be the violation',
+    ),
+  ),
+});
+
 export const CaseStudySchema = v.pipe(
   v.strictObject({
     id: CaseStudyIdSchema,
@@ -148,16 +173,25 @@ export const CaseStudySchema = v.pipe(
       claims: uniqueArray(PublicationClaimSchema),
     }),
     /**
-     * Шаги челленджа «расставьте шаги» в Space в верном порядке (10.S4b); без поля миссия
-     * спрашивает компромисс.
+     * Задание челленджа в Space — одно из двух: шаги в верном порядке («расставьте шаги») или
+     * фрагмент с нарушением («найдите нарушение»); без поля миссия спрашивает компромисс.
      */
     challenge: v.optional(
-      v.strictObject({
-        steps: v.pipe(
-          uniqueArray(TextSchema),
-          v.minLength(MIN_CHALLENGE_STEPS, 'Too few challenge steps to order'),
+      v.pipe(
+        v.strictObject({
+          steps: v.optional(
+            v.pipe(
+              uniqueArray(TextSchema),
+              v.minLength(MIN_CHALLENGE_STEPS, 'Too few challenge steps to order'),
+            ),
+          ),
+          violation: v.optional(ChallengeViolationSchema),
+        }),
+        v.check(
+          ({ steps, violation }) => (steps === undefined) !== (violation === undefined),
+          'A challenge defines either steps or a violation',
         ),
-      }),
+      ),
     ),
     /** Слой 3: практическое изучение в лаборатории и Space. */
     explore: v.strictObject({

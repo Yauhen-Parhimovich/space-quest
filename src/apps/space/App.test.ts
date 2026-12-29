@@ -316,6 +316,47 @@ describe('App', () => {
     wrapper.unmount();
   });
 
+  it('explains a wrong line, then debriefs the found violation', async () => {
+    const lines = [
+      { code: 'first()', note: 'First is fine.' },
+      { code: '' },
+      { code: 'second()', note: 'Second breaks the rule.', violation: true },
+    ];
+    const bundle = createContentBundle({
+      caseStudies: [
+        createCaseStudy({ id: 'G-01', challenge: { violation: { question: 'Where?', lines } } }),
+      ],
+      sectors: content.sectors,
+    });
+    const wrapper = await mountAt('/mission/G-01', true, bundle);
+    const progress = useProgressStore();
+    const { violation } = SPACE_TEXTS_RU.mission.challenge;
+    await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
+    expect(wrapper.get('.mission-challenge h2').text()).toBe('Where?');
+    expect(wrapper.text()).toContain(violation.synthetic);
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(2);
+
+    await wrapper.findAll('[role="option"]')[0]?.trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(violation.wrong);
+    expect(wrapper.get('.mission-challenge__block--wrong').text()).toContain('First is fine.');
+    expect(wrapper.get('[aria-selected="true"]').text()).toContain('✕ 1');
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+
+    // Пустая строка пропускается: одна стрелка вниз — и активна третья.
+    const listbox = wrapper.get('[role="listbox"]');
+    await listbox.trigger('keydown', { key: 'ArrowDown' });
+    await listbox.trigger('keydown', { key: 'ArrowDown' });
+    expect(listbox.attributes('aria-activedescendant')).toBe('mission-violation-line-2');
+    await listbox.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(violation.passed);
+    expect(wrapper.get('.mission-debrief').text()).toContain('Second breaks the rule.');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    wrapper.unmount();
+  });
+
   it('shows the station hub without the wing that has no sandboxes', async () => {
     const wrapper = await mountAt('/station');
 

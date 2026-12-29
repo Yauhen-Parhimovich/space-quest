@@ -6,6 +6,11 @@
         <li v-for="step in debrief.steps" :key="step">{{ step }}</li>
       </ol>
     </div>
+    <div v-if="violation" class="mission-debrief__block mission-debrief__block--violation">
+      <h3 class="mission-debrief__label">{{ violation.label }}</h3>
+      <code class="mission-debrief__code">{{ violation.code }}</code>
+      <p class="mission-debrief__text">{{ violation.note }}</p>
+    </div>
     <div v-for="block in blocks" :key="block.id" :class="getBlockClasses(block.id)">
       <h3 class="mission-debrief__label">{{ block.label }}</h3>
       <p class="mission-debrief__text">{{ block.text }}</p>
@@ -33,8 +38,8 @@ import { getLabPath } from '../model';
 import type { MissionDebriefProps } from './MissionDebrief.types.ts';
 
 /**
- * Разбор верного ответа (макет 10.D4): верный порядок шагов, если их расставляли, решение → чем заплатили → что выиграли → альтернативы,
- * дальше — проверить самому в песочнице миссии или перейти к следующей миссии.
+ * Разбор верного ответа (макет 10.D4): верный порядок шагов или найденная строка, если спрашивали о
+ * них, решение → чем заплатили → что выиграли → альтернативы, дальше — проверить самому в песочнице миссии или перейти к следующей миссии.
  */
 const { debrief, nextPath } = defineProps<MissionDebriefProps>();
 
@@ -47,14 +52,29 @@ const labels = computed(() => ({
 }));
 
 const hasSteps = computed(() => debrief.steps.length > 0);
+const violation = computed(() => {
+  const line = debrief.violation;
+  return (
+    line && {
+      label: `${texts.mission.challenge.violation.found} ${line.number}`,
+      code: line.code.trim(),
+      note: line.note,
+    }
+  );
+});
+/** Ценой отвечали только в «выберите компромисс». */
+const priceLabel = computed(() => {
+  const { price, order } = texts.mission.challenge;
+  return hasSteps.value || violation.value ? order.price : price;
+});
 const labPath = computed(() => (debrief.labId === undefined ? '' : getLabPath(debrief.labId)));
 const hasActions = computed(() => labPath.value !== '' || nextPath !== '');
 
 const blocks = computed(() => {
-  const { price, gain, alternatives, order } = texts.mission.challenge;
+  const { gain, alternatives } = texts.mission.challenge;
   return [
     { id: 'decision', label: texts.mission.decision, text: debrief.decision },
-    { id: 'price', label: hasSteps.value ? order.price : price, text: debrief.price },
+    { id: 'price', label: priceLabel.value, text: debrief.price },
     { id: 'gain', label: gain, text: debrief.gain },
     { id: 'alternatives', label: alternatives, text: debrief.alternatives },
   ].filter((block) => block.text !== '');

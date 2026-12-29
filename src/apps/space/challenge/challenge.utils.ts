@@ -6,6 +6,7 @@ import { ALTERNATIVES_PREFIX, MAX_DISTRACTORS } from './challenge.constants.ts';
 import { ChallengeKind } from './challenge.enums.ts';
 import type {
   ChallengeDebrief,
+  ChallengeLine,
   ChallengeOption,
   ChallengeStep,
   MissionChallenge,
@@ -24,10 +25,22 @@ function getAlternatives(tradeoffs: readonly string[]): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
+function buildLines(study: CaseStudy): ChallengeLine[] {
+  const lines = study.challenge?.violation?.lines ?? [];
+  return lines.map(({ code, note = '', violation = false }, index) => ({
+    id: `${index}`,
+    number: index + 1,
+    code: code.trimEnd(),
+    note,
+    violation,
+  }));
+}
+
 function buildDebrief(content: ContentBundle, study: CaseStudy): ChallengeDebrief {
   return {
     decision: study.brief.decision,
     steps: [...(study.challenge?.steps ?? [])],
+    violation: buildLines(study).find((line) => line.violation),
     price: study.engineering.tradeoffs[0] ?? '',
     gain: study.brief.outcome,
     alternatives: getAlternatives(study.engineering.tradeoffs),
@@ -117,8 +130,8 @@ export function moveStep(
 }
 
 /**
- * Есть ли у миссии челлендж: нужны шаги либо свой компромисс и хотя бы один чужой. От зерна не
- * зависит.
+ * Есть ли у миссии челлендж: нужны шаги, фрагмент с нарушением либо свой компромисс и хотя бы один
+ * чужой. От зерна не зависит.
  */
 export function checkChallenge(content: ContentBundle, caseId: string): boolean {
   const current = content.caseStudies.find((item) => item.id === caseId);
@@ -133,7 +146,8 @@ export function checkChallenge(content: ContentBundle, caseId: string): boolean 
 }
 
 /**
- * Челлендж миссии. Есть шаги в контенте — «расставьте шаги», иначе «выберите компромисс»: верный вариант — первый компромисс текущего кейса, неверные —
+ * Челлендж миссии. Есть шаги в контенте — «расставьте шаги», есть фрагмент — «найдите нарушение»,
+ * иначе «выберите компромисс»: верный вариант — первый компромисс текущего кейса, неверные —
  * компромиссы других кейсов, сначала того же домена (текст только из контента). Набор и порядок
  * задаёт зерно сессии: в одной сессии челлендж не меняется, а позиция верного ответа случайна.
  */
@@ -149,9 +163,13 @@ export function buildChallenge(
 
   const random = createRandom(getMissionSeed(seed, caseId));
   const debrief = buildDebrief(content, current);
-  if (current.challenge) {
+  if (current.challenge?.steps) {
     const steps = shuffleSteps(current.challenge.steps, random);
     return { kind: ChallengeKind.ORDER, caseId, steps, debrief };
+  }
+  if (current.challenge?.violation) {
+    const { question } = current.challenge.violation;
+    return { kind: ChallengeKind.VIOLATION, caseId, question, lines: buildLines(current), debrief };
   }
 
   const correct = current.engineering.tradeoffs[0];

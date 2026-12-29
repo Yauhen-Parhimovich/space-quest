@@ -276,6 +276,52 @@
           }
         ]
       },
+      "challenge": {
+        "violation": {
+          "question": "Where does the interface bypass the mapper?",
+          "lines": [
+            {
+              "code": "type RowDto = { id: string; amount_cents: number; status: 'A' | 'B' }",
+              "note": "This is the shape of the API response. A separate type for it is right: it should go no further than the mapper."
+            },
+            {
+              "code": "type Row = { id: string; amount: number; active: boolean }",
+              "note": "This is the interface model: it holds neither cents nor status codes from the API."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function toRow(dto: RowDto): Row {",
+              "note": "This is the mapper itself, the only place that knows both shapes."
+            },
+            {
+              "code": "  return { id: dto.id, amount: dto.amount_cents / 100, active: dto.status === 'A' }",
+              "note": "Here the mapper reads the API fields, which is its job."
+            },
+            {
+              "code": "}",
+              "note": "The brace closes the mapper and breaks no rule."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const rows = response.items.map(toRow)",
+              "note": "The API response goes through the mapper, and interface rows come out."
+            },
+            {
+              "code": "const total = response.items.reduce((s, d) => s + d.amount_cents, 0)",
+              "note": "The total is computed from the raw API response: it is in cents while the rows are not. It should be computed from rows.",
+              "violation": true
+            },
+            {
+              "code": "render(rows, total)",
+              "note": "Rendering receives ready values. The mistake was made earlier, where one of them was computed."
+            }
+          ]
+        }
+      },
       "explore": {
         "labIds": [
           "L01",
@@ -402,6 +448,55 @@
             "status": "approved-public"
           }
         ]
+      },
+      "challenge": {
+        "violation": {
+          "question": "Where does the application bypass the shared module?",
+          "lines": [
+            {
+              "code": "import { parseQuery, toQuery } from '@shared/url-filters'",
+              "note": "The application imports the shared module instead of copying its code."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const schema = { status: 'string[]', sort: 'string', page: 'number' }",
+              "note": "The application only describes its own parameters; the shared module parses them."
+            },
+            {
+              "code": "const filters = parseQuery(route.query, schema)",
+              "note": "The shared module parses the page address, as intended."
+            },
+            {
+              "code": "const page = Number(route.query.page ?? 1)",
+              "note": "The page number is parsed a second time, by hand. The rules of the shared module do not apply here, and the two parsers will drift apart. The value is already in filters.page.",
+              "violation": true
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function sortBy(sort: string) {",
+              "note": "Sorting is an action of the application; the shared module should not know about it."
+            },
+            {
+              "code": "  router.replace({ query: toQuery({ ...filters, sort, page: 1 }) })",
+              "note": "The shared module builds the address, and sorting goes back to the first page."
+            },
+            {
+              "code": "}",
+              "note": "The brace closes the function and breaks no rule."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "loadOrders({ ...filters, page })",
+              "note": "The request receives ready values. The mistake was made earlier, where one of them was obtained."
+            }
+          ]
+        }
       },
       "explore": {
         "labIds": [

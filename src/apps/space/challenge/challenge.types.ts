@@ -18,11 +18,24 @@ export type ChallengeStep = {
   position: number;
 };
 
+export type ChallengeLine = {
+  id: string;
+  /** Номер строки во фрагменте, с единицы. */
+  number: number;
+  /** Пустая строка разделяет фрагмент и ответом быть не может. */
+  code: string;
+  /** Что делает строка: пояснение к ответу. */
+  note: string;
+  violation: boolean;
+};
+
 /** Разбор верного ответа — только данные миссии, новых текстов в нём нет. */
 export type ChallengeDebrief = {
   decision: string;
   /** Шаги в верном порядке; пустой список, если челлендж не про порядок. */
   steps: string[];
+  /** Найденная строка; нет, если челлендж не про нарушение. */
+  violation: ChallengeLine | undefined;
   /** Чем заплатили: первый компромисс миссии. */
   price: string;
   gain: string;
@@ -45,4 +58,10 @@ type OrderChallenge = ChallengeBase & {
   steps: ChallengeStep[];
 };
 
-export type MissionChallenge = TradeoffChallenge | OrderChallenge;
+type ViolationChallenge = ChallengeBase & {
+  kind: typeof ChallengeKind.VIOLATION;
+  question: string;
+  lines: ChallengeLine[];
+};
+
+export type MissionChallenge = TradeoffChallenge | OrderChallenge | ViolationChallenge;

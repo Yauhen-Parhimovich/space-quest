@@ -38,6 +38,50 @@ engineering:
         ru: Модули используются приложениями нескольких команд.
         en: The modules are used by applications of several teams.
       status: approved-public
+challenge:
+  violation:
+    question:
+      {
+        ru: 'Где приложение обходит общий модуль?',
+        en: 'Where does the application bypass the shared module?',
+      }
+    lines:
+      - code: "import { parseQuery, toQuery } from '@shared/url-filters'"
+        note:
+          ru: 'Приложение подключает общий модуль, а не копирует его код.'
+          en: 'The application imports the shared module instead of copying its code.'
+      - code: ''
+      - code: "const schema = { status: 'string[]', sort: 'string', page: 'number' }"
+        note:
+          ru: 'Приложение описывает только свои параметры, разбирает их общий модуль.'
+          en: 'The application only describes its own parameters; the shared module parses them.'
+      - code: 'const filters = parseQuery(route.query, schema)'
+        note:
+          ru: 'Адрес страницы разбирает общий модуль — так и задумано.'
+          en: 'The shared module parses the page address, as intended.'
+      - code: 'const page = Number(route.query.page ?? 1)'
+        violation: true
+        note:
+          ru: 'Номер страницы разобран второй раз, вручную. Правила общего модуля здесь не действуют, и со временем два разбора разойдутся. Значение уже есть в filters.page.'
+          en: 'The page number is parsed a second time, by hand. The rules of the shared module do not apply here, and the two parsers will drift apart. The value is already in filters.page.'
+      - code: ''
+      - code: 'function sortBy(sort: string) {'
+        note:
+          ru: 'Сортировка — действие самого приложения, общий модуль о ней знать не должен.'
+          en: 'Sorting is an action of the application; the shared module should not know about it.'
+      - code: '  router.replace({ query: toQuery({ ...filters, sort, page: 1 }) })'
+        note:
+          ru: 'Адрес собирает общий модуль, а сортировка возвращает на первую страницу.'
+          en: 'The shared module builds the address, and sorting goes back to the first page.'
+      - code: '}'
+        note:
+          ru: 'Скобка закрывает функцию, правило она не нарушает.'
+          en: 'The brace closes the function and breaks no rule.'
+      - code: ''
+      - code: 'loadOrders({ ...filters, page })'
+        note:
+          ru: 'Запрос получает готовые значения. Ошибка появилась раньше — там, где получили одно из них.'
+          en: 'The request receives ready values. The mistake was made earlier, where one of them was obtained.'
 explore: { labIds: [L04, L05, L06, L08], sectorId: helix }
 competencyIds:
   [engineering-standards, web-components-file-api, code-review-mentoring, ui-components]

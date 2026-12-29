@@ -9,6 +9,7 @@ export {
 export { getChallengeSeed } from './challengeSeed.utils.ts';
 export type {
   ChallengeDebrief,
+  ChallengeLine,
   ChallengeOption,
   ChallengeStep,
   MissionChallenge,

@@ -122,6 +122,30 @@ describe('RelatedLinkSchema', () => {
   });
 });
 
+describe('CaseStudySchema challenge', () => {
+  const steps = ['one', 'two', 'three', 'four'];
+  const right = { code: 'a', note: 'right' };
+  const wrong = { code: 'b', note: 'wrong', violation: true };
+
+  it.each([
+    [{ steps }],
+    [{ violation: { question: 'Where?', lines: [right, { code: '' }, wrong] } }],
+  ])('accepts %j', (challenge) => {
+    expect(getIssuePaths(CaseStudySchema, { ...createCaseStudy(), challenge })).toEqual([]);
+  });
+
+  it.each([
+    [{}],
+    [{ steps, violation: { question: 'Where?', lines: [right, wrong] } }],
+    [{ violation: { question: 'Where?', lines: [right] } }],
+    [{ violation: { question: 'Where?', lines: [wrong, wrong] } }],
+    [{ violation: { question: 'Where?', lines: [{ code: 'no note' }, wrong] } }],
+    [{ violation: { question: 'Where?', lines: [{ code: '', note: 'blank' }, wrong] } }],
+  ])('rejects %j', (challenge) => {
+    expect(getIssuePaths(CaseStudySchema, { ...createCaseStudy(), challenge })).not.toEqual([]);
+  });
+});
+
 describe('ProfileSchema contacts', () => {
   it.each([
     [{ kind: 'email', value: 'not-an-email' }],

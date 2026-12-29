@@ -111,6 +111,7 @@ describe('buildChallenge', () => {
     expect(buildChallenge(bundle, 'G-01', 1)?.debrief).toEqual({
       decision: 'Fixture decision',
       steps: [],
+      violation: undefined,
       price: 'own',
       gain: 'Fixture outcome',
       alternatives,
@@ -212,6 +213,34 @@ describe('steps to order', () => {
         .map((step) => step.text)
         .join(''),
     ).toBe(expected);
+  });
+});
+
+describe('violation to find', () => {
+  const lines = [
+    { code: 'one', note: 'first' },
+    { code: '  ' },
+    { code: '  two', note: 'second', violation: true },
+  ];
+  const bundle = createContentBundle({
+    caseStudies: [
+      createCase('G-01', [], { challenge: { violation: { question: 'Where?', lines } } }),
+    ],
+  });
+
+  it('numbers every line, keeps the indent and puts the found line into the debrief', () => {
+    const found = { id: '2', number: 3, code: '  two', note: 'second', violation: true };
+    expect(checkChallenge(bundle, 'G-01')).toBe(true);
+    expect(buildChallenge(bundle, 'G-01', 1)).toMatchObject({
+      kind: ChallengeKind.VIOLATION,
+      question: 'Where?',
+      lines: [
+        { id: '0', number: 1, code: 'one', note: 'first', violation: false },
+        { id: '1', number: 2, code: '', note: '', violation: false },
+        found,
+      ],
+      debrief: { violation: found, steps: [] },
+    });
   });
 });
 
