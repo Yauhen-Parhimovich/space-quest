@@ -346,6 +346,33 @@
   }
 }
 
+/* Невысокое окно (1280×800, 1440×900, 1280×1024, FHD за вычетом панелей браузера): шапка во
+   весь рост закрывала верх голограммы до v ≈ 0.4 комнаты. Шапка — как на мобильном (макет 1:51): плотнее, заголовок мельче, без
+   вводного абзаца (та же сводка — в панели миссии на карте системы), «что вы видите» мельче. */
+@media (width > 780px) and (height <= 1050px) {
+  .mission-screen__heading {
+    padding: var(--dq-space-3) var(--dq-space-4);
+  }
+
+  .mission-screen__heading :deep(.screen-header) {
+    gap: var(--dq-space-2);
+  }
+
+  .mission-screen__heading :deep(.dq-heading-lg) {
+    font-size: var(--dq-font-size-xl);
+  }
+
+  .mission-screen__heading :deep(.dq-lead) {
+    display: none;
+  }
+
+  .mission-screen__seeing {
+    padding-block-start: var(--dq-space-2);
+    margin-block-start: var(--dq-space-2);
+    font-size: var(--dq-font-size-xs);
+  }
+}
+
 /* Мобильный (макет 1:51): шапка сверху, сцена с ядром, панель слоя снизу с кнопками
    «Слой N →» и Professional, под ней ряд слоёв без заголовка, подсказки и переходов.
    Экран ровно по окну над таб-баром: длинный слой прокручивается в панели, а ряд слоёв
