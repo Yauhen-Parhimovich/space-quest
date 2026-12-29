@@ -38,6 +38,26 @@
   font-size: var(--dq-font-size-sm);
 }
 
+/* «Что вы видите» (10.D8): под описанием через черту — одна строка о голограмме. */
+.mission-screen__seeing {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding-block-start: var(--dq-space-3);
+  margin: var(--dq-space-3) 0 0;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.4;
+  color: var(--dq-color-text-base);
+  border-block-start: 1px solid var(--dq-color-line-base);
+}
+
+.mission-screen__seeing-label {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  color: var(--dq-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
 .mission-screen__studied {
   display: grid;
   gap: var(--dq-space-2);
@@ -120,6 +140,17 @@
 
 .mission-screen__label-mark--start {
   inset-inline: auto -14px;
+}
+
+/* Метка на узле голограммы (10.D8): подпись сбоку на высоте узла, не закрывает голограмму. */
+.mission-screen__label-mark--beside {
+  inset-block: auto;
+  inset-inline-start: 22px;
+  translate: 0 -50%;
+}
+
+.mission-screen__label-mark--beside.mission-screen__label-mark--start {
+  inset-inline: auto 22px;
 }
 
 /* Панель слоя: стекло с оранжевой рамкой выбранного, длинный слой прокручивается внутри. */
@@ -338,6 +369,12 @@
 
   .mission-screen__heading :deep(.dq-lead) {
     display: none;
+  }
+
+  .mission-screen__seeing {
+    padding-block-start: var(--dq-space-2);
+    margin-block-start: var(--dq-space-2);
+    font-size: var(--dq-font-size-xs);
   }
 
   .mission-screen__studied {

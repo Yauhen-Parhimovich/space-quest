@@ -3,7 +3,6 @@ export { buildGenerationsCore } from './generations.utils.ts';
 export { buildIterationSpiralCore } from './iterationSpiral.utils.ts';
 export { buildMetadataInterpreterCore } from './metadataInterpreter.utils.ts';
 export { buildMigrationFrontCore } from './migrationFront.utils.ts';
-export { buildModelGatewayCore } from './modelGateway.utils.ts';
 export { buildReuseNetworkCore } from './reuseNetwork.utils.ts';
 export { buildRuleTiersCore } from './ruleTiers.utils.ts';
 export { buildScreenTimeClockCore } from './screenTimeClock.utils.ts';

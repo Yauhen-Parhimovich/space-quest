@@ -3,6 +3,7 @@ import {
   AssetTier,
   FlightLayer,
   GalaxyBackdrop,
+  HologramAsset,
   RoomBackdrop,
   StationBackdrop,
   VistaBackdrop,
@@ -86,6 +87,21 @@ function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
   };
 }
 
+/**
+ * Голограмма миссии (ChatGPT, `space-prompts.md` §6; `madeOn` — дата картинки): WebP 816 px в
+ * полном наборе и 480 px в лёгком — на экране она не выше половины комнаты.
+ */
+function createHologram(id: HologramAsset, madeOn: string): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-816.webp`, [AssetTier.LIGHT]: `${id}-480.webp` },
+    title: `Mission hologram — ${id.replace('hologram-', '').toUpperCase()}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: `AI art made for the project, ${madeOn}`,
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
 /** Слой полёта за кораблём (ChatGPT): полный и лёгкий файл, ширина в имени. */
 function createFlightLayer(
   id: FlightLayer,
@@ -130,6 +146,7 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14')),
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14')),
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H04, '2026-12-15')),
+  createHologram(HologramAsset.CASE_G01, '2026-12-26'),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
   createFlightLayer(
     FlightLayer.SHIP,
@@ -157,6 +174,8 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * за визит по-прежнему грузится одна комната со слоями.
  * 9.R15c: последние комнаты G-04 и H-04 со слоями (~380 и ~460 КиБ, занято ≈6740) — full
  * 6144 → 7168; реестр лабораторий полный, light укладывается в 1792.
+ * 10.S8: голограммы миссий (~55 / ~20 КиБ каждая, 10 штук) — посетитель за визит миссии грузит
+ * одну; G-01 укладывается в запас, light поднять с партией FORGE.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
   [AssetTier.FULL]: 7168,

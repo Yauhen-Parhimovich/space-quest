@@ -114,6 +114,7 @@
       "label": "API Independence",
       "title": "One interface, different APIs",
       "summary": "How explicit models and mapping keep contract changes local.",
+      "hologram": "Three different APIs enter one gateway and leave it as one even stream.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -176,6 +177,7 @@
       "label": "Complex Configuration",
       "title": "Multi-step forms and domain rules",
       "summary": "Structuring a complex form with dozens of interdependent parameters and safe editing scenarios.",
+      "hologram": "Tiers of form rules: parameters are linked by dependencies, one chain is lit from the top to the base.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -239,6 +241,7 @@
       "label": "Metadata-driven UI",
       "title": "Extensible field configuration",
       "summary": "An interface that interprets server metadata instead of hard-coded forms.",
+      "hologram": "A schema from the server passes through the interpreter and assembles into a form with fields.",
       "stack": [
         "Vue 3",
         "TypeScript"
@@ -293,6 +296,7 @@
       "label": "Legacy Evolution",
       "title": "Gradual modernization of a live product",
       "summary": "From Vue 2 and JavaScript to Vue 3 and TypeScript without replacing the whole system at once.",
+      "hologram": "One tower: the old part on the left, the new part on the right, the migration front between them. The tower is never taken apart.",
       "stack": [
         "Vue 2",
         "Vue 3",
@@ -356,6 +360,7 @@
       "label": "Shared Engineering",
       "title": "Impact through reuse and review",
       "summary": "Engineering solutions used beyond a single application.",
+      "hologram": "One shared module feeds several different applications.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -417,6 +422,7 @@
       "label": "Product Generations",
       "title": "Evolving a competition system",
       "summary": "Several generations of a complex product — architecture, domain layer, carrying over proven modules.",
+      "hologram": "A new generation is built around the previous core; proven blocks are carried outwards.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -475,6 +481,7 @@
       "label": "BARRY",
       "title": "A personal learning tool",
       "summary": "A product grown out of a personal need — from requirements to iterative UX improvements.",
+      "hologram": "Each turn is an iteration: a sprout grows into a flower.",
       "stack": [],
       "brief": {
         "problem": "I needed a convenient tool for my own learning and growth.",
@@ -506,6 +513,7 @@
       "label": "Client Booking",
       "title": "Website and online booking for a professional",
       "summary": "A digital service for a real independent professional — services, portfolio and client booking.",
+      "hologram": "The client's path: the specialist's work → the calendar → the booked time.",
       "stack": [],
       "brief": {
         "problem": "An independent professional needed a website showcasing services with online booking.",
@@ -537,6 +545,7 @@
       "label": "Family Screen Time",
       "title": "Children's screen time",
       "summary": "Product discovery and a prototype app for managing children's screen time.",
+      "hologram": "A screen-time clock: allowed time and rest, with the family's rules below.",
       "stack": [],
       "brief": {
         "problem": "Parents need a clear way to limit their children's screen time.",
@@ -568,6 +577,7 @@
       "label": "Dev Quest 2.0",
       "title": "A portfolio and a universe on shared data",
       "summary": "Two independent applications — a professional portfolio and an interactive sci-fi universe — on one typed data source.",
+      "hologram": "One data source feeds two branches — the portfolio document and the universe.",
       "stack": [
         "Vue 3",
         "TypeScript",

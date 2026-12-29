@@ -6,7 +6,6 @@ import {
   buildIterationSpiralCore,
   buildMetadataInterpreterCore,
   buildMigrationFrontCore,
-  buildModelGatewayCore,
   buildReuseNetworkCore,
   buildRuleTiersCore,
   buildScreenTimeClockCore,
@@ -34,7 +33,7 @@ export const MISSION_LAB_ROOM: MissionRoom = {
  * и кадр. Заполняется по мере готовности картинок; остальные кейсы — в общей лаборатории.
  */
 export const MISSION_ROOMS: MissionRoomRegistry = {
-  // Пещера-серверная: ядро над кольцом в мостике, на тёмном воздухе пещеры.
+  // Пещера-серверная: голограмма (10.S8) над кольцом в мостике; `core` её не касается.
   'G-01': {
     backdrop: RoomBackdrop.CASE_G01,
     core: { from: { u: 0.173, v: 0.2 }, to: { u: 0.367, v: 0.66 } },
@@ -119,11 +118,11 @@ export const MISSION_ROOMS: MissionRoomRegistry = {
 export const CORE_STATIC_TIME = 0;
 
 /**
- * Реестр голо-ядер по id кейса (доска 23:390): у каждого кейса своя метафора его сути. Кейс без
- * ядра показывает нарисованное ядро фона.
+ * Реестр голо-ядер по id кейса (доска 23:390): у каждого кейса своя метафора его сути. Кейс с
+ * нарисованной голограммой (`MISSION_HOLOGRAMS`, 10.S8) из реестра уходит; кейс без ядра и без
+ * голограммы показывает нарисованное ядро фона.
  */
 export const MISSION_CORES: MissionCoreRegistry = {
-  'G-01': buildModelGatewayCore,
   'G-02': buildRuleTiersCore,
   'G-03': buildMetadataInterpreterCore,
   'G-04': buildMigrationFrontCore,
@@ -141,6 +140,9 @@ export const STUDY_LAYERS: readonly MissionLayer[] = [
   MissionLayer.ENGINEERING,
   MissionLayer.EXPLORE,
 ];
+
+/** Доля кадра, правее которой подпись метки на пульте ставится слева от точки — не под панель. */
+export const LABEL_FLIP_U = 0.6;
 
 /** Клавиши выбора слоя: 1–3. */
 export const LAYER_KEYS: Readonly<Record<string, MissionLayer>> = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { MISSION_HOLOGRAMS } from './hologram';
 import { MISSION_CORES } from './mission.constants.ts';
 import { MissionLayer } from './mission.enums.ts';
 import type { CoreShape } from './mission.types.ts';
@@ -14,8 +15,10 @@ function getNumbers(shape: CoreShape): number[] {
 const cases = Object.entries(MISSION_CORES);
 
 describe('mission cores registry', () => {
-  it('gives every case of the board its own core', () => {
-    expect(cases.map(([id]) => id)).toEqual([
+  it('gives every case of the board a hologram or its own core, never both', () => {
+    const ids = [...Object.keys(MISSION_HOLOGRAMS), ...cases.map(([id]) => id)].toSorted();
+
+    expect(ids).toEqual([
       'G-01',
       'G-02',
       'G-03',

@@ -6,6 +6,9 @@ title: { ru: Развитие системы соревнований, en: Evolv
 summary:
   ru: Несколько поколений сложного продукта — архитектура, доменный слой, перенос проверенных модулей.
   en: Several generations of a complex product — architecture, domain layer, carrying over proven modules.
+hologram:
+  ru: Вокруг прежнего ядра строится новое поколение; проверенные блоки переносятся наружу.
+  en: A new generation is built around the previous core; proven blocks are carried outwards.
 stack: [Vue 3, TypeScript, Pinia]
 brief:
   problem:

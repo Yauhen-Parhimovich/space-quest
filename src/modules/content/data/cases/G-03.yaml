@@ -6,6 +6,9 @@ title: { ru: Расширяемая конфигурация полей, en: Ext
 summary:
   ru: Интерфейс, который интерпретирует серверные метаданные вместо жёстко заданных форм.
   en: An interface that interprets server metadata instead of hard-coded forms.
+hologram:
+  ru: Схема с сервера проходит через интерпретатор и собирается в форму с полями.
+  en: A schema from the server passes through the interpreter and assembles into a form with fields.
 stack: [Vue 3, TypeScript]
 brief:
   problem:

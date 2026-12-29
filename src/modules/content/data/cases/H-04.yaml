@@ -6,6 +6,9 @@ title: { ru: Портфолио и вселенная на общих данны
 summary:
   ru: Два независимых приложения — профессиональное портфолио и интерактивная sci-fi вселенная — на одном типизированном источнике данных.
   en: Two independent applications — a professional portfolio and an interactive sci-fi universe — on one typed data source.
+hologram:
+  ru: Один источник данных питает две ветви — документ-портфолио и вселенную.
+  en: One data source feeds two branches — the portfolio document and the universe.
 stack: [Vue 3, TypeScript, Nuxt, Vite, Valibot]
 brief:
   problem:

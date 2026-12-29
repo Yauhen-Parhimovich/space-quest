@@ -135,6 +135,8 @@ export const CaseStudySchema = v.pipe(
     label: TextSchema,
     title: TextSchema,
     summary: TextSchema,
+    /** «Что вы видите»: одна строка о голограмме кейса в лаборатории Space (10.S8). */
+    hologram: v.optional(TextSchema),
     /** Пустой — пока стек не подтверждён (статус `planned`). */
     stack: uniqueArray(TextSchema),
     /** Слой 1: чтение за 30 секунд. */

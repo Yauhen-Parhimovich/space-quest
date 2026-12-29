@@ -74,6 +74,15 @@ export const VistaBackdrop = {
 export type VistaBackdrop = ValueOf<typeof VistaBackdrop>;
 
 /**
+ * Голограммы миссий (10.S8, id в реестре): нарисованная метафора кейса на чёрном фоне — ложится
+ * на комнату наложением `screen`. Заполняется партиями: G-01 → FORGE → HELIX.
+ */
+export const HologramAsset = {
+  CASE_G01: 'hologram-g-01',
+} as const;
+export type HologramAsset = ValueOf<typeof HologramAsset>;
+
+/**
  * Слои полёта за кораблём (9.R10, id в реестре): корабль DQ-01 на прозрачном фоне, небо-панорама
  * (бесшовная по горизонтали) и лист из 6 астероидов сеткой 3×2.
  */

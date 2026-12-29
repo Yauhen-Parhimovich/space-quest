@@ -103,6 +103,8 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     challengeHint: 'Pick the trade-off',
     studied: 'Layers studied',
     layersTitle: 'Layers',
+    seeing: 'What you see',
+    hologramAlt: 'Case hologram',
     toSystem: 'To system',
     hint: '1–3 — layers · Tab — through the marks',
     hintFlat: '1–3 — layers',

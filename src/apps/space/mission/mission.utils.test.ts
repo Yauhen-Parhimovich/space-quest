@@ -1,13 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { getPublishedLabs, loadContentBundle, Locale } from '@modules/content';
-import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { ContentBundle } from '@modules/content';
 
 import { findSector, SPACE_TEXTS_RU } from '../model';
+import { findCaseHologram, getHologramFrame } from './hologram';
 import { MISSION_LAB_ROOM, MISSION_ROOMS, STUDY_LAYERS } from './mission.constants.ts';
 import { MissionLayer } from './mission.enums.ts';
 import {
+  buildLayerMarks,
   buildMissionLayer,
   buildMissionView,
   getKeyLayer,
@@ -115,5 +117,35 @@ describe('mission view on the real content', () => {
       );
       expect(view.claims.every((claim) => claim.status.length > 0)).toBe(true);
     }
+  });
+});
+
+describe('buildLayerMarks', () => {
+  const layers = [...STUDY_LAYERS, MissionLayer.CHALLENGE];
+  const backdrop = findBackdrop(SPACE_BACKDROPS, getMissionRoom('G-01').backdrop);
+
+  it('puts the study layers on the hologram nodes and the challenge on its console', () => {
+    const hologram = findCaseHologram('G-01');
+    const marks = buildLayerMarks(layers, backdrop, hologram);
+    const frame = hologram && backdrop ? getHologramFrame(hologram, backdrop.size) : undefined;
+    const challenge = backdrop?.points.filter((point) => point.slot === BackdropSlot.LAYER)[3];
+
+    expect(marks.map((mark) => mark.id)).toEqual(layers);
+    for (const mark of marks.slice(0, 3)) {
+      expect(mark.point?.u).toBeGreaterThan(frame?.from.u ?? 1);
+      expect(mark.point?.u).toBeLessThan(frame?.to.u ?? 0);
+    }
+    expect(marks[0]?.start).toBe(true);
+    expect(marks[1]?.start).toBe(false);
+    expect(marks[3]?.point).toEqual({ u: challenge?.u, v: challenge?.v });
+  });
+
+  it('keeps every mark on the room consoles without a hologram', () => {
+    const marks = buildLayerMarks(layers, backdrop);
+    const consoles = backdrop?.points.filter((point) => point.slot === BackdropSlot.LAYER) ?? [];
+
+    expect(marks.map((mark) => mark.point)).toEqual(
+      consoles.map((point) => ({ u: point.u, v: point.v })),
+    );
   });
 });

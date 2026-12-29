@@ -17,6 +17,9 @@ its author (ChatGPT) on 2026-12-13 (`room-g-*`), 2026-12-14 (`room-h-*`) and 202
 Live backdrop masks (`*-layers-836`, 2026-12-13) are derived from the project art above: a depth
 map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks. Lossless RGBA WebP,
 836 px wide.
+Mission holograms (`hologram-*`) are AI art generated for the project by its author (ChatGPT) on
+2026-12-26 (`hologram-g-01`): a glowing metaphor of the case on pure black, laid over its lab with
+`screen` blending. WebP 816 px (`*-816`) and 480 px wide (`*-480`).
 
 | Files                                                     | Original                                              | Author                              | License     |
 | --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------- | ----------- |
@@ -58,6 +61,7 @@ map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks. Lossl
 | `room-h-02-1672.webp`, `room-h-02-960.webp`               | Mission lab — H-02                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `room-h-03-1672.webp`, `room-h-03-960.webp`               | Mission lab — H-03                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `room-h-04-1672.webp`, `room-h-04-960.webp`               | Mission lab — H-04                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-01-816.webp`, `hologram-g-01-480.webp`        | Mission hologram — G-01                               | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                               | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-dq01-rear-940.webp`, `ship-dq01-rear-600.webp`      | Flight layer — ship DQ-01, rear view                  | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                           | Dev Quest author (ChatGPT / Gemini) | Project art |

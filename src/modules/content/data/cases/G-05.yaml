@@ -8,6 +8,9 @@ title:
 summary:
   ru: Инженерные решения, которые используются за пределами одного приложения.
   en: Engineering solutions used beyond a single application.
+hologram:
+  ru: Один общий модуль питает несколько разных приложений.
+  en: One shared module feeds several different applications.
 stack: [Vue 3, TypeScript, Web Components, single-spa]
 brief:
   problem:

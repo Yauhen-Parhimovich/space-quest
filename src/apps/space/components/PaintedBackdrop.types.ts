@@ -33,6 +33,11 @@ export type PaintedBackdropProps = {
    * выше Lite. Без него — статичная картинка.
    */
   live?: LiveMode;
+  /**
+   * Слой `overlay` — свет (голограммы миссий, 10.S8): ложится на кадр экраном (`screen`), чёрное
+   * прозрачно. Без флага — обычное наложение (тени и затемнения слоя работают).
+   */
+  lightOverlay?: boolean;
 };
 
 export type PaintedBackdropEmits = { failed: [] };

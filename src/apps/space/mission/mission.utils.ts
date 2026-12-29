@@ -1,16 +1,43 @@
 import { getPublishedLabs } from '@modules/content';
+import { BackdropSlot } from '@modules/space-assets';
 import type { CaseStudy } from '@modules/content';
+import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { findSector } from '../model';
-import { getSectorPath } from '../scene';
-import { LAYER_KEYS, MISSION_LAB_ROOM, MISSION_ROOMS } from './mission.constants.ts';
+import { buildSlotMarks, getSectorPath } from '../scene';
+import { findCaseHologram, getHologramFrame, LabelSide, toRoomPoint } from './hologram';
+import { LABEL_FLIP_U, LAYER_KEYS, MISSION_LAB_ROOM, MISSION_ROOMS } from './mission.constants.ts';
 import { MissionLayer } from './mission.enums.ts';
 import type { SpaceContext, SpaceTexts } from '../model';
-import type { MissionLayerView, MissionRoom, MissionView } from './mission.types.ts';
+import type { CaseHologram } from './hologram';
+import type { LayerMark, MissionLayerView, MissionRoom, MissionView } from './mission.types.ts';
 
 /** Комната миссии кейса: своя из реестра, иначе общая лаборатория. */
 export function getMissionRoom(caseId: string): MissionRoom {
   return MISSION_ROOMS[caseId] ?? MISSION_LAB_ROOM;
+}
+
+/**
+ * Метки слоёв на сцене: у слоя с узлом голограммы — на узле, подпись с его стороны; иначе — на
+ * пульте комнаты (точки `LAYER` фона), подпись слева у правого края кадра (`LABEL_FLIP_U`).
+ */
+export function buildLayerMarks(
+  ids: readonly MissionLayer[],
+  backdrop: SpaceBackdrop | undefined,
+  hologram?: CaseHologram,
+): LayerMark[] {
+  const slots = buildSlotMarks(ids, BackdropSlot.LAYER, backdrop);
+  const frame = hologram && backdrop ? getHologramFrame(hologram, backdrop.size) : undefined;
+  return ids.map((id) => {
+    const node = hologram?.nodes[id];
+    if (node && frame) {
+      const start = node.side === LabelSide.START;
+      return { id, point: toRoomPoint(frame, node.at), start, beside: true };
+    }
+    const point = slots.find((mark) => mark.id === id)?.point;
+    const start = Boolean(point && point.u > LABEL_FLIP_U);
+    return point ? { id, point, start, beside: false } : { id, start, beside: false };
+  });
 }
 
 /** Слой по порядковому номеру в ряду: «Слой 2 · Инженерная глубина»; челлендж — «⚑ Челлендж». */
@@ -54,6 +81,8 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
       title: source.title,
       lead: source.summary,
     },
+    // Строка описывает картинку: у кейса с SVG-ядром её нет.
+    hologram: findCaseHologram(source.id) ? (source.hologram ?? '') : '',
     brief: [
       { id: 'problem', label: texts.mission.problem, text: brief.problem },
       { id: 'decision', label: texts.mission.decision, text: brief.decision },

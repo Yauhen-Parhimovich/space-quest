@@ -5,7 +5,6 @@ import { getLiftY } from './generations.utils.ts';
 import { getSpiralPoint } from './iterationSpiral.utils.ts';
 import { buildMetadataInterpreterCore, getToken } from './metadataInterpreter.utils.ts';
 import { checkMigrated, getFrontY } from './migrationFront.utils.ts';
-import { getDtoEdge } from './modelGateway.utils.ts';
 import { getReviewMark } from './reuseNetwork.utils.ts';
 import { getFill, getScreensLeft } from './screenTimeClock.utils.ts';
 import { buildSingleSourceCore, checkOutage } from './singleSource.utils.ts';
@@ -16,15 +15,6 @@ function findShape(shapes: CoreShape[], id: string): CoreShape | undefined {
 }
 
 describe('mission cores', () => {
-  it('G-01: the DTO shape sways while its zigzag stays', () => {
-    const still = getDtoEdge(0);
-    const later = getDtoEdge(1);
-
-    expect(still).toHaveLength(8);
-    expect(later.map((point) => point.y)).not.toEqual(still.map((point) => point.y));
-    expect(still.map((point) => point.x)).toEqual(later.map((point) => point.x));
-  });
-
   it('G-03: a supported token lights its slot, the unsupported one fades at the ring', () => {
     expect(getToken(0, 0).y).toBe(345);
     // Неподдерживаемый токен (последний, сдвиг ¾ цикла) на доле 0,9 — у кольца и гаснет.

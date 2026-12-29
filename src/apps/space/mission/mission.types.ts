@@ -68,6 +68,13 @@ export type MissionLayerView = {
   chip: string;
 };
 
+/**
+ * Метка слоя на сцене: точка кадра (узел голограммы или пульт комнаты; без точки — не видна) и
+ * сторона подписи — `start`, когда подпись слева от точки. `beside` — метка на узле голограммы:
+ * подпись сбоку на высоте узла (макет 10.D8), а не над точкой, как на пульте.
+ */
+export type LayerMark = { id: MissionLayer; point?: FramePoint; start: boolean; beside: boolean };
+
 /** Факт брифа: проблема, решение или результат. */
 type MissionFact = { id: string; label: string; text: string };
 
@@ -84,6 +91,8 @@ export type MissionView = {
   id: string;
   label: string;
   header: { eyebrow: string; title: string; lead: string };
+  /** «Что вы видите» — строка о голограмме кейса; пустая, если её нет в контенте. */
+  hologram: string;
   brief: MissionFact[];
   context: string;
   stack: readonly string[];

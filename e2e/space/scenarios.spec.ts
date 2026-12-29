@@ -60,6 +60,16 @@ test.describe('space user journeys', () => {
     );
   });
 
+  test('a mission hologram is described by the «what you see» line', async ({ page }) => {
+    await page.goto('mission/G-01');
+    const seeing = page.locator('.mission-screen__seeing');
+
+    await expect(seeing).toContainText(TEXTS.mission.seeing);
+    await expect(
+      page.getByRole('img', { name: TEXTS.mission.hologramAlt }),
+    ).toHaveAccessibleDescription(/\S{3,}/);
+  });
+
   test('without webgl the map falls back to 2d and stays usable', async ({ page }) => {
     await page.addInitScript(disableWebgl);
     await page.goto('./');

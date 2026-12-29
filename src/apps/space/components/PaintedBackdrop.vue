@@ -25,7 +25,7 @@
       <rect x="176" y="70" width="48" height="100" rx="10" />
       <path d="M 200 70 L 200 18 M 186 30 L 214 30" />
     </svg>
-    <div v-if="hasOverlay" class="painted-backdrop__overlay">
+    <div v-if="hasOverlay" :class="overlayClasses">
       <slot name="overlay" :project="project" />
     </div>
     <div
@@ -101,7 +101,8 @@ import type {
  * (`role=status`); ошибка — тот же градиент с процедурным силуэтом станции и событие `failed`,
  * `retry()` пробует загрузить ещё раз (`useBackdropLoading`).
  * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
- * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
+ * (голо-ядро, голограмма миссии), точки кадра он переводит в пиксели через `project`; с
+ * `lightOverlay` слой ложится на кадр экраном.
  * Метки — одна остановка Tab (roving tabindex, 9.D3, `useAnchorRoving`).
  * Живой фон (9.R16, `live`): у фона с живой сценой поверх картинки — WebGL-холст отдельным
  * чанком: свечения, огни, мерцание; сцена и метки стоят на месте. Под расфокусом и у фона без
@@ -175,6 +176,11 @@ const placedAnchors = computed(() =>
 const hasAnchors = computed(() => !props.blurred && placedAnchors.value.length > 0);
 
 const hasOverlay = computed(() => !props.blurred && isShown.value);
+
+const overlayClasses = computed(() => ({
+  'painted-backdrop__overlay': true,
+  'painted-backdrop__overlay--light': Boolean(props.lightOverlay),
+}));
 
 const anchorsRole = computed(() => (props.anchorsLabel ? 'list' : undefined));
 

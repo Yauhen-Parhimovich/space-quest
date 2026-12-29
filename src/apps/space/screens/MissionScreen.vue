@@ -1,7 +1,13 @@
 <template>
   <div v-if="view" class="mission-screen">
     <div class="mission-screen__top">
-      <screen-header class="mission-screen__heading" v-bind="view.header" />
+      <div class="mission-screen__heading">
+        <screen-header v-bind="view.header" />
+        <p v-if="view.hologram" :id="seeingId" class="mission-screen__seeing">
+          <span class="mission-screen__seeing-label">{{ labels.seeing }}</span>
+          {{ view.hologram }}
+        </p>
+      </div>
       <p class="mission-screen__studied">
         <span class="mission-screen__studied-row">
           {{ labels.studied }} <strong>{{ studied.text }}</strong>
@@ -26,7 +32,19 @@
         </div>
       </template>
       <template #overlay="{ project }">
+        <mission-hologram
+          v-if="placed"
+          :key="view.id"
+          v-bind="placed"
+          :layer="layer"
+          :project="project"
+          :animated="animated"
+          :quality="settings.quality"
+          :alt="labels.hologramAlt"
+          :described-by="seeingTarget"
+        />
         <mission-core
+          v-else
           :case-id="view.id"
           :room="room"
           :layer="layer"
@@ -141,7 +159,7 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { QualityPreset, RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
 import { buildChallenge } from '../challenge';
@@ -154,25 +172,29 @@ import {
 } from '../components';
 import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import {
+  buildLayerMarks,
   buildMissionLayer,
   buildMissionView,
   getKeyLayer,
   getMissionRoom,
   MissionCore,
+  MissionHologram,
   MissionLayer,
+  placeCaseHologram,
   STUDY_LAYERS,
 } from '../mission';
 import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { buildSlotMarks, useRenderSettings } from '../scene';
+import { useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { MissionLayerView } from '../mission';
 import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
- * лаборатория, `getMissionRoom`), над её эмиттером голо-ядро кейса, на пультах метки слоёв 1–3
- * и челленджа. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
+ * лаборатория, `getMissionRoom`), над её эмиттером голограмма кейса (10.S8; до замены — SVG-ядро),
+ * метки слоёв 1–3 — на узлах голограммы (у ядра — на пультах), челлендж — на своём пульте; в шапке
+ * строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
  */
@@ -194,10 +216,12 @@ const animated = computed(
     !isFlat.value && settings.value.quality !== QualityPreset.LOW && !settings.value.reducedMotion,
 );
 const secondary = ButtonVariant.SECONDARY;
-/** Доля кадра, правее которой подпись метки ставится слева от точки — не под панель. */
-const labelFlipU = 0.6;
+/** id строки «что вы видите»: она описывает голограмму. */
+const seeingId = 'mission-hologram-seeing';
 const room = computed(() => getMissionRoom(id));
 const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, room.value.backdrop));
+/** Нарисованная голограмма кейса на комнате (10.S8); без неё — SVG-ядро. */
+const placed = computed(() => placeCaseHologram(id, backdrop.value));
 
 const layer = shallowRef<MissionLayer>(MissionLayer.BRIEF);
 const opened = shallowRef<ReadonlySet<MissionLayer>>(new Set([MissionLayer.BRIEF]));
@@ -219,12 +243,15 @@ const layers = computed(() => {
 });
 
 const marks = computed(() =>
-  buildSlotMarks(
+  buildLayerMarks(
     layers.value.map((item) => item.id),
-    BackdropSlot.LAYER,
     backdrop.value,
+    placed.value?.hologram,
   ),
 );
+
+/** Строка «что вы видите» описывает голограмму для скринридера. */
+const seeingTarget = computed(() => (view.value?.hologram ? seeingId : undefined));
 
 const hasStack = computed(() => (view.value?.stack.length ?? 0) > 0);
 const hasTradeoffs = computed(() => (view.value?.tradeoffs.length ?? 0) > 0);
@@ -240,6 +267,8 @@ const labels = computed(() => ({
   sector: texts.mission.sector,
   labs: texts.mission.labs,
   layersTitle: texts.mission.layersTitle,
+  seeing: texts.mission.seeing,
+  hologramAlt: texts.mission.hologramAlt,
   hint: isFlat.value ? texts.mission.hintFlat : texts.mission.hint,
   professional: texts.professional,
   toProfessional: texts.mission.toProfessional,
@@ -261,6 +290,7 @@ const painted = computed(() => ({
   anchorsLabel: texts.mission.layersTitle,
   portraitFraming: room.value.portraitFraming,
   focus: room.value.focus,
+  lightOverlay: Boolean(placed.value),
 }));
 
 const panel = computed(() => {
@@ -310,10 +340,11 @@ function getDotClass(layerId: string): Record<string, boolean> {
 }
 
 function getLabelClass(layerId: string): Record<string, boolean> {
-  const u = marks.value.find((mark) => mark.id === layerId)?.point?.u ?? 0;
+  const mark = marks.value.find((item) => item.id === layerId);
   return {
     'mission-screen__label-mark': true,
-    'mission-screen__label-mark--start': u > labelFlipU,
+    'mission-screen__label-mark--start': Boolean(mark?.start),
+    'mission-screen__label-mark--beside': Boolean(mark?.beside),
   };
 }
 

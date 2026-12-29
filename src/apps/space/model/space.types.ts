@@ -128,6 +128,10 @@ export type SpaceTexts = {
     studied: string;
     /** Заголовок ряда слоёв и доступное имя меток. */
     layersTitle: string;
+    /** «Что вы видите» — надпись строки о голограмме в шапке миссии. */
+    seeing: string;
+    /** Доступное имя голограммы кейса; описание — строка «что вы видите». */
+    hologramAlt: string;
     toSystem: string;
     hint: string;
     hintFlat: string;

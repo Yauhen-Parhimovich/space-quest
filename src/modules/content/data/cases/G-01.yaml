@@ -6,6 +6,9 @@ title: { ru: 'Один интерфейс, разные API', en: 'One interface
 summary:
   ru: Как явные модели и маппинг помогают локализовать изменения контрактов.
   en: How explicit models and mapping keep contract changes local.
+hologram:
+  ru: Три разных API входят в один шлюз и выходят из него одним ровным потоком.
+  en: Three different APIs enter one gateway and leave it as one even stream.
 stack: [Vue 3, TypeScript, Pinia, Zod]
 brief:
   problem:

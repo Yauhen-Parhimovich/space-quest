@@ -102,6 +102,8 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     challengeHint: 'Выбери компромисс',
     studied: 'Слоёв изучено',
     layersTitle: 'Слои',
+    seeing: 'Что вы видите',
+    hologramAlt: 'Голограмма кейса',
     toSystem: 'К системе',
     hint: '1–3 — слои · Tab — по меткам',
     hintFlat: '1–3 — слои',
