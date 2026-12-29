@@ -47,12 +47,20 @@
 
 <script setup lang="ts">
 import { ButtonLink, CaseBrief, CaseEngineering, CaseExplore, CaseMeta } from '~/components';
-import { useContentBundle, usePageSeo, useRouteHashModel, useShellNav } from '~/composables';
 import {
+  useContentBundle,
+  useJsonLd,
+  usePageSeo,
+  useRouteHashModel,
+  useShellNav,
+} from '~/composables';
+import {
+  buildCaseJsonLd,
   buildLabEntries,
   CASE_LAYERS,
   CaseLayer,
   getCaseBySlug,
+  getCasePath,
   getCaseRelations,
   getCaseSandboxes,
   getMissionUrl,
@@ -133,6 +141,11 @@ function handleNextLayer(): void {
 usePageSeo(
   () => item.value?.label ?? '',
   () => item.value?.summary ?? '',
+);
+useJsonLd(getCasePath(slug.value), (page) =>
+  content.value && item.value
+    ? buildCaseJsonLd(item.value, content.value.profile, page)
+    : undefined,
 );
 </script>
 

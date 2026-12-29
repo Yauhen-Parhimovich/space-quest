@@ -19,6 +19,8 @@ export {
   toCareerDuration,
 } from './experience.utils.ts';
 export type { CareerEntry } from './experience.types.ts';
+export { buildCaseJsonLd, buildProfilePageJsonLd } from './jsonLd.utils.ts';
+export type { JsonLdDocument, JsonLdPage } from './jsonLd.types.ts';
 export { LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
 export { LabEntryStatus } from './lab.enums.ts';
 export { buildLabEntries, getLabEntryBySlug, getLabPath } from './lab.utils.ts';

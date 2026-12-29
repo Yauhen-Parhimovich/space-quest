@@ -34,12 +34,14 @@ import {
   HomePrinciples,
   HomeSection,
 } from '~/components';
-import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
+import { useContentBundle, useJsonLd, usePageSeo, useShellNav } from '~/composables';
 import {
+  buildProfilePageJsonLd,
   FEATURED_CASE_IDS,
   getCoreCompetencies,
   getExperienceYears,
   getFeaturedCases,
+  getSectionPath,
   Section,
 } from '~/model';
 import { computed } from 'vue';
@@ -108,6 +110,9 @@ const experienceYears = computed(() =>
 usePageSeo(
   () => (content.value ? `${content.value.profile.name} — ${content.value.profile.role}` : ''),
   () => content.value?.profile.headline ?? '',
+);
+useJsonLd(getSectionPath(Section.HOME), (page) =>
+  content.value ? buildProfilePageJsonLd(content.value.profile, page) : undefined,
 );
 </script>
 

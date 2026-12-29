@@ -104,4 +104,31 @@ test.describe('professional user journeys', () => {
     const card = await request.get('/og/en.png');
     expect(card.headers()['content-type']).toBe('image/png');
   });
+
+  test('author and project pages carry schema.org data', async ({ page }) => {
+    async function readJsonLd(path: string): Promise<unknown> {
+      await page.goto(path);
+      const script = page.locator('script[type="application/ld+json"]');
+      await expect(script).toHaveCount(1);
+      return JSON.parse((await script.textContent()) ?? '');
+    }
+    const person = {
+      '@type': 'Person',
+      name: CONTENT.profile.name,
+      jobTitle: CONTENT.profile.role,
+    };
+    const sameAs = CONTENT.profile.contacts
+      .filter(({ kind }) => kind === 'link')
+      .map(({ value }) => value);
+
+    const profilePage = { '@type': 'ProfilePage', mainEntity: { ...person, sameAs } };
+
+    expect(await readJsonLd('/')).toMatchObject(profilePage);
+    expect(await readJsonLd('/about')).toMatchObject(profilePage);
+    expect(await readJsonLd('/projects/api-independence')).toMatchObject({
+      '@type': 'CreativeWork',
+      name: getCaseLabel('api-independence'),
+      author: person,
+    });
+  });
 });

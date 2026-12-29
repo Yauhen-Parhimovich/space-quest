@@ -77,8 +77,9 @@
 
 <script setup lang="ts">
 import { ButtonLink, TextLink } from '~/components';
-import { useContentBundle, usePageSeo } from '~/composables';
+import { useContentBundle, useJsonLd, usePageSeo } from '~/composables';
 import {
+  buildProfilePageJsonLd,
   COMPETENCY_DEPTH_TONE,
   getCompetencyLabels,
   getSectionPath,
@@ -175,6 +176,9 @@ const sections = computed(() => ({
 usePageSeo(
   () => t('nav.about'),
   () => t('about.lead'),
+);
+useJsonLd(getSectionPath(Section.ABOUT), (page) =>
+  content.value ? buildProfilePageJsonLd(content.value.profile, page) : undefined,
 );
 </script>
 
