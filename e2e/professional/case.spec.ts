@@ -87,7 +87,7 @@ test.describe('professional case study', () => {
     const titles = [
       apiIndependence,
       getLabTitle('contract-drift'),
-      getLabTitle('matrix-invariants'),
+      getLabTitle('mapper-round-trip'),
     ];
 
     await expect(panel.getByRole('listitem').getByRole('heading')).toHaveText(titles);
