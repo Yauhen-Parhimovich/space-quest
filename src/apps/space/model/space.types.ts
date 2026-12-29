@@ -193,6 +193,21 @@ export type SpaceTexts = {
         steps: string;
         price: string;
       };
+      /** «Найдите нарушение»: заголовок задания — вопрос из контента (10.S4c). */
+      violation: {
+        lead: string;
+        /** Метка фрагмента: данные выдуманы. */
+        synthetic: string;
+        /** Доступное имя списка строк. */
+        lines: string;
+        help: string;
+        passed: string;
+        wrong: string;
+        /** «Ваш ответ — строка 5». */
+        wrongSource: string;
+        /** «Нарушение — строка 9» в разборе. */
+        found: string;
+      };
     };
     /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
     status: Record<PublicationStatus, string>;

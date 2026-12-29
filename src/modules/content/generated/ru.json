@@ -276,6 +276,52 @@
           }
         ]
       },
+      "challenge": {
+        "violation": {
+          "question": "Где интерфейс обходит маппер?",
+          "lines": [
+            {
+              "code": "type RowDto = { id: string; amount_cents: number; status: 'A' | 'B' }",
+              "note": "Это форма ответа API. Описать её отдельным типом — правильно: дальше маппера она идти не должна."
+            },
+            {
+              "code": "type Row = { id: string; amount: number; active: boolean }",
+              "note": "Это модель интерфейса: в ней нет ни центов, ни кодов статуса из API."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function toRow(dto: RowDto): Row {",
+              "note": "Это сам маппер: единственное место, которое знает обе формы."
+            },
+            {
+              "code": "  return { id: dto.id, amount: dto.amount_cents / 100, active: dto.status === 'A' }",
+              "note": "Поля API здесь читает маппер — это его работа."
+            },
+            {
+              "code": "}",
+              "note": "Скобка закрывает маппер, правило она не нарушает."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const rows = response.items.map(toRow)",
+              "note": "Ответ API проходит через маппер, дальше идут строки интерфейса."
+            },
+            {
+              "code": "const total = response.items.reduce((s, d) => s + d.amount_cents, 0)",
+              "note": "Сумма считается по сырому ответу API: она в центах, а строки — уже нет. Считать нужно по rows.",
+              "violation": true
+            },
+            {
+              "code": "render(rows, total)",
+              "note": "Отрисовка получает готовые значения. Ошибка появилась раньше — там, где считали одно из них."
+            }
+          ]
+        }
+      },
       "explore": {
         "labIds": [
           "L01",
@@ -402,6 +448,55 @@
             "status": "approved-public"
           }
         ]
+      },
+      "challenge": {
+        "violation": {
+          "question": "Где приложение обходит общий модуль?",
+          "lines": [
+            {
+              "code": "import { parseQuery, toQuery } from '@shared/url-filters'",
+              "note": "Приложение подключает общий модуль, а не копирует его код."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const schema = { status: 'string[]', sort: 'string', page: 'number' }",
+              "note": "Приложение описывает только свои параметры, разбирает их общий модуль."
+            },
+            {
+              "code": "const filters = parseQuery(route.query, schema)",
+              "note": "Адрес страницы разбирает общий модуль — так и задумано."
+            },
+            {
+              "code": "const page = Number(route.query.page ?? 1)",
+              "note": "Номер страницы разобран второй раз, вручную. Правила общего модуля здесь не действуют, и со временем два разбора разойдутся. Значение уже есть в filters.page.",
+              "violation": true
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function sortBy(sort: string) {",
+              "note": "Сортировка — действие самого приложения, общий модуль о ней знать не должен."
+            },
+            {
+              "code": "  router.replace({ query: toQuery({ ...filters, sort, page: 1 }) })",
+              "note": "Адрес собирает общий модуль, а сортировка возвращает на первую страницу."
+            },
+            {
+              "code": "}",
+              "note": "Скобка закрывает функцию, правило она не нарушает."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "loadOrders({ ...filters, page })",
+              "note": "Запрос получает готовые значения. Ошибка появилась раньше — там, где получили одно из них."
+            }
+          ]
+        }
       },
       "explore": {
         "labIds": [

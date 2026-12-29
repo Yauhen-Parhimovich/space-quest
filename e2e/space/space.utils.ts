@@ -41,6 +41,14 @@ export function getStepHandles(page: Page, caseId: string): Locator[] {
   );
 }
 
+/** Строка фрагмента: нарушение или первая верная (челлендж «найдите нарушение»). */
+export function getCodeLine(page: Page, caseId: string, violation: boolean): Locator {
+  const study = contentRu.caseStudies.find((item) => item.id === caseId);
+  const lines = study?.challenge?.violation?.lines ?? [];
+  const index = lines.findIndex((line) => (line.violation ?? false) === violation);
+  return page.locator('.mission-violation__line').nth(index);
+}
+
 /** Отвечает на челлендж компромиссом миссии `sourceId`: какой из них показан, решает зерно. */
 export async function chooseOption(page: Page, sourceId: string): Promise<void> {
   const study = contentRu.caseStudies.find((item) => item.id === sourceId);

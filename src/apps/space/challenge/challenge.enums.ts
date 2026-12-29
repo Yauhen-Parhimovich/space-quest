@@ -6,5 +6,7 @@ export const ChallengeKind = {
   TRADEOFF: 'tradeoff',
   /** Расставить шаги решения по порядку. */
   ORDER: 'order',
+  /** Найти строку, которая нарушает правило фрагмента. */
+  VIOLATION: 'violation',
 } as const;
 export type ChallengeKind = ValueOf<typeof ChallengeKind>;
