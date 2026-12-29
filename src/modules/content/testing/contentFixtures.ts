@@ -155,6 +155,7 @@ export function createSector(overrides: Partial<v.InferInput<typeof SectorSchema
     id: 'forge',
     name: 'FORGE',
     topic: 'Fixture topic',
+    subtitle: 'Fixture subtitle',
     summary: 'Fixture summary',
     professionalSection: 'projects',
     ...overrides,

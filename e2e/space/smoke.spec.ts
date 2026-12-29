@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import contentRu from '@modules/content/generated/ru.json' with { type: 'json' };
 import { FlightState } from '@apps/space/flight/flight.enums.ts';
 
 import { TEXTS } from './space.constants.ts';
@@ -19,6 +20,17 @@ test('space shell loads the galaxy map', async ({ page }) => {
 
   await expect(page).toHaveTitle('Dev Quest Space');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
+});
+
+test('system labels on the map name the skill behind the code', async ({ page }) => {
+  await page.goto('./');
+
+  const scene = page.getByRole('list', { name: TEXTS.galaxy.sceneLabel });
+  await Promise.all(
+    contentRu.sectors.map(({ name, subtitle }) =>
+      expect(scene.getByRole('button', { name: `${name} ${subtitle}` })).toBeAttached(),
+    ),
+  );
 });
 
 test('a sector opens by deep link and leads to professional', async ({ page }) => {

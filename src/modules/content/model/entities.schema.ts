@@ -171,6 +171,8 @@ export const SectorSchema = v.strictObject({
   id: SectorIdSchema,
   name: TextSchema,
   topic: TextSchema,
+  /** О каком навыке система: человеческая подпись под кодом на карте и в шапке станции. */
+  subtitle: TextSchema,
   summary: TextSchema,
   /** Отсутствует у чисто игровых секторов, например ECHO. */
   professionalSection: v.optional(ProfessionalSectionSchema),

@@ -21,7 +21,13 @@ import { createSpaceRouter, loadScreens } from './router';
 beforeAll(loadScreens);
 
 // У игрового сектора нет раздела в Professional.
-const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+const echo: Sector = {
+  id: 'echo',
+  name: 'ECHO',
+  topic: 'Signal',
+  subtitle: 'Game system',
+  summary: 'Fixture summary',
+};
 
 const content = createContentBundle({
   labs: [
@@ -111,6 +117,12 @@ describe('App', () => {
     await chips[1]?.trigger('click');
     expect(wrapper.get('.hud-selected-panel h2').text()).toBe('ECHO');
     expect(wrapper.get('.hud-selected-panel').text()).not.toContain('Professional');
+  });
+
+  it('names the skill under the system code in the station header', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('.screen-header__subtitle').text()).toBe('Fixture subtitle');
   });
 
   it('opens the selected sector from the panel in 2d', async () => {

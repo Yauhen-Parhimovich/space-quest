@@ -99,6 +99,11 @@
   position: absolute;
   inset-block-start: var(--label-y);
   inset-inline-start: var(--label-x);
+
+  /* Подпись о навыке длиннее кода: перенос держит метку вне соседних станций и карточки системы. */
+  width: max-content;
+  max-width: 170px;
+  white-space: normal;
 }
 
 /* Кольцо выбора — эллипс на площадке станции, мягко пульсирует. */

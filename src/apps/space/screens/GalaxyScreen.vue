@@ -213,7 +213,7 @@ function getSceneLabel(id: string): {
   const sector = content.sectors.find((item) => item.id === id);
   return {
     title: sector?.name ?? id,
-    subtitle: sector?.topic ?? '',
+    subtitle: sector?.subtitle ?? '',
     selected: id === selectedId.value,
     signal: id === SectorId.ECHO,
   };

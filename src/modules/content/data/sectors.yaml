@@ -2,6 +2,9 @@
 - id: forge
   name: FORGE
   topic: { ru: Инженерные миссии, en: Engineering Missions }
+  subtitle:
+    ru: Архитектура сложных интерфейсов
+    en: Architecture of complex interfaces
   summary:
     ru: Каталог инженерных миссий и архитектурных задач.
     en: Catalogue of engineering missions and architecture problems.
@@ -9,6 +12,9 @@
 - id: helix
   name: HELIX
   topic: { ru: Сеть знаний, en: Knowledge Network }
+  subtitle:
+    ru: Компетенции и доказательства
+    en: Competencies and evidence
   summary:
     ru: Компетенции, доказательства и инженерные взаимосвязи.
     en: Competencies, evidence and the links between them.
@@ -16,6 +22,9 @@
 - id: chronos
   name: CHRONOS
   topic: { ru: Архив карьеры, en: Career Archive }
+  subtitle:
+    ru: 'Опыт: продукты и роли'
+    en: 'Experience: products and roles'
   summary:
     ru: Путь через сложные продукты, модернизацию и техническую ответственность.
     en: A path through complex products, modernization and technical ownership.
@@ -23,6 +32,9 @@
 - id: asterion
   name: ASTERION
   topic: { ru: Исследовательская станция, en: Research Station }
+  subtitle:
+    ru: Песочницы на синтетических данных
+    en: Sandboxes on synthetic data
   summary:
     ru: Инженерная лаборатория и творческая площадка в едином исследовательском комплексе.
     en: Engineering Lab and Creative Playground in one research complex.
@@ -30,6 +42,9 @@
 - id: nexus
   name: NEXUS
   topic: { ru: Ядро профиля, en: Identity Core }
+  subtitle:
+    ru: Профиль и принципы
+    en: Profile and principles
   summary:
     ru: Профессиональный профиль, принципы и архитектура вселенной.
     en: Professional profile, principles and the architecture of the universe.
@@ -37,6 +52,9 @@
 - id: relay
   name: RELAY
   topic: { ru: Узел связи, en: Communication Array }
+  subtitle:
+    ru: Резюме и контакты
+    en: Resume and contacts
   summary:
     ru: Резюме и средства связи.
     en: Resume and ways to get in touch.
@@ -44,6 +62,9 @@
 - id: echo
   name: ECHO
   topic: { ru: Сигнал, en: Signal }
+  subtitle:
+    ru: Игровая система, без профессионального раздела
+    en: A game-only system with no professional section
   summary:
-    ru: Слабый сигнал на краю карты. Игровая система без профессионального раздела.
-    en: A faint signal at the edge of the map. A game-only system with no professional section.
+    ru: Слабый сигнал на краю карты.
+    en: A faint signal at the edge of the map.
