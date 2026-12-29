@@ -277,6 +277,31 @@ function findHiddenBlocks(): string[] {
   });
 }
 
+test('the synthetic data badge never covers the lab tabs', async ({ page }) => {
+  await page.goto('station/lab/L01');
+  const tabs = page.getByRole('tab');
+  const badge = page.locator('.lab-split__badge');
+  await expect(tabs).toHaveCount(3);
+
+  await runInOrder([360, 768, 1024, 1100, 1180, 1280, 1440], async (width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(badge).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(findCoveredTabs), { message: `${width} px` }).toEqual([]);
+  });
+});
+
+/** Вкладки песочницы, на которые заходит бейдж «Демо / синтетические данные». */
+function findCoveredTabs(): string[] {
+  const badge = document.querySelector('.lab-split__badge')?.getBoundingClientRect();
+  return [...document.querySelectorAll('.lab-split [role="tab"]')].flatMap((tab) => {
+    const { left, right, top, bottom } = tab.getBoundingClientRect();
+    const isCovered =
+      badge === undefined ||
+      (badge.left < right && badge.right > left && badge.top < bottom && badge.bottom > top);
+    return isCovered ? [tab.textContent] : [];
+  });
+}
+
 /** Экраны с подписями на сцене: они не должны уходить под блоки HUD и за край окна. */
 const labelRoutes = [
   './',
