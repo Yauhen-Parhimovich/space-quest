@@ -338,6 +338,14 @@
           }
         ]
       },
+      "challenge": {
+        "steps": [
+          "Move the application from Vue 2 to Vue 3",
+          "Convert the code from JavaScript to TypeScript page by page",
+          "Move the state from Vuex to Pinia: both stores coexist at first, then Vuex is removed",
+          "Move the build from Webpack to Vite"
+        ]
+      },
       "explore": {
         "labIds": [
           "L07",
@@ -454,6 +462,15 @@
             "statement": "I implemented the functional code of the new product generation.",
             "status": "approved-public"
           }
+        ]
+      },
+      "challenge": {
+        "steps": [
+          "Find out which modules of the previous generation already solve the right problems",
+          "Keep and adapt the proven modules",
+          "Rework the domain model",
+          "Connect the new backend integrations",
+          "Ship the new generation and evolve it release by release"
         ]
       },
       "explore": {
@@ -610,6 +627,15 @@
             "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.",
             "status": "approved-public"
           }
+        ]
+      },
+      "challenge": {
+        "steps": [
+          "Write the facts down once, in the shared data source",
+          "Validate the shape of the data against the schemas",
+          "Check that every reference between entities resolves",
+          "Run the publication gate: only cleared material goes further",
+          "Show the same data in the portfolio and in Dev Quest Space"
         ]
       },
       "explore": {

@@ -280,6 +280,42 @@ describe('App', () => {
     wrapper.unmount();
   });
 
+  it('counts the steps in place, then debriefs the right order', async () => {
+    const steps = ['one', 'two', 'three', 'four'];
+    const bundle = createContentBundle({
+      caseStudies: [createCaseStudy({ id: 'G-01', challenge: { steps } })],
+      sectors: content.sectors,
+    });
+    const wrapper = await mountAt('/mission/G-01', true, bundle);
+    const progress = useProgressStore();
+    const { order } = SPACE_TEXTS_RU.mission.challenge;
+    await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
+    expect(wrapper.get('#mission-layer-title').text()).toContain('Расставьте шаги');
+
+    await wrapper.get('.mission-steps > button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(order.wrong);
+    expect(wrapper.get('.mission-challenge__block--wrong').text()).toMatch(/мест\S+: [0-3] из 4/);
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+
+    // Взять нужный шаг и нажать ручку того места, где он должен стоять.
+    async function placeStep(index: number): Promise<void> {
+      const handles = wrapper.findAll('[data-step-id]');
+      await wrapper.get(`[data-step-id="${index}"]`).trigger('click');
+      await handles[index]?.trigger('click');
+    }
+    await placeStep(0);
+    await placeStep(1);
+    await placeStep(2);
+    await wrapper.get('.mission-steps > button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(order.passed);
+    expect(wrapper.findAll('.mission-debrief li').map((item) => item.text())).toEqual(steps);
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    wrapper.unmount();
+  });
+
   it('shows the station hub without the wing that has no sandboxes', async () => {
     const wrapper = await mountAt('/station');
 

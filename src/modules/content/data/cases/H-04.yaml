@@ -34,6 +34,20 @@ engineering:
         ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.
         en: Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.
       status: approved-public
+challenge:
+  steps:
+    ru:
+      - 'Записать факты один раз — в общий источник данных'
+      - 'Проверить форму данных по схемам'
+      - 'Проверить, что все ссылки между сущностями ведут к существующим'
+      - 'Пропустить через публикационный фильтр: дальше идёт только разрешённое'
+      - 'Показать одни и те же данные в портфолио и в Dev Quest Space'
+    en:
+      - 'Write the facts down once, in the shared data source'
+      - 'Validate the shape of the data against the schemas'
+      - 'Check that every reference between entities resolves'
+      - 'Run the publication gate: only cleared material goes further'
+      - 'Show the same data in the portfolio and in Dev Quest Space'
 explore: { labIds: [], sectorId: nexus }
 competencyIds: [modularity, typescript, vue, testing]
 solutionIds: []

@@ -40,6 +40,15 @@ test('space mission debrief', async ({ page }) => {
   await expect(page).toHaveScreenshot('mission-debrief-passed.png', { fullPage: true });
 });
 
+// Челлендж «расставьте шаги» (10.S4b): список и неверная проверка.
+test('space mission steps', async ({ page }) => {
+  await setChallengeSeed(page, 1);
+  await openChallenge(page, 'G-04');
+  await expect(page).toHaveScreenshot('mission-steps.png', { fullPage: true });
+  await page.getByRole('button', { name: TEXTS.mission.challenge.order.check }).click();
+  await expect(page).toHaveScreenshot('mission-steps-wrong.png', { fullPage: true });
+});
+
 // Знакомство (10.S1): карточка первого визита, подсказка и карта с начатым маршрутом.
 test.describe('first visit', () => {
   test.use({ storageState: FIRST_VISIT_STATE });

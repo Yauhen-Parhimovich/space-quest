@@ -156,13 +156,7 @@ import { QualityPreset, RenderMode } from '@modules/renderer';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
-import {
-  HudRowChip,
-  HudSceneLabel,
-  MissionChallenge,
-  SceneBackdrop,
-  ScreenHeader,
-} from '../components';
+import { HudRowChip, HudSceneLabel, SceneBackdrop, ScreenHeader } from '../components';
 import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
 import {
   buildLayerMarks,
@@ -175,6 +169,7 @@ import {
   placeCaseHologram,
   STUDY_LAYERS,
 } from '../mission';
+import { MissionChallenge } from '../mission-challenge';
 import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { useRenderSettings } from '../scene';
@@ -225,7 +220,9 @@ const view = computed(() => study.value && buildMissionView(context, study.value
 
 const layers = computed(() => {
   const ids = challenge.value ? [...STUDY_LAYERS, MissionLayer.CHALLENGE] : STUDY_LAYERS;
-  return ids.map((layerId, index) => buildMissionLayer(texts, layerId, index));
+  return ids.map((layerId, index) =>
+    buildMissionLayer(texts, layerId, index, challenge.value?.kind),
+  );
 });
 
 const marks = computed(() =>

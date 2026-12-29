@@ -39,6 +39,15 @@
   line-height: 1.5;
 }
 
+.mission-debrief__steps {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding-inline-start: var(--dq-space-6);
+  margin: 0;
+  font-size: var(--dq-font-size-sm);
+  line-height: 1.5;
+}
+
 /* Кнопки в ряд, пока помещаются; в узкой панели — столбцом во всю ширину. */
 .mission-debrief__actions {
   display: flex;
