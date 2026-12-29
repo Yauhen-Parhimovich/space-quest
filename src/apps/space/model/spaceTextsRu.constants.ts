@@ -478,7 +478,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     modes: { '3d': 'Полный', lite: 'Lite', '2d': '2D' },
     notice:
       'Сцены Space — нарисованные кадры, WebGL-шейдер живых фонов без библиотек и 2D-холст; экспертиза в WebGL и Three.js не заявляется.',
-    hint: 'Клик или Enter по узлу — подробности справа.',
+    hint: 'Клик или Enter по узлу — подробности в панели модуля.',
   },
   echo: {
     eyebrow: 'Сигнал',
