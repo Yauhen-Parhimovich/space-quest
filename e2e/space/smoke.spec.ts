@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import contentRu from '@modules/content/generated/ru.json' with { type: 'json' };
 import { FlightState } from '@apps/space/flight/flight.enums.ts';
 
+import { findBrokenWords } from '../shared/table.utils.ts';
 import { TEXTS } from './space.constants.ts';
 import { runInOrder } from './space.utils.ts';
 
@@ -301,6 +302,16 @@ function findCoveredTabs(): string[] {
     return isCovered ? [tab.textContent] : [];
   });
 }
+
+test('the url state table keeps its words whole on a phone', async ({ page }) => {
+  await page.goto('station/lab/L04');
+  await expect(page.getByRole('row')).toHaveCount(6);
+
+  await runInOrder([360, 390], async (width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(findBrokenWords), { message: `${width} px` }).toEqual([]);
+  });
+});
 
 test('architecture nodes keep clear of each other and of the layer titles', async ({ page }) => {
   await page.goto('architecture');
