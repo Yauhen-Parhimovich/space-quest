@@ -15,6 +15,7 @@ import type { SoundChannel } from '../audio';
 import type { ChallengeKind } from '../challenge';
 import type { ShipPaint } from '../cosmetics';
 import type { EchoTexts } from '../echo';
+import type { FinaleTexts } from '../finale';
 import type { FlightControl } from '../flight';
 import type { AchievementId, ExplorerRank } from '../journal';
 import type { MissionLayer } from '../mission';
@@ -282,6 +283,7 @@ export type SpaceTexts = {
     reset: string;
     resetDone: string;
   };
+  finale: FinaleTexts;
   /** Звук (GDD §8): переключатель в HUD и громкость в журнале. */
   sound: {
     /** Постоянное имя переключателя; состояние передаёт `aria-pressed`. */

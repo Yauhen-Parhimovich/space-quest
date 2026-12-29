@@ -14,6 +14,7 @@ import type { Sector } from '@modules/content';
 import App from './App.vue';
 import { ShipChaseView } from './chase';
 import { spaceContextKey } from './composables';
+import { EchoFragment } from './journal';
 import { SPACE_TEXTS_RU } from './model';
 import { ProgressEventType, useProgressStore } from './progress';
 import { createSpaceRouter, loadScreens } from './router';
@@ -697,6 +698,80 @@ describe('App', () => {
     const wrapper = await mountAt('/sector/forge');
     const current = wrapper.get('.space-shell__rail [aria-current="page"]');
     expect(current.text()).toContain('Галактика');
+  });
+});
+
+/** Полное прохождение набора: 100% и последний ранг. */
+function completeExploration(): void {
+  const progress = useProgressStore();
+  for (const id of ['forge', 'echo']) {
+    progress.recordEvent(ProgressEventType.SECTOR_VISIT, id);
+  }
+  for (const id of ['G-01', 'G-04']) {
+    progress.recordEvent(ProgressEventType.CASE_INSPECTED, id);
+  }
+  progress.recordEvent(ProgressEventType.LAB_EXPERIMENT, 'L01');
+  for (const id of Object.values(EchoFragment)) {
+    progress.recordEvent(ProgressEventType.SECRET_FOUND, id);
+  }
+}
+
+describe('finale', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('sums up the exploration so far and leads back to the map', async () => {
+    const wrapper = await mountAt('/journal/summary');
+
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.partial.title);
+    expect(wrapper.find('.finale-screen__skill--locked').exists()).toBe(true);
+    expect(wrapper.get('.finale-screen__actions a').text()).toBe(SPACE_TEXTS_RU.finale.explore);
+    expect(wrapper.get('.space-shell__rail [aria-current="page"]').text()).toContain('Журнал');
+  });
+
+  it('turns into the final summary with the resume first at 100%', async () => {
+    const wrapper = await mountAt('/journal/summary');
+    completeExploration();
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.complete.title);
+    expect(wrapper.find('.finale-screen__skill--locked').exists()).toBe(false);
+    expect(wrapper.get('a.finale-screen__skill').attributes('href')).toBe(
+      '/expertise#architecture',
+    );
+    expect(wrapper.get('.finale-screen__actions a').attributes('href')).toBe('/resume');
+  });
+
+  it('announces a new rank, but not the saved one nor a reset', async () => {
+    const wrapper = await mountAt('/journal');
+    const toast = wrapper.get('.space-shell__toast');
+    expect(toast.text()).toBe('');
+
+    useProgressStore().recordEvent(ProgressEventType.SECTOR_VISIT, 'forge');
+    useProgressStore().recordEvent(ProgressEventType.CASE_INSPECTED, 'G-01');
+    await vi.waitFor(() => expect(toast.text()).toContain('«Штурман»'));
+    expect(toast.find('a').exists()).toBe(false);
+
+    await wrapper.get('.journal-screen__reset button').trigger('click');
+    expect(toast.text()).toBe('');
+  });
+
+  it('leads from the last toast to the summary and starts over from the journal', async () => {
+    const wrapper = await mountAt('/journal');
+    completeExploration();
+    const toast = wrapper.get('.space-shell__toast');
+    await vi.waitFor(() =>
+      expect(toast.text()).toContain(SPACE_TEXTS_RU.finale.toast.completeTitle),
+    );
+    expect(wrapper.find('.journal-screen__rank--complete').exists()).toBe(true);
+    const reset = wrapper.get('.journal-screen__reset button');
+    expect(reset.text()).toBe(SPACE_TEXTS_RU.finale.restart);
+
+    await toast.get('a').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.complete.title);
+    expect(toast.text()).toBe('');
   });
 });
 

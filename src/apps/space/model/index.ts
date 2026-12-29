@@ -23,6 +23,7 @@ export { SPACE_TEXTS_RU } from './spaceTextsRu.constants.ts';
 export { loadSpaceTexts } from './spaceTextsLoader.ts';
 export type {
   CinematicRequest,
+  PluralForms,
   ScrollEdges,
   SpaceContext,
   SpaceLocation,

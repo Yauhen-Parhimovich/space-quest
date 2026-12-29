@@ -16,6 +16,9 @@
       </ul>
     </nav>
     <hud-notice />
+    <div class="space-shell__toast" role="status">
+      <rank-toast v-if="toastRank" :key="toastRank" :rank="toastRank" @close="closeMilestone" />
+    </div>
     <div class="space-shell__main">
       <header class="space-shell__controls">
         <hud-mode-switch />
@@ -53,6 +56,7 @@ import {
   useCinematicRoutes,
   useCinematicStore,
   useNavScroll,
+  useRankMilestone,
   useSpaceContext,
   useSpaceNav,
 } from '../composables';
@@ -71,11 +75,13 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
  * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6). Поверх всего — слой
  * киношного перелёта (10.S9b, ленивый чанк) и объявление о прибытии для скринридера. Уход со
  * станции на карту или к другой станции тоже идёт роликом (10.S9d); на отлёте экран под слоем
- * масштабируется.
+ * масштабируется. Под строкой управления — тост о новом ранге (10.S5).
  */
 defineSlots<SpaceShellSlots>();
 
 const CinematicLayer = defineAsyncComponent(loadCinematicLayer);
+// Импорт мимо `finale/index.ts`: тост — отдельный чанк, до первой вехи он не нужен.
+const RankToast = defineAsyncComponent(() => import('../finale/RankToast.vue'));
 
 const { texts } = useSpaceContext();
 const { currentNav, professionalHref } = useSpaceNav();
@@ -85,6 +91,7 @@ const cinematic = useCinematicStore();
 const nav = useTemplateRef<HTMLElement>('nav');
 const navEdges = useNavScroll(nav, currentNav);
 useCinematicRoutes();
+const { milestone, close: closeMilestone } = useRankMilestone();
 
 const galaxyPath = '/';
 
@@ -98,6 +105,8 @@ const labels = computed(() => ({
 }));
 
 const isCinematic = computed(() => cinematic.active && cinematic.ready);
+/** Веха, полученная под роликом, ждёт его конца. */
+const toastRank = computed(() => (cinematic.active ? undefined : milestone.value));
 const announcement = computed(() => cinematic.announcement);
 
 /** Отлёт на карту: экран под слоем уменьшается или наплывает, лишнее за краем срезано. */
