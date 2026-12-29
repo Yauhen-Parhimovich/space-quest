@@ -302,6 +302,40 @@ function findCoveredTabs(): string[] {
   });
 }
 
+test('architecture nodes keep clear of each other and of the layer titles', async ({ page }) => {
+  await page.goto('architecture');
+  await expect(page.locator('.architecture-screen__node')).toHaveCount(8);
+
+  // Границы раскладок: плитки до 1259 px, схема без меток до 1437, дальше схема макета.
+  await runInOrder([360, 768, 1024, 1259, 1260, 1280, 1437, 1438, 1920], async (width) => {
+    await page.setViewportSize({ width, height: 600 });
+    await expect
+      .poll(() => page.evaluate(findArchitectureOverlaps), { message: `${width} px` })
+      .toEqual([]);
+  });
+});
+
+/** Пары блоков схемы, которые налезают друг на друга: узлы, видимые заголовки слоёв, примечание. */
+function findArchitectureOverlaps(): string[] {
+  const selector =
+    '.architecture-screen__node, .architecture-screen__band > span, .architecture-screen__layer-title, .architecture-screen__note';
+  const blocks = [...document.querySelectorAll(selector)]
+    .map((element) => ({ text: element.textContent.trim(), box: element.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 1 && box.height > 1);
+  return blocks.flatMap((a, index) =>
+    blocks
+      .slice(index + 1)
+      .filter(
+        (b) =>
+          a.box.left < b.box.right &&
+          a.box.right > b.box.left &&
+          a.box.top < b.box.bottom &&
+          a.box.bottom > b.box.top,
+      )
+      .map((b) => `${a.text} × ${b.text}`),
+  );
+}
+
 /** Экраны с подписями на сцене: они не должны уходить под блоки HUD и за край окна. */
 const labelRoutes = [
   './',
