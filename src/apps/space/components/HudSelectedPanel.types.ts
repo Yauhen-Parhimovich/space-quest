@@ -6,4 +6,9 @@ export type HudSelectedPanelProps = {
   status?: string;
 };
 
-export type HudSelectedPanelSlots = { default(): unknown };
+export type HudSelectedPanelSlots = {
+  /** Действия: закреплены внизу панели и видны всегда. */
+  default(): unknown;
+  /** Подробности под лидом: прокручиваются вместе с текстом. */
+  details?(): unknown;
+};

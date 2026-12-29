@@ -8,7 +8,7 @@
     / minmax(0, 1fr) 420px;
   gap: var(--dq-space-4);
   height: calc(100svh - 80px);
-  min-height: 560px;
+  min-height: 520px;
   padding-block-end: var(--space-hud-inset);
 }
 
@@ -310,7 +310,7 @@
   .terminal-screen {
     grid-template:
       'top' auto
-      'console' minmax(280px, 1fr)
+      'console' minmax(230px, 1fr)
       'commands' minmax(0, max-content)
       / minmax(0, 1fr);
     gap: var(--dq-space-3);
@@ -345,6 +345,7 @@
   }
 
   .terminal-screen__commands {
+    gap: var(--dq-space-2);
     padding: var(--dq-space-4);
     overflow: hidden auto;
     overscroll-behavior: contain;
@@ -374,5 +375,26 @@
     display: block;
     width: auto;
     white-space: nowrap;
+  }
+}
+
+/* Низкий телефон (360×740): название раздела уже есть в строке сверху, шапка — только
+   скринридерам; системы — рядом с прокруткой, как команды. */
+@media (width <= 780px) and (height <= 780px) {
+  .terminal-screen__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+  }
+
+  .terminal-screen__chips {
+    flex-wrap: nowrap;
+    padding-inline: var(--dq-space-4);
+    margin-inline: calc(-1 * var(--dq-space-4));
+    overflow-x: auto;
   }
 }

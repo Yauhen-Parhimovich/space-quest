@@ -215,6 +215,68 @@ for (const viewport of hudViewports) {
   });
 }
 
+/** Низкие окна: главное действие, ряд и пульт не уходят под таб-бар и за край окна (10.Q3). */
+const lowViewports = [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 600 },
+];
+const lowRoutes = ['./', 'sector/forge', 'station', 'ship', 'terminal'];
+
+for (const viewport of lowViewports) {
+  test(`actions and rows stay in view at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await runInOrder(lowRoutes, async (route) => {
+      await page.goto(route);
+      await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+      await expect.poll(() => page.evaluate(findHiddenBlocks), { message: route }).toEqual([]);
+    });
+
+    // После скана у прибывшего корабля две кнопки в панели — самая высокая раскладка экрана.
+    await page.goto('ship');
+    const course = page.getByRole('region', { name: TEXTS.ship.courseTitle });
+    await course.getByRole('button', { name: 'FORGE' }).click();
+    await expect(page.getByText(`${TEXTS.ship.arrived} FORGE`)).toBeVisible();
+    await page.getByRole('button', { name: TEXTS.ship.scan.button }).click();
+    await expect(page.getByRole('link', { name: new RegExp(TEXTS.ship.scan.open) })).toBeVisible();
+    await expect.poll(() => page.evaluate(findHiddenBlocks), { message: 'scan' }).toEqual([]);
+  });
+}
+
+test('only the text of a low station panel scrolls, from the keyboard too', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('station');
+  const text = page.locator('.hud-selected-panel__body');
+  await expect(text).toHaveAttribute('tabindex', '0');
+  await text.focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('.station-screen__summary')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hud-selected-panel__actions a').last()).toBeInViewport({ ratio: 1 });
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(text).not.toHaveAttribute('tabindex');
+});
+
+/** Блоки экрана и кнопки панели, которые заходят под таб-бар, за край окна или за свою панель. */
+function findHiddenBlocks(): string[] {
+  const rail = document.querySelector('.space-shell__rail')?.getBoundingClientRect();
+  const isTabbar = rail !== undefined && rail.width > rail.height;
+  const limit = isTabbar ? rail.top : window.innerHeight;
+  const blocks = document.querySelectorAll(
+    '.space-shell__content > * > *, .hud-selected-panel__actions > *',
+  );
+  return [...blocks].flatMap((block) => {
+    const { width, height, bottom } = block.getBoundingClientRect();
+    const panel = block.closest('.hud-selected-panel')?.getBoundingClientRect();
+    const isShown = width > 2 && height > 2;
+    const isHidden = bottom > limit + 0.5 || (panel !== undefined && bottom > panel.bottom);
+    return isShown && isHidden ? [block.className] : [];
+  });
+}
+
 /** Экраны с подписями на сцене: они не должны уходить под блоки HUD и за край окна. */
 const labelRoutes = [
   './',
