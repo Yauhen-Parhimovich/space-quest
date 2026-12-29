@@ -47,7 +47,7 @@
     </scene-backdrop>
 
     <section class="mission-screen__panel" aria-live="polite" aria-labelledby="mission-layer-title">
-      <h2 id="mission-layer-title" class="mission-screen__eyebrow">{{ panel.eyebrow }}</h2>
+      <h2 id="mission-layer-title" :class="panel.eyebrowClass">{{ panel.eyebrow }}</h2>
 
       <template v-if="panel.isBrief">
         <div v-for="fact in view.brief" :key="fact.id" class="mission-screen__block">
@@ -105,10 +105,12 @@
 
       <mission-challenge
         v-if="panel.challenge"
+        :key="panel.challenge.caseId"
         class="mission-screen__challenge"
         :challenge="panel.challenge"
-        :passed="challengePassed"
-        @pass="handleChallengePass"
+        :passed="passed"
+        :next-path="nextPath"
+        @pass="passChallenge"
       />
 
       <div class="mission-screen__panel-actions">
@@ -154,7 +156,6 @@ import { QualityPreset, RenderMode } from '@modules/renderer';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { buildChallenge } from '../challenge';
 import {
   HudRowChip,
   HudSceneLabel,
@@ -162,7 +163,7 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
 import {
   buildLayerMarks,
   buildMissionLayer,
@@ -195,6 +196,7 @@ const context = useSpaceContext();
 const { content, texts } = context;
 const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
+const { challenge, passed, passedEyebrow, nextPath, passChallenge } = useMissionChallenge(() => id);
 const sound = useSoundStore();
 /** Esc — назад на карту сектора этой миссии. */
 useEscapeBack(() => view.value?.sector.path);
@@ -220,13 +222,6 @@ const opened = shallowRef<ReadonlySet<MissionLayer>>(new Set([MissionLayer.BRIEF
 const study = computed(() => findCaseStudy(content, id));
 
 const view = computed(() => study.value && buildMissionView(context, study.value));
-
-const challenge = computed(() =>
-  study.value ? buildChallenge(content, study.value.id) : undefined,
-);
-const challengePassed = computed(() =>
-  study.value ? progress.checkRecorded(ProgressEventType.CHALLENGE_PASSED, study.value.id) : false,
-);
 
 const layers = computed(() => {
   const ids = challenge.value ? [...STUDY_LAYERS, MissionLayer.CHALLENGE] : STUDY_LAYERS;
@@ -288,8 +283,14 @@ const panel = computed(() => {
   const current = layers.value.find((item) => item.id === layer.value);
   const index = layers.value.findIndex((item) => item.id === layer.value);
   const following = STUDY_LAYERS[index + 1];
+  const isDebrief = layer.value === MissionLayer.CHALLENGE && passed.value;
+  const layerEyebrow = current ? `${current.tag} / ${current.name}` : '';
   return {
-    eyebrow: current ? `${current.tag} / ${current.name}` : '',
+    eyebrow: isDebrief ? passedEyebrow.value : layerEyebrow,
+    eyebrowClass: {
+      'mission-screen__eyebrow': true,
+      'mission-screen__eyebrow--passed': isDebrief,
+    },
     isBrief: layer.value === MissionLayer.BRIEF,
     isEngineering: layer.value === MissionLayer.ENGINEERING,
     isExplore: layer.value === MissionLayer.EXPLORE,
@@ -371,15 +372,12 @@ function handleKeydown(event: KeyboardEvent): void {
   }
 }
 
+/** Экран не пересоздаётся при переходе к следующей миссии: слои начинаются заново. */
 function handleMissionOpen(caseId: string | undefined): void {
+  layer.value = MissionLayer.BRIEF;
+  opened.value = new Set([MissionLayer.BRIEF]);
   if (caseId !== undefined) {
     progress.recordEvent(ProgressEventType.CASE_INSPECTED, caseId);
-  }
-}
-
-function handleChallengePass(): void {
-  if (study.value) {
-    progress.recordEvent(ProgressEventType.CHALLENGE_PASSED, study.value.id);
   }
 }
 
