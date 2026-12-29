@@ -8,7 +8,6 @@ export {
   findPlayableLab,
   findSector,
   getBayPath,
-  getCenteredScrollLeft,
   getLabPath,
   getMissionPath,
   getNavRouteName,
@@ -16,7 +15,6 @@ export {
   getPluralForm,
   getProfessionalPath,
   getRouteParam,
-  getScrollEdges,
   getSectionPath,
 } from './space.utils.ts';
 export { SPACE_TEXTS_RU } from './spaceTextsRu.constants.ts';
@@ -24,7 +22,6 @@ export { loadSpaceTexts } from './spaceTextsLoader.ts';
 export type {
   CinematicRequest,
   PluralForms,
-  ScrollEdges,
   SpaceContext,
   SpaceLocation,
   SpaceNav,

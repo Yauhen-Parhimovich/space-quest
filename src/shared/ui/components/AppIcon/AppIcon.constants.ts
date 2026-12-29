@@ -1,6 +1,6 @@
 import { IconName } from '@shared/ui/model';
 
-/** Контуры иконок (макет 10.D2) в сетке 24×24: одна линия `d` на иконку. */
+/** Контуры иконок (макеты 10.D2 и 10.D6) в сетке 24×24: одна линия `d` на иконку. */
 export const ICON_PATHS: Readonly<Record<IconName, string>> = {
   [IconName.HOME]: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6',
   [IconName.PROJECTS]:
@@ -24,6 +24,22 @@ export const ICON_PATHS: Readonly<Record<IconName, string>> = {
   [IconName.GLOBE]:
     'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0zM3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17',
   [IconName.CHEVRON]: 'm9 6 6 6-6 6',
+  [IconName.GALAXY]:
+    'M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM12 7a5 5 0 0 1 5 5c0 4.5-3.5 7.5-8 7.5M12 17a5 5 0 0 1-5-5c0-4.5 3.5-7.5 8-7.5',
+  [IconName.STATION]:
+    'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM12 3v5M12 16v5M3 8.5v7M21 8.5v7M3 12h5M16 12h5',
+  [IconName.TERMINAL]:
+    'M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM7 9.5l3 2.5-3 2.5M12.5 15H17',
+  [IconName.JOURNAL]:
+    'M6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3zM9 3v18M12.5 8H16M12.5 12H16',
+  [IconName.SHIP]:
+    'M12 2.5c3 2.5 4.5 6 4.5 9.5v5h-9v-5c0-3.5 1.5-7 4.5-9.5zM7.5 12.5 4 16v3.5L7.5 17M16.5 12.5 20 16v3.5L16.5 17M10.5 19.5v2M13.5 19.5v2M10.5 10a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z',
+  [IconName.ARCHITECTURE]: 'M9 3.5h6v5H9zM3 15.5h6v5H3zM15 15.5h6v5h-6zM12 8.5V12M6 15.5V12h12v3.5',
+  [IconName.SOUND]:
+    'M9 18V5.5l10-2V16M4 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM14 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z',
+  [IconName.GRAPHICS]:
+    'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0z',
+  [IconName.EXTERNAL]: 'M7 17 17 7M9 7h8v8',
 };
 
 /** Иконки, которые рисуются заливкой, а не обводкой. */

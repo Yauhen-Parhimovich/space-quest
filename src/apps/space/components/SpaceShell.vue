@@ -6,22 +6,36 @@
         <span class="space-shell__sigil" aria-hidden="true">⬡</span>
         <span class="space-shell__brand-code">{{ labels.brandCode }}</span>
       </router-link>
-      <ul ref="nav" :class="navClasses">
-        <li v-for="item in navItems" :key="item.id">
+      <ul class="space-shell__nav">
+        <li v-for="item in navItems" :key="item.id" :class="item.itemClasses">
           <router-link :class="item.classes" :to="item.href" :aria-current="item.ariaCurrent">
-            <span class="space-shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
+            <app-icon :name="item.icon" :size="22" />
             <span class="space-shell__nav-label">{{ item.label }}</span>
           </router-link>
         </li>
+        <li class="space-shell__nav-more">
+          <button
+            :class="moreClasses"
+            type="button"
+            aria-haspopup="dialog"
+            :aria-expanded="isMoreOpen"
+            @click="openMore"
+          >
+            <app-icon :name="IconName.MORE" :size="22" />
+            <span class="space-shell__nav-label">{{ labels.more }}</span>
+          </button>
+        </li>
       </ul>
     </nav>
+    <space-more-sheet v-if="isMoreRequested" v-model:open="isMoreOpen" />
     <hud-notice />
     <div class="space-shell__toast" role="status">
       <rank-toast v-if="toastRank" :key="toastRank" :rank="toastRank" @close="closeMilestone" />
     </div>
     <div class="space-shell__main">
       <header class="space-shell__controls">
-        <hud-mode-switch />
+        <p class="space-shell__title">{{ screenTitle }}</p>
+        <hud-mode-switch class="space-shell__mode" />
         <button
           :class="soundClasses"
           type="button"
@@ -30,10 +44,11 @@
           :title="soundTitle"
           @click="handleSoundToggle"
         >
-          <span aria-hidden="true">♪</span>
+          <app-icon :name="IconName.SOUND" :size="18" />
         </button>
         <a class="space-shell__control space-shell__professional" :href="professionalHref">
-          {{ labels.professional }} <span aria-hidden="true">↗</span>
+          {{ labels.professional }}
+          <app-icon :name="IconName.EXTERNAL" :size="16" />
         </a>
       </header>
       <main id="main" class="space-shell__content" :style="contentStyle" tabindex="-1">
@@ -46,8 +61,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
+import { AppIcon, IconName } from '@shared/ui';
 import { QualityPreset } from '@modules/renderer';
 
 import { useSoundStore } from '../audio';
@@ -55,7 +72,6 @@ import {
   loadCinematicLayer,
   useCinematicRoutes,
   useCinematicStore,
-  useNavScroll,
   useRankMilestone,
   useSpaceContext,
   useSpaceNav,
@@ -71,8 +87,8 @@ import type { SpaceShellSlots } from './SpaceShell.types.ts';
  * таб-бар снизу), справа сверху режим сцены, звук и Professional; экран — под ними. Над всем —
  * уведомление о состоянии сцены (9.D3). На пресете `low` стекло HUD без размытия — плотный
  * navy 92 % (9.D3): размытие под панелями — самая дорогая часть кадра на слабых устройствах.
- * Таб-бар, который не помещается в ширину, прокручивается: края с
- * пунктами за ними гаснут, активный пункт прокручивается в центр (10.A6). Поверх всего — слой
+ * На телефоне (10.D6) в таб-баре четыре раздела и «Ещё»: остальные разделы, графика и звук — в
+ * листе, а сверху остаются название раздела и Professional. Поверх всего — слой
  * киношного перелёта (10.S9b, ленивый чанк) и объявление о прибытии для скринридера. Уход со
  * станции на карту или к другой станции тоже идёт роликом (10.S9d); на отлёте экран под слоем
  * масштабируется. Под строкой управления — тост о новом ранге (10.S5).
@@ -83,17 +99,23 @@ const CinematicLayer = defineAsyncComponent(loadCinematicLayer);
 // Импорт мимо `finale/index.ts`: тост — отдельный чанк, до первой вехи он не нужен.
 const RankToast = defineAsyncComponent(() => import('../finale/RankToast.vue'));
 
+// Лист «Ещё» нужен только на телефоне: с ним приходит и диалог UI-кита.
+const SpaceMoreSheet = defineAsyncComponent(() => import('./SpaceMoreSheet.vue'));
+
 const { texts } = useSpaceContext();
+const route = useRoute();
 const { currentNav, professionalHref } = useSpaceNav();
 const sound = useSoundStore();
 const settings = useRenderSettings();
 const cinematic = useCinematicStore();
-const nav = useTemplateRef<HTMLElement>('nav');
-const navEdges = useNavScroll(nav, currentNav);
 useCinematicRoutes();
 const { milestone, close: closeMilestone } = useRankMilestone();
 
 const galaxyPath = '/';
+
+const isMoreOpen = shallowRef(false);
+/** Лист появляется в разметке с первого открытия и дальше остаётся: его чанк грузится по нажатию. */
+const isMoreRequested = shallowRef(false);
 
 const labels = computed(() => ({
   skipLink: texts.skipLink,
@@ -101,6 +123,7 @@ const labels = computed(() => ({
   brandTitle: `${texts.brandName} ${texts.brandSub}`,
   brandCode: texts.brandCode,
   professional: texts.professional,
+  more: texts.more.title,
   sound: texts.sound.toggle,
 }));
 
@@ -122,13 +145,6 @@ const shellClasses = computed(() => ({
   'space-shell--scaled': isScaled.value,
 }));
 
-// Маска-градиент у края, за которым спрятаны пункты таб-бара (10.A6).
-const navClasses = computed(() => ({
-  'space-shell__nav': true,
-  'space-shell__nav--fade-start': navEdges.value.start,
-  'space-shell__nav--fade-end': navEdges.value.end,
-}));
-
 const soundTitle = computed(
   () => `${texts.sound.toggle}: ${sound.enabled ? texts.sound.on : texts.sound.off}`,
 );
@@ -140,23 +156,55 @@ const soundClasses = computed(() => [
 ]);
 
 const navItems = computed(() =>
-  NAV_ROUTES.map(({ name, path, glyph }) => {
+  NAV_ROUTES.map(({ name, path, icon, inMore }) => {
     const current = currentNav.value === name;
     return {
       id: name,
       label: texts.nav[name],
       href: path,
-      glyph,
+      icon,
       ariaCurrent: current ? ('page' as const) : undefined,
-      classes: ['space-shell__link', { 'space-shell__link--current': current }],
+      itemClasses: { 'space-shell__nav-extra': inMore },
+      // Пока лист открыт, подсвечена только «Ещё».
+      classes: [
+        'space-shell__link',
+        { 'space-shell__link--current': current && !isMoreOpen.value },
+      ],
     };
   }),
 );
+
+/** «Ещё» подсвечена, пока лист открыт или открыт раздел из него. */
+const moreClasses = computed(() => [
+  'space-shell__link',
+  {
+    'space-shell__link--current':
+      isMoreOpen.value ||
+      NAV_ROUTES.some(({ name, inMore }) => inMore && name === currentNav.value),
+  },
+]);
+
+/** Название раздела в верхней строке на телефоне; у ненайденной страницы раздела нет. */
+const screenTitle = computed(
+  () => navItems.value.find((item) => item.id === currentNav.value)?.label ?? texts.brandName,
+);
+
+function openMore(): void {
+  isMoreRequested.value = true;
+  isMoreOpen.value = true;
+}
+
+function closeMore(): void {
+  isMoreOpen.value = false;
+}
 
 /** Включение — действие пользователя, поэтому банк можно загрузить и запустить прямо здесь. */
 function handleSoundToggle(): void {
   void sound.toggle();
 }
+
+// Кнопка «Назад» тоже уводит с экрана: лист не должен остаться поверх нового.
+watch(() => route.path, closeMore);
 </script>
 
 <style scoped src="./SpaceShell.css" />

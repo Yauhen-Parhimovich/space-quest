@@ -18,6 +18,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     ship: 'Корабль',
     architecture: 'Архитектура',
   },
+  more: { title: 'Ещё', close: 'Закрыть' },
   galaxy: {
     eyebrow: 'Навигация / Исследования / Открытия',
     title: 'Карта галактики',

@@ -9,6 +9,7 @@ import type {
 } from '@modules/content';
 import type { LabLabels } from '@modules/lab';
 import type { RenderMode, RenderPreference } from '@modules/renderer';
+import type { IconName } from '@shared/ui/model';
 
 import type { ArchLayer, ArchNodeId, ArchStatus } from '../architecture';
 import type { SoundChannel } from '../audio';
@@ -44,7 +45,7 @@ export type NavRouteName =
   | typeof RouteName.SHIP
   | typeof RouteName.ARCHITECTURE;
 
-export type NavRoute = { name: NavRouteName; path: string; glyph: string };
+export type NavRoute = { name: NavRouteName; path: string; icon: IconName; inMore: boolean };
 
 /** Где находится посетитель: имя маршрута и смысловой ID (сектор или кейс), если он есть. */
 export type SpaceLocation = { name: RouteName; id: string };
@@ -74,6 +75,8 @@ export type SpaceTexts = {
   mode: string;
   professional: string;
   nav: Record<NavRouteName, string>;
+  /** Лист «Ещё» мобильного таб-бара: его кнопка, она же заголовок, и закрытие. */
+  more: { title: string; close: string };
   galaxy: ScreenTexts & {
     sectorsTitle: string;
     sectorEyebrow: string;
@@ -389,17 +392,4 @@ export type SpaceNav = {
   location: ComputedRef<SpaceLocation>;
   currentNav: ComputedRef<string>;
   professionalHref: ComputedRef<string>;
-};
-
-/** Размеры блока с горизонтальной прокруткой (подмножество `HTMLElement`). */
-export type ScrollBox = {
-  scrollLeft: number;
-  scrollWidth: number;
-  clientWidth: number;
-};
-
-/** Есть ли скрытое содержимое за левым (`start`) и правым (`end`) краем прокрутки. */
-export type ScrollEdges = {
-  start: boolean;
-  end: boolean;
 };
