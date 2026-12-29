@@ -83,3 +83,16 @@ for (const viewport of [
     expect((await axe.analyze()).violations).toEqual([]);
   });
 }
+
+test('the route tracker stays above the tab bar on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.getByRole('button', { name: texts.start }).click();
+
+  const tracker = await page.getByRole('region', { name: texts.routeTitle }).boundingBox();
+  const navigation = await page.getByRole('navigation', { name: TEXTS.navLabel }).boundingBox();
+  if (tracker === null || navigation === null) {
+    throw new Error('Route tracker or navigation is missing');
+  }
+  expect(tracker.y + tracker.height).toBeLessThanOrEqual(navigation.y);
+});

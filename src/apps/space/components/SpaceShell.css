@@ -261,16 +261,6 @@
   pointer-events: auto;
 }
 
-/* Блоки под окном прокручиваются поверх сцены — на стеклянной подложке для контраста. */
-.space-shell__content :deep(.scene-backdrop ~ *) {
-  padding: var(--dq-space-4);
-  margin-inline: calc(-1 * var(--dq-space-4));
-  background: var(--dq-color-glass-base);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-xl);
-  backdrop-filter: var(--dq-glass-blur, blur(12px));
-}
-
 /* Мобильный (макет 10:182): рейл становится таб-баром снизу, управление — строкой сверху. */
 @media (width <= 780px) {
   .space-shell {

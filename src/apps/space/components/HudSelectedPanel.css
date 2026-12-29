@@ -52,3 +52,8 @@
   display: grid;
   gap: var(--dq-space-2);
 }
+
+/* Кнопки и так во всю ширину панели: поля меньше, чтобы длинная подпись не вышла за рамку. */
+.hud-selected-panel__actions :deep(.app-button) {
+  padding-inline: var(--dq-space-2);
+}

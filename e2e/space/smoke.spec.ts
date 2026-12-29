@@ -5,6 +5,7 @@ import contentRu from '@modules/content/generated/ru.json' with { type: 'json' }
 import { FlightState } from '@apps/space/flight/flight.enums.ts';
 
 import { TEXTS } from './space.constants.ts';
+import { runInOrder } from './space.utils.ts';
 
 /** Панель выбранной системы: в 3D и Lite — перелёт, в 2D — переход. */
 async function openSelectedSystem(page: Page): Promise<void> {
@@ -172,3 +173,44 @@ test('free flight fits a mobile viewport and keeps the course above navigation',
   await page.getByRole('button', { name: TEXTS.ship.dock }).click();
   await expect(page).toHaveURL(/\/space\/sector\/forge$/);
 });
+
+/** Экраны, у которых после окна сцены стоят блоки HUD: панель выбранного и нижний ряд. */
+const hudRoutes = ['./', 'sector/relay', 'station', 'mission/G-01', 'ship'];
+const hudViewports = [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+];
+
+for (const viewport of hudViewports) {
+  test(`hud blocks keep the inset at ${viewport.width} px without side scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await runInOrder(hudRoutes, async (route) => {
+      await page.goto(route);
+      await expect(page.locator('.scene-backdrop ~ *').last()).toBeVisible();
+      const { blocks, clientWidth, scrollWidth, inset } = await page.evaluate(() => {
+        const root = document.documentElement;
+        const shell = document.querySelector('.space-shell__content');
+        return {
+          clientWidth: root.clientWidth,
+          scrollWidth: root.scrollWidth,
+          inset: shell ? Number.parseFloat(getComputedStyle(shell).paddingInlineEnd) : 0,
+          blocks: [...document.querySelectorAll('.scene-backdrop ~ *')].map((block) => {
+            const { left, right } = block.getBoundingClientRect();
+            return { left, right, overflow: block.scrollWidth - block.clientWidth };
+          }),
+        };
+      });
+      expect(inset, route).toBeGreaterThan(0);
+      expect(scrollWidth, route).toBeLessThanOrEqual(clientWidth);
+      for (const { left, right, overflow } of blocks) {
+        expect(overflow, route).toBeLessThanOrEqual(0);
+        expect(left, route).toBeGreaterThanOrEqual(inset);
+        expect(right, route).toBeLessThanOrEqual(clientWidth - inset);
+      }
+    });
+  });
+}
