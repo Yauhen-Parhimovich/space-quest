@@ -15,6 +15,7 @@ const routes = [
   'station/lab/L01',
   'terminal',
   'journal',
+  'journal/summary',
   'ship',
   'architecture',
   'lost/signal',

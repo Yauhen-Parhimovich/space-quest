@@ -1,7 +1,7 @@
 <template>
   <div class="journal-screen">
     <screen-header class="journal-screen__heading" v-bind="header" />
-    <section class="journal-screen__rank" aria-labelledby="journal-rank-title">
+    <section :class="rankClasses" aria-labelledby="journal-rank-title">
       <p class="journal-screen__code dq-mono">{{ labels.rankLabel }}</p>
       <h2 id="journal-rank-title" class="journal-screen__rank-title">{{ rankTitle }}</h2>
       <label class="journal-screen__progress">
@@ -30,6 +30,11 @@
         </li>
       </ol>
       <p class="journal-screen__note">{{ labels.note }}</p>
+      <router-link v-slot="{ href, navigate }" custom :to="FINALE_PATH">
+        <app-button class="journal-screen__summary" :href="href" @click="navigate">
+          {{ labels.summary }}
+        </app-button>
+      </router-link>
       <div class="journal-screen__reset">
         <app-button :variant="ButtonVariant.SECONDARY" @click="handleReset">
           {{ labels.reset }}
@@ -143,7 +148,8 @@ import { SoundChannel, useSoundStore } from '../audio';
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
-import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
+import { FINALE_PATH } from '../finale';
+import { buildJournalSummary, ExplorerRank, getRankLadder, RankStepState } from '../journal';
 import { INTRO_PATH } from '../onboarding';
 import { useProgressStore } from '../progress';
 import { useCinematicPreferenceStore, useRenderPreferenceStore, useRenderSettings } from '../scene';
@@ -156,6 +162,7 @@ import type { JournalAchievement, MetricCount, RankStep } from '../journal';
  * настроек — окраска корабля, звук, графика и «Киношные перелёты». Скрытые достижения до открытия показываются без
  * названия. Окраска выбирается только из открытых; что откроет закрытую — текст для скринридеров.
  * «Показать знакомство» открывает карту с карточкой первого визита.
+ * Кнопка итога ведёт на экран «Что вы увидели»; до 100% он называется «Итог на сейчас».
  * Сброс чистит только игровые данные этого браузера.
  */
 const { texts } = useSpaceContext();
@@ -168,10 +175,22 @@ const cinematicPreference = useCinematicPreferenceStore();
 
 const wasReset = ref(false);
 
+const summary = computed(() => buildJournalSummary(journalStats.value));
+
+const isComplete = computed(() => summary.value.rank === ExplorerRank.FIFTH);
+
+/** На 100% ранг — золотой (10.S5). */
+const rankClasses = computed(() => [
+  'journal-screen__rank',
+  { 'journal-screen__rank--complete': isComplete.value },
+]);
+
 const header = computed(() => texts.planned.journal);
 
 const labels = computed(() => ({
   ...texts.journal,
+  summary: isComplete.value ? texts.finale.complete.title : texts.finale.partial.title,
+  reset: isComplete.value ? texts.finale.restart : texts.journal.reset,
   sound: texts.sound,
   graphics: texts.graphics,
 }));
@@ -185,8 +204,6 @@ const painted = computed(() => ({
   quality: settings.value.quality,
   blurred: true,
 }));
-
-const summary = computed(() => buildJournalSummary(journalStats.value));
 
 const rankTitle = computed(() => texts.journal.ranks[summary.value.rank]);
 

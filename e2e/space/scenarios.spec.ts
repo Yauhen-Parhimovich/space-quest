@@ -138,6 +138,17 @@ async function preferRenderMode(page: Page, preference: string): Promise<void> {
   }, preference);
 }
 
+// Итог исследования (10.S5): из журнала до 100%, дальше — к карте.
+test('the journal opens the summary so far, which leads back to the map', async ({ page }) => {
+  await page.goto('journal');
+  await page.getByRole('link', { name: TEXTS.finale.partial.title }).click();
+  await expect(page).toHaveURL(/\/journal\/summary$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.finale.partial.title);
+
+  await page.getByRole('link', { name: TEXTS.finale.explore }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
+});
+
 // Живой фон (9.R16): в «Полном» карта рисуется WebGL-холстом поверх картинки, в 2D — статика.
 test.describe('live backdrop', () => {
   test('the full mode draws the map on a live canvas', async ({ page }) => {

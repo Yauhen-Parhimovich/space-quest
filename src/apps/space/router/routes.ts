@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import { LabTrack } from '@modules/content';
 
+import { FINALE_PATH } from '../finale';
 import { RouteName } from '../model';
 import { getSectorPath, STATION_PATH, STATION_SECTOR_ID } from '../scene';
 import { GalaxyScreen, NotFoundScreen } from '../screens';
@@ -12,6 +13,7 @@ import { GalaxyScreen, NotFoundScreen } from '../screens';
  */
 const screenLoaders = {
   architecture: () => import('../screens/ArchitectureScreen.vue'),
+  finale: () => import('../screens/FinaleScreen.vue'),
   journal: () => import('../screens/JournalScreen.vue'),
   mission: () => import('../screens/MissionScreen.vue'),
   sector: () => import('../screens/SectorScreen.vue'),
@@ -75,6 +77,7 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/terminal', name: RouteName.TERMINAL, component: screenLoaders.terminal },
   { path: '/journal', name: RouteName.JOURNAL, component: screenLoaders.journal },
+  { path: FINALE_PATH, name: RouteName.SUMMARY, component: screenLoaders.finale },
   { path: '/architecture', name: RouteName.ARCHITECTURE, component: screenLoaders.architecture },
   { path: '/ship', name: RouteName.SHIP, component: screenLoaders.ship },
   { path: '/:pathMatch(.*)*', name: RouteName.NOT_FOUND, component: NotFoundScreen },

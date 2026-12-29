@@ -1,0 +1,92 @@
+.rank-toast {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: center;
+  max-width: 480px;
+  padding: var(--dq-space-3) var(--dq-space-4);
+  pointer-events: auto;
+  background: var(--dq-color-glass-base);
+  border: 1px solid var(--dq-color-accent-strong);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--dq-color-bg-deep) 60%, transparent);
+  backdrop-filter: var(--dq-glass-blur, blur(12px));
+}
+
+.rank-toast--complete {
+  border-color: var(--dq-color-select-base);
+}
+
+.rank-toast__mark {
+  flex: none;
+  font-size: var(--dq-font-size-lg);
+  color: var(--dq-color-accent-base);
+}
+
+.rank-toast--complete .rank-toast__mark {
+  color: var(--dq-color-select-base);
+}
+
+.rank-toast__body {
+  min-width: 0;
+}
+
+.rank-toast__title,
+.rank-toast__text {
+  margin: 0;
+}
+
+.rank-toast__title {
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+}
+
+.rank-toast__text {
+  font-size: var(--dq-font-size-xs);
+  color: var(--dq-color-text-muted);
+}
+
+.rank-toast__open,
+.rank-toast__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-height: 32px;
+  font: inherit;
+  color: var(--dq-color-text-base);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+}
+
+.rank-toast__open {
+  padding: var(--dq-space-1) var(--dq-space-3);
+  font-size: var(--dq-font-size-sm);
+  font-weight: var(--dq-font-weight-semibold);
+  color: var(--dq-color-text-on-accent);
+  background: var(--dq-color-accent-base);
+  border-color: var(--dq-color-accent-base);
+}
+
+.rank-toast__close {
+  width: 32px;
+  font-size: var(--dq-font-size-lg);
+  line-height: 1;
+}
+
+.rank-toast__close:hover {
+  border-color: var(--dq-color-accent-strong);
+}
+
+/* Узкий экран: действие итога — на своей строке под текстом. */
+@media (width <= 480px) {
+  .rank-toast--complete {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .rank-toast__open {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
