@@ -31,7 +31,7 @@
             :solutions="relations.solutions"
             :competencies="relations.competencies"
           />
-          <case-explore v-else :labs="relations.labs" :labs-to="paths.lab" />
+          <case-explore v-else :sandboxes="sandboxes" :labs-to="paths.lab" />
           <div v-if="hasNextLayer" class="case-page__next">
             <app-button @click="handleNextLayer">
               {{ nextLayerLabel }} <span aria-hidden="true">↗</span>
@@ -113,7 +113,7 @@ const tabs = computed(() => CASE_LAYERS.map((id) => ({ id, label: t(`case.layers
 const relations = computed<CaseRelations>(() =>
   content.value && item.value
     ? getCaseRelations(content.value, item.value)
-    : { solutions: [], competencies: [], labs: [] },
+    : { solutions: [], competencies: [] },
 );
 const sandboxes = computed(() =>
   content.value && item.value

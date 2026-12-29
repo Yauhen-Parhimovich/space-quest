@@ -43,7 +43,6 @@ test.describe('professional case study', () => {
     await main.getByRole('tab', { name: layers.engineering }).press('ArrowRight');
     await expect(page).toHaveURL(/#explore$/);
     await expect(main.getByRole('heading', { name: getLabTitle('contract-drift') })).toBeVisible();
-    await expect(main.getByText(TEXTS.projects.demo.synthetic.label).first()).toBeVisible();
   });
 
   test('deep-links straight into a layer', async ({ page }) => {
@@ -78,6 +77,30 @@ test.describe('professional case study', () => {
       })
       .click();
     await expect(page).toHaveURL(/\/lab\/matrix-invariants$/);
+  });
+
+  test('lists the same working sandboxes in the explore layer and in the meta', async ({
+    page,
+  }) => {
+    await page.goto('/projects/api-independence#explore');
+    const panel = page.getByRole('tabpanel', { name: layers.explore });
+    const titles = [
+      apiIndependence,
+      getLabTitle('contract-drift'),
+      getLabTitle('mapper-round-trip'),
+    ];
+
+    await expect(panel.getByRole('listitem').getByRole('heading')).toHaveText(titles);
+    await expect(panel.getByText(TEXTS.lab.status.demo, { exact: true })).toHaveCount(3);
+    await expect(
+      page
+        .getByRole('complementary', { name: TEXTS.case.meta.title })
+        .getByRole('definition')
+        .getByRole('link'),
+    ).toHaveText(titles.map((title) => formatMessage(TEXTS.case.meta.sandbox, { title })));
+
+    await panel.getByRole('link', { name: apiIndependence }).click();
+    await expect(page).toHaveURL(/\/lab\/api-independence$/);
   });
 
   test('says honestly when a case has no approved sandbox', async ({ page }) => {
