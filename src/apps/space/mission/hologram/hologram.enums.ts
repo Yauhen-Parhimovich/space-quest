@@ -8,3 +8,13 @@ export const LabelSide = {
   END: 'end',
 } as const;
 export type LabelSide = ValueOf<typeof LabelSide>;
+
+/**
+ * На чём держится голограмма: проектор под остриём (конус и свечение у точки посадки) или поле
+ * рамки — у G-03 ядро висит в манипуляторах, конуса нет, светится поле вокруг центра картинки.
+ */
+export const HologramMount = {
+  PROJECTOR: 'projector',
+  FRAME: 'frame',
+} as const;
+export type HologramMount = ValueOf<typeof HologramMount>;

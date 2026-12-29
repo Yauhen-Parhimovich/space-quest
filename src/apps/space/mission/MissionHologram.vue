@@ -24,14 +24,15 @@ import { computed, shallowRef } from 'vue';
 import { QualityPreset } from '@modules/renderer';
 import { AssetTier, findAsset, getAssetUrl, SPACE_ASSETS } from '@modules/space-assets';
 
-import { getHologramLayout } from './hologram';
+import { getHologramLayout, HologramMount } from './hologram';
 import type { PixelBox } from './hologram';
 import type { MissionHologramProps } from './MissionHologram.types.ts';
 
 /**
  * Нарисованная голограмма кейса (10.S8, макет 10.D8): картинка на чёрном поверх комнаты, весь
  * слой ложится на фон экраном (`screen`, флаг фона `lightOverlay`) — чёрное прозрачно. Остриё
- * стоит на проекторе комнаты, под ним конус и свечение. Живая — проявляется снизу вверх, медленно
+ * стоит на проекторе комнаты, под ним конус и свечение; голограмма в рамке (G-03) — без конуса,
+ * светится поле вокруг неё. Живая — проявляется снизу вверх, медленно
  * покачивается, мерцает, по ней бегут сканлинии и светлая полоса, конус пульсирует, узел
  * выбранного слоя светится; без анимации — статичный кадр. Комната не двигается (живой фон без
  * параллакса), поэтому голограмма и метки на её узлах стоят вместе с ней.
@@ -51,6 +52,7 @@ const isShown = computed(() => Boolean(src.value) && !isFailed.value);
 const classes = computed(() => ({
   'mission-hologram': true,
   'mission-hologram--animated': props.animated,
+  'mission-hologram--framed': props.hologram.mount === HologramMount.FRAME,
 }));
 
 const rootStyle = computed(() => ({ '--hologram-tone': props.hologram.tone }));
@@ -63,8 +65,12 @@ const styles = computed(() => {
     const hidden = { display: 'none' };
     return { body: hidden, cone: hidden, pool: hidden };
   }
-  const layout = getHologramLayout(from, to, base);
-  return { body: toStyle(layout.body), cone: toStyle(layout.cone), pool: toStyle(layout.pool) };
+  const layout = getHologramLayout(from, to, base, props.hologram.mount);
+  return {
+    body: toStyle(layout.body),
+    cone: layout.cone ? toStyle(layout.cone) : { display: 'none' },
+    pool: toStyle(layout.pool),
+  };
 });
 
 /** Свечение узла выбранного слоя — в долях картинки, покачивается вместе с ней. */

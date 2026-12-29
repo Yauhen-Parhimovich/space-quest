@@ -23,11 +23,6 @@ export function toFraction(value: number): number {
   return value - Math.floor(value);
 }
 
-/** Линейная интерполяция от `from` к `to` по доле `amount`. */
-export function mix(from: number, to: number, amount: number): number {
-  return from + (to - from) * amount;
-}
-
 /** Фигура с тоном по умолчанию «структура», без оформления. */
 export function buildShape(
   id: string,

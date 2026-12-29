@@ -34,6 +34,15 @@
   opacity: 0.55;
 }
 
+/* Поле рамки (G-03): свечение шире и слабее, чем у проектора. */
+.mission-hologram--framed .mission-hologram__pool {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--hologram-tone) 22%, transparent),
+    transparent
+  );
+}
+
 .mission-hologram__body {
   overflow: hidden;
 }

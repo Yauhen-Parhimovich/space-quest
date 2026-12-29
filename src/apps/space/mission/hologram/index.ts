@@ -1,5 +1,5 @@
 export { MISSION_HOLOGRAMS } from './hologram.constants.ts';
-export { LabelSide } from './hologram.enums.ts';
+export { HologramMount, LabelSide } from './hologram.enums.ts';
 export {
   findCaseHologram,
   getHologramFrame,

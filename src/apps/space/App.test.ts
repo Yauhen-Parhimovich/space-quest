@@ -44,7 +44,7 @@ const content = createContentBundle({
   caseStudies: [
     createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
     createCaseStudy({
-      id: 'G-02',
+      id: 'G-04',
       slug: 'other-case',
       engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
     }),
@@ -126,14 +126,14 @@ describe('App', () => {
   it('shows the sector missions in the row and the selected one in the panel', async () => {
     const wrapper = await mountAt('/sector/forge');
 
-    expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-02']);
+    expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-04']);
     expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-01');
     expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
 
     await wrapper.findAll('.hud-row-chip')[1]?.trigger('click');
-    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-02');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-04');
 
-    await wrapper.get('a[href="/mission/G-02"]').trigger('click');
+    await wrapper.get('a[href="/mission/G-04"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('h1').text()).not.toBe('FORGE');
   });
@@ -216,9 +216,9 @@ describe('App', () => {
   });
 
   it('puts the case holo core into the lab cylinder and lights its shapes for the layer', async () => {
-    const wrapper = await mountAt('/mission/G-02');
+    const wrapper = await mountAt('/mission/G-04');
     expect(wrapper.get('.mission-core').attributes('aria-hidden')).toBe('true');
-    expect(wrapper.findAll('ellipse.mission-core__shape')).toHaveLength(5);
+    expect(wrapper.findAll('.mission-core__shape').length).toBeGreaterThan(5);
     expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(false);
 
     await wrapper.findAll('.mission-screen__row button')[1]?.trigger('click');

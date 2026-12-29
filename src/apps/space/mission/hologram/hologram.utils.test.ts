@@ -4,6 +4,7 @@ import { findAsset, findBackdrop, SPACE_ASSETS, SPACE_BACKDROPS } from '@modules
 
 import { getMissionRoom } from '../mission.utils.ts';
 import { MISSION_HOLOGRAMS } from './hologram.constants.ts';
+import { HologramMount } from './hologram.enums.ts';
 import {
   findCaseHologram,
   getHologramFrame,
@@ -44,11 +45,29 @@ describe('getHologramLayout', () => {
     const layout = getHologramLayout({ x: 100, y: 0 }, { x: 200, y: 200 }, { x: 150, y: 190 });
 
     expect(layout.body).toEqual({ left: 100, top: 0, width: 100, height: 200 });
-    expect(layout.cone.top).toBeCloseTo(76);
-    expect(layout.cone.top + layout.cone.height).toBeCloseTo(190);
-    expect(layout.cone.left + layout.cone.width / 2).toBeCloseTo(150);
+    const cone = layout.cone ?? { left: 0, top: 0, width: 0, height: 0 };
+
+    expect(layout.cone).toBeDefined();
+    expect(cone.top).toBeCloseTo(76);
+    expect(cone.top + cone.height).toBeCloseTo(190);
+    expect(cone.left + cone.width / 2).toBeCloseTo(150);
     expect(layout.pool.left + layout.pool.width / 2).toBeCloseTo(150);
     expect(layout.pool.top + layout.pool.height / 2).toBeCloseTo(190);
+  });
+
+  it('gives a framed hologram no cone and a wide glow around its centre', () => {
+    const from = { x: 100, y: 0 };
+    const layout = getHologramLayout(
+      from,
+      { x: 200, y: 200 },
+      { x: 150, y: 100 },
+      HologramMount.FRAME,
+    );
+
+    expect(layout.cone).toBeUndefined();
+    expect(layout.pool.width).toBeCloseTo(140);
+    expect(layout.pool.left + layout.pool.width / 2).toBeCloseTo(150);
+    expect(layout.pool.top + layout.pool.height / 2).toBeCloseTo(100);
   });
 });
 

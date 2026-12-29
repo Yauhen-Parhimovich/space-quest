@@ -42,20 +42,6 @@ type CoreBuilder = (time: number) => CoreShape[];
 /** Реестр ядер: id кейса → построитель; у кейса без ядра остаётся нарисованное ядро фона. */
 export type MissionCoreRegistry = Readonly<Partial<Record<string, CoreBuilder>>>;
 
-/** Ярус-кольцо формы: центр по вертикали, текущий шаг ярче, условный — пунктир. */
-export type TierRing = { id: string; cy: number; current: boolean; conditional: boolean };
-
-/** Поле формы — узел на кольце; задний (за осью) тусклее. */
-export type TierNode = { id: string; x: number; y: number; r: number; front: boolean };
-
-/**
- * Доменное правило — нить между полями разных шагов: путь SVG и смещение импульса (доля длины).
- * `bypass` — нить обходит условный шаг.
- */
-export type TierThread = { id: string; path: string; pulse: number; bypass: boolean };
-
-export type RuleTiersFrame = { rings: TierRing[]; nodes: TierNode[]; threads: TierThread[] };
-
 /** Слой миссии в метке, чипе ряда и заголовке панели. */
 export type MissionLayerView = {
   id: MissionLayer;
