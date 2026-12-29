@@ -1,14 +1,14 @@
 <template>
   <div v-if="view" class="mission-screen">
     <div class="mission-screen__top">
-      <div class="mission-screen__heading">
+      <div class="mission-screen__heading" data-scene-hud>
         <screen-header v-bind="view.header" />
         <p v-if="view.hologram" :id="seeingId" class="mission-screen__seeing">
           <span class="mission-screen__seeing-label">{{ labels.seeing }}</span>
           {{ view.hologram }}
         </p>
       </div>
-      <p class="mission-screen__studied">
+      <p class="mission-screen__studied" data-scene-hud>
         <span class="mission-screen__studied-row">
           {{ labels.studied }} <strong>{{ studied.text }}</strong>
         </span>
@@ -17,7 +17,7 @@
         </span>
       </p>
     </div>
-    <router-link class="mission-screen__back" :to="view.sector.path">
+    <router-link class="mission-screen__back" data-scene-hud :to="view.sector.path">
       <span aria-hidden="true">←</span> {{ view.sector.title }}
     </router-link>
     <scene-backdrop class="mission-screen__scene" :painted="painted">
@@ -46,7 +46,12 @@
       </template>
     </scene-backdrop>
 
-    <section class="mission-screen__panel" aria-live="polite" aria-labelledby="mission-layer-title">
+    <section
+      class="mission-screen__panel"
+      data-scene-hud
+      aria-live="polite"
+      aria-labelledby="mission-layer-title"
+    >
       <h2 id="mission-layer-title" :class="panel.eyebrowClass">{{ panel.eyebrow }}</h2>
 
       <template v-if="panel.isBrief">
@@ -123,7 +128,7 @@
       </div>
     </section>
 
-    <section class="mission-screen__layers" aria-labelledby="mission-layers-title">
+    <section class="mission-screen__layers" data-scene-hud aria-labelledby="mission-layers-title">
       <h2 id="mission-layers-title" class="mission-screen__layers-title">
         {{ labels.layersTitle }}
       </h2>

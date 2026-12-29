@@ -20,12 +20,12 @@ export function useAnchorRoving(
   container: Readonly<Ref<HTMLElement | null>>,
   anchorSelector: string,
 ): AnchorRoving {
-  /** Первый фокусируемый элемент каждой метки — в порядке DOM. */
+  /** Первый фокусируемый элемент каждой видимой метки — в порядке DOM. */
   function getTargets(): HTMLElement[] {
     const anchors = container.value?.querySelectorAll(anchorSelector) ?? [];
     return [...anchors].flatMap((anchor) => {
       const target = anchor.querySelector<HTMLElement>('button, a[href]');
-      return target ? [target] : [];
+      return target && getComputedStyle(target).visibility !== 'hidden' ? [target] : [];
     });
   }
 

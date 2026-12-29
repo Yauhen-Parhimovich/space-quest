@@ -1,6 +1,6 @@
 <template>
   <div class="station-screen">
-    <screen-header class="station-screen__heading" v-bind="header" />
+    <screen-header class="station-screen__heading" data-scene-hud v-bind="header" />
     <scene-backdrop class="station-screen__scene" :painted="painted">
       <template #anchor="{ anchor }">
         <div class="station-screen__marker">
@@ -40,7 +40,7 @@
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section class="station-screen__marks" aria-labelledby="station-marks-title">
+    <section class="station-screen__marks" data-scene-hud aria-labelledby="station-marks-title">
       <h2 id="station-marks-title" class="station-screen__marks-title">{{ labels.marksTitle }}</h2>
       <ul class="station-screen__row">
         <li v-for="chip in chips" :key="chip.id">

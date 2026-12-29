@@ -1,9 +1,15 @@
 <template>
   <div v-if="sector" class="sector-screen">
     <div class="sector-screen__top">
-      <screen-header class="sector-screen__heading" v-bind="header" />
+      <screen-header class="sector-screen__heading" data-scene-hud v-bind="header" />
       <router-link v-slot="{ href, navigate }" custom :to="backTarget">
-        <app-button class="sector-screen__back" :href="href" :variant="quiet" @click="navigate">
+        <app-button
+          class="sector-screen__back"
+          data-scene-hud
+          :href="href"
+          :variant="quiet"
+          @click="navigate"
+        >
           <span aria-hidden="true">←</span> {{ labels.back }}
         </app-button>
       </router-link>
@@ -40,7 +46,12 @@
         {{ panel.professional.label }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section v-if="hasMarks" class="sector-screen__marks" aria-labelledby="sector-marks-title">
+    <section
+      v-if="hasMarks"
+      class="sector-screen__marks"
+      data-scene-hud
+      aria-labelledby="sector-marks-title"
+    >
       <h2 id="sector-marks-title" class="sector-screen__marks-title">{{ labels.marksTitle }}</h2>
       <ul class="sector-screen__row">
         <li v-for="chip in chips" :key="chip.id">
