@@ -33,24 +33,26 @@
 
     <section class="url-state-preview__list">
       <p class="url-state-preview__summary" role="status">{{ summary }}</p>
-      <table v-if="hasRows" class="url-state-preview__table">
-        <thead>
-          <tr>
-            <th scope="col">{{ labels.id }}</th>
-            <th scope="col">{{ labels.title }}</th>
-            <th scope="col">{{ labels.status }}</th>
-            <th scope="col">{{ labels.priority }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.id">
-            <th scope="row" class="dq-mono">{{ row.id }}</th>
-            <td>{{ row.title }}</td>
-            <td>{{ row.status }}</td>
-            <td class="dq-mono">{{ row.priority }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="hasRows" class="url-state-preview__report">
+        <table class="url-state-preview__table">
+          <thead>
+            <tr>
+              <th scope="col">{{ labels.id }}</th>
+              <th scope="col">{{ labels.title }}</th>
+              <th scope="col">{{ labels.status }}</th>
+              <th scope="col">{{ labels.priority }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.id">
+              <th scope="row" class="url-state-preview__id dq-mono">{{ row.id }}</th>
+              <td>{{ row.title }}</td>
+              <td>{{ row.status }}</td>
+              <td class="dq-mono">{{ row.priority }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p v-else class="url-state-preview__empty">{{ labels.empty }}</p>
     </section>
 

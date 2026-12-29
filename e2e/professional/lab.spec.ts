@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { findBrokenWords } from '../shared/table.utils.ts';
 import { LAB_TEXTS, TEXTS } from './professional.constants.ts';
 import { formatPlural, getCaseLabel, getLabTitle } from './professional.utils.ts';
 
@@ -150,6 +151,16 @@ test.describe('professional lab', () => {
 
     await main.getByRole('button', { name: LAB_TEXTS.urlState.back }).click();
     await expect(main.getByText(getPageSummary(2, 3, 13))).toBeVisible();
+  });
+
+  test('keeps the words of the url state table whole on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/lab/url-state');
+    await expect(page.getByRole('main').getByRole('row')).toHaveCount(6);
+    await expect.poll(() => page.evaluate(findBrokenWords)).toEqual([]);
+
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect.poll(() => page.evaluate(findBrokenWords)).toEqual([]);
   });
 
   test('marks the exact cell that breaks a matrix invariant', async ({ page }) => {
