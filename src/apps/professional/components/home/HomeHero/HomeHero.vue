@@ -1,22 +1,32 @@
 <template>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
-      <h1 id="home-title" class="home-hero__title dq-heading-md">{{ profile.name }}</h1>
-      <p class="home-hero__role dq-mono">{{ labels.role }}</p>
-      <p class="home-hero__headline dq-lead">{{ profile.headline }}</p>
-      <p class="home-hero__summary">{{ profile.summary }}</p>
+      <p class="home-hero__location">{{ profile.location }}</p>
+      <h1 id="home-title" class="home-hero__title">{{ profile.name }}</h1>
+      <p class="home-hero__role">{{ profile.role }}</p>
+      <p class="home-hero__focus">{{ labels.focus }}</p>
+      <p class="home-hero__headline">{{ profile.headline }}</p>
       <div class="home-hero__actions">
-        <button-link :to="projectsTo">
+        <button-link class="home-hero__action home-hero__action--main" :to="contactTo">
+          {{ labels.contact }}
+        </button-link>
+        <button-link class="home-hero__action" :to="projectsTo" :variant="ButtonVariant.SECONDARY">
           {{ labels.projects }} <span aria-hidden="true">↗</span>
         </button-link>
-        <button-link :to="resumeTo" :variant="ButtonVariant.SECONDARY">
+        <button-link class="home-hero__action" :to="resumeTo" :variant="ButtonVariant.SECONDARY">
           {{ labels.resume }} <span aria-hidden="true">↗</span>
         </button-link>
-        <button-link :to="contactTo" :variant="ButtonVariant.SECONDARY">
-          {{ labels.contact }} <span aria-hidden="true">↗</span>
-        </button-link>
       </div>
+      <ul class="home-hero__contacts" role="list" :aria-label="labels.contacts">
+        <li v-for="contact in contacts" :key="contact.href" class="home-hero__contact">
+          <span v-if="contact.tag" class="home-hero__tag dq-meta">{{ contact.tag }}</span>
+          <app-link :href="contact.href" :external-label="labels.newTab">
+            {{ contact.text }}
+          </app-link>
+        </li>
+      </ul>
     </div>
+    <home-highlights class="home-hero__facts" :years="years" :case-count="caseCount" />
     <svg class="home-hero__orbit" viewBox="0 0 500 500" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="home-hero-core" cx="35%" cy="30%">
@@ -46,14 +56,16 @@
 
 <script setup lang="ts">
 import { ButtonLink } from '~/components/ButtonLink';
+import { getContactHref, getContactText } from '~/model';
 import { computed } from 'vue';
 
-import { ButtonVariant } from '@shared/ui';
+import { AppLink, ButtonVariant } from '@shared/ui';
 
+import { HomeHighlights } from '../HomeHighlights';
 import type { HomeHeroProps } from './HomeHero.types.ts';
 
-/** Первый экран: имя, роль с уровнем, позиционирование и три основных действия. */
-const { profile, projectsTo, resumeTo, contactTo } = defineProps<HomeHeroProps>();
+/** Первый экран: кто, какой уровень, как связаться; факты — колонкой справа. */
+const { profile, years, caseCount, projectsTo, resumeTo, contactTo } = defineProps<HomeHeroProps>();
 
 const { t } = useI18n();
 
@@ -61,8 +73,23 @@ const labels = computed(() => ({
   projects: t('home.actions.projects'),
   resume: t('home.actions.resume'),
   contact: t('home.actions.contact'),
-  role: t('home.roleLine', { role: profile.role }),
+  focus: t('home.roleFocus'),
+  contacts: t('home.contacts.label'),
+  newTab: t('contact.newTab'),
 }));
+// Публичные ссылки (kind: link) встают в этот же ряд; метка им не нужна — подпись и есть текст.
+const contactTags = computed(() => ({
+  email: t('home.contacts.email'),
+  telegram: t('home.contacts.telegram'),
+  link: '',
+}));
+const contacts = computed(() =>
+  profile.contacts.map((contact) => ({
+    href: getContactHref(contact),
+    text: getContactText(contact),
+    tag: contactTags.value[contact.kind],
+  })),
+);
 </script>
 
 <style scoped src="./HomeHero.css" />

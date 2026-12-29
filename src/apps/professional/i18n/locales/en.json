@@ -40,6 +40,11 @@
       "resume": "Resume",
       "contact": "Get in touch"
     },
+    "contacts": {
+      "label": "Contacts",
+      "email": "Email",
+      "telegram": "Telegram"
+    },
     "highlights": {
       "label": "At a glance",
       "yearsCaption": "years of commercial frontend development",
@@ -75,7 +80,7 @@
       "text": "The same projects as missions: flights between systems, sandboxes and challenges.",
       "cta": "Open Dev Quest Space"
     },
-    "roleLine": "{role} — complex business applications, Vue & TypeScript"
+    "roleFocus": "Complex business applications, Vue & TypeScript"
   },
   "projects": {
     "eyebrow": "Work / Proof / Delivery",

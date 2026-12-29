@@ -7,6 +7,7 @@ import {
   findContact,
   getCompetencyLabels,
   getContactHref,
+  getContactText,
   getResumePdfPath,
 } from './profile.utils.ts';
 
@@ -41,6 +42,16 @@ describe('getContactHref', () => {
   it('keeps a link as is', () => {
     expect(getContactHref({ kind: 'link', label: 'Site', value: 'https://example.com' })).toBe(
       'https://example.com',
+    );
+  });
+});
+
+describe('getContactText', () => {
+  it('shows the address or handle, and the label of a link', () => {
+    expect(getContactText({ kind: 'email', value: 'me@example.com' })).toBe('me@example.com');
+    expect(getContactText({ kind: 'telegram', value: '@handle_me' })).toBe('@handle_me');
+    expect(getContactText({ kind: 'link', label: 'Site', value: 'https://example.com' })).toBe(
+      'Site',
     );
   });
 });

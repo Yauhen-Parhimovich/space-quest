@@ -29,6 +29,11 @@ export function getContactHref(contact: Contact): string {
   return contact.value;
 }
 
+/** Видимый текст контакта: адрес или ник, у ссылки — её подпись. */
+export function getContactText(contact: Contact): string {
+  return contact.kind === 'link' ? contact.label : contact.value;
+}
+
 /** Подписи компетенций заданных глубин в порядке контента. */
 export function getCompetencyLabels(
   competencies: readonly Competency[],

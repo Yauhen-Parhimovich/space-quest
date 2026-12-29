@@ -65,6 +65,30 @@ test.describe('professional home', () => {
     await expect(page).toHaveURL(/\/resume$/);
   });
 
+  test('hero shows open contacts that can be used right away', async ({ page }) => {
+    await page.goto('/');
+    const contacts = page.getByRole('list', { name: TEXTS.home.contacts.label });
+
+    await expect(contacts.getByRole('listitem')).toHaveCount(CONTENT.profile.contacts.length);
+    await expect(contacts.getByRole('link').first()).toHaveAttribute('href', /^mailto:/);
+  });
+
+  test('phone shows the name, role and contact button before the first scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const main = page.getByRole('main');
+
+    await expect(main.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByText(CONTENT.profile.role, { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(main.getByRole('link', { name: TEXTS.home.actions.contact })).toBeInViewport({
+      ratio: 1,
+    });
+  });
+
   test('english home uses english content', async ({ page }) => {
     await page.goto('/en');
 

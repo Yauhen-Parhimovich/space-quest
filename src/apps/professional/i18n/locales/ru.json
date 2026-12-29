@@ -40,6 +40,11 @@
       "resume": "Резюме",
       "contact": "Написать"
     },
+    "contacts": {
+      "label": "Контакты",
+      "email": "Почта",
+      "telegram": "Telegram"
+    },
     "highlights": {
       "label": "Коротко",
       "yearsCaption": "лет коммерческой frontend-разработки",
@@ -75,7 +80,7 @@
       "text": "Те же проекты в виде миссий: перелёты между системами, песочницы и челленджи.",
       "cta": "Открыть Dev Quest Space"
     },
-    "roleLine": "{role} — сложные бизнес-приложения на Vue и TypeScript"
+    "roleFocus": "Сложные бизнес-приложения на Vue и TypeScript"
   },
   "projects": {
     "eyebrow": "Работа / доказательства / результат",

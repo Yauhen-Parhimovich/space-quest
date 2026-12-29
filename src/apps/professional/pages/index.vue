@@ -1,14 +1,13 @@
 <template>
   <div v-if="content" class="home">
-    <div class="home__intro">
-      <home-hero
-        :profile="content.profile"
-        :projects-to="paths.projects"
-        :resume-to="paths.resume"
-        :contact-to="paths.contact"
-      />
-      <home-highlights :years="experienceYears" :case-count="engineeringCaseCount" />
-    </div>
+    <home-hero
+      :profile="content.profile"
+      :years="experienceYears"
+      :case-count="engineeringCaseCount"
+      :projects-to="paths.projects"
+      :resume-to="paths.resume"
+      :contact-to="paths.contact"
+    />
     <home-section v-bind="sections.featured">
       <featured-cases :cases="featuredItems" />
     </home-section>
@@ -31,7 +30,6 @@ import {
   HomeCareerTeaser,
   HomeExpertiseTeaser,
   HomeHero,
-  HomeHighlights,
   HomePortalBanner,
   HomePrinciples,
   HomeSection,
