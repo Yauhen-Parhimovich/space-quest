@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { FIRST_VISIT_STATE, TEXTS } from '../space/space.constants.ts';
+import { chooseOption, openChallenge } from '../space/space.utils.ts';
 import { getScreenName, openScreen } from './screens.utils.ts';
 
 /** Экраны каркаса по одному на тип; baseURL уже указывает на `/space/`. */
@@ -28,6 +29,15 @@ for (const route of routes) {
     await expect(page).toHaveScreenshot(`${getScreenName(route)}.png`, { fullPage: true });
   });
 }
+
+// Разбор челленджа (10.S3): неверный ответ, затем верный.
+test('space mission debrief', async ({ page }) => {
+  await openChallenge(page, 'G-01');
+  await chooseOption(page, 'G-02');
+  await expect(page).toHaveScreenshot('mission-debrief-wrong.png', { fullPage: true });
+  await chooseOption(page, 'G-01');
+  await expect(page).toHaveScreenshot('mission-debrief-passed.png', { fullPage: true });
+});
 
 // Знакомство (10.S1): карточка первого визита, подсказка и карта с начатым маршрутом.
 test.describe('first visit', () => {

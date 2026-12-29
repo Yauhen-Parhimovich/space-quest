@@ -1,2 +1,2 @@
-export { buildChallenge } from './challenge.utils.ts';
-export type { ChallengeOption, MissionChallenge } from './challenge.types.ts';
+export { buildChallenge, findNextChallenge } from './challenge.utils.ts';
+export type { ChallengeDebrief, ChallengeOption, MissionChallenge } from './challenge.types.ts';

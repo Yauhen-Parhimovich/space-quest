@@ -180,6 +180,10 @@
   letter-spacing: 0.14em;
 }
 
+.mission-screen__eyebrow--passed {
+  color: var(--dq-color-status-success);
+}
+
 .mission-screen__title {
   margin: 0;
   font-family: var(--dq-font-family-mono);

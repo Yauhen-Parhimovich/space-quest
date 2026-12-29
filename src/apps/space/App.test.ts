@@ -244,21 +244,40 @@ describe('App', () => {
     expect(progress.countEvents(ProgressEventType.CASE_INSPECTED)).toBe(1);
   });
 
-  it('counts the challenge once after the right trade-off, wrong picks do not block', async () => {
-    const wrapper = await mountAt('/mission/G-01');
+  it('explains a wrong pick, then debriefs the right one and counts it once', async () => {
+    const wrapper = await mountAt('/mission/G-01', true);
     const progress = useProgressStore();
+    const { challenge } = SPACE_TEXTS_RU.mission;
     await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
-    const buttons = wrapper.findAll('.mission-challenge button');
 
-    const wrong = buttons.find((button) => button.text() === 'Other trade-off');
-    await wrong?.trigger('click');
+    function findOption(text: string) {
+      return wrapper.findAll('.mission-challenge button').find((item) => item.text() === text);
+    }
+
+    await findOption('Other trade-off')?.trigger('click');
+    await flushPromises();
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
-    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('попробуйте');
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(challenge.wrong);
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('G-04');
+    expect(wrapper.text()).toContain(`Fixture decision ${challenge.hintQuestion}`);
+    expect(findOption('Other trade-off')).toBeUndefined();
 
-    const right = buttons.find((button) => button.text() === 'Fixture trade-off');
-    await right?.trigger('click');
+    await findOption('Fixture trade-off')?.trigger('click');
+    await flushPromises();
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
-    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('Челлендж пройден');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toBe(challenge.passed);
+    expect(wrapper.get('#mission-layer-title').text()).toBe('✓ Челлендж пройден · 1 из 2');
+    expect(wrapper.get('.mission-debrief').text()).toContain('Fixture outcome');
+    expect(wrapper.get('.mission-debrief a[href="/station/lab/L01"]').text()).toBe(
+      'Проверить в песочнице L01',
+    );
+
+    await wrapper.get('.mission-debrief a[href="/mission/G-04"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('#mission-layer-title').text()).toBe('Слой 1 / Сводка');
+    expect(wrapper.text()).toContain('Слоёв изучено 1/3');
+    wrapper.unmount();
   });
 
   it('shows the station hub without the wing that has no sandboxes', async () => {

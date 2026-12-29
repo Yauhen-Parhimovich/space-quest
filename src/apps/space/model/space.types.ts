@@ -147,7 +147,28 @@ export type SpaceTexts = {
     sector: string;
     labs: string;
     /** Необязательный челлендж «выбери компромисс». */
-    challenge: { title: string; lead: string; wrongMark: string; retry: string; passed: string };
+    challenge: {
+      title: string;
+      lead: string;
+      /** «Челлендж пройден · 1 из 7» — надзаголовок панели после верного ответа. */
+      passedTag: string;
+      of: string;
+      /** Заголовки разбора: верный и неверный ответ. */
+      passed: string;
+      wrong: string;
+      /** «Ваш ответ — из миссии G-02 «…»»: кавычки свои у каждого языка. */
+      wrongSource: { before: string; open: string; close: string };
+      hint: string;
+      hintQuestion: string;
+      rest: string;
+      note: string;
+      price: string;
+      gain: string;
+      alternatives: string;
+      /** «Проверить в песочнице» — к тексту добавляется код песочницы. */
+      checkLab: string;
+      nextMission: string;
+    };
     /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
     status: Record<PublicationStatus, string>;
   };
