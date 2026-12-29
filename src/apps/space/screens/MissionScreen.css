@@ -311,6 +311,12 @@
   scrollbar-width: none;
 }
 
+/* Чипы плотнее общих: четыре слоя и переходы стоят в одну строку на 1280 px. */
+.mission-screen__row :deep(.hud-row-chip) {
+  padding-inline: 10px;
+  letter-spacing: 0.04em;
+}
+
 .mission-screen__hint {
   margin: 0 0 0 auto;
   font-size: var(--dq-font-size-2xs);
