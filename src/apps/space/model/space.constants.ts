@@ -1,3 +1,4 @@
+import { IconName } from '@shared/ui/model';
 import { ProfessionalSection } from '@modules/content';
 
 import { RouteName } from './space.enums.ts';
@@ -6,13 +7,19 @@ import type { NavRoute, NavRouteName } from './space.types.ts';
 /** Professional деплоится в корень, Space — рядом, в `/space/`. */
 export const PROFESSIONAL_URL = '/';
 
+/** Разделы Space; `inMore` — на телефоне раздел живёт в листе «Ещё», а не в таб-баре (10.D6). */
 export const NAV_ROUTES: readonly NavRoute[] = [
-  { name: RouteName.GALAXY, path: '/', glyph: '◎' },
-  { name: RouteName.STATION, path: '/station', glyph: '◇' },
-  { name: RouteName.TERMINAL, path: '/terminal', glyph: '⌘' },
-  { name: RouteName.JOURNAL, path: '/journal', glyph: '▤' },
-  { name: RouteName.SHIP, path: '/ship', glyph: '✧' },
-  { name: RouteName.ARCHITECTURE, path: '/architecture', glyph: '◈' },
+  { name: RouteName.GALAXY, path: '/', icon: IconName.GALAXY, inMore: false },
+  { name: RouteName.STATION, path: '/station', icon: IconName.STATION, inMore: false },
+  { name: RouteName.TERMINAL, path: '/terminal', icon: IconName.TERMINAL, inMore: true },
+  { name: RouteName.JOURNAL, path: '/journal', icon: IconName.JOURNAL, inMore: false },
+  { name: RouteName.SHIP, path: '/ship', icon: IconName.SHIP, inMore: false },
+  {
+    name: RouteName.ARCHITECTURE,
+    path: '/architecture',
+    icon: IconName.ARCHITECTURE,
+    inMore: true,
+  },
 ];
 
 /** Пункт навигации, к которому относится экран: сектор и миссия — часть карты галактики. */

@@ -36,6 +36,15 @@ for (const route of routes) {
   });
 }
 
+// Лист «Ещё» таб-бара (10.S6): кнопка видна только на телефоне.
+test('space more sheet', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'таб-бар есть только на телефоне');
+  await openScreen(page, 'station');
+  await page.getByRole('button', { name: TEXTS.more.title }).click();
+  await expect(page.getByRole('dialog', { name: TEXTS.more.title })).toBeVisible();
+  await expect(page).toHaveScreenshot('more-sheet.png');
+});
+
 // Разбор челленджа (10.S3): неверный ответ, затем верный.
 test('space mission debrief', async ({ page }) => {
   await setChallengeSeed(page, 1);

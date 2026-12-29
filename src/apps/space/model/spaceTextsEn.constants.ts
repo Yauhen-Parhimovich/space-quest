@@ -18,6 +18,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     ship: 'Ship',
     architecture: 'Architecture',
   },
+  more: { title: 'More', close: 'Close' },
   galaxy: {
     eyebrow: 'Navigation / Research / Discovery',
     title: 'Galaxy map',

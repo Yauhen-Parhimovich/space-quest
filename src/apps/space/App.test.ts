@@ -699,6 +699,32 @@ describe('App', () => {
     const current = wrapper.get('.space-shell__rail [aria-current="page"]');
     expect(current.text()).toContain('Галактика');
   });
+
+  it('keeps the rest of the sections, graphics and sound in the more sheet', async () => {
+    const wrapper = await mountAt('/journal');
+    expect(wrapper.get('.space-shell__title').text()).toBe('Журнал');
+    const more = wrapper.get('.space-shell__nav-more button');
+    expect(more.attributes('aria-expanded')).toBe('false');
+
+    await more.trigger('click');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    expect(more.attributes('aria-expanded')).toBe('true');
+
+    const sheet = wrapper.get('.space-more-sheet');
+    expect(sheet.findAll('a').map((link) => link.text())).toEqual(['Терминал', 'Архитектура']);
+    await sheet.get<HTMLInputElement>('input[value="2d"]').setValue(true);
+    expect(localStorage.getItem('dev-quest:space:render')).toBe('2d');
+    // Группы радиокнопок разные: выбор в листе виден и в HUD.
+    expect(wrapper.findAll('.hud-mode-switch__option--selected')).toHaveLength(2);
+    expect(wrapper.findAll('.hud-mode-switch input[value="2d"]:checked')).toHaveLength(2);
+
+    await sheet.get('a').trigger('click');
+    await flushPromises();
+    expect(more.attributes('aria-expanded')).toBe('false');
+    expect(more.classes()).toContain('space-shell__link--current');
+    expect(wrapper.get('.space-shell__title').text()).toBe('Терминал');
+  });
 });
 
 /** Полное прохождение набора: 100% и последний ранг. */

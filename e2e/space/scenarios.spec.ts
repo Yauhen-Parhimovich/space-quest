@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
@@ -233,28 +234,52 @@ test.describe('mobile mission', () => {
   });
 });
 
-// 10.A6: таб-бар не входит в 390 px — край со скрытыми пунктами гаснет, активный пункт виден.
+// 10.S6: в таб-баре четыре раздела и «Ещё», остальное — в листе.
 test.describe('mobile nav', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
 
-  test('the tab bar fades its hidden edge and scrolls to the current section', async ({ page }) => {
-    const nav = page.locator('.space-shell__nav');
-    await page.goto('./');
-    await expect(nav).toHaveClass(/space-shell__nav--fade-end/);
-    await expect(nav).not.toHaveClass(/space-shell__nav--fade-start/);
+  test('the tab bar fits without scrolling, the sheet holds the rest', async ({ page }) => {
+    await page.goto('station');
+    const nav = page.getByRole('navigation', { name: TEXTS.navLabel });
+    const more = nav.getByRole('button', { name: TEXTS.more.title });
+    await expect(nav.getByRole('listitem')).toHaveCount(5);
+    // Узкий телефон: подписи целиком внутри своих пунктов.
+    await page.setViewportSize({ width: 360, height: 844 });
+    const fits = await page.locator('.space-shell__nav-label:visible').evaluateAll((labels) =>
+      labels.map((label) => {
+        const item = label.parentElement?.getBoundingClientRect();
+        const box = label.getBoundingClientRect();
+        return item !== undefined && box.left >= item.left && box.right <= item.right;
+      }),
+    );
+    expect(fits).toEqual([true, true, true, true, true]);
 
-    await page.goto('architecture');
-    await expect(nav).toHaveClass(/space-shell__nav--fade-start/);
-    await expect
-      .poll(() =>
-        nav.evaluate((element) => {
-          const current = element.querySelector('[aria-current="page"]');
-          const strip = element.getBoundingClientRect();
-          const item = current?.getBoundingClientRect();
-          return item !== undefined && item.left >= strip.left - 1 && item.right <= strip.right + 1;
-        }),
-      )
-      .toBe(true);
+    await more.click();
+    const sheet = page.getByRole('dialog', { name: TEXTS.more.title });
+    await expect(sheet).toBeVisible();
+    await sheet.getByText(TEXTS.graphics.options['2d'].name, { exact: true }).click();
+    await expect(
+      sheet.getByRole('radio', { name: TEXTS.graphics.options['2d'].name }),
+    ).toBeChecked();
+    await sheet.getByRole('button', { name: TEXTS.sound.toggle }).click();
+    await expect(sheet.getByRole('button', { name: TEXTS.sound.toggle })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+
+    // Esc закрывает лист, а не уводит со станции на карту; фокус возвращается на «Ещё».
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/space\/station$/);
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await sheet.getByRole('link', { name: TEXTS.nav.architecture }).click();
+    await expect(page).toHaveURL(/\/space\/architecture$/);
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('.space-shell__title')).toHaveText(TEXTS.nav.architecture);
   });
 });
 

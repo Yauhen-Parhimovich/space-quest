@@ -5,7 +5,7 @@
       <input
         class="dq-visually-hidden"
         type="radio"
-        name="hud-scene-mode"
+        :name="groupName"
         :value="option.id"
         :checked="option.selected"
         @change="handleChange(option.id)"
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 
 import { RenderPreference } from '@modules/renderer';
 
@@ -24,12 +24,14 @@ import { useSpaceContext } from '../composables';
 import { useRenderPreferenceStore } from '../scene';
 
 /**
- * Переключатель «Режим сцены» в верхней панели HUD (макет 1:41): Авто / Полный / Lite / 2D.
+ * Переключатель «Режим сцены» в верхней панели HUD (макет 1:41) и в листе «Ещё» на телефоне: Авто / Полный / Lite / 2D.
  * Все режимы доступны всегда: сцены рисуются без WebGL (после 9.R12), поэтому Полный и Lite без него
  * не блокируются; выбор применяется сразу.
  */
 const { texts } = useSpaceContext();
 const render = useRenderPreferenceStore();
+/** Переключатель есть и в HUD, и в листе «Ещё»: у каждого своя группа радиокнопок. */
+const groupName = useId();
 
 const labels = computed(() => ({ legend: texts.sceneMode }));
 

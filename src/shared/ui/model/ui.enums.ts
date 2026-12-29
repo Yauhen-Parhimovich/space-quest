@@ -44,7 +44,7 @@ export type TooltipPlacement = ValueOf<typeof TooltipPlacement>;
 export const DialogPlacement = { CENTER: 'center', BOTTOM: 'bottom' } as const;
 export type DialogPlacement = ValueOf<typeof DialogPlacement>;
 
-/** Иконки набора `AppIcon`; разделы Professional называются так же, как их иконки. */
+/** Иконки набора `AppIcon`; разделы Professional и Space называются так же, как их иконки. */
 export const IconName = {
   HOME: 'home',
   PROJECTS: 'projects',
@@ -60,6 +60,15 @@ export const IconName = {
   SPACE: 'space',
   GLOBE: 'globe',
   CHEVRON: 'chevron',
+  GALAXY: 'galaxy',
+  STATION: 'station',
+  TERMINAL: 'terminal',
+  JOURNAL: 'journal',
+  SHIP: 'ship',
+  ARCHITECTURE: 'architecture',
+  SOUND: 'sound',
+  GRAPHICS: 'graphics',
+  EXTERNAL: 'external',
 } as const;
 export type IconName = ValueOf<typeof IconName>;
 
