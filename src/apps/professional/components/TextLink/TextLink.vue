@@ -1,6 +1,8 @@
 <template>
   <nuxt-link v-slot="{ href, navigate }" custom :to="to">
-    <app-link :href="getHref(href)" @click="navigate"><slot /></app-link>
+    <app-link :href="getHref(href)" :standalone="standalone" @click="navigate">
+      <slot />
+    </app-link>
   </nuxt-link>
 </template>
 
@@ -10,7 +12,7 @@ import { AppLink } from '@shared/ui';
 import type { TextLinkProps, TextLinkSlots } from './TextLink.types.ts';
 
 /** `AppLink`, ведущий внутри приложения (клиентская навигация, клики с модификаторами). */
-const { to } = defineProps<TextLinkProps>();
+const { to, standalone = false } = defineProps<TextLinkProps>();
 
 defineSlots<TextLinkSlots>();
 

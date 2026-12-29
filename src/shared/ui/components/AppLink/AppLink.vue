@@ -21,13 +21,17 @@ const {
   href,
   external = false,
   accent = false,
+  standalone = false,
   externalLabel = 'откроется в новой вкладке',
 } = defineProps<AppLinkProps>();
 
 defineSlots<AppLinkSlots>();
 
 const isExternal = computed(() => external || /^https?:\/\//.test(href));
-const classes = computed(() => ['app-link', { 'app-link--accent': accent }]);
+const classes = computed(() => [
+  'app-link',
+  { 'app-link--accent': accent, 'app-link--standalone': standalone },
+]);
 const target = computed(() => (isExternal.value ? '_blank' : undefined));
 const rel = computed(() => (isExternal.value ? 'noopener noreferrer' : undefined));
 </script>

@@ -121,7 +121,7 @@
           </label>
         </div>
         <p class="journal-screen__status dq-mono" role="status">{{ renderStatus }}</p>
-        <label class="journal-screen__option journal-screen__cinematic">
+        <label class="journal-screen__option journal-screen__cinematic dq-touch-target">
           <input
             class="dq-visually-hidden"
             type="checkbox"
@@ -351,7 +351,7 @@ const renderOptions = computed(() =>
       name: option.name,
       hint: option.hint,
       selected: render.preference === preference,
-      classes: ['journal-screen__option'],
+      classes: ['journal-screen__option', 'dq-touch-target'],
     };
   }),
 );

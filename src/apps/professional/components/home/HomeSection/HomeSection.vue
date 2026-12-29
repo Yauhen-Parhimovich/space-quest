@@ -2,7 +2,9 @@
   <section class="home-section" :aria-labelledby="headingId">
     <app-section-header :heading-id="headingId" :eyebrow="eyebrow" :title="title" :lead="lead">
       <template #action>
-        <text-link :to="moreTo">{{ moreLabel }} <span aria-hidden="true">↗</span></text-link>
+        <text-link standalone :to="moreTo"
+          >{{ moreLabel }} <span aria-hidden="true">↗</span></text-link
+        >
       </template>
     </app-section-header>
     <slot />

@@ -36,11 +36,12 @@
   color: var(--dq-color-text-faint);
 }
 
-/* Режимы — под палец: 44 px в высоту вместе с подложкой. */
+/* Режимы — под палец: 44 px каждый, без учёта подложки. */
 .space-more-sheet__mode :deep(.hud-mode-switch__option) {
   display: grid;
   place-items: center;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding-inline: var(--dq-space-2);
 }
 

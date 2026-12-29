@@ -261,4 +261,10 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+
+  /* Поле под зону нажатия чипов: ряд с прокруткой её обрезал бы; высота ряда прежняя. */
+  .sector-screen__row {
+    padding-block: 4px;
+    margin-block: -2px;
+  }
 }

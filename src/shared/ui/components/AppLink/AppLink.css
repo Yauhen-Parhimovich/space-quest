@@ -17,3 +17,12 @@
   margin-left: 0.2em;
   font-size: 0.85em;
 }
+
+@media (width <= 780px) {
+  /* Поля вокруг строки, а не `min-height`: базовая линия и перенос текста не меняются. */
+  .app-link--standalone {
+    display: inline-block;
+    min-width: 44px;
+    padding-block: max(0px, calc((44px - 1lh) / 2));
+  }
+}

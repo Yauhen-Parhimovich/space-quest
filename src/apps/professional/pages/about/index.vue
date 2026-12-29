@@ -69,7 +69,7 @@
             <app-tag :tone="skills.growth.tone">{{ skill }}</app-tag>
           </li>
         </ul>
-        <text-link :to="paths.expertise">{{ labels.map }}</text-link>
+        <text-link standalone :to="paths.expertise">{{ labels.map }}</text-link>
       </section>
     </div>
   </div>

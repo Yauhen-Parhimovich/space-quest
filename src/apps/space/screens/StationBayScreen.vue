@@ -1,7 +1,7 @@
 <template>
   <div class="station-bay">
     <screen-header class="station-bay__heading" v-bind="header" />
-    <router-link class="station-bay__back" :to="stationPath">
+    <router-link class="station-bay__back dq-touch-target" :to="stationPath">
       <span aria-hidden="true">←</span> {{ labels.toStation }}
     </router-link>
     <section class="station-bay__panel" aria-labelledby="station-bay-title">

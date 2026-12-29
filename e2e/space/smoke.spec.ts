@@ -5,6 +5,7 @@ import contentRu from '@modules/content/generated/ru.json' with { type: 'json' }
 import { FlightState } from '@apps/space/flight/flight.enums.ts';
 
 import { findBrokenWords } from '../shared/table.utils.ts';
+import { findSmallTargets } from '../shared/touch.utils.ts';
 import { TEXTS } from './space.constants.ts';
 import { runInOrder } from './space.utils.ts';
 
@@ -403,3 +404,34 @@ function findCoveredLabels(): string[] {
     return isShown && isCovered ? [label.textContent.trim()] : [];
   });
 }
+
+/** Экраны со всеми видами чипов, кнопок и полей; 360×740 — самый тесный размер. */
+const touchRoutes = [
+  './',
+  'sector/forge',
+  'mission/G-02',
+  'station',
+  'station/engineering',
+  'station/lab/L01',
+  'terminal',
+  'journal',
+  'architecture',
+  'ship',
+];
+
+for (const route of touchRoutes) {
+  test(`touch targets are at least 44 px on a phone at ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    await expect.poll(() => page.evaluate(findSmallTargets, 'body')).toEqual([]);
+  });
+}
+
+test('touch targets of the mobile menu sheet are at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('./');
+  await page.locator('.space-shell__nav-more').getByRole('button').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(() => page.evaluate(findSmallTargets, 'dialog[open]')).toEqual([]);
+});

@@ -17,7 +17,9 @@
       <h2 id="contact-links-title" class="dq-meta">{{ labels.links }}</h2>
       <ul class="contact-page__links-list" role="list">
         <li v-for="link in links" :key="link.href">
-          <app-link :href="link.href" :external-label="labels.newTab">{{ link.label }}</app-link>
+          <app-link standalone :href="link.href" :external-label="labels.newTab">{{
+            link.label
+          }}</app-link>
         </li>
       </ul>
     </section>

@@ -58,7 +58,11 @@ function checkActive(id: string): boolean {
 }
 
 function getNodeClasses(id: string): Array<string | Record<string, boolean>> {
-  return ['expertise-map__node', { 'expertise-map__node--active': checkActive(id) }];
+  return [
+    'expertise-map__node',
+    'dq-touch-target',
+    { 'expertise-map__node--active': checkActive(id) },
+  ];
 }
 
 function getWireClasses(id: string): Array<string | Record<string, boolean>> {

@@ -94,3 +94,9 @@
   color: var(--dq-color-text-base);
   border-inline-start-color: var(--dq-color-accent-base);
 }
+
+@media (width <= 780px) {
+  .url-state-preview__input {
+    min-height: 44px;
+  }
+}

@@ -35,12 +35,13 @@
           {{ copyright }}
           <template #end>
             <nav class="shell__footer-links" :aria-label="labels.links">
-              <text-link v-for="link in footerLinks" :key="link.section" :to="link.href">
+              <text-link v-for="link in footerLinks" :key="link.section" standalone :to="link.href">
                 {{ link.label }}
               </text-link>
               <app-link
                 v-for="link in profileLinks"
                 :key="link.href"
+                standalone
                 :href="link.href"
                 :external-label="labels.newTab"
               >

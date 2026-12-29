@@ -181,8 +181,8 @@
 
   .home-hero__contacts {
     flex-direction: column;
-    gap: 10px;
-    margin-top: var(--dq-space-5);
+    gap: 0;
+    margin-top: var(--dq-space-3);
     font-size: var(--dq-font-size-md);
   }
 

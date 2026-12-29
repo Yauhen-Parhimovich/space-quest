@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { findSmallTargets } from '../shared/touch.utils.ts';
 import { TEXTS, TEXTS_EN } from './professional.constants.ts';
 import { getPageTitle } from './professional.utils.ts';
 
@@ -132,4 +133,39 @@ test.describe('professional shell', () => {
         .getByRole('link', { name: TEXTS.nav.projects }),
     ).toBeVisible();
   });
+});
+
+/** Экраны со всеми видами кнопок, ссылок, фильтров и полей; английский — самые короткие подписи. */
+const touchRoutes = [
+  '/en',
+  '/about',
+  '/experience',
+  '/expertise',
+  '/projects',
+  '/projects/api-independence',
+  '/contact',
+  '/lab/url-state',
+  '/lab/matrix-invariants',
+  '/lab/shader-nebula',
+];
+
+for (const route of touchRoutes) {
+  test(`touch targets are at least 44 px on a phone at ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(findSmallTargets, 'body')).toEqual([]);
+  });
+}
+
+test('touch targets of the mobile menu sheet are at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const sheet = page.getByRole('dialog');
+  // Клик до гидрации теряется, поэтому повторяем, пока лист не откроется.
+  await expect(async () => {
+    await page.locator('.shell-bottom-nav__item').last().click({ timeout: 1000 });
+    await expect(sheet).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect.poll(() => page.evaluate(findSmallTargets, 'dialog[open]')).toEqual([]);
 });
