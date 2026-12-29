@@ -83,10 +83,12 @@
   margin-top: var(--dq-space-8);
 }
 
+/* Ширина — под почту и Telegram: GitHub и LinkedIn переходят на вторую строку вместе. */
 .home-hero__contacts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--dq-space-3) 22px;
+  max-width: 590px;
   margin-top: 28px;
   font-size: 14px;
 }
