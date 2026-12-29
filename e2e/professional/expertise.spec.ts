@@ -29,9 +29,11 @@ test.describe('professional expertise', () => {
     const main = page.getByRole('main');
     await expect(main.getByRole('radio', { name: architecture })).toBeChecked();
 
-    await main.getByRole('radio', { name: languages }).click();
-
-    await expect(page).toHaveURL(/#languages$/);
+    // Клик до гидрации теряется, поэтому повторяем, пока хеш не сменится.
+    await expect(async () => {
+      await main.getByRole('radio', { name: languages }).click();
+      await expect(page).toHaveURL(/#languages$/, { timeout: 500 });
+    }).toPass();
     const proof = main.getByRole('region', { name: languages });
     await expect(proof.getByText(getCompetencyLabel('typescript'), { exact: true })).toBeVisible();
   });
@@ -39,9 +41,11 @@ test.describe('professional expertise', () => {
   test('arrows move the selection across the map', async ({ page }) => {
     await page.goto('/expertise');
     const main = page.getByRole('main');
-    // Хеш меняется только после гидратации страницы.
-    await main.getByRole('radio', { name: languages }).click();
-    await expect(page).toHaveURL(/#languages$/);
+    // Хеш меняется только после гидратации страницы: клик до неё теряется, повторяем.
+    await expect(async () => {
+      await main.getByRole('radio', { name: languages }).click();
+      await expect(page).toHaveURL(/#languages$/, { timeout: 500 });
+    }).toPass();
 
     await page.keyboard.press('ArrowRight');
     await expect(main.getByRole('radio', { name: getAreaLabel('frameworks') })).toBeFocused();

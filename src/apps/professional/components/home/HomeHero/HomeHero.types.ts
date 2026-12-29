@@ -4,4 +4,5 @@ export type HomeHeroProps = {
   profile: Profile;
   projectsTo: string;
   resumeTo: string;
+  contactTo: string;
 };

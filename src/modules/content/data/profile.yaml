@@ -5,8 +5,8 @@ headline:
   ru: Превращаю сложные бизнес-правила в понятные и развиваемые интерфейсы.
   en: Turning complex business rules into maintainable frontend systems.
 summary:
-  ru: Frontend-инженер с пятью годами коммерческого опыта, специализирующийся на Vue 3, TypeScript и сложных продуктовых системах. Самостоятельно ведёт frontend-часть нескольких бизнес-критичных приложений, проектирует модели данных, многоэтапные конфигураторы и интеграционные слои, модернизирует legacy и развивает переиспользуемые инженерные решения.
-  en: Frontend engineer with five years of commercial experience, focused on Vue, TypeScript, and domain-heavy applications. Owns the frontend lifecycle of multiple business-critical products, designing typed data models, configuration workflows and API boundaries while modernizing legacy systems and sharing reusable engineering practices.
+  ru: Самостоятельно веду frontend нескольких бизнес-критичных приложений на Vue 3 и TypeScript — проектирую модели данных, многошаговые конфигураторы и интеграционные слои, модернизирую legacy и развиваю общие инженерные решения.
+  en: I own the frontend of several business-critical Vue 3 and TypeScript applications — designing data models, multi-step configurators and integration layers, modernizing legacy code and building shared engineering solutions.
 principles:
   ru:
     - Данные и бизнес-правила — прежде представления; транспортный контракт меняется независимо от модели интерфейса.

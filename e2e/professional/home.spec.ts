@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { TEXTS, TEXTS_EN } from './professional.constants.ts';
+import { CONTENT, TEXTS, TEXTS_EN } from './professional.constants.ts';
 
 test.describe('professional home', () => {
   test('shows every home section with links to the full sections', async ({ page }) => {
@@ -49,10 +49,18 @@ test.describe('professional home', () => {
     await expect(page).toHaveURL(/\/projects\/complex-configuration$/);
   });
 
-  test('hero actions lead to projects and resume', async ({ page }) => {
+  test('hero actions lead to projects, resume and contact', async ({ page }) => {
     await page.goto('/');
     const main = page.getByRole('main');
 
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(CONTENT.profile.name);
+    await expect(
+      main.getByRole('link', { name: TEXTS.home.actions.projects, exact: true }),
+    ).toHaveAttribute('href', '/projects');
+    await expect(main.getByRole('link', { name: TEXTS.home.actions.contact })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
     await main.getByRole('link', { name: TEXTS.home.actions.resume }).click();
     await expect(page).toHaveURL(/\/resume$/);
   });
@@ -64,7 +72,9 @@ test.describe('professional home', () => {
       page.getByRole('heading', { level: 2, name: TEXTS_EN.home.featured.title }),
     ).toBeVisible();
     await expect(
-      page.getByRole('main').getByRole('link', { name: TEXTS_EN.home.actions.projects }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: TEXTS_EN.home.actions.projects, exact: true }),
     ).toHaveAttribute('href', '/en/projects');
   });
 });

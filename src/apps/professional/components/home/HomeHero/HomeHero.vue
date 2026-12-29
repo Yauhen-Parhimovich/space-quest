@@ -1,9 +1,10 @@
 <template>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
-      <p class="dq-eyebrow">{{ profile.name }} / {{ profile.role }}</p>
-      <h1 id="home-title" class="home-hero__title dq-heading-md">{{ profile.headline }}</h1>
-      <p class="home-hero__summary dq-lead">{{ profile.summary }}</p>
+      <h1 id="home-title" class="home-hero__title dq-heading-md">{{ profile.name }}</h1>
+      <p class="home-hero__role dq-mono">{{ labels.role }}</p>
+      <p class="home-hero__headline dq-lead">{{ profile.headline }}</p>
+      <p class="home-hero__summary">{{ profile.summary }}</p>
       <div class="home-hero__actions">
         <button-link :to="projectsTo">
           {{ labels.projects }} <span aria-hidden="true">↗</span>
@@ -11,8 +12,10 @@
         <button-link :to="resumeTo" :variant="ButtonVariant.SECONDARY">
           {{ labels.resume }} <span aria-hidden="true">↗</span>
         </button-link>
+        <button-link :to="contactTo" :variant="ButtonVariant.SECONDARY">
+          {{ labels.contact }} <span aria-hidden="true">↗</span>
+        </button-link>
       </div>
-      <p class="home-hero__stack dq-mono">{{ labels.stack }}</p>
     </div>
     <svg class="home-hero__orbit" viewBox="0 0 500 500" aria-hidden="true" focusable="false">
       <defs>
@@ -49,15 +52,16 @@ import { ButtonVariant } from '@shared/ui';
 
 import type { HomeHeroProps } from './HomeHero.types.ts';
 
-/** Первый экран: кто я, заголовок позиционирования и два основных действия. */
-const { profile, projectsTo, resumeTo } = defineProps<HomeHeroProps>();
+/** Первый экран: имя, роль с уровнем, позиционирование и три основных действия. */
+const { profile, projectsTo, resumeTo, contactTo } = defineProps<HomeHeroProps>();
 
 const { t } = useI18n();
 
 const labels = computed(() => ({
   projects: t('home.actions.projects'),
   resume: t('home.actions.resume'),
-  stack: t('home.stack'),
+  contact: t('home.actions.contact'),
+  role: t('home.roleLine', { role: profile.role }),
 }));
 </script>
 

@@ -5,6 +5,7 @@
         :profile="content.profile"
         :projects-to="paths.projects"
         :resume-to="paths.resume"
+        :contact-to="paths.contact"
       />
       <home-highlights :years="experienceYears" :case-count="engineeringCaseCount" />
     </div>
@@ -57,6 +58,7 @@ const paths = computed(() => ({
   resume: getLocalizedPath(Section.RESUME),
   expertise: getLocalizedPath(Section.EXPERTISE),
   experience: getLocalizedPath(Section.EXPERIENCE),
+  contact: getLocalizedPath(Section.CONTACT),
 }));
 
 const sections = computed(() => ({

@@ -34,9 +34,8 @@
   gap: var(--dq-space-3);
 }
 
-.home-hero__stack {
-  margin-top: var(--dq-space-4);
-  color: var(--dq-color-text-faint);
+.home-hero__role {
+  color: var(--dq-color-accent-soft);
   text-transform: uppercase;
   letter-spacing: var(--dq-font-tracking-widest);
 }
