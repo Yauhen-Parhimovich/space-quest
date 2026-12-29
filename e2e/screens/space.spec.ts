@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { FIRST_VISIT_STATE, TEXTS } from '../space/space.constants.ts';
-import { chooseOption, openChallenge } from '../space/space.utils.ts';
+import { chooseOption, openChallenge, setChallengeSeed } from '../space/space.utils.ts';
 import { getScreenName, openScreen } from './screens.utils.ts';
 
 /** Экраны каркаса по одному на тип; baseURL уже указывает на `/space/`. */
@@ -32,6 +32,7 @@ for (const route of routes) {
 
 // Разбор челленджа (10.S3): неверный ответ, затем верный.
 test('space mission debrief', async ({ page }) => {
+  await setChallengeSeed(page, 1);
   await openChallenge(page, 'G-01');
   await chooseOption(page, 'G-02');
   await expect(page).toHaveScreenshot('mission-debrief-wrong.png', { fullPage: true });

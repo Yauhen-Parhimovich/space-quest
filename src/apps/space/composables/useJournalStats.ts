@@ -3,7 +3,7 @@ import type { ComputedRef } from 'vue';
 
 import { LabTrack, SectorId } from '@modules/content';
 
-import { buildChallenge } from '../challenge';
+import { checkChallenge } from '../challenge';
 import { DEEP_SPACE_SCAN_ID } from '../flight';
 import { EchoFragment, JournalMetric } from '../journal';
 import { getPlayableLabs } from '../model';
@@ -24,9 +24,7 @@ export function useJournalStats(): ComputedRef<JournalStats> {
   const systemIds = content.sectors
     .filter((sector) => sector.id !== SectorId.ECHO)
     .map((sector) => sector.id);
-  const challengeCases = content.caseStudies.filter(
-    (study) => buildChallenge(content, study.id) !== undefined,
-  );
+  const challengeCases = content.caseStudies.filter((study) => checkChallenge(content, study.id));
 
   function countIds(type: ProgressEventType, ids: string[]): MetricCount {
     return {

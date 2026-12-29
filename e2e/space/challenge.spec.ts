@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { TEXTS } from './space.constants.ts';
-import { chooseOption, openChallenge } from './space.utils.ts';
+import { chooseOption, openChallenge, setChallengeSeed } from './space.utils.ts';
 
 const { challenge } = TEXTS.mission;
 
@@ -14,6 +14,8 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
+    // При этом зерне верный вариант внизу списка: панель прокручена, когда на него отвечают.
+    await setChallengeSeed(page, 1);
     await openChallenge(page, 'G-01');
 
     await chooseOption(page, 'G-02');
@@ -26,6 +28,7 @@ for (const viewport of [
     await chooseOption(page, 'G-01');
     await expect(title).toHaveText(challenge.passed);
     await expect(title).toBeFocused();
+    await expect(page.getByText(`✓ ${challenge.passedTag}`)).toBeInViewport({ ratio: 1 });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await page.getByRole('link', { name: `${challenge.checkLab} L01` }).click();

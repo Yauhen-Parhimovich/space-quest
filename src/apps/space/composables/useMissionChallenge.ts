@@ -1,7 +1,7 @@
 import { computed, toValue } from 'vue';
 import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 
-import { buildChallenge, findNextChallenge } from '../challenge';
+import { buildChallenge, findNextChallenge, getChallengeSeed } from '../challenge';
 import { JournalMetric } from '../journal';
 import { getMissionPath } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
@@ -25,12 +25,13 @@ export function useMissionChallenge(missionId: MaybeRefOrGetter<string>): Missio
   const { content, texts } = useSpaceContext();
   const progress = useProgressStore();
   const stats = useJournalStats();
+  const seed = getChallengeSeed();
 
   function checkPassed(caseId: string): boolean {
     return progress.checkRecorded(ProgressEventType.CHALLENGE_PASSED, caseId);
   }
 
-  const challenge = computed(() => buildChallenge(content, toValue(missionId)));
+  const challenge = computed(() => buildChallenge(content, toValue(missionId), seed));
   const passed = computed(() => checkPassed(toValue(missionId)));
 
   const passedEyebrow = computed(() => {
