@@ -15,7 +15,6 @@
       <ul v-if="hasCases" class="expertise-proof__cases" role="list">
         <li v-for="caseItem in item.cases" :key="caseItem.id" class="expertise-proof__case">
           <text-link :to="getCaseTo(caseItem)">{{ caseItem.label }}</text-link>
-          <span class="dq-meta">{{ caseItem.id }}</span>
         </li>
       </ul>
       <p v-else class="expertise-proof__muted dq-body-sm">{{ labels.noCases }}</p>

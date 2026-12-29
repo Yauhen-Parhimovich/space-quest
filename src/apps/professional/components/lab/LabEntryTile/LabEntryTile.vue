@@ -1,8 +1,5 @@
 <template>
   <app-card tag="li" class="lab-entry-tile" interactive>
-    <template #header>
-      <p class="dq-eyebrow">{{ item.id }}</p>
-    </template>
     <h3 class="dq-title">
       <nuxt-link class="app-card-link lab-entry-tile__link" :to="entryTo">
         {{ item.title }}

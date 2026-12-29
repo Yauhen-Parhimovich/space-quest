@@ -63,10 +63,16 @@ test.describe('professional case study', () => {
 
     await expect(meta.getByText(TEXTS.case.meta.demoNone, { exact: true })).toHaveCount(0);
     await expect(
-      meta.getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'G-02' }) }),
+      meta.getByRole('link', {
+        name: formatMessage(TEXTS.case.meta.sandbox, {
+          title: getCaseLabel('complex-configuration'),
+        }),
+      }),
     ).toHaveAttribute('href', '/lab/complex-configuration');
     await meta
-      .getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'L09' }) })
+      .getByRole('link', {
+        name: formatMessage(TEXTS.case.meta.sandbox, { title: getLabTitle('matrix-invariants') }),
+      })
       .click();
     await expect(page).toHaveURL(/\/lab\/matrix-invariants$/);
   });
