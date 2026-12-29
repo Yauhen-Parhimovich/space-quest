@@ -108,8 +108,54 @@ jobs:
         run: npm run size:check
 
   e2e:
-    name: Build and E2E
+    name: Build and E2E (${{ matrix.shard }}/2)
     # Тяжёлая джоба: PR в master, метка `full-ci` и ручной запуск (другая метка — не повод).
+    # Два шарда на разных машинах и Lighthouse отдельной джобой идут параллельно: те же тесты
+    # и те же прогоны, а полный CI ждёт самую долгую джобу, а не их сумму.
+    if: >-
+      github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+      || (contains(github.event.pull_request.labels.*.name, 'full-ci')
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # build:deploy кладёт Space в `.output/public/space` — Lighthouse проверяет и `/space/`.
+      - name: Build
+        run: npm run build:deploy
+
+      - name: Bundle size budget
+        if: matrix.shard == 1
+        run: npm run size:check
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse
     if: >-
       github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
       || (contains(github.event.pull_request.labels.*.name, 'full-ci')
@@ -130,15 +176,6 @@ jobs:
       - name: Build
         run: npm run build:deploy
 
-      - name: Bundle size budget
-        run: npm run size:check
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Playwright
-        run: npm run test:e2e
-
       # Эмуляция мобильного (по умолчанию в Lighthouse), 3 прогона на страницу — раннер шумный;
       # пороги — в lighthouserc.json.
       - name: Lighthouse CI
@@ -148,12 +185,10 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-reports
+          name: lighthouse-reports
           # `.lighthouseci` — скрытая папка, без флага upload-artifact её пропускает.
           include-hidden-files: true
-          path: |
-            playwright-report/
-            .lighthouseci/
+          path: .lighthouseci/
           retention-days: 7
 
   visual:
