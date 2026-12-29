@@ -1,12 +1,42 @@
-/* Стеклянная панель с оранжевой рамкой выбранного (макет 1:41, справа снизу). */
+/* Стеклянная панель с оранжевой рамкой выбранного (макет 1:41, справа снизу). Не выше своего места
+   на экране: в низком окне сжимается текст, действия остаются видны. */
 .hud-selected-panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--dq-space-3);
+  min-height: 0;
+  max-height: 100%;
   padding: var(--dq-space-5);
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-select-base);
   border-radius: 18px;
   backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
+.hud-selected-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Нижний край тает — видно, что текст продолжается; отступ выводит последнюю строку из тени. */
+.hud-selected-panel__body--scrollable {
+  padding-block-end: var(--dq-space-4);
+  mask-image: linear-gradient(to top, transparent, var(--dq-color-bg-base) var(--dq-space-6));
+}
+
+.hud-selected-panel__body:focus-visible {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.hud-selected-panel__text {
+  display: grid;
+  flex-shrink: 0;
+  gap: inherit;
 }
 
 .hud-selected-panel__eyebrow {
@@ -50,6 +80,7 @@
 
 .hud-selected-panel__actions {
   display: grid;
+  flex-shrink: 0;
   gap: var(--dq-space-2);
 }
 

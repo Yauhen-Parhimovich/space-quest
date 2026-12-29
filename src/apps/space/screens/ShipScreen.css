@@ -228,9 +228,9 @@
     line-height: 1.4;
   }
 
-  /* Ниже, чем на десктопе: иначе экран не помещается в 390×844 без прокрутки. */
+  /* Высоту сцены на мобильном задаёт строка сетки: иначе пульт уходит под таб-бар. */
   .ship-screen__scene {
-    min-height: 224px;
+    min-height: 0;
   }
 
   /* Пульт в одну строку: крестовина помельче, статус виден в метке корабля и на радаре. */
@@ -262,6 +262,12 @@
     font-size: var(--dq-font-size-lg);
   }
 
+  /* Действия сканера в одну строку: вторая увела бы пульт под таб-бар. */
+  .ship-screen__scanner :deep(.hud-selected-panel__actions) {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
   .ship-screen__pad :deep(.app-button) {
     min-width: 32px;
     min-height: 32px;
@@ -282,5 +288,26 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* Низкий телефон (360×740): вводный абзац виден только скринридерам, место отдано кадру корабля. */
+@media (width <= 780px) and (height <= 780px) {
+  .ship-screen__heading :deep(.dq-lead) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Низкое широкое окно (1280×600): радар справа на две строки, сканер — левее него. */
+@media (width > 1100px) and (height <= 680px) {
+  .ship-screen {
+    grid-template-areas:
+      'top radar'
+      'scene radar'
+      'course course';
   }
 }

@@ -8,7 +8,11 @@
     'marks';
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
-  min-height: calc(100svh - 80px);
+
+  /* Экран — ровно окно: в низком окне сжимается сцена, потом текст панели, а ряд остаётся на виду.
+     Ниже `min-height` (телефон на боку) прокручивается страница. */
+  height: calc(100svh - 80px);
+  min-height: 520px;
   padding-block-end: var(--space-hud-inset);
 }
 
@@ -208,14 +212,20 @@
       'scene'
       'panel'
       'marks';
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(150px, 1fr) minmax(0, max-content) auto;
     gap: var(--dq-space-3);
-    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 460px;
     padding-block-end: 0;
   }
 
   .sector-screen__top {
     justify-content: flex-end;
+  }
+
+  /* Высоту сцены на мобильном задаёт строка сетки. */
+  .sector-screen__scene {
+    min-height: 0;
   }
 
   .sector-screen__panel {

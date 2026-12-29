@@ -23,14 +23,16 @@
       </template>
     </scene-backdrop>
     <hud-selected-panel class="station-screen__panel" v-bind="panel.info">
-      <ul v-if="panel.hasExperiments" class="station-screen__experiments">
-        <li v-for="item in panel.experiments" :key="item.id" class="station-screen__experiment">
-          <span class="station-screen__experiment-id">{{ item.id }}</span>
-          <span class="station-screen__experiment-title">{{ item.title }}</span>
-          <span class="station-screen__experiment-tag">{{ labels.sandboxTag }}</span>
-        </li>
-      </ul>
-      <p class="station-screen__summary">{{ panel.summary }}</p>
+      <template #details>
+        <ul v-if="panel.hasExperiments" class="station-screen__experiments">
+          <li v-for="item in panel.experiments" :key="item.id" class="station-screen__experiment">
+            <span class="station-screen__experiment-id">{{ item.id }}</span>
+            <span class="station-screen__experiment-title">{{ item.title }}</span>
+            <span class="station-screen__experiment-tag">{{ labels.sandboxTag }}</span>
+          </li>
+        </ul>
+        <p class="station-screen__summary">{{ panel.summary }}</p>
+      </template>
       <router-link v-slot="{ href, navigate }" custom :to="panel.path">
         <app-button :href="href" @click="navigate">
           {{ labels.openBay }} <span aria-hidden="true">→</span>
