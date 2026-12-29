@@ -166,6 +166,15 @@
   pointer-events: none;
 }
 
+/* Строка ровно 64 px: от неё экраны считают высоту окна (`100svh - 80px`), лишние пиксели дали бы
+   прокрутку. Кнопки выше 38 px сюда не помещаются. */
+@media (width > 780px) {
+  .space-shell__controls {
+    min-height: 64px;
+    padding-bottom: 6px;
+  }
+}
+
 .space-shell__controls > * {
   pointer-events: auto;
 }

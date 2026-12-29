@@ -52,71 +52,76 @@
       aria-live="polite"
       aria-labelledby="mission-layer-title"
     >
-      <h2 id="mission-layer-title" :class="panel.eyebrowClass">{{ panel.eyebrow }}</h2>
+      <!-- Ключ: новый слой открывается с начала, даже если прошлый был прокручен. -->
+      <hud-scroll-text :key="layer" class="mission-screen__panel-body">
+        <h2 id="mission-layer-title" :class="panel.eyebrowClass">{{ panel.eyebrow }}</h2>
 
-      <template v-if="panel.isBrief">
-        <div v-for="fact in view.brief" :key="fact.id" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ fact.label }}</h3>
-          <p class="mission-screen__text">{{ fact.text }}</p>
-        </div>
-      </template>
+        <template v-if="panel.isBrief">
+          <div v-for="fact in view.brief" :key="fact.id" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ fact.label }}</h3>
+            <p class="mission-screen__text">{{ fact.text }}</p>
+          </div>
+        </template>
 
-      <template v-if="panel.isEngineering">
-        <p class="mission-screen__title">{{ view.label }}</p>
-        <div class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.context }}</h3>
-          <p class="mission-screen__text">{{ view.context }}</p>
-        </div>
-        <div v-if="hasStack" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.stack }}</h3>
-          <ul class="mission-screen__tags">
-            <li v-for="item in view.stack" :key="item" class="mission-screen__tag">{{ item }}</li>
-          </ul>
-        </div>
-        <div v-if="hasTradeoffs" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.tradeoffs }}</h3>
-          <ul class="mission-screen__tradeoffs">
-            <li v-for="item in view.tradeoffs" :key="item" class="mission-screen__tradeoff">
-              {{ item }}
-            </li>
-          </ul>
-        </div>
-        <div v-if="hasClaims" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.claims }}</h3>
-          <ul class="mission-screen__claims">
-            <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
-              <span class="mission-screen__status">{{ claim.status }}</span>
-              <span class="mission-screen__text">{{ claim.statement }}</span>
-              <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
-            </li>
-          </ul>
-        </div>
-      </template>
+        <template v-if="panel.isEngineering">
+          <p class="mission-screen__title">{{ view.label }}</p>
+          <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.context }}</h3>
+            <p class="mission-screen__text">{{ view.context }}</p>
+          </div>
+          <div v-if="hasStack" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.stack }}</h3>
+            <ul class="mission-screen__tags">
+              <li v-for="item in view.stack" :key="item" class="mission-screen__tag">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="hasTradeoffs" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.tradeoffs }}</h3>
+            <ul class="mission-screen__tradeoffs">
+              <li v-for="item in view.tradeoffs" :key="item" class="mission-screen__tradeoff">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="hasClaims" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.claims }}</h3>
+            <ul class="mission-screen__claims">
+              <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
+                <span class="mission-screen__status">{{ claim.status }}</span>
+                <span class="mission-screen__text">{{ claim.statement }}</span>
+                <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
+              </li>
+            </ul>
+          </div>
+        </template>
 
-      <template v-if="panel.isExplore">
-        <div class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.sector }}</h3>
-          <p class="mission-screen__text">
-            <router-link :to="view.sector.path">{{ view.sector.title }}</router-link>
-          </p>
-        </div>
-        <div v-if="hasLabs" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.labs }}</h3>
-          <ul class="mission-screen__labs">
-            <li v-for="lab in view.labs" :key="lab.id">{{ lab.title }}</li>
-          </ul>
-        </div>
-      </template>
+        <template v-if="panel.isExplore">
+          <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.sector }}</h3>
+            <p class="mission-screen__text">
+              <router-link :to="view.sector.path">{{ view.sector.title }}</router-link>
+            </p>
+          </div>
+          <div v-if="hasLabs" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.labs }}</h3>
+            <ul class="mission-screen__labs">
+              <li v-for="lab in view.labs" :key="lab.id">{{ lab.title }}</li>
+            </ul>
+          </div>
+        </template>
 
-      <mission-challenge
-        v-if="panel.challenge"
-        :key="panel.challenge.caseId"
-        class="mission-screen__challenge"
-        :challenge="panel.challenge"
-        :passed="passed"
-        :next-path="nextPath"
-        @pass="passChallenge"
-      />
+        <mission-challenge
+          v-if="panel.challenge"
+          :key="panel.challenge.caseId"
+          class="mission-screen__challenge"
+          :challenge="panel.challenge"
+          :passed="passed"
+          :next-path="nextPath"
+          @pass="passChallenge"
+        />
+      </hud-scroll-text>
 
       <div class="mission-screen__panel-actions">
         <app-button v-if="panel.next" @click="handleNextLayer">
@@ -161,7 +166,13 @@ import { QualityPreset, RenderMode } from '@modules/renderer';
 import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { HudRowChip, HudSceneLabel, SceneBackdrop, ScreenHeader } from '../components';
+import {
+  HudRowChip,
+  HudSceneLabel,
+  HudScrollText,
+  SceneBackdrop,
+  ScreenHeader,
+} from '../components';
 import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
 import {
   buildLayerMarks,

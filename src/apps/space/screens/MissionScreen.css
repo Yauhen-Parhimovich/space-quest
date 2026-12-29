@@ -9,7 +9,7 @@
     / minmax(0, 1fr) min(384px, 42%);
   gap: var(--dq-space-4);
   height: calc(100svh - 80px);
-  min-height: 560px;
+  min-height: 520px;
   padding-block-end: var(--space-hud-inset);
 }
 
@@ -103,7 +103,7 @@
 
 .mission-screen__scene {
   grid-area: scene;
-  min-height: 240px;
+  min-height: 0;
 }
 
 /* Метка слоя: точка на пульте, подпись над ней справа (правее ядра — слева). */
@@ -153,7 +153,8 @@
   inset-inline: auto 22px;
 }
 
-/* Панель слоя: стекло с оранжевой рамкой выбранного, длинный слой прокручивается внутри. */
+/* Панель слоя: стекло с оранжевой рамкой выбранного. Длинный слой прокручивается внутри, кнопки
+   под ним закреплены. */
 .mission-screen__panel {
   display: flex;
   flex-direction: column;
@@ -161,9 +162,6 @@
   gap: var(--dq-space-4);
   min-height: 0;
   padding: var(--dq-space-5);
-  overflow-y: auto;
-  scrollbar-color: var(--dq-color-accent-strong) transparent;
-  scrollbar-width: thin;
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-select-base);
   border-radius: 18px;
@@ -401,10 +399,6 @@
     padding-block-end: 0;
   }
 
-  .mission-screen__scene {
-    min-height: 0;
-  }
-
   /* Шапка и счётчик — отдельные ячейки сетки: счётчик ложится на сцену справа сверху. */
   .mission-screen__top {
     display: contents;
@@ -493,5 +487,22 @@
   .mission-screen__hint,
   .mission-screen__nav {
     display: none;
+  }
+}
+
+/* Низкий телефон (360×740): тексту слоя над закреплёнными кнопками оставалось 2–3 строки. Место
+   отдаёт строка «что вы видите»: голограмму для скринридера она описывает и скрытой. */
+@media (width <= 780px) and (height <= 780px) {
+  .mission-screen {
+    grid-template-rows: auto minmax(150px, 1fr) minmax(0, auto) auto;
+  }
+
+  .mission-screen__seeing {
+    display: none;
+  }
+
+  .mission-screen__panel {
+    gap: var(--dq-space-3);
+    padding: var(--dq-space-4);
   }
 }

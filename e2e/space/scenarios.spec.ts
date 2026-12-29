@@ -239,7 +239,8 @@ test.describe('mobile mission', () => {
     const panel = page.locator('.mission-screen__panel');
     await expect(panel).toContainText(TEXTS.mission.layers.engineering);
     expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
-    expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+    const text = page.locator('.mission-screen__panel-body');
+    expect(await text.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
       true,
     );
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
