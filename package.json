@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "author": "Yauhen Parhimovich",
-  "homepage": "https://space-quest-beta.vercel.app",
+  "homepage": "https://space-quest.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Yauhen-Parhimovich/space-quest.git"
