@@ -1,4 +1,3 @@
-import { getPublishedLabs } from '@modules/content';
 import type { CaseStudy, ContentBundle } from '@modules/content';
 
 import { CASE_LAYERS } from './case.constants.ts';
@@ -26,12 +25,11 @@ export function pickByIds<T extends { id: string }>(
   return ids.flatMap((id) => items.filter((item) => item.id === id));
 }
 
-/** Решения, компетенции и опубликованные лаборатории, на которые ссылается кейс. */
+/** Решения и компетенции, на которые ссылается кейс. */
 export function getCaseRelations(bundle: ContentBundle, item: CaseStudy): CaseRelations {
   return {
     solutions: pickByIds(bundle.solutions, item.solutionIds),
     competencies: pickByIds(bundle.competencies, item.competencyIds),
-    labs: pickByIds(getPublishedLabs(bundle.labs), item.explore.labIds),
   };
 }
 

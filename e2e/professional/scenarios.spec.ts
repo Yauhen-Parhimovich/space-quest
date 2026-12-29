@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { CONTENT, TEXTS, TEXTS_EN } from './professional.constants.ts';
-import { getCaseLabel } from './professional.utils.ts';
+import { getCaseLabel, getLabTitle } from './professional.utils.ts';
 
 /** Пользовательские сценарии из IA §4 «Сценарии и состояния», проходятся только через UI. */
 
@@ -52,7 +52,7 @@ test.describe('professional user journeys', () => {
 
     await main.getByRole('tab', { name: TEXTS.case.layers.explore }).click();
     await expect(page).toHaveURL(/#explore$/);
-    await expect(main.getByText(TEXTS.projects.demo.synthetic.label).first()).toBeVisible();
+    await expect(main.getByRole('heading', { name: getLabTitle('contract-drift') })).toBeVisible();
 
     await getNav(page).getByRole('link', { name: TEXTS.nav.expertise }).click();
     await expect(page).toHaveURL(/\/expertise$/);

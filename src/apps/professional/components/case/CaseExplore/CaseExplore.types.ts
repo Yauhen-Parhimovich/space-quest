@@ -1,7 +1,8 @@
-import type { LabExperiment } from '@modules/content';
+import type { LabEntry } from '~/model';
 
 export type CaseExploreProps = {
-  labs: LabExperiment[];
+  /** Работающие песочницы кейса — тот же список, что в боковой панели. */
+  sandboxes: LabEntry[];
   /** Локализованный путь раздела лаборатории. */
   labsTo: string;
 };

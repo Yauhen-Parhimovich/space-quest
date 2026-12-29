@@ -4,7 +4,6 @@ import {
   createCaseStudy,
   createCompetency,
   createContentBundle,
-  createLabExperiment,
   createSolution,
 } from '@modules/content/testing';
 import { LabDemo } from '@modules/lab-demos';
@@ -46,34 +45,18 @@ describe('getCaseRelations', () => {
   const bundle = createContentBundle({
     solutions: [createSolution({ id: 'S01' }), createSolution({ id: 'S02' })],
     competencies: [createCompetency({ id: 'typescript' }), createCompetency({ id: 'testing' })],
-    labs: [
-      createLabExperiment({ id: 'L01' }),
-      createLabExperiment({ id: 'L02', slug: 'two' }),
-      createLabExperiment({
-        id: 'L05',
-        slug: 'five',
-        publication: { status: 'planned', demo: 'synthetic' },
-      }),
-    ],
   });
 
   it('resolves links in the order the case lists them and skips unknown IDs', () => {
     const item = createCaseStudy({
       solutionIds: ['S02', 'S01', 'S09'],
       competencyIds: ['testing'],
-      explore: { labIds: ['L02', 'L01'], sectorId: 'helix' },
     });
 
     const relations = getCaseRelations(bundle, item);
 
     expect(relations.solutions.map(({ id }) => id)).toEqual(['S02', 'S01']);
     expect(relations.competencies.map(({ id }) => id)).toEqual(['testing']);
-    expect(relations.labs.map(({ id }) => id)).toEqual(['L02', 'L01']);
-  });
-
-  it('leaves planned experiments out', () => {
-    const item = createCaseStudy({ explore: { labIds: ['L05', 'L01'], sectorId: 'helix' } });
-    expect(getCaseRelations(bundle, item).labs.map(({ id }) => id)).toEqual(['L01']);
   });
 });
 
