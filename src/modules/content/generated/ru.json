@@ -1590,6 +1590,20 @@
         "status": "planned",
         "demo": "synthetic"
       }
+    },
+    {
+      "id": "L13",
+      "slug": "shader-nebula",
+      "title": "Шейдер-туманность",
+      "summary": "Туманность, которую рисует один WebGL-шейдер без библиотек; ползунки шума, цвета и скорости и его исходный код.",
+      "track": "creative",
+      "competencyIds": [
+        "webgl-three"
+      ],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "synthetic"
+      }
     }
   ],
   "projects": [

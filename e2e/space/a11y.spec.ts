@@ -13,6 +13,7 @@ const routes = [
   'station/engineering',
   'station/creative',
   'station/lab/L01',
+  'station/lab/L13',
   'terminal',
   'journal',
   'journal/summary',

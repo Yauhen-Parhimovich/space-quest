@@ -27,6 +27,8 @@ export type NumberControl<TInput = ExperimentInput> = ControlBase & {
   max: number;
   /** Шаг от `min`; по умолчанию 1. */
   step?: number;
+  /** Ползунок вместо поля ввода: значение применяется на ходу, рядом — текущее число. */
+  slider?: boolean;
 };
 
 export type SelectOption = { value: string; label: string };

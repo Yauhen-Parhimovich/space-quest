@@ -26,6 +26,22 @@
             {{ option.label }}
           </option>
         </select>
+        <div v-else-if="checkSlider(control)" class="lab-controls__slider">
+          <input
+            :id="getInputId(control)"
+            class="lab-controls__range"
+            type="range"
+            :min="control.min"
+            :max="control.max"
+            :step="getStep(control)"
+            :value="getValue(control)"
+            :aria-describedby="getHintRef(control)"
+            @input="handleValue(control, $event)"
+          />
+          <output class="lab-controls__value" :for="getInputId(control)">
+            {{ getValue(control) }}
+          </output>
+        </div>
         <input
           v-else-if="checkNumber(control)"
           :id="getInputId(control)"
@@ -75,7 +91,7 @@ import type { LabControlsEmits, LabControlsProps } from './LabControls.types.ts'
 /**
  * Форма контролов эксперимента, построенная по их описаниям. Значения не хранит: отдаёт сырое
  * значение событием `change`, нормализацию делает сессия. Числа применяются по `change`
- * (blur/Enter), после чего поле синхронизируется с нормализованным значением.
+ * (blur/Enter), ползунки — на ходу, после чего поле синхронизируется с нормализованным значением.
  */
 const { controls, input, legend, invalidIds = [] } = defineProps<LabControlsProps>();
 
@@ -93,6 +109,10 @@ function checkSelect(control: ControlDefinition): control is SelectControl {
 
 function checkNumber(control: ControlDefinition): control is NumberControl {
   return control.kind === ControlKind.NUMBER;
+}
+
+function checkSlider(control: ControlDefinition): control is NumberControl & { slider: true } {
+  return control.kind === ControlKind.NUMBER && control.slider === true;
 }
 
 function checkInvalid(control: ControlDefinition): boolean {

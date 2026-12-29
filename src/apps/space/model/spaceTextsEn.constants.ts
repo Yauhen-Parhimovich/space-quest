@@ -215,7 +215,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     'station-creative': {
       eyebrow: 'Asterion / Creative playground',
       title: 'Creative playground',
-      lead: 'Shaders, physics, procedural generation and motion — planned sandboxes.',
+      lead: 'Procedural graphics in real time: change the parameters and read the shader code.',
     },
     terminal: {
       eyebrow: 'Command center / Asterion',
@@ -445,7 +445,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       labs: {
         name: 'Research Labs',
         sub: '@modules/lab · lab-demos',
-        text: 'Workspace shell, eight sandbox modules for both apps. Data is synthetic.',
+        text: 'Workspace shell, sandbox modules for both apps. Data is synthetic.',
       },
       renderer: {
         name: 'Renderer API',
