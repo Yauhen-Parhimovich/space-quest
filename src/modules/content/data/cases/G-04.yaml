@@ -23,6 +23,15 @@ brief:
     ru: Продукт переведён на Vue 3 и TypeScript, Vuex удалён; сборка других приложений тоже перешла на Vite.
     en: The product moved to Vue 3 and TypeScript and Vuex was removed; other applications moved their build to Vite as well.
 engineering:
+  contribution:
+    role:
+      ru: 'Лично перевёл крупный продукт с Vue 2 на Vue 3, TypeScript и Pinia, а сборку двух приложений — на Vite.'
+      en: 'I personally moved a large product from Vue 2 to Vue 3, TypeScript and Pinia, and the build of two applications to Vite.'
+    boundaries:
+      ru:
+        - 'Первоначальный продукт на Vue 2 создали другие разработчики: я принял его в работу и модернизировал.'
+      en:
+        - 'Other developers created the original Vue 2 product: I took it over and modernized it.'
   context:
     ru: Миграция шла параллельно с развитием модулей и проверялась type-check, линтингом и ручным QA. Отдельный пример — runtime-переключатель форматов контракта для ранней проверки новой версии.
     en: The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.

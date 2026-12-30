@@ -22,9 +22,17 @@ brief:
     ru: Прототип приложения.
     en: A prototype of the app.
 engineering:
-  context:
-    ru: 'Мой вклад: исследование потребности, формулирование идеи и работа над прототипом. Реализация — с помощью ИИ. Системные ограничения на уровне ОС не заявляются.'
-    en: 'My contribution: researching the need, shaping the idea and working on the prototype. Implementation is AI-assisted. No OS-level restrictions are claimed.'
+  contribution:
+    role:
+      ru: 'Исследование потребности, формулирование идеи и работа над прототипом.'
+      en: 'Researching the need, shaping the idea and working on the prototype.'
+    boundaries:
+      ru:
+        - 'Реализация — с помощью ИИ.'
+        - 'Системные ограничения на уровне ОС не заявляются.'
+      en:
+        - 'Implementation is AI-assisted.'
+        - 'OS-level restrictions are not claimed.'
   tradeoffs: []
   claims: []
 explore: { labIds: [], sectorId: forge }

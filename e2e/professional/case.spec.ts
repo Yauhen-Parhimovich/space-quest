@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { TEXTS, TEXTS_EN } from './professional.constants.ts';
-import { formatMessage, getCaseLabel, getLabTitle } from './professional.utils.ts';
+import { CONTENT_EN, TEXTS, TEXTS_EN } from './professional.constants.ts';
+import {
+  formatMessage,
+  getCaseContribution,
+  getCaseLabel,
+  getCaseTitle,
+  getLabTitle,
+} from './professional.utils.ts';
 
 const layers = TEXTS.case.layers;
 const apiIndependence = getCaseLabel('api-independence');
@@ -15,7 +21,12 @@ test.describe('professional case study', () => {
 
     await expect(page).toHaveURL(/\/projects\/api-independence$/);
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText(apiIndependence);
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
+      getCaseTitle('api-independence'),
+    );
+    await expect(
+      main.getByText(`${TEXTS.case.eyebrow.engineering} · ${apiIndependence}`),
+    ).toBeVisible();
     await expect(main.getByRole('tab', { name: layers.brief })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -103,6 +114,33 @@ test.describe('professional case study', () => {
     await expect(page).toHaveURL(/\/lab\/api-independence$/);
   });
 
+  for (const slug of ['shared-engineering', 'barry']) {
+    test(`states the role and the limits of the contribution: ${slug}`, async ({ page }) => {
+      await page.goto(`/projects/${slug}#engineering`);
+      const panel = page.getByRole('tabpanel', { name: layers.engineering });
+
+      await expect(
+        panel.getByRole('heading', { name: TEXTS.case.engineering.contribution }),
+      ).toBeVisible();
+      await Promise.all(
+        getCaseContribution(slug).map((text) =>
+          expect(panel.getByText(text, { exact: true })).toBeVisible(),
+        ),
+      );
+    });
+  }
+
+  test('keeps the longest case title inside a phone screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/projects/shared-engineering');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+
   test('says honestly when a case has no approved sandbox', async ({ page }) => {
     await page.goto('/projects/barry#explore');
 
@@ -112,6 +150,9 @@ test.describe('professional case study', () => {
   test('serves the English version and a 404 for unknown cases', async ({ page }) => {
     await page.goto('/en/projects/api-independence');
     await expect(page.getByRole('tab', { name: TEXTS_EN.case.layers.engineering })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      getCaseTitle('api-independence', CONTENT_EN),
+    );
 
     const response = await page.goto('/projects/unknown-case');
     expect(response?.status()).toBe(404);

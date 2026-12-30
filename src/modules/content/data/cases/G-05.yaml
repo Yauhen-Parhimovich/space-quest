@@ -23,9 +23,24 @@ brief:
     ru: Модули используются приложениями нескольких команд, часть решений вошла в общий стартовый шаблон; регулярное кросс-командное ревью.
     en: The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review.
 engineering:
+  contribution:
+    role:
+      ru: 'Создаю переиспользуемые модули и компоненты, развиваю общие конвенции и участвую в ревью других команд.'
+      en: 'I create reusable modules and components, develop shared conventions and take part in reviews for other teams.'
+    boundaries:
+      ru:
+        - 'Модуль дат: моя — первоначальная версия, публичный API затем переработал коллега.'
+        - 'UserBar: мой — Web Component, но не весь пакет авторизации, в который он входит.'
+        - 'Стартовый шаблон: в него вошли мои решения, автор самого шаблона — другой инженер.'
+        - 'Микрофронтенд-платформа: я интегрировал в неё свои приложения, архитектуру платформы создал другой инженер.'
+      en:
+        - 'Date module: the initial version is mine; a colleague later reworked the public API.'
+        - 'UserBar: the Web Component is mine, but not the whole auth package it belongs to.'
+        - 'Starter template: it includes some of my solutions; the template itself was authored by another engineer.'
+        - 'Micro-frontend platform: I integrated my applications into it; another engineer designed the platform architecture.'
   context:
-    ru: Первоначальная версия модуля дат, framework-agnostic Web Component на Custom Elements и Shadow DOM, переиспользуемые UI-обёртки и typed URL-фильтры. Это совместная работа — платформу и финальный API части пакетов развивали коллеги.
-    en: The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters. This is shared work — colleagues built the platform and the final API of some packages.
+    ru: Первоначальная версия модуля дат, framework-agnostic Web Component на Custom Elements и Shadow DOM, переиспользуемые UI-обёртки и typed URL-фильтры.
+    en: The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters.
   tradeoffs:
     ru:
       - Часть решений распространялась копированием, а не общим пакетом, — это приводит к расхождению версий.

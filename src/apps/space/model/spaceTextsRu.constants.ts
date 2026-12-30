@@ -140,6 +140,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     problem: 'Проблема',
     decision: 'Решение',
     outcome: 'Результат',
+    contribution: 'Роль и границы вклада',
     context: 'Контекст',
     stack: 'Стек',
     tradeoffs: 'Компромиссы',

@@ -1,19 +1,25 @@
 .case-page {
   display: grid;
-  gap: clamp(var(--dq-space-8), 5vw, var(--dq-space-12));
+  gap: clamp(var(--dq-space-6), 4vw, var(--dq-space-10));
 }
 
 .case-page__head {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+.case-page__bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--dq-space-4);
-  align-items: end;
+  gap: var(--dq-space-2) var(--dq-space-4);
+  align-items: center;
   justify-content: space-between;
 }
 
-.case-page__intro {
-  display: grid;
-  gap: var(--dq-space-4);
+/* Длинное слово заголовка не шире экрана телефона. */
+.case-page__title {
+  max-width: 24ch;
+  overflow-wrap: anywhere;
 }
 
 .case-page__lead {

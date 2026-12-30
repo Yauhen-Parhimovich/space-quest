@@ -178,6 +178,7 @@
       "outcome": "Результат"
     },
     "engineering": {
+      "contribution": "Моя роль и границы вклада",
       "context": "Контекст",
       "solutions": "Инженерные решения",
       "tradeoffs": "Компромиссы и пределы решения",
@@ -196,6 +197,7 @@
       "kind": "Тип",
       "status": "Статус",
       "demo": "Демонстрация",
+      "stack": "Стек",
       "demoNone": "Нет",
       "sandbox": "Песочница «{title}»",
       "spaceCta": {

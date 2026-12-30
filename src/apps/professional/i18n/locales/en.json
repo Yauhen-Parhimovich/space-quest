@@ -178,6 +178,7 @@
       "outcome": "Outcome"
     },
     "engineering": {
+      "contribution": "My role and its boundaries",
       "context": "Context",
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
@@ -196,6 +197,7 @@
       "kind": "Type",
       "status": "Status",
       "demo": "Demo",
+      "stack": "Stack",
       "demoNone": "None",
       "sandbox": "Sandbox “{title}”",
       "spaceCta": {

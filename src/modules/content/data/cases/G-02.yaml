@@ -23,6 +23,15 @@ brief:
     ru: Многошаговая форма с сотней взаимозависимых полей поддерживает создание, редактирование, копирование и предпросмотр.
     en: A multi-step form with about a hundred interdependent fields supports create, edit, copy and preview.
 engineering:
+  contribution:
+    role:
+      ru: 'Разрабатываю многошаговые формы в нескольких продуктах: модели, правила, валидацию шагов, сценарии создания, редактирования и копирования.'
+      en: 'I build multi-step forms in several products: models, rules, step validation, and the create, edit and copy scenarios.'
+    boundaries:
+      ru:
+        - 'Первоначальные каркасы этих приложений создали другие разработчики; мой вклад — функциональные экраны и формы.'
+      en:
+        - 'Other developers created the initial scaffolding of these applications; my contribution is the functional screens and forms.'
   context:
     ru: Условные шаги, правила по динамическим путям, межстрочные инварианты, права и статусы, сброс несовместимых веток, подтверждение ухода, переопределения для сегментов и предпросмотр итоговой конфигурации.
     en: Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.

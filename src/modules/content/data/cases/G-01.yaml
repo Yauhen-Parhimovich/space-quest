@@ -21,6 +21,15 @@ brief:
     ru: Когда формат ответа изменился, правки ограничились DTO и маппером — модель строк таблицы осталась прежней.
     en: When a response format changed, the edits stayed in the DTO and the mapper — the table row model did not change.
 engineering:
+  contribution:
+    role:
+      ru: 'Проектирую модели и мапперы в нескольких back-office-продуктах: DTO, доменная модель, форма, view/preview и исходящий запрос.'
+      en: 'I design the models and mappers in several back-office products: DTOs, the domain model, the form, view/preview and the outbound request.'
+    boundaries:
+      ru:
+        - 'Сам API разрабатывает backend; со стороны frontend я согласую контракт.'
+      en:
+        - 'The API itself is built by the backend; I agree the contract on the frontend side.'
   context:
     ru: Сложные back-office-продукты с вложенными DTO, перечислениями и справочниками. Мапперы преобразуют входящие данные в доменную модель, форму и view/preview, отдельный исходящий маппер собирает запрос.
     en: Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.

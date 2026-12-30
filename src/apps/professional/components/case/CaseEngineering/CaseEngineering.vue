@@ -1,6 +1,16 @@
 <template>
   <div class="case-engineering">
     <section class="case-engineering__block">
+      <h2 class="dq-eyebrow">{{ labels.contribution }}</h2>
+      <p class="case-engineering__text">{{ engineering.contribution.role }}</p>
+      <ul class="case-engineering__bullets case-engineering__muted">
+        <li v-for="boundary in engineering.contribution.boundaries" :key="boundary">
+          {{ boundary }}
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="engineering.context" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.context }}</h2>
       <p class="case-engineering__text">{{ engineering.context }}</p>
     </section>
@@ -54,12 +64,13 @@ import { AppTag } from '@shared/ui';
 
 import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
-/** Инженерный слой (3–5 мин): контекст, решения, компромиссы и доказательства. */
+/** Инженерный слой (3–5 мин): роль и границы вклада, контекст, решения, компромиссы и доказательства. */
 const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();
 
 const labels = computed(() => ({
+  contribution: t('case.engineering.contribution'),
   context: t('case.engineering.context'),
   solutions: t('case.engineering.solutions'),
   tradeoffs: t('case.engineering.tradeoffs'),

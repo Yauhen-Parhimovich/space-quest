@@ -21,6 +21,15 @@ brief:
     ru: Новые конфигурации подключаются без изменения UI, если укладываются в поддерживаемый набор типов.
     en: New configurations plug in without UI changes as long as they fit the supported set of types.
 engineering:
+  contribution:
+    role:
+      ru: 'Реализовал механизм динамических полей на frontend: отображение поддерживаемых типов, типизированные аксессоры и правила по описанию с сервера.'
+      en: 'I built the dynamic field mechanism on the frontend: rendering of supported types, typed accessors and rules driven by the server description.'
+    boundaries:
+      ru:
+        - 'Описание полей, варианты и валидаторы передаёт backend — это не часть моей работы.'
+      en:
+        - 'The backend supplies the field descriptions, options and validators — that part is not my work.'
   context:
     ru: Сырые перечисления API превращаются в доменные, типизированные аксессоры работают поверх defineModel, правила применяются по динамическим путям, варианты зависят от выбранных значений.
     en: Raw API enums become domain enums, typed accessors sit on top of defineModel, rules apply on dynamic paths and options depend on selected values.

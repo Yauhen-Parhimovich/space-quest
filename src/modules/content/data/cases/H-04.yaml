@@ -22,9 +22,18 @@ brief:
     ru: 'Рабочая версия развёрнута: Professional и Space работают как отдельные приложения на общем источнике данных. Развитие проекта продолжается.'
     en: 'A working version is deployed: Professional and Space run as separate applications on a shared data source. The project keeps evolving.'
 engineering:
+  contribution:
+    role:
+      ru: 'Концепция, требования, разделение приложений и проверка профессионального контента.'
+      en: 'Concept, requirements, splitting the applications and reviewing the professional content.'
+    boundaries:
+      ru:
+        - 'Реализация — с помощью ИИ.'
+      en:
+        - 'Implementation is AI-assisted.'
   context:
-    ru: 'Мой вклад: концепция, требования, разделение приложений и проверка профессионального контента. Реализация — с помощью ИИ. Контент проходит валидацию схем, проверку ссылочной целостности и публикационный фильтр на этапе сборки; в бандл попадают только разрешённые к публикации сведения.'
-    en: 'My contribution: the concept, requirements, splitting the applications and reviewing the professional content. Implementation is AI-assisted. Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.'
+    ru: 'Контент проходит валидацию схем, проверку ссылочной целостности и публикационный фильтр на этапе сборки; в бандл попадают только разрешённые к публикации сведения.'
+    en: 'Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.'
   tradeoffs:
     ru:
       - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ.

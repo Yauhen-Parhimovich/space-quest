@@ -1,28 +1,18 @@
 <template>
   <div v-if="item" class="case-page">
     <header class="case-page__head">
-      <div class="case-page__intro">
+      <div class="case-page__bar">
         <p class="dq-eyebrow">{{ labels.eyebrow }}</p>
-        <h1 class="dq-heading-lg">{{ item.label }}</h1>
-        <p class="dq-lead case-page__lead">{{ item.summary }}</p>
+        <button-link :to="paths.projects" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
+          <span aria-hidden="true">←</span> {{ labels.back }}
+        </button-link>
       </div>
-      <button-link :to="paths.projects" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
-        <span aria-hidden="true">←</span> {{ labels.back }}
-      </button-link>
+      <h1 class="dq-heading-md case-page__title">{{ item.title }}</h1>
+      <p class="dq-lead case-page__lead">{{ item.summary }}</p>
     </header>
 
     <div class="case-page__layout">
       <div class="case-page__main">
-        <app-card :variant="CardVariant.FEATURED">
-          <template #header>
-            <p class="dq-eyebrow">{{ labels.kind }}</p>
-          </template>
-          <p class="dq-heading-md">{{ item.title }}</p>
-          <template #footer>
-            <app-tag v-for="tech in item.stack" :key="tech">{{ tech }}</app-tag>
-          </template>
-        </app-card>
-
         <app-tabs v-model="layer" :tabs="tabs" :label="labels.layers">
           <case-brief v-if="isBriefLayer" :brief="item.brief" />
           <case-engineering
@@ -70,15 +60,7 @@ import {
 import { computed } from 'vue';
 import type { CaseRelations } from '~/model';
 
-import {
-  AppButton,
-  AppCard,
-  AppTabs,
-  AppTag,
-  ButtonSize,
-  ButtonVariant,
-  CardVariant,
-} from '@shared/ui';
+import { AppButton, AppTabs, ButtonSize, ButtonVariant } from '@shared/ui';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -100,9 +82,9 @@ if (!item.value) {
 const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
 
 const labels = computed(() => ({
-  eyebrow: t(`case.eyebrow.${item.value?.kind ?? 'engineering'}`),
+  // Кодовое имя кейса — малой подписью: заголовок страницы один, на языке локали.
+  eyebrow: `${t(`case.eyebrow.${item.value?.kind ?? 'engineering'}`)} · ${item.value?.label ?? ''}`,
   back: t('case.back'),
-  kind: t(`projects.kind.${item.value?.kind ?? 'engineering'}`),
   layers: t('case.layers.label'),
 }));
 const paths = computed(() => ({
