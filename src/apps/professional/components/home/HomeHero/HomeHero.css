@@ -76,6 +76,12 @@
   color: var(--dq-color-text-muted);
 }
 
+.home-hero__ownership {
+  max-width: 590px;
+  margin-top: var(--dq-space-3);
+  line-height: 1.6;
+}
+
 .home-hero__actions {
   display: flex;
   flex-wrap: wrap;

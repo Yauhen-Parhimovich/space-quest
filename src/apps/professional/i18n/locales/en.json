@@ -86,7 +86,8 @@
       "cta": "Open Dev Quest Space",
       "facts": "A first look takes about {minutes} minutes. Opening it loads up to {open} MB; station backdrops load along the way, up to {total} MB in total."
     },
-    "roleFocus": "Complex business applications, Vue & TypeScript"
+    "roleFocus": "Complex business applications, Vue & TypeScript",
+    "ownership": "I independently run the frontend of several business-critical back-office applications — from architecture and development to releases and technical evolution."
   },
   "projects": {
     "eyebrow": "Work / Proof / Delivery",
@@ -323,53 +324,35 @@
     "lead": "I am drawn to products where complex domain logic calls for precise models, clear architecture and independent decisions.",
     "contact": "Get in touch",
     "resume": "Resume",
-    "profile": {
-      "eyebrow": "About me",
-      "facts": "Key focus"
+    "what": {
+      "eyebrow": "01 / Scope",
+      "title": "What I do",
+      "map": "Expertise map"
     },
-    "facts": [
-      {
-        "term": "Priority",
-        "value": "Domain engineering"
-      },
-      {
-        "term": "Approach",
-        "value": "Pragmatic architecture"
-      },
-      {
-        "term": "Communication",
-        "value": "Cross-team work"
-      }
-    ],
-    "principles": {
-      "eyebrow": "01 / Principles",
-      "title": "How I make decisions"
-    },
-    "collaboration": {
-      "eyebrow": "02 / Collaboration",
-      "title": "Where I help most",
+    "how": {
+      "eyebrow": "02 / Process",
+      "title": "How I work",
       "items": [
-        "Senior Frontend in complex business applications with Vue and TypeScript: data models, multi-step workflows, API integration.",
-        "Technical ownership of a product area's frontend — from architecture and estimates to releases and tech debt. Hands-on Tech Lead is a target role, not a formal title.",
-        "Working alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs, cross-team code review."
+        "I am responsible for the frontend of a product area: architecture, estimates, releases and tech debt.",
+        "I work alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs.",
+        "I do cross-team code review and advise colleagues on frontend decisions."
       ]
     },
-    "beyond": {
-      "eyebrow": "03 / Beyond the core",
-      "title": "Additional experience",
-      "lead": "Limited practice outside the main stack."
-    },
-    "growth": {
-      "eyebrow": "04 / Growth",
-      "title": "What I am working on",
-      "lead": "Little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of these gaps.",
-      "map": "Full competency map"
+    "role": {
+      "eyebrow": "03 / Next step",
+      "title": "The role I am looking for",
+      "items": [
+        "Senior Frontend or Product Frontend Engineer, with Vue and TypeScript as the main stack.",
+        "A product with complex domain logic: data models, multi-step workflows, API integration.",
+        "Hands-on Tech Lead of a product area is a target role, not a formal title."
+      ]
     }
   },
   "resume": {
     "eyebrow": "Resume / professional profile",
     "title": "Resume.",
-    "lead": "Built for a quick scan. Download the PDF or print the page — the print version drops the navigation.",
+    "lead": "A short public version of my experience. The PDF has the details, and the page prints without navigation.",
+    "pdfNote": "Detailed CV for employers",
     "download": "Download PDF",
     "print": "Print",
     "sheet": {

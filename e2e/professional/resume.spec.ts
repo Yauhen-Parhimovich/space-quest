@@ -25,6 +25,7 @@ test.describe('professional resume', () => {
     const download = page.getByRole('link', { name: TEXTS_EN.resume.download });
 
     await expect(download).toHaveAttribute('href', '/cv/yauhen-parhimovich-cv-en.pdf');
+    await expect(download).toHaveAccessibleDescription(TEXTS_EN.resume.pdfNote);
     const response = await request.get('/cv/yauhen-parhimovich-cv-en.pdf');
     expect(response.headers()['content-type']).toContain('application/pdf');
   });
