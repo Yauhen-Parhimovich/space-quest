@@ -72,7 +72,7 @@
   top: calc(50% + var(--radius) * sin(var(--angle)));
   left: calc(50% + var(--radius) * cos(var(--angle)));
   z-index: var(--dq-z-raised);
-  max-width: 9.5rem;
+  max-width: 7rem;
   min-height: 36px;
   padding: var(--dq-space-2) var(--dq-space-3);
   font: inherit;

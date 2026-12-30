@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CompetencyDepth } from '@modules/content';
 import {
   createCaseStudy,
   createCompetency,
@@ -7,7 +8,12 @@ import {
   createLabExperiment,
 } from '@modules/content/testing';
 
-import { buildExpertiseAreas, getExpertiseArea } from './expertise.utils.ts';
+import {
+  buildExpertiseAreas,
+  getExpertiseArea,
+  getGrowthAreas,
+  getStrengthAreas,
+} from './expertise.utils.ts';
 
 const bundle = createContentBundle({
   competencyAreas: [
@@ -66,6 +72,40 @@ describe('buildExpertiseAreas', () => {
 
   it('collects the unique cases of an area in case order', () => {
     expect(areas[0]?.cases.map(({ id }) => id)).toEqual(['G-01', 'G-03']);
+  });
+});
+
+function getSummary(items: ReturnType<typeof getStrengthAreas>) {
+  return items.map(({ area, skills, cases }) => [
+    area.id,
+    skills.map(({ competency }) => competency.id),
+    cases.map(({ id }) => id),
+  ]);
+}
+
+describe('getStrengthAreas and getGrowthAreas', () => {
+  const areas = buildExpertiseAreas({
+    ...bundle,
+    competencies: [
+      createCompetency({ id: 'data-modeling', area: 'architecture', depth: CompetencyDepth.CORE }),
+      createCompetency({ id: 'modularity', area: 'architecture', depth: CompetencyDepth.GROWTH }),
+      createCompetency({ id: 'webgl', area: 'graphics', depth: CompetencyDepth.GROWTH }),
+      createCompetency({ id: 'typescript', area: 'languages', depth: CompetencyDepth.ADDITIONAL }),
+    ],
+  });
+
+  it('keeps every level but growth, with the cases of the kept skills', () => {
+    expect(getSummary(getStrengthAreas(areas))).toEqual([
+      ['architecture', ['data-modeling'], ['G-03']],
+      ['languages', ['typescript'], ['G-02']],
+    ]);
+  });
+
+  it('collects growth skills, also from a mixed area', () => {
+    expect(getSummary(getGrowthAreas(areas))).toEqual([
+      ['architecture', ['modularity'], ['G-01', 'G-03']],
+      ['graphics', ['webgl'], []],
+    ]);
   });
 });
 

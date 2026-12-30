@@ -10,7 +10,12 @@ export {
 } from './case.utils.ts';
 export type { CaseRelations } from './case.types.ts';
 export { COMPETENCY_DEPTH_TONE, COMPETENCY_DEPTHS } from './expertise.constants.ts';
-export { buildExpertiseAreas, getExpertiseArea } from './expertise.utils.ts';
+export {
+  buildExpertiseAreas,
+  getExpertiseArea,
+  getGrowthAreas,
+  getStrengthAreas,
+} from './expertise.utils.ts';
 export type { ExpertiseArea, ExpertiseSkill } from './expertise.types.ts';
 export {
   buildCareerEntries,

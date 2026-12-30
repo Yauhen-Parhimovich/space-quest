@@ -1,0 +1,19 @@
+.expertise-growth {
+  background: var(--dq-color-surface-card);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-xl);
+}
+
+.expertise-growth__summary {
+  padding: var(--dq-space-4) clamp(var(--dq-space-5), 3vw, var(--dq-space-8));
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.expertise-growth__summary:hover {
+  color: var(--dq-color-accent-soft);
+}
+
+.expertise-growth__list {
+  padding: var(--dq-space-4) clamp(var(--dq-space-5), 3vw, var(--dq-space-8)) var(--dq-space-6);
+}

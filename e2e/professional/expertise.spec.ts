@@ -12,6 +12,10 @@ import {
 const architecture = getAreaLabel('architecture');
 const languages = getAreaLabel('languages');
 
+const strengths = CONTENT.competencies.filter(({ depth }) => depth !== 'growth');
+const strengthAreaIds = new Set(strengths.map(({ area }) => area));
+const growthCount = CONTENT.competencies.length - strengths.length;
+
 test.describe('professional expertise', () => {
   test('opens on the first direction with its evidence', async ({ page }) => {
     await page.goto('/expertise');
@@ -55,34 +59,72 @@ test.describe('professional expertise', () => {
     await page.keyboard.press('Home');
     await expect(main.getByRole('radio', { name: architecture })).toBeChecked();
     await page.keyboard.press('ArrowLeft');
-    await expect(main.getByRole('radio', { name: getAreaLabel('graphics') })).toBeChecked();
+    await expect(main.getByRole('radio', { name: getAreaLabel('delivery') })).toBeChecked();
   });
 
-  test('deep-links into a direction without cases', async ({ page }) => {
-    await page.goto('/expertise#graphics');
-    const proof = page.getByRole('main').getByRole('region', { name: getAreaLabel('graphics') });
+  test('keeps growth areas collapsed until the visitor opens them', async ({ page }) => {
+    await page.goto('/expertise');
+    const main = page.getByRole('main');
+    const index = main.getByRole('region', { name: TEXTS.expertise.index.title });
+    const graphics = main.getByRole('heading', { level: 3, name: getAreaLabel('graphics') });
 
-    await expect(proof.getByText(TEXTS.expertise.proof.noCases)).toBeVisible();
+    await expect(main.getByRole('radio', { name: getAreaLabel('graphics') })).toHaveCount(0);
+    await expect(graphics).toBeHidden();
+    await main.getByText(TEXTS.expertise.growth.title, { exact: true }).click();
+    await expect(graphics).toBeVisible();
+    await expect(
+      index.getByText(getCompetencyLabel('async-concurrency'), { exact: true }),
+    ).toBeVisible();
+    await expect(index.getByText(TEXTS.expertise.depth.level.growth, { exact: true })).toHaveCount(
+      growthCount,
+    );
   });
 
-  test('marks sandbox practice apart from commercial cases', async ({ page }) => {
+  test('deep-links into a growth area and marks its sandbox practice', async ({ page }) => {
     await page.goto('/expertise#graphics');
-    const proof = page.getByRole('main').getByRole('region', { name: getAreaLabel('graphics') });
+    const index = page.getByRole('region', { name: TEXTS.expertise.index.title });
 
-    await expect(proof.getByText(TEXTS.expertise.sandbox)).toBeVisible();
-    await proof.getByRole('link', { name: getLabTitle('shader-nebula') }).click();
+    await expect(page.getByText(TEXTS.expertise.growth.title, { exact: true })).toBeInViewport();
+    await expect(index.getByText(TEXTS.expertise.sandbox).last()).toBeVisible();
+    await index.getByRole('link', { name: getLabTitle('shader-nebula') }).click();
     await expect(page).toHaveURL(/\/lab\/shader-nebula$/);
   });
 
-  test('lists every direction as a non-interactive alternative', async ({ page }) => {
+  test('lists the main directions as a non-interactive alternative', async ({ page }) => {
     await page.goto('/expertise');
     const index = page.getByRole('region', { name: TEXTS.expertise.index.title });
 
-    await expect(index.getByRole('heading', { level: 3 })).toHaveCount(
-      CONTENT.competencyAreas.length,
-    );
-    await expect(index.getByText(TEXTS.expertise.depth.level.growth).first()).toBeVisible();
+    await expect(index.getByRole('heading', { level: 3 })).toHaveCount(strengthAreaIds.size);
+    await expect(page.getByRole('radio')).toHaveCount(strengthAreaIds.size);
   });
+
+  for (const width of [1024, 1200, 1280, 1440]) {
+    test(`keeps the map labels apart at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/expertise');
+      await expect(page.getByRole('radio')).toHaveCount(strengthAreaIds.size);
+
+      const overlaps = await page.getByRole('radio').evaluateAll((nodes) => {
+        const boxes = nodes.map((node) => ({
+          text: node.textContent.trim(),
+          box: node.getBoundingClientRect(),
+        }));
+        return boxes.flatMap((a, index) =>
+          boxes
+            .slice(index + 1)
+            .filter(
+              (b) =>
+                a.box.left < b.box.right &&
+                b.box.left < a.box.right &&
+                a.box.top < b.box.bottom &&
+                b.box.top < a.box.bottom,
+            )
+            .map((b) => `${a.text} × ${b.text}`),
+        );
+      });
+      expect(overlaps).toEqual([]);
+    });
+  }
 
   test('renders in English', async ({ page }) => {
     await page.goto('/en/expertise');
