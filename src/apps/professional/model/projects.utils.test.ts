@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { CaseKind, getCasesByKind, loadContentBundle, Locale } from '@modules/content';
+import {
+  CaseKind,
+  getCasesByKind,
+  loadContentBundle,
+  Locale,
+  PublicationStatus,
+} from '@modules/content';
 import { createCaseStudy } from '@modules/content/testing';
 
+import { FEATURED_CASE_IDS } from './projects.constants.ts';
 import { CaseFilter } from './projects.enums.ts';
 import {
   buildCatalogueQuery,
@@ -24,6 +31,15 @@ describe('getFeaturedCases', () => {
 
   it('skips unknown IDs', () => {
     expect(getFeaturedCases(cases, ['G-09', 'G-02']).map(({ id }) => id)).toEqual(['G-02']);
+  });
+
+  it('features only cases with a confirmed status', async () => {
+    const { caseStudies } = await loadContentBundle(Locale.RU);
+    const featured = getFeaturedCases(caseStudies, FEATURED_CASE_IDS);
+    expect(featured).toHaveLength(FEATURED_CASE_IDS.length);
+    expect(
+      featured.every(({ publication }) => publication.status === PublicationStatus.APPROVED_PUBLIC),
+    ).toBe(true);
   });
 });
 

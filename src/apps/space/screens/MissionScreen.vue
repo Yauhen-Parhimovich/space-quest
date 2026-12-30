@@ -179,7 +179,7 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import {
   buildLayerMarks,
   buildMissionLayer,
@@ -191,7 +191,7 @@ import {
   placeCaseHologram,
   STUDY_LAYERS,
 } from '../mission';
-import { MissionChallenge } from '../mission-challenge';
+import { MissionChallenge, useMissionChallenge } from '../mission-challenge';
 import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { useRenderSettings } from '../scene';
