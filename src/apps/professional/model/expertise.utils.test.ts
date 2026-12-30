@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { createCaseStudy, createCompetency, createContentBundle } from '@modules/content/testing';
+import {
+  createCaseStudy,
+  createCompetency,
+  createContentBundle,
+  createLabExperiment,
+} from '@modules/content/testing';
 
 import { buildExpertiseAreas, getExpertiseArea } from './expertise.utils.ts';
 
@@ -19,6 +24,15 @@ const bundle = createContentBundle({
     createCaseStudy({ id: 'G-01', slug: 'one', competencyIds: ['modularity'] }),
     createCaseStudy({ id: 'G-02', slug: 'two', competencyIds: ['typescript'] }),
     createCaseStudy({ id: 'G-03', slug: 'three', competencyIds: ['data-modeling', 'modularity'] }),
+  ],
+  labs: [
+    createLabExperiment({ id: 'L01', slug: 'lab-one', competencyIds: ['typescript'] }),
+    createLabExperiment({
+      id: 'L02',
+      slug: 'lab-two',
+      competencyIds: ['typescript', 'modularity'],
+      publication: { status: 'planned', demo: 'synthetic' },
+    }),
   ],
 });
 
@@ -41,6 +55,13 @@ describe('buildExpertiseAreas', () => {
       ['data-modeling', ['G-03']],
       ['modularity', ['G-01', 'G-03']],
     ]);
+  });
+
+  it('lists published sandboxes of a skill apart from its cases', () => {
+    const [architecture, languages] = areas;
+
+    expect(languages?.skills[0]?.labs.map(({ id }) => id)).toEqual(['L01']);
+    expect(architecture?.skills.flatMap(({ labs }) => labs)).toEqual([]);
   });
 
   it('collects the unique cases of an area in case order', () => {

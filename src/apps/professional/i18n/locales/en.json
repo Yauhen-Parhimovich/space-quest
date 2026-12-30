@@ -231,6 +231,7 @@
       "title": "All directions as a list",
       "lead": "The same map without interaction: every skill, its depth and projects."
     },
+    "sandbox": "Built in a synthetic sandbox:",
     "depth": {
       "title": "Depth levels",
       "level": {

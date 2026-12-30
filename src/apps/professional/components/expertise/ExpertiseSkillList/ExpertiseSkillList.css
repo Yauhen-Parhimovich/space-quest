@@ -39,8 +39,21 @@
   list-style: none;
 }
 
+.expertise-skills__labs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-1) var(--dq-space-3);
+  align-items: baseline;
+  font-size: var(--dq-font-size-sm);
+}
+
+.expertise-skills__labs-note {
+  color: var(--dq-color-text-muted);
+}
+
 @media (width <= 780px) {
-  .expertise-skills__cases {
+  .expertise-skills__cases,
+  .expertise-skills__labs {
     row-gap: 0;
   }
 }

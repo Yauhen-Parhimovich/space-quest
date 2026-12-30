@@ -1,5 +1,6 @@
 import contentEn from '@modules/content/generated/en.json' with { type: 'json' };
 import contentRu from '@modules/content/generated/ru.json' with { type: 'json' };
+import { LAB_DEMO_META_LABELS } from '@modules/lab-demo-meta/components/LabDemoMeta.constants.ts';
 import {
   ASYNC_RACE_PREVIEW_LABELS,
   ASYNC_RACE_TEXTS,
@@ -44,6 +45,7 @@ export const LAB_TEXTS = {
   asyncRace: { ...ASYNC_RACE_TEXTS.ru, preview: ASYNC_RACE_PREVIEW_LABELS.ru },
   contractDrift: { ...CONTRACT_DRIFT_TEXTS.ru, preview: CONTRACT_DRIFT_PREVIEW_LABELS.ru },
   mapper: { ...MAPPER_TEXTS.ru, preview: MAPPER_PREVIEW_LABELS.ru },
+  meta: LAB_DEMO_META_LABELS.ru,
   matrix: MATRIX_EDITOR_LABELS.ru,
   nebula: { ...NEBULA_TEXTS.ru, preview: NEBULA_PREVIEW_LABELS.ru },
   planForm: PLAN_FORM_PRESENTATION.ru,

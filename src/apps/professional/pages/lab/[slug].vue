@@ -21,6 +21,7 @@
       :locale="locale"
       :labels="workspaceLabels"
     />
+    <lab-demo-meta :demo="entry.demo" :locale="locale" />
   </div>
 </template>
 
@@ -44,6 +45,7 @@ import { computed } from 'vue';
 
 import { ButtonSize, ButtonVariant } from '@shared/ui';
 import { WorkspaceTab } from '@modules/lab';
+import { LabDemoMeta } from '@modules/lab-demo-meta';
 import { LabDemoHost } from '@modules/lab-demos';
 
 const { t, locale } = useI18n();

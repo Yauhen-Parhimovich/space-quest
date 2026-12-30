@@ -5,6 +5,7 @@ import {
   getAreaLabel,
   getCaseLabel,
   getCompetencyLabel,
+  getLabTitle,
   getPageTitle,
 } from './professional.utils.ts';
 
@@ -62,6 +63,15 @@ test.describe('professional expertise', () => {
     const proof = page.getByRole('main').getByRole('region', { name: getAreaLabel('graphics') });
 
     await expect(proof.getByText(TEXTS.expertise.proof.noCases)).toBeVisible();
+  });
+
+  test('marks sandbox practice apart from commercial cases', async ({ page }) => {
+    await page.goto('/expertise#graphics');
+    const proof = page.getByRole('main').getByRole('region', { name: getAreaLabel('graphics') });
+
+    await expect(proof.getByText(TEXTS.expertise.sandbox)).toBeVisible();
+    await proof.getByRole('link', { name: getLabTitle('shader-nebula') }).click();
+    await expect(page).toHaveURL(/\/lab\/shader-nebula$/);
   });
 
   test('lists every direction as a non-interactive alternative', async ({ page }) => {

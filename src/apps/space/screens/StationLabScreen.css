@@ -9,6 +9,7 @@
   grid-template:
     'top back' auto
     'work work' minmax(0, 1fr)
+    'about about' auto
     / minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
   min-height: calc(100svh - 80px);
@@ -69,6 +70,15 @@
   min-width: 0;
 }
 
+/* Стек, вклад ИИ и исходники — под воркспейсом, на том же стекле. */
+.station-lab__about {
+  grid-area: about;
+  background: var(--dq-color-glass-base);
+  border-color: var(--dq-color-line-base);
+  border-radius: 18px;
+  backdrop-filter: var(--dq-glass-blur, blur(8px));
+}
+
 .station-lab__sr {
   position: absolute;
   width: 1px;
@@ -104,6 +114,7 @@
       'top' auto
       'back' auto
       'work' auto
+      'about' auto
       'nav' auto
       / minmax(0, 1fr);
     gap: var(--dq-space-3);
