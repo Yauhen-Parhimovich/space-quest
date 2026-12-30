@@ -22,7 +22,12 @@
         </div>
       </dl>
       <template v-if="missionUrl" #footer>
-        <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
+        <app-button
+          class="case-meta__space"
+          :href="missionUrl"
+          :variant="ButtonVariant.SECONDARY"
+          :size="ButtonSize.SM"
+        >
           {{ labels.spaceCta }} <span aria-hidden="true">↗</span>
         </app-button>
       </template>

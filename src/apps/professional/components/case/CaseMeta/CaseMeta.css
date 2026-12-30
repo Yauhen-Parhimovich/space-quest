@@ -50,6 +50,11 @@
   justify-content: flex-end;
 }
 
+/* На самых узких экранах подпись кнопки переносится, а не распирает страницу. */
+.case-meta .case-meta__space {
+  white-space: normal;
+}
+
 .case-meta__notice {
   padding: var(--dq-space-4) var(--dq-space-5);
   color: var(--dq-color-accent-soft);
