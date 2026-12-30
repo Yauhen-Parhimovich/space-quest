@@ -8,7 +8,7 @@
     "principles": [
       "Data and business rules come before presentation; the transport contract evolves independently of the UI model.",
       "Explicit transformations between models and typed contracts.",
-      "Modular decomposition by entity; reuse only where behaviour truly repeats.",
+      "Modular decomposition by entity; reuse only where behavior truly repeats.",
       "Incremental modernization of a live product instead of a big-bang rewrite.",
       "Strict typing and manual QA do not replace automated tests, concurrency control and monitoring."
     ],
@@ -54,7 +54,7 @@
         "I design data models, multi-step configurators and integration layers with Vue 3 and TypeScript.",
         "Modernized live products — Vue 2 → Vue 3 and TypeScript, moving to Pinia and Vite.",
         "Built reusable modules and components used by applications of several teams.",
-        "Regularly review code of neighbouring teams and help colleagues with architecture and standards."
+        "Regularly review code of neighboring teams and help colleagues with architecture and standards."
       ],
       "authority": [
         "I define the architecture and implementation within the frontend on my own.",
@@ -504,7 +504,7 @@
       ],
       "brief": {
         "problem": "The same problems — dates, shared UI elements, platform integration — were solved differently across applications.",
-        "decision": "Extract repeated behaviour into reusable components, composables and modules, and spread conventions through review and a starter template.",
+        "decision": "Extract repeated behavior into reusable components, composables and modules, and spread conventions through review and a starter template.",
         "outcome": "The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review."
       },
       "engineering": {
@@ -831,7 +831,7 @@
         ],
         "claims": [
           {
-            "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.",
+            "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by me.",
             "status": "approved-public"
           }
         ]
@@ -1707,7 +1707,7 @@
       "id": "L13",
       "slug": "shader-nebula",
       "title": "Shader Nebula",
-      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.",
+      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, color and speed sliders and its source code.",
       "track": "creative",
       "competencyIds": [
         "webgl-three"
@@ -1766,7 +1766,7 @@
       "name": "FORGE",
       "topic": "Engineering Missions",
       "subtitle": "Architecture of complex interfaces",
-      "summary": "Catalogue of engineering missions and architecture problems.",
+      "summary": "Catalog of engineering missions and architecture problems.",
       "professionalSection": "projects"
     },
     {

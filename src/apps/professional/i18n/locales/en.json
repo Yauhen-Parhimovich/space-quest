@@ -180,7 +180,7 @@
     "engineering": {
       "contribution": "My role and its boundaries",
       "context": "Context",
-      "scheme": "Generalised scheme",
+      "scheme": "Generalized scheme",
       "schemeNote": "My own diagram: no real APIs, DTOs or business rules.",
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
@@ -190,9 +190,7 @@
     "explore": {
       "labs": "Sandboxes",
       "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
-      "labsCta": "Open the lab",
-      "emptyTitle": "No sandbox",
-      "emptyDescription": "This project has no interactive demo."
+      "labsCta": "Open the lab"
     },
     "meta": {
       "title": "Project navigation",
@@ -286,7 +284,7 @@
     "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves.",
     "catalogue": {
       "eyebrow": "01 / Sandboxes",
-      "title": "Sandbox catalogue",
+      "title": "Sandbox catalog",
       "count": "No entries | {count} entry | {count} entries",
       "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
     },

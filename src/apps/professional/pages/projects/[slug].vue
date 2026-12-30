@@ -47,9 +47,9 @@ import {
 import {
   buildCaseJsonLd,
   buildLabEntries,
-  CASE_LAYERS,
   CaseLayer,
   getCaseBySlug,
+  getCaseLayers,
   getCasePath,
   getCaseRelations,
   getCaseSandboxes,
@@ -78,8 +78,15 @@ if (!item.value) {
   throw createError({ statusCode: 404, statusMessage: 'Case study not found', fatal: true });
 }
 
-// Глубокая ссылка на любой слой (`#engineering`, `#explore`) без чтения предыдущих.
-const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
+const sandboxes = computed(() =>
+  content.value && item.value
+    ? getCaseSandboxes(buildLabEntries(content.value.caseStudies, content.value.labs), item.value)
+    : [],
+);
+const layers = computed(() => getCaseLayers(sandboxes.value));
+// Глубокая ссылка на любой слой (`#engineering`, `#explore`) без чтения предыдущих; слоя,
+// которого у кейса нет, — на «Обзор». Другой кейс — новый экземпляр страницы, список не меняется.
+const layer = useRouteHashModel(layers.value, CaseLayer.BRIEF);
 
 const labels = computed(() => ({
   // Кодовое имя кейса — малой подписью: заголовок страницы один, на языке локали.
@@ -91,16 +98,11 @@ const paths = computed(() => ({
   projects: getLocalizedPath(Section.PROJECTS),
   lab: getLocalizedPath(Section.LAB),
 }));
-const tabs = computed(() => CASE_LAYERS.map((id) => ({ id, label: t(`case.layers.${id}`) })));
+const tabs = computed(() => layers.value.map((id) => ({ id, label: t(`case.layers.${id}`) })));
 const relations = computed<CaseRelations>(() =>
   content.value && item.value
     ? getCaseRelations(content.value, item.value)
     : { solutions: [], competencies: [] },
-);
-const sandboxes = computed(() =>
-  content.value && item.value
-    ? getCaseSandboxes(buildLabEntries(content.value.caseStudies, content.value.labs), item.value)
-    : [],
 );
 /** Без готового Space ссылка на миссию не показывается. */
 const missionUrl = computed(() =>
@@ -108,7 +110,7 @@ const missionUrl = computed(() =>
 );
 const isBriefLayer = computed(() => layer.value === CaseLayer.BRIEF);
 const isEngineeringLayer = computed(() => layer.value === CaseLayer.ENGINEERING);
-const nextLayer = computed(() => getNextLayer(layer.value));
+const nextLayer = computed(() => getNextLayer(layers.value, layer.value));
 const hasNextLayer = computed(() => nextLayer.value !== undefined);
 const nextLayerLabel = computed(() =>
   nextLayer.value === undefined ? '' : t(`case.layers.next.${nextLayer.value}`),

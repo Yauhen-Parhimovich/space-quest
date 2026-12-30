@@ -11,7 +11,7 @@ const steps = [
 
 describe('CaseScheme', () => {
   it('lists the steps in order inside a region named by its title', () => {
-    const wrapper = mount(CaseScheme, { props: { title: 'Scheme', note: 'Generalised', steps } });
+    const wrapper = mount(CaseScheme, { props: { title: 'Scheme', note: 'Generalized', steps } });
 
     const heading = wrapper.get('h2');
     expect(heading.text()).toBe('Scheme');
@@ -21,6 +21,6 @@ describe('CaseScheme', () => {
       'DTOTransport model',
       'UIScreens',
     ]);
-    expect(wrapper.text()).toContain('Generalised');
+    expect(wrapper.text()).toContain('Generalized');
   });
 });

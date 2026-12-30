@@ -169,10 +169,33 @@ test.describe('professional case study', () => {
     expect(overflow).toBe(0);
   });
 
-  test('says honestly when a case has no approved sandbox', async ({ page }) => {
-    await page.goto('/projects/barry#explore');
+  test('has no explore layer when a case has no sandbox', async ({ page }) => {
+    await page.goto('/projects/barry');
+    const main = page.getByRole('main');
+    const nextEngineering = main.getByRole('button', { name: layers.next.engineering });
 
-    await expect(page.getByText(TEXTS.case.explore.emptyTitle)).toBeVisible();
+    await expect(main.getByRole('tab')).toHaveText([layers.brief, layers.engineering]);
+    // Клик до гидрации теряется, поэтому повторяем до результата.
+    await expect(async () => {
+      await nextEngineering.click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
+    await expect(
+      main.getByRole('heading', { name: TEXTS.case.engineering.contribution }),
+    ).toBeVisible();
+    await expect(main.getByRole('button', { name: layers.next.explore })).toHaveCount(0);
+
+    // Прямая ссылка на слой, которого нет, открывает «Обзор»; кнопка работает — страница ожила.
+    await page.goto('/projects/client-booking#explore');
+    await expect(main.getByRole('tab', { name: layers.brief })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(main.getByRole('heading', { name: TEXTS.case.brief.decision })).toBeVisible();
+    await expect(async () => {
+      await nextEngineering.click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
   });
 
   test('serves the English version and a 404 for unknown cases', async ({ page }) => {

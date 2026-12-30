@@ -21,7 +21,7 @@ export function createAsyncRaceTexts(): AsyncRaceTexts {
       'in-order': { label: 'In order', description: 'Responses arrive in the order requested.' },
       stale: { label: 'Stale response', description: 'The slow old response overwrites the new.' },
       'latest-wins': { label: 'Latest wins', description: 'The old response is discarded.' },
-      abort: { label: 'Abort', description: 'The old request is cancelled before it answers.' },
+      abort: { label: 'Abort', description: 'The old request is canceled before it answers.' },
     },
     issues: {
       stale: 'The screen shows results of an outdated request',

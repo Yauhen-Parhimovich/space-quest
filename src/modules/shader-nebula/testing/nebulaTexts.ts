@@ -7,7 +7,7 @@ export function createNebulaTexts(): NebulaTexts {
     fields: {
       scale: { label: 'Noise scale', hint: 'Finer clouds' },
       octaves: { label: 'Noise octaves', hint: 'More detail' },
-      hue: { label: 'Hue', hint: 'Colour wheel' },
+      hue: { label: 'Hue', hint: 'Color wheel' },
       speed: { label: 'Speed', hint: '0 is still' },
     },
     fixtures: {

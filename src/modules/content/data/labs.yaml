@@ -121,7 +121,7 @@
   title: { ru: Шейдер-туманность, en: Shader Nebula }
   summary:
     ru: Туманность, которую рисует один WebGL-шейдер без библиотек; ползунки шума, цвета и скорости и его исходный код.
-    en: A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.
+    en: A nebula drawn by a single library-free WebGL shader, with noise, color and speed sliders and its source code.
   track: creative
   competencyIds: [webgl-three]
   # Реализован 29.12.2026 с помощью ИИ: WebGL 1 + Vue, unit-тесты модуля и e2e, внешних данных нет.

@@ -1,7 +1,7 @@
-export { CASE_LAYERS } from './case.constants.ts';
 export { CaseLayer } from './case.enums.ts';
 export {
   getCaseBySlug,
+  getCaseLayers,
   getCasePath,
   getCaseRelations,
   getCaseSandboxes,

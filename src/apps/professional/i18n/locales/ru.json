@@ -190,9 +190,7 @@
     "explore": {
       "labs": "Песочницы",
       "labsLead": "Автономные песочницы с синтетическими данными — не исходная производственная система.",
-      "labsCta": "Открыть лабораторию",
-      "emptyTitle": "Песочницы нет",
-      "emptyDescription": "У этого проекта нет интерактивной демонстрации."
+      "labsCta": "Открыть лабораторию"
     },
     "meta": {
       "title": "Навигация по проекту",
@@ -203,8 +201,8 @@
       "demoNone": "Нет",
       "sandbox": "Песочница «{title}»",
       "spaceCta": {
-        "engineering": "Пройти этот кейс в Dev Quest Space",
-        "independent": "Пройти этот проект в Dev Quest Space"
+        "engineering": "Пройти кейс в Dev Quest Space",
+        "independent": "Пройти проект в Dev Quest Space"
       },
       "notice": {
         "engineering": "Детали обобщены; исходный код и внутренние материалы компании не публикуются.",

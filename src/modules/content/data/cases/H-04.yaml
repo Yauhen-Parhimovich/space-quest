@@ -41,8 +41,8 @@ engineering:
       - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance.
   claims:
     - statement:
-        ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.
-        en: Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.
+        ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены мной.
+        en: Architecture, game and UX decisions were partly drafted with AI and reviewed by me.
       status: approved-public
 challenge:
   steps:
