@@ -192,6 +192,7 @@ const panelKey = computed(() => `${selectedId.value ?? ''}:${playCount.value}`);
 const panelClass = computed(() => ({
   'sector-screen__panel': true,
   'sector-screen__panel--playing': playCount.value > 0,
+  'sector-screen__panel--mission': Boolean(panel.value.path),
 }));
 
 const chips = computed(() =>

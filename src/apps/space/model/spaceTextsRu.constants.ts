@@ -147,7 +147,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     sector: 'Система',
     labs: 'Песочницы миссии',
     challenge: {
-      title: 'Челлендж · Выберите компромисс',
+      title: 'Выберите компромисс',
       lead: 'Необязательно: какой из вариантов — компромисс именно этой миссии? Остальные взяты из других миссий.',
       passedTag: 'Челлендж пройден',
       of: 'из',
@@ -165,7 +165,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       checkLab: 'Проверить в песочнице',
       nextMission: 'Следующая миссия',
       order: {
-        title: 'Челлендж · Расставьте шаги',
+        title: 'Расставьте шаги',
         lead: 'Необязательно: в каком порядке идут шаги этой миссии?',
         help: 'Перетащите шаг за ручку. С клавиатуры: Пробел — взять или поставить, стрелки — переместить, Esc — отменить.',
         passed: 'Верно: шаги идут в этом порядке',
@@ -271,7 +271,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       controls: 'Параметры',
       visual: 'Визуализация',
       inspector: 'Инспектор состояния',
-      valid: 'Валидно',
+      valid: 'Инварианты соблюдены',
       invalid: 'Инвариант нарушен',
       dirty: 'Изменено',
       state: 'Состояние',
@@ -295,7 +295,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     stats: {
       sectors: 'Систем',
       cases: 'Миссий',
-      experiments: 'Песочниц',
+      experiments: 'Песочниц станции',
       achievements: 'Достижений',
     },
     achievementsTitle: 'Достижения',
@@ -361,7 +361,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     stats: {
       sectors: 'Систем',
       cases: 'Миссий',
-      experiments: 'Песочниц',
+      experiments: 'Песочниц станции',
       echo: 'Сигнал ECHO',
       time: 'Время в Space',
     },

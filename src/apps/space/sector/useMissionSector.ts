@@ -83,8 +83,10 @@ export function useMissionSector(
     const path = getProfessionalPath({ name: RouteName.MISSION, id: mission.id }, content);
     return {
       info: {
-        eyebrow: `${texts.sector.missionEyebrow} / ${mission.label}`,
-        title: mission.id,
+        // Кодовое имя проекта — в надзаголовке, как в Professional; заголовок — название на языке
+        // локали: в RU-версии миссия не остаётся только с английским именем и кодом.
+        eyebrow: `${texts.sector.missionEyebrow} ${mission.id} / ${mission.label}`,
+        title: mission.title,
         lead: mission.summary,
         status: checkPassed(mission.id) ? texts.sector.statusPassed : texts.sector.statusNew,
       },
