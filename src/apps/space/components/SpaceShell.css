@@ -266,7 +266,15 @@
   pointer-events: none;
 }
 
-.space-shell__content:has(.scene-backdrop) > :deep(* > :not(.scene-backdrop)) {
+.space-shell__content:has(.scene-backdrop) > :deep(* > :not(.scene-backdrop, [data-hud-row])) {
+  pointer-events: auto;
+}
+
+/*
+ * Ряд карточек во всю ширину (`data-hud-row`): пустое место между ними пропускает нажатия к сцене,
+ * иначе метки в этой полосе видны, но не нажимаются; сами карточки нажатия принимают.
+ */
+.space-shell__content:has(.scene-backdrop) > :deep(* > [data-hud-row] > *) {
   pointer-events: auto;
 }
 

@@ -4,7 +4,7 @@ import type { CaseStudy } from '@modules/content';
 import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { ChallengeKind } from '../challenge';
-import { findSector } from '../model';
+import { findSector, getLabPath } from '../model';
 import { buildSlotMarks, getSectorPath } from '../scene';
 import { findCaseHologram, getHologramFrame, LabelSide, toRoomPoint } from './hologram';
 import { LABEL_FLIP_U, LAYER_KEYS, MISSION_LAB_ROOM, MISSION_ROOMS } from './mission.constants.ts';
@@ -107,7 +107,7 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
     // Запланированные эксперименты публично не показываются — в списке только опубликованные.
     labs: explore.labIds.flatMap((labId) => {
       const lab = getPublishedLabs(content.labs).find((item) => item.id === labId);
-      return lab ? [{ id: lab.id, title: lab.title }] : [];
+      return lab ? [{ id: lab.id, title: lab.title, path: getLabPath(lab.id) }] : [];
     }),
   };
 }

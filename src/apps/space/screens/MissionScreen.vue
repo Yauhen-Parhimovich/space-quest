@@ -1,6 +1,6 @@
 <template>
   <div v-if="view" class="mission-screen">
-    <div class="mission-screen__top">
+    <div class="mission-screen__top" data-hud-row>
       <div class="mission-screen__heading" data-scene-hud>
         <screen-header v-bind="view.header" />
         <p v-if="view.hologram" :id="seeingId" class="mission-screen__seeing">
@@ -101,13 +101,19 @@
           <div class="mission-screen__block">
             <h3 class="mission-screen__label">{{ labels.sector }}</h3>
             <p class="mission-screen__text">
-              <router-link :to="view.sector.path">{{ view.sector.title }}</router-link>
+              <router-link class="mission-screen__link" :to="view.sector.path">
+                {{ view.sector.title }}
+              </router-link>
             </p>
           </div>
           <div v-if="hasLabs" class="mission-screen__block">
             <h3 class="mission-screen__label">{{ labels.labs }}</h3>
             <ul class="mission-screen__labs">
-              <li v-for="lab in view.labs" :key="lab.id">{{ lab.title }}</li>
+              <li v-for="lab in view.labs" :key="lab.id">
+                <router-link class="mission-screen__link" :to="lab.path">{{
+                  lab.title
+                }}</router-link>
+              </li>
             </ul>
           </div>
         </template>
