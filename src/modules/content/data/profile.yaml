@@ -18,7 +18,7 @@ principles:
   en:
     - Data and business rules come before presentation; the transport contract evolves independently of the UI model.
     - Explicit transformations between models and typed contracts.
-    - Modular decomposition by entity; reuse only where behaviour truly repeats.
+    - Modular decomposition by entity; reuse only where behavior truly repeats.
     - Incremental modernization of a live product instead of a big-bang rewrite.
     - Strict typing and manual QA do not replace automated tests, concurrency control and monitoring.
 location:

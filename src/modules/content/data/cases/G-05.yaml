@@ -18,7 +18,7 @@ brief:
     en: The same problems — dates, shared UI elements, platform integration — were solved differently across applications.
   decision:
     ru: Выносить повторяющееся поведение в переиспользуемые компоненты, composables и модули, распространять конвенции через ревью и стартовый шаблон.
-    en: Extract repeated behaviour into reusable components, composables and modules, and spread conventions through review and a starter template.
+    en: Extract repeated behavior into reusable components, composables and modules, and spread conventions through review and a starter template.
   outcome:
     ru: Модули используются приложениями нескольких команд, часть решений вошла в общий стартовый шаблон; регулярное кросс-командное ревью.
     en: The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review.

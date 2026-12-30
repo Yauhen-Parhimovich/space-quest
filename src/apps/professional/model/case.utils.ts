@@ -1,9 +1,9 @@
 import type { CaseStudy, ContentBundle } from '@modules/content';
 
 import { CASE_LAYERS } from './case.constants.ts';
+import { CaseLayer } from './case.enums.ts';
 import { Section } from './shell.enums.ts';
 import { getSectionPath } from './shell.utils.ts';
-import type { CaseLayer } from './case.enums.ts';
 import type { CaseRelations } from './case.types.ts';
 import type { LabEntry } from './lab.types.ts';
 
@@ -41,9 +41,19 @@ export function getCaseSandboxes(entries: readonly LabEntry[], item: CaseStudy):
   return pickByIds(entries, [item.id, ...item.explore.labIds]);
 }
 
-/** Слой после заданного или `undefined` для последнего слоя. */
-export function getNextLayer(layer: CaseLayer): CaseLayer | undefined {
-  return CASE_LAYERS[CASE_LAYERS.indexOf(layer) + 1];
+/** Слои кейса в порядке чтения; без песочниц исследовать нечего — слоя «Интерактивно» нет. */
+export function getCaseLayers(sandboxes: readonly LabEntry[]): readonly CaseLayer[] {
+  return sandboxes.length > 0
+    ? CASE_LAYERS
+    : CASE_LAYERS.filter((layer) => layer !== CaseLayer.EXPLORE);
+}
+
+/** Слой кейса после заданного или `undefined` для последнего слоя. */
+export function getNextLayer(
+  layers: readonly CaseLayer[],
+  layer: CaseLayer,
+): CaseLayer | undefined {
+  return layers[layers.indexOf(layer) + 1];
 }
 
 /** Миссия Space для кейса (`/space/mission/:caseId` в IA). */
