@@ -328,7 +328,7 @@ test('the synthetic data badge never covers the lab tabs', async ({ page }) => {
   });
 });
 
-/** Вкладки песочницы, на которые заходит бейдж «Демо / синтетические данные». */
+/** Вкладки песочницы, на которые заходит бейдж «Демо · синтетические данные». */
 function findCoveredTabs(): string[] {
   const badge = document.querySelector('.lab-split__badge')?.getBoundingClientRect();
   return [...document.querySelectorAll('.lab-split [role="tab"]')].flatMap((tab) => {

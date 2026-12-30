@@ -9,10 +9,12 @@ export {
   LabTrack,
   Locale,
   ProfessionalSection,
+  ProjectStage,
   PublicationStatus,
   SectorId,
 } from './content.enums.ts';
 export {
+  CaseSchemeStepSchema,
   CaseStudySchema,
   CompetencyAreaSchema,
   CompetencyDepthSchema,
@@ -47,6 +49,7 @@ export {
 } from './publication.schema.ts';
 export type { ContentBundle } from './bundle.schema.ts';
 export type {
+  CaseSchemeStep,
   CaseStudy,
   Competency,
   CompetencyArea,

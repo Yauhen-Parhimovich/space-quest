@@ -1,6 +1,7 @@
 id: H-04
 slug: dev-quest
 kind: independent
+stage: in-progress
 label: { ru: Dev Quest 2.0, en: Dev Quest 2.0 }
 title: { ru: Портфолио и вселенная на общих данных, en: A portfolio and a universe on shared data }
 summary:
@@ -18,21 +19,30 @@ brief:
     ru: Разделить приложения, связать их общими типизированными контрактами данных и вынести графику сцен за контракт рендерера.
     en: Split the applications, connect them through shared typed data contracts and keep scene graphics behind a renderer contract.
   outcome:
-    ru: Проект в разработке — сайт, который вы читаете, создаётся по этому плану.
-    en: Work in progress — the site you are reading is being built to this plan.
+    ru: 'Рабочая версия развёрнута: Professional и Space работают как отдельные приложения на общем источнике данных. Развитие проекта продолжается.'
+    en: 'A working version is deployed: Professional and Space run as separate applications on a shared data source. The project keeps evolving.'
 engineering:
+  contribution:
+    role:
+      ru: 'Концепция, требования, разделение приложений и проверка профессионального контента.'
+      en: 'Concept, requirements, splitting the applications and reviewing the professional content.'
+    boundaries:
+      ru:
+        - 'Реализация — с помощью ИИ.'
+      en:
+        - 'Implementation is AI-assisted.'
   context:
-    ru: Контент проходит валидацию схем, проверку ссылочной целостности и публикационный фильтр на этапе сборки; в бандл попадают только разрешённые к публикации сведения.
-    en: Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.
+    ru: 'Контент проходит валидацию схем, проверку ссылочной целостности и публикационный фильтр на этапе сборки; в бандл попадают только разрешённые к публикации сведения.'
+    en: 'Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.'
   tradeoffs:
     ru:
-      - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ; экспертиза в WebGL и Three.js не заявляется.
+      - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ.
     en:
-      - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed.
+      - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance.
   claims:
     - statement:
-        ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.
-        en: Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.
+        ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены мной.
+        en: Architecture, game and UX decisions were partly drafted with AI and reviewed by me.
       status: approved-public
 challenge:
   steps:

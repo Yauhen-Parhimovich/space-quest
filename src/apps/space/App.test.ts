@@ -30,6 +30,8 @@ const echo: Sector = {
   summary: 'Fixture summary',
 };
 
+const contribution = { role: 'role', boundaries: ['boundary'] };
+
 const content = createContentBundle({
   labs: [
     createLabExperiment({
@@ -53,7 +55,7 @@ const content = createContentBundle({
     createCaseStudy({
       id: 'G-04',
       slug: 'other-case',
-      engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
+      engineering: { contribution, context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
     }),
   ],
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],
@@ -218,7 +220,7 @@ describe('App', () => {
     await chips()[1]?.trigger('click');
     expect(panelTitle()).toBe('Слой 2 / Инженерная глубина');
     expect(wrapper.text()).toContain('Fixture trade-off');
-    expect(wrapper.text()).toContain('Иллюстративно');
+    expect(wrapper.text()).toContain('Fixture claim');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }));
     await flushPromises();

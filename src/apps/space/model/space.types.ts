@@ -1,12 +1,6 @@
 import type { ComputedRef } from 'vue';
 
-import type {
-  ContentBundle,
-  LabTrack,
-  Locale,
-  ProfessionalSection,
-  PublicationStatus,
-} from '@modules/content';
+import type { ContentBundle, LabTrack, Locale, ProfessionalSection } from '@modules/content';
 import type { LabLabels } from '@modules/lab';
 import type { RenderMode, RenderPreference } from '@modules/renderer';
 import type { IconName } from '@shared/ui/model';
@@ -145,6 +139,7 @@ export type SpaceTexts = {
     problem: string;
     decision: string;
     outcome: string;
+    contribution: string;
     context: string;
     stack: string;
     tradeoffs: string;
@@ -215,8 +210,6 @@ export type SpaceTexts = {
         found: string;
       };
     };
-    /** Подписи статусов утверждений: смысл не должен зависеть от цвета бейджа. */
-    status: Record<PublicationStatus, string>;
   };
   /** Заголовки экранов; у станции и её отсеков они же служат шапкой готовых экранов. */
   planned: Record<PlannedRouteName, ScreenTexts>;

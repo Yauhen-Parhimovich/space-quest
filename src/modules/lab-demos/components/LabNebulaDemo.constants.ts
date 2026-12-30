@@ -22,7 +22,7 @@ export const NEBULA_TEXTS: Readonly<Record<Locale, NebulaTexts>> = {
     fields: {
       scale: { label: 'Noise scale', hint: 'Higher means finer clouds' },
       octaves: { label: 'Noise octaves', hint: 'Each one adds detail and GPU work' },
-      hue: { label: 'Hue, °', hint: 'Angle on the colour wheel' },
+      hue: { label: 'Hue, °', hint: 'Angle on the color wheel' },
       speed: { label: 'Speed', hint: '0 keeps the frame still' },
     },
     fixtures: {
@@ -61,16 +61,16 @@ export const NEBULA_PRESENTATION: Readonly<
     story: [
       'Картинки здесь нет: цвет каждого пикселя считает фрагментный шейдер. Несколько слоёв шума складываются в облака, а тот же шум сдвигает координаты — отсюда завихрения.',
       'Библиотек нет: один прямоугольник, WebGL и несколько параметров. Кадры рисуются, только пока туманность движется и вкладка видна.',
-      'Шейдер подготовлен с помощью ИИ. Это демонстрация приёма, а не заявка на экспертизу в 3D-графике.',
+      'Шейдер подготовлен с помощью ИИ. Это демонстрация приёма.',
     ],
   },
   en: {
     title: 'Shader Nebula',
-    task: 'Shape your own nebula: change the noise, colour and speed and watch the cost of a frame.',
+    task: 'Shape your own nebula: change the noise, color and speed and watch the cost of a frame.',
     story: [
-      'There is no image here: a fragment shader computes the colour of every pixel. Layers of noise add up to clouds, and the same noise shifts the coordinates, which makes the swirls.',
+      'There is no image here: a fragment shader computes the color of every pixel. Layers of noise add up to clouds, and the same noise shifts the coordinates, which makes the swirls.',
       'No libraries: one rectangle, WebGL and a few parameters. Frames are drawn only while the nebula moves and the tab is visible.',
-      'The shader was prepared with AI assistance. It demonstrates a technique and does not claim 3D graphics expertise.',
+      'The shader was prepared with AI assistance. It demonstrates a technique.',
     ],
   },
 };

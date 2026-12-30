@@ -90,14 +90,14 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
       { id: 'decision', label: texts.mission.decision, text: brief.decision },
       { id: 'outcome', label: texts.mission.outcome, text: brief.outcome },
     ],
-    context: engineering.context,
+    contribution: [engineering.contribution.role, ...engineering.contribution.boundaries],
+    context: engineering.context ?? '',
     stack: source.stack,
     tradeoffs: engineering.tradeoffs,
     claims: engineering.claims.map((claim, index) => ({
       id: `${index}`,
       statement: claim.statement,
       note: claim.note,
-      status: texts.mission.status[claim.status],
     })),
     sector: {
       title: sectorTitle,

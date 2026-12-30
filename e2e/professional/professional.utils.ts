@@ -44,9 +44,34 @@ function findOrThrow<T>(items: readonly T[], check: (item: T) => boolean, what: 
   return item;
 }
 
-/** Короткое имя кейса (как в каталоге и заголовке страницы кейса). */
+/** Кодовое имя кейса: в каталоге и малой подписью на странице кейса. */
 export function getCaseLabel(slug: string, content: Content = CONTENT): string {
   return findOrThrow(content.caseStudies, (item) => item.slug === slug, `case ${slug}`).label;
+}
+
+/** Название кейса на языке локали — заголовок его страницы. */
+export function getCaseTitle(slug: string, content: Content = CONTENT): string {
+  return findOrThrow(content.caseStudies, (item) => item.slug === slug, `case ${slug}`).title;
+}
+
+/** Роль автора и границы вклада в том порядке, в каком их показывает инженерный разбор. */
+export function getCaseContribution(slug: string, content: Content = CONTENT): string[] {
+  const { engineering } = findOrThrow(
+    content.caseStudies,
+    (item) => item.slug === slug,
+    `case ${slug}`,
+  );
+  return [engineering.contribution.role, ...engineering.contribution.boundaries];
+}
+
+/** Названия шагов схемы кейса по порядку; у кейса без схемы — пусто. */
+export function getCaseSchemeSteps(slug: string, content: Content = CONTENT): string[] {
+  const { engineering } = findOrThrow(
+    content.caseStudies,
+    (item) => item.slug === slug,
+    `case ${slug}`,
+  );
+  return 'scheme' in engineering ? engineering.scheme.map(({ name }) => name) : [];
 }
 
 export function getLabTitle(slug: string, content: Content = CONTENT): string {

@@ -3,3 +3,4 @@
  * миссии, и код челленджа не попадает в начальную загрузку Space.
  */
 export { default as MissionChallenge } from './MissionChallenge.vue';
+export { useMissionChallenge } from './useMissionChallenge.ts';

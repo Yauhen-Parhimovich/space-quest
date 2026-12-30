@@ -17,60 +17,34 @@
       </div>
     </header>
 
-    <app-card tag="section" aria-labelledby="about-profile-name">
-      <div class="about-page__profile">
-        <div class="about-page__bio">
-          <p class="dq-eyebrow">{{ labels.profileEyebrow }}</p>
-          <h2 id="about-profile-name" class="dq-heading-md">{{ profile.name }}</h2>
-          <p class="about-page__role">{{ profile.role }}</p>
-          <p>{{ profile.summary }}</p>
+    <div class="about-page__sections">
+      <app-card tag="section" class="about-page__what" :aria-labelledby="sections.what.headingId">
+        <div class="about-page__section">
+          <app-section-header v-bind="sections.what" />
+          <p class="about-page__role">{{ profile.name }} · {{ profile.role }}</p>
+          <p class="about-page__summary">{{ profile.summary }}</p>
+          <text-link standalone :to="paths.expertise">{{ labels.map }}</text-link>
+        </div>
+      </app-card>
+
+      <app-card tag="section" :aria-labelledby="sections.how.headingId">
+        <div class="about-page__section">
+          <app-section-header v-bind="sections.how" />
+          <ul class="about-page__list" role="list">
+            <li v-for="item in howItems" :key="item">{{ item }}</li>
+          </ul>
+        </div>
+      </app-card>
+
+      <app-card tag="section" :aria-labelledby="sections.role.headingId">
+        <div class="about-page__section">
+          <app-section-header v-bind="sections.role" />
+          <ul class="about-page__list" role="list">
+            <li v-for="item in roleItems" :key="item">{{ item }}</li>
+          </ul>
           <p class="dq-body-sm about-page__muted">{{ profile.location }}</p>
         </div>
-        <dl class="about-page__facts" :aria-label="labels.facts">
-          <div v-for="fact in facts" :key="fact.term" class="about-page__fact">
-            <dt class="dq-meta">{{ fact.term }}</dt>
-            <dd class="about-page__fact-value">{{ fact.value }}</dd>
-          </div>
-        </dl>
-      </div>
-    </app-card>
-
-    <section class="about-page__section" :aria-labelledby="sections.principles.headingId">
-      <app-section-header v-bind="sections.principles" />
-      <ol class="about-page__principles" role="list">
-        <li v-for="principle in principles" :key="principle.text" class="about-page__principle">
-          <span class="about-page__index dq-mono" aria-hidden="true">{{ principle.index }}</span>
-          <span>{{ principle.text }}</span>
-        </li>
-      </ol>
-    </section>
-
-    <section class="about-page__section" :aria-labelledby="sections.collaboration.headingId">
-      <app-section-header v-bind="sections.collaboration" />
-      <ul class="about-page__list" role="list">
-        <li v-for="item in collaboration" :key="item">{{ item }}</li>
-      </ul>
-    </section>
-
-    <div class="about-page__columns">
-      <section class="about-page__section" :aria-labelledby="sections.beyond.headingId">
-        <app-section-header v-bind="sections.beyond" :level="2" />
-        <ul class="about-page__tags" role="list">
-          <li v-for="skill in skills.additional.items" :key="skill">
-            <app-tag :tone="skills.additional.tone">{{ skill }}</app-tag>
-          </li>
-        </ul>
-      </section>
-
-      <section class="about-page__section" :aria-labelledby="sections.growth.headingId">
-        <app-section-header v-bind="sections.growth" :level="2" />
-        <ul class="about-page__tags" role="list">
-          <li v-for="skill in skills.growth.items" :key="skill">
-            <app-tag :tone="skills.growth.tone">{{ skill }}</app-tag>
-          </li>
-        </ul>
-        <text-link standalone :to="paths.expertise">{{ labels.map }}</text-link>
-      </section>
+      </app-card>
     </div>
   </div>
 </template>
@@ -78,21 +52,12 @@
 <script setup lang="ts">
 import { ButtonLink, TextLink } from '~/components';
 import { useContentBundle, useJsonLd, usePageSeo } from '~/composables';
-import {
-  buildProfilePageJsonLd,
-  COMPETENCY_DEPTH_TONE,
-  getCompetencyLabels,
-  getSectionPath,
-  Section,
-  toOrdinal,
-} from '~/model';
+import { buildProfilePageJsonLd, getSectionPath, Section } from '~/model';
 import { computed } from 'vue';
 
-import { AppCard, AppSectionHeader, AppTag, ButtonVariant } from '@shared/ui';
-import { CompetencyDepth } from '@modules/content';
+import { AppCard, AppSectionHeader, ButtonVariant } from '@shared/ui';
 
-const factCount = 3;
-const collaborationCount = 3;
+const itemCount = 3;
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -105,9 +70,7 @@ const labels = computed(() => ({
   lead: t('about.lead'),
   contact: t('about.contact'),
   resume: t('about.resume'),
-  profileEyebrow: t('about.profile.eyebrow'),
-  facts: t('about.profile.facts'),
-  map: t('about.growth.map'),
+  map: t('about.what.map'),
 }));
 const paths = computed(() => ({
   contact: localePath(getSectionPath(Section.CONTACT)),
@@ -120,58 +83,29 @@ const profile = computed(() => ({
   summary: content.value?.profile.summary ?? '',
   location: content.value?.profile.location ?? '',
 }));
-const facts = computed(() =>
-  Array.from({ length: factCount }, (_, index) => ({
-    term: t(`about.facts.${index}.term`),
-    value: t(`about.facts.${index}.value`),
-  })),
-);
-const principles = computed(() =>
-  (content.value?.profile.principles ?? []).map((text, index) => ({
-    text,
-    index: toOrdinal(index),
-  })),
-);
-const collaboration = computed(() =>
-  Array.from({ length: collaborationCount }, (_, index) => t(`about.collaboration.items.${index}`)),
-);
-const skills = computed(() => {
-  const competencies = content.value?.competencies ?? [];
-  return {
-    additional: {
-      tone: COMPETENCY_DEPTH_TONE[CompetencyDepth.ADDITIONAL],
-      items: getCompetencyLabels(competencies, [CompetencyDepth.ADDITIONAL]),
-    },
-    growth: {
-      tone: COMPETENCY_DEPTH_TONE[CompetencyDepth.GROWTH],
-      items: getCompetencyLabels(competencies, [CompetencyDepth.GROWTH]),
-    },
-  };
-});
+const howItems = computed(() => getItems('how'));
+const roleItems = computed(() => getItems('role'));
 const sections = computed(() => ({
-  principles: {
-    headingId: 'about-principles-title',
-    eyebrow: t('about.principles.eyebrow'),
-    title: t('about.principles.title'),
+  what: {
+    headingId: 'about-what-title',
+    eyebrow: t('about.what.eyebrow'),
+    title: t('about.what.title'),
   },
-  collaboration: {
-    headingId: 'about-collaboration-title',
-    eyebrow: t('about.collaboration.eyebrow'),
-    title: t('about.collaboration.title'),
+  how: {
+    headingId: 'about-how-title',
+    eyebrow: t('about.how.eyebrow'),
+    title: t('about.how.title'),
   },
-  beyond: {
-    headingId: 'about-beyond-title',
-    eyebrow: t('about.beyond.eyebrow'),
-    title: t('about.beyond.title'),
-    lead: t('about.beyond.lead'),
-  },
-  growth: {
-    headingId: 'about-growth-title',
-    eyebrow: t('about.growth.eyebrow'),
-    title: t('about.growth.title'),
-    lead: t('about.growth.lead'),
+  role: {
+    headingId: 'about-role-title',
+    eyebrow: t('about.role.eyebrow'),
+    title: t('about.role.title'),
   },
 }));
+
+function getItems(section: 'how' | 'role'): string[] {
+  return Array.from({ length: itemCount }, (_, index) => t(`about.${section}.items.${index}`));
+}
 
 usePageSeo(
   () => t('nav.about'),

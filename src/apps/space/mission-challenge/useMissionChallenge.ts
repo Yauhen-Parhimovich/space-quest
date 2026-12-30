@@ -2,11 +2,10 @@ import { computed, toValue } from 'vue';
 import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 
 import { buildChallenge, findNextChallenge, getChallengeSeed } from '../challenge';
+import { useJournalStats, useSpaceContext } from '../composables';
 import { JournalMetric } from '../journal';
 import { getMissionPath } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { useJournalStats } from './useJournalStats.ts';
-import { useSpaceContext } from './useSpaceContext.ts';
 import type { MissionChallenge } from '../challenge';
 
 type MissionChallengeState = {

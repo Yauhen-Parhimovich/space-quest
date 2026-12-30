@@ -37,12 +37,11 @@ export type LayerMark = { id: MissionLayer; point?: FramePoint; start: boolean; 
 /** Факт брифа: проблема, решение или результат. */
 type MissionFact = { id: string; label: string; text: string };
 
-/** Утверждение кейса с подписью статуса публикации. */
+/** Доказательство кейса: утверждение и пояснение к нему. */
 type MissionClaimView = {
   id: string;
   statement: string;
   note: string | undefined;
-  status: string;
 };
 
 /** Экран миссии по кейсу: шапка, содержимое трёх слоёв и путь назад к системе. */
@@ -53,6 +52,9 @@ export type MissionView = {
   /** «Что вы видите» — строка о голограмме кейса; пустая, если её нет в контенте. */
   hologram: string;
   brief: MissionFact[];
+  /** Роль автора, затем границы его вклада. */
+  contribution: readonly string[];
+  /** Пустой, если в контенте его нет. */
   context: string;
   stack: readonly string[];
   tradeoffs: readonly string[];

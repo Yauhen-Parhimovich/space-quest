@@ -141,10 +141,11 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     problem: 'Problem',
     decision: 'Decision',
     outcome: 'Outcome',
+    contribution: 'Role and boundaries',
     context: 'Context',
     stack: 'Stack',
     tradeoffs: 'Trade-offs',
-    claims: 'Claims and their status',
+    claims: 'Evidence',
     sector: 'System',
     labs: 'Mission sandboxes',
     challenge: {
@@ -193,13 +194,6 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
         wrongSource: 'Your answer — line',
         found: 'The violation — line',
       },
-    },
-    status: {
-      'verified-private': 'Verified',
-      'approved-public': 'Published',
-      illustrative: 'Illustrative',
-      planned: 'Planned',
-      'implemented-unverified': 'Implemented, unverified',
     },
   },
   planned: {
@@ -266,7 +260,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       tabs: { demo: 'Sandbox', code: 'Code', story: 'Story' },
       tabList: 'Sandbox views',
       task: 'Current task',
-      synthetic: 'DEMO / SYNTHETIC',
+      synthetic: 'Demo · synthetic data',
       fixture: 'Preset',
       reset: 'Reset',
       controls: 'Controls',
@@ -476,7 +470,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     contract: 'Scene contract',
     modes: { '3d': 'Full', lite: 'Lite', '2d': '2D' },
     notice:
-      'Space scenes are painted frames, a library-free WebGL shader for live backdrops and a 2D canvas; no WebGL or Three.js expertise is claimed.',
+      'Space scenes are painted frames, a library-free WebGL shader for live backdrops and a 2D canvas.',
     hint: 'Click a node or press Enter on it for details in the module panel.',
   },
   echo: {

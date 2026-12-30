@@ -15,6 +15,7 @@
         :labels="workspaceLabels"
       />
     </section>
+    <lab-demo-meta v-if="demo" class="station-lab__about" :demo="demo" :locale="locale" />
     <nav class="station-lab__nav" :aria-label="labels.navLabel">
       <app-button :href="professionalHref" :variant="secondary">
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
@@ -35,6 +36,7 @@ import { computed, ref, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabLayout, provideLabLayout, WorkspaceTab } from '@modules/lab';
+import { LabDemoMeta } from '@modules/lab-demo-meta';
 import { LabDemoHost } from '@modules/lab-demos';
 import { RoomBackdrop } from '@modules/space-assets';
 import type { LabExperiment } from '@modules/content';
@@ -50,7 +52,8 @@ import type { StationLabScreenProps } from './StationLabScreen.types.ts';
 /**
  * Экран эксперимента лаборатории (макеты 1:61–1:63): лаборатория станции в расфокусе фоном,
  * шапка на стекле, «← К отсеку»; песочница — воркспейс в две стеклянные колонки (раскладка
- * `split`), внизу правой колонки — Professional и «← К станции». На узком экране — одна панель.
+ * `split`), внизу правой колонки — Professional и «← К станции», под колонками — стек и исходники
+ * песочницы. На узком экране — одна панель.
  * Запуск песочницы (открытие эксперимента с готовой демонстрацией) засчитывается один раз
  * событием `lab_experiment`. Эксперимент без песочницы или запланированный — 404 (`findPlayableLab`).
  */

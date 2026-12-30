@@ -55,11 +55,11 @@
       "yearsCaption": "years of commercial frontend development",
       "stackValue": "Vue + TS",
       "stackCaption": "core specialization",
-      "casesCaption": "engineering projects with decision breakdowns"
+      "casesCaption": "engineering cases with decision breakdowns"
     },
     "featured": {
-      "eyebrow": "01 / Selected projects",
-      "title": "Projects where architecture matters",
+      "eyebrow": "01 / Selected cases",
+      "title": "Cases where architecture matters",
       "more": "All projects"
     },
     "principles": {
@@ -70,7 +70,7 @@
     "expertise": {
       "eyebrow": "03 / Core expertise",
       "title": "Areas of long-term practice",
-      "lead": "No percentages or stars — only areas with years of confirmed practice.",
+      "lead": "Skills are linked to the projects that back them up.",
       "more": "All competencies"
     },
     "career": {
@@ -86,13 +86,14 @@
       "cta": "Open Dev Quest Space",
       "facts": "A first look takes about {minutes} minutes. Opening it loads up to {open} MB; station backdrops load along the way, up to {total} MB in total."
     },
-    "roleFocus": "Complex business applications, Vue & TypeScript"
+    "roleFocus": "Complex business applications, Vue & TypeScript",
+    "ownership": "I independently run the frontend of several business-critical back-office applications — from architecture and development to releases and technical evolution."
   },
   "projects": {
     "eyebrow": "Work / Proof / Delivery",
-    "title": "Solutions.",
-    "titleAccent": "Not slogans.",
-    "lead": "Engineering approaches proven in commercial work, and personal projects with an honest status.",
+    "title": "Engineering",
+    "titleAccent": "cases.",
+    "lead": "Engineering approaches proven in commercial work, and personal projects with their current status.",
     "featured": {
       "eyebrow": "01 / Featured",
       "title": "Three stories to start with"
@@ -101,12 +102,12 @@
       "eyebrow": "02 / All projects",
       "title": "Project library",
       "count": "No entries | {count} entry | {count} entries",
-      "note": "Commercial names, internal configuration and source code are not reproduced. Personal projects are built with AI assistance and their status is marked separately."
+      "note": "Details are generalized; the company's source code and internal materials are not published. Personal projects are built with AI assistance."
     },
     "filters": {
       "label": "Type",
       "all": "All",
-      "engineering": "Engineering projects",
+      "engineering": "Engineering cases",
       "independent": "Personal projects"
     },
     "search": {
@@ -123,29 +124,25 @@
       "title": "What the statuses mean"
     },
     "kind": {
-      "engineering": "Engineering project",
+      "engineering": "Engineering case",
       "independent": "Personal project"
     },
     "status": {
-      "approved-public": {
-        "label": "Confirmed",
-        "description": "Proven in commercial work and cleared for publication in a generalized form."
+      "commercial": {
+        "label": "Commercial experience · details generalized",
+        "description": "Solutions from commercial work; the company's source code and internal materials are not published."
       },
-      "implemented-unverified": {
-        "label": "Status pending",
-        "description": "Implementation is claimed, real-world use is not verified yet."
+      "mvp": {
+        "label": "Personal project · MVP",
+        "description": "The base version works and is being refined."
       },
-      "planned": {
-        "label": "In progress",
-        "description": "Planned or under way — not a finished product."
+      "prototype": {
+        "label": "Personal project · prototype",
+        "description": "A test of the idea and the user flow, not a finished product."
       },
-      "illustrative": {
-        "label": "Illustration",
-        "description": "A neutral synthetic demonstration of an approach, not a real system."
-      },
-      "verified-private": {
-        "label": "Private",
-        "description": "Confirmed, but not cleared for publication."
+      "in-progress": {
+        "label": "Personal project · in progress",
+        "description": "A working version is deployed and keeps evolving."
       }
     },
     "demo": {
@@ -154,14 +151,17 @@
         "description": "An interactive demonstration of the approach."
       },
       "synthetic": {
-        "label": "Synthetic data",
-        "description": "Synthetic data, not the original production system."
+        "label": "Demo · synthetic data",
+        "description": "An interactive sandbox on made-up data, not the original production system."
       }
     }
   },
   "case": {
     "back": "All projects",
-    "eyebrow": "Project",
+    "eyebrow": {
+      "engineering": "Case",
+      "independent": "Personal project"
+    },
     "layers": {
       "label": "Project layers",
       "brief": "01 · Brief",
@@ -178,32 +178,35 @@
       "outcome": "Outcome"
     },
     "engineering": {
+      "contribution": "My role and its boundaries",
       "context": "Context",
+      "scheme": "Generalized scheme",
+      "schemeNote": "My own diagram: no real APIs, DTOs or business rules.",
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
       "evidence": "Evidence",
-      "evidenceLead": "Every statement is marked with its verification status.",
-      "competencies": "Competencies",
-      "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
+      "competencies": "Competencies"
     },
     "explore": {
       "labs": "Sandboxes",
       "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
-      "labsCta": "Open the lab",
-      "emptyTitle": "No sandbox approved yet",
-      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation."
+      "labsCta": "Open the lab"
     },
     "meta": {
       "title": "Project navigation",
       "kind": "Type",
       "status": "Status",
       "demo": "Demo",
+      "stack": "Stack",
       "demoNone": "None",
       "sandbox": "Sandbox “{title}”",
-      "spaceCta": "Play this project in Dev Quest Space",
+      "spaceCta": {
+        "engineering": "Play this case in Dev Quest Space",
+        "independent": "Play this project in Dev Quest Space"
+      },
       "notice": {
-        "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
-        "independent": "Implementation status and personal technical contribution still need verification."
+        "engineering": "Details are generalized; the company's source code and internal materials are not published.",
+        "independent": "A personal project; implementation is AI-assisted. My contribution is described in the engineering breakdown."
       }
     }
   },
@@ -211,7 +214,7 @@
     "eyebrow": "Knowledge / evidence / practice",
     "title": "Engineering",
     "titleAccent": "map.",
-    "lead": "No technology percentages. Links between directions, skills and the projects that prove them.",
+    "lead": "Links between directions, skills and the projects that prove them.",
     "map": {
       "title": "Directions map",
       "label": "Competency directions",
@@ -228,8 +231,12 @@
     "index": {
       "eyebrow": "Competency index",
       "title": "All directions as a list",
-      "lead": "The same map without interaction: every skill, its depth and projects."
+      "lead": "The main directions without interaction: every skill, its depth and projects. Growth areas are in the expandable block below the list."
     },
+    "growth": {
+      "title": "Limits and current growth"
+    },
+    "sandbox": "Built in a synthetic sandbox:",
     "depth": {
       "title": "Depth levels",
       "level": {
@@ -250,7 +257,7 @@
     "eyebrow": "Career / ownership / growth",
     "title": "The path into",
     "titleAccent": "engineering.",
-    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the projects that grew out of it.",
+    "lead": "Actual scope of responsibility and contribution.",
     "resume": "Full resume",
     "timeline": {
       "eyebrow": "01 / Timeline",
@@ -262,7 +269,7 @@
       "present": "present",
       "contribution": "Contribution",
       "authority": "Scope of authority",
-      "cases": "Linked projects"
+      "cases": "Linked cases"
     },
     "duration": {
       "years": "{count} year | {count} years",
@@ -277,16 +284,16 @@
     "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves.",
     "catalogue": {
       "eyebrow": "01 / Sandboxes",
-      "title": "Sandbox catalogue",
+      "title": "Sandbox catalog",
       "count": "No entries | {count} entry | {count} entries",
       "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
     },
     "status": {
-      "demo": "Sandbox"
+      "demo": "Demo · synthetic data"
     },
     "entry": {
       "back": "All sandboxes",
-      "case": "Read the project"
+      "case": "Read the case"
     },
     "workspace": {
       "tabs": {
@@ -323,53 +330,35 @@
     "lead": "I am drawn to products where complex domain logic calls for precise models, clear architecture and independent decisions.",
     "contact": "Get in touch",
     "resume": "Resume",
-    "profile": {
-      "eyebrow": "About me",
-      "facts": "Key focus"
+    "what": {
+      "eyebrow": "01 / Scope",
+      "title": "What I do",
+      "map": "Expertise map"
     },
-    "facts": [
-      {
-        "term": "Priority",
-        "value": "Domain engineering"
-      },
-      {
-        "term": "Approach",
-        "value": "Pragmatic architecture"
-      },
-      {
-        "term": "Communication",
-        "value": "Cross-team work"
-      }
-    ],
-    "principles": {
-      "eyebrow": "01 / Principles",
-      "title": "How I make decisions"
-    },
-    "collaboration": {
-      "eyebrow": "02 / Collaboration",
-      "title": "Where I help most",
+    "how": {
+      "eyebrow": "02 / Process",
+      "title": "How I work",
       "items": [
-        "Senior Frontend in complex business applications with Vue and TypeScript: data models, multi-step workflows, API integration.",
-        "Technical ownership of a product area's frontend — from architecture and estimates to releases and tech debt. Hands-on Tech Lead is a target role, not a formal title.",
-        "Working alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs, cross-team code review."
+        "I am responsible for the frontend of a product area: architecture, estimates, releases and tech debt.",
+        "I work alongside product, design, backend and QA: reviewing requirements and mockups, agreeing on APIs.",
+        "I do cross-team code review and advise colleagues on frontend decisions."
       ]
     },
-    "beyond": {
-      "eyebrow": "03 / Beyond the core",
-      "title": "Additional experience",
-      "lead": "Limited practice outside the main stack — without overstating depth."
-    },
-    "growth": {
-      "eyebrow": "04 / Growth",
-      "title": "What I am working on",
-      "lead": "Honest about gaps: little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of them.",
-      "map": "Full competency map"
+    "role": {
+      "eyebrow": "03 / Next step",
+      "title": "The role I am looking for",
+      "items": [
+        "Senior Frontend or Product Frontend Engineer, with Vue and TypeScript as the main stack.",
+        "A product with complex domain logic: data models, multi-step workflows, API integration.",
+        "Hands-on Tech Lead of a product area is a target role, not a formal title."
+      ]
     }
   },
   "resume": {
     "eyebrow": "Resume / professional profile",
     "title": "Resume.",
-    "lead": "Built for a quick scan. Download the PDF or print the page — the print version drops the navigation.",
+    "lead": "A short public version of my experience. The PDF has the details, and the page prints without navigation.",
+    "pdfNote": "Detailed CV for employers",
     "download": "Download PDF",
     "print": "Print",
     "sheet": {

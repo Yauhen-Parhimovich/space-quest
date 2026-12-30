@@ -5,6 +5,7 @@
 import type * as v from 'valibot';
 
 import {
+  CaseKind,
   CaseStudySchema,
   CompetencySchema,
   ContentBundleSchema,
@@ -13,6 +14,7 @@ import {
   LabExperimentSchema,
   ProfileSchema,
   ProjectSchema,
+  ProjectStage,
   PublicationStatus,
   SectorSchema,
   SolutionSchema,
@@ -131,12 +133,15 @@ export function createCaseStudy(
     id: 'G-01',
     slug: 'fixture-case',
     kind: 'engineering',
+    // Стадия обязательна у личного проекта и недопустима у коммерческого кейса.
+    stage: overrides.kind === CaseKind.INDEPENDENT ? ProjectStage.PROTOTYPE : undefined,
     label: 'Fixture case',
     title: 'Fixture title',
     summary: 'Fixture summary',
     stack: ['TypeScript'],
     brief: { problem: 'Fixture problem', decision: 'Fixture decision', outcome: 'Fixture outcome' },
     engineering: {
+      contribution: { role: 'Fixture role', boundaries: ['Fixture boundary'] },
       context: 'Fixture context',
       tradeoffs: ['Fixture trade-off'],
       claims: [{ statement: 'Fixture claim', status: 'illustrative' }],

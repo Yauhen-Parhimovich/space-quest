@@ -1,0 +1,76 @@
+.case-scheme {
+  --case-scheme-gap: var(--dq-space-8);
+
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
+/* Справа — место под стрелку последней карточки ряда: она ведёт на следующий ряд. */
+.case-scheme__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--dq-space-4) var(--case-scheme-gap);
+  padding: 0 var(--case-scheme-gap) 0 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: case-scheme;
+}
+
+.case-scheme__step {
+  position: relative;
+  display: grid;
+  gap: var(--dq-space-2);
+  align-content: start;
+  padding: var(--dq-space-4);
+  counter-increment: case-scheme;
+  background: var(--dq-color-surface-base);
+  border: 1px solid var(--dq-color-line-base);
+  border-radius: var(--dq-radius-md);
+}
+
+.case-scheme__step::before {
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-bold);
+  color: var(--dq-color-accent-base);
+  content: counter(case-scheme, decimal-leading-zero);
+}
+
+.case-scheme__step:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--case-scheme-gap);
+  line-height: 1;
+  color: var(--dq-color-accent-base);
+  text-align: center;
+  content: '→' / '';
+  transform: translateY(-50%);
+}
+
+.case-scheme__name {
+  overflow-wrap: anywhere;
+}
+
+.case-scheme__muted {
+  color: var(--dq-color-text-muted);
+}
+
+/* На телефоне шаги идут столбцом, стрелки — вниз. */
+@media (width <= 780px) {
+  .case-scheme__steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--case-scheme-gap);
+    padding-right: 0;
+  }
+
+  .case-scheme__step:not(:last-child)::after {
+    top: 100%;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: var(--case-scheme-gap);
+    content: '↓' / '';
+    transform: none;
+  }
+}

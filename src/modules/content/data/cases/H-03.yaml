@@ -1,6 +1,7 @@
 id: H-03
 slug: family-screen-time
 kind: independent
+stage: prototype
 label: { ru: Family Screen Time, en: Family Screen Time }
 title: { ru: Экранное время детей, en: Children's screen time }
 summary:
@@ -18,12 +19,20 @@ brief:
     ru: Исследовать потребность аудитории и собрать прототип с помощью ИИ.
     en: Research the audience's need and build a prototype with AI assistance.
   outcome:
-    ru: Прототип. Реализованные возможности и платформа будут описаны после проверки.
-    en: A prototype. Implemented features and the platform will be described after verification.
+    ru: Прототип приложения.
+    en: A prototype of the app.
 engineering:
-  context:
-    ru: Формулирование потребности, идея продукта и исследование аудитории. Прототип интерфейса не означает системный контроль на уровне ОС.
-    en: Framing the need, the product idea and audience research. An interface prototype does not mean OS-level control.
+  contribution:
+    role:
+      ru: 'Исследование потребности, формулирование идеи и работа над прототипом.'
+      en: 'Researching the need, shaping the idea and working on the prototype.'
+    boundaries:
+      ru:
+        - 'Реализация — с помощью ИИ.'
+        - 'Системные ограничения на уровне ОС не заявляются.'
+      en:
+        - 'Implementation is AI-assisted.'
+        - 'OS-level restrictions are not claimed.'
   tradeoffs: []
   claims: []
 explore: { labIds: [], sectorId: forge }

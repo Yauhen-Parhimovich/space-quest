@@ -74,11 +74,13 @@ export const ARCH_NODES: readonly ArchNode[] = [
     paths: [
       'src/modules/lab',
       'src/modules/lab-demos',
+      'src/modules/lab-demo-meta',
       ...EXPERIMENT_MODULES.map((name) => `src/modules/${name}`),
     ],
     aliases: [
       '@modules/lab',
       '@modules/lab-demos',
+      '@modules/lab-demo-meta',
       ...EXPERIMENT_MODULES.map((name) => `@modules/${name}`),
     ],
     dependsOn: [ArchNodeId.CONTENT, ArchNodeId.UI],

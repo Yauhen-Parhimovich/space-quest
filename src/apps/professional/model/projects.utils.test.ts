@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { CaseKind, getCasesByKind, loadContentBundle, Locale } from '@modules/content';
+import {
+  CaseKind,
+  getCasesByKind,
+  loadContentBundle,
+  Locale,
+  PublicationStatus,
+} from '@modules/content';
 import { createCaseStudy } from '@modules/content/testing';
 
-import { CaseFilter } from './projects.enums.ts';
+import { FEATURED_CASE_IDS } from './projects.constants.ts';
+import { CaseFilter, CaseStatus } from './projects.enums.ts';
 import {
   buildCatalogueQuery,
   filterCases,
+  getCaseStatus,
   getFeaturedCases,
   toCatalogueState,
 } from './projects.utils.ts';
@@ -24,6 +32,30 @@ describe('getFeaturedCases', () => {
 
   it('skips unknown IDs', () => {
     expect(getFeaturedCases(cases, ['G-09', 'G-02']).map(({ id }) => id)).toEqual(['G-02']);
+  });
+
+  it('features only cases with a confirmed status', async () => {
+    const { caseStudies } = await loadContentBundle(Locale.RU);
+    const featured = getFeaturedCases(caseStudies, FEATURED_CASE_IDS);
+    expect(featured).toHaveLength(FEATURED_CASE_IDS.length);
+    expect(
+      featured.every(({ publication }) => publication.status === PublicationStatus.APPROVED_PUBLIC),
+    ).toBe(true);
+  });
+});
+
+describe('getCaseStatus', () => {
+  it('shows commercial experience for engineering cases and the stage for personal ones', () => {
+    expect(getCaseStatus(createCaseStudy())).toBe(CaseStatus.COMMERCIAL);
+    expect(
+      getCaseStatus(createCaseStudy({ id: 'H-01', kind: CaseKind.INDEPENDENT, stage: 'mvp' })),
+    ).toBe(CaseStatus.MVP);
+  });
+
+  it('publishes only confirmed evidence, because the interface shows no status next to it', async () => {
+    const { caseStudies } = await loadContentBundle(Locale.RU);
+    const claims = caseStudies.flatMap(({ engineering }) => engineering.claims);
+    expect(claims.every(({ status }) => status === PublicationStatus.APPROVED_PUBLIC)).toBe(true);
   });
 });
 

@@ -19,12 +19,14 @@ import type { ChallengeOption, ChallengeStep } from './challenge.types.ts';
 
 const seeds = Array.from({ length: 400 }, (_, index) => index * 7919);
 
+const contribution = { role: 'role', boundaries: ['boundary'] };
+
 type CaseOverrides = Parameters<typeof createCaseStudy>[0];
 
 function createCase(id: string, tradeoffs: string[], overrides: CaseOverrides = {}) {
   return createCaseStudy({
     id,
-    engineering: { context: 'ctx', tradeoffs, claims: [] },
+    engineering: { contribution, context: 'ctx', tradeoffs, claims: [] },
     ...overrides,
   });
 }
@@ -92,8 +94,8 @@ describe('buildChallenge', () => {
   });
 
   it.each([
-    ['Альтернативы — кодогенерация, мапперы.', 'Кодогенерация, мапперы.'],
-    ['Alternatives — a state machine.', 'A state machine.'],
+    ['Возможные альтернативы — кодогенерация, мапперы.', 'Кодогенерация, мапперы.'],
+    ['Possible alternatives — a state machine.', 'A state machine.'],
     ['Просто компромисс.', ''],
   ])('builds the debrief from the mission data: %s', (line, alternatives) => {
     const bundle = createContentBundle({
@@ -101,7 +103,7 @@ describe('buildChallenge', () => {
       caseStudies: [
         createCaseStudy({
           id: 'G-01',
-          engineering: { context: 'ctx', tradeoffs: ['own', line], claims: [] },
+          engineering: { contribution, context: 'ctx', tradeoffs: ['own', line], claims: [] },
           explore: { labIds: ['L99', 'L01'], sectorId: 'forge' },
         }),
         createCase('G-02', ['other']),
@@ -139,7 +141,7 @@ describe('buildChallenge options', () => {
         competencyIds: ['vue'],
         explore: { labIds: [], sectorId: 'chronos' },
       }),
-      createCase('G-05', ['same-1', 'same-2', 'Alternatives — a, b.'], {
+      createCase('G-05', ['same-1', 'same-2', 'Possible alternatives — a, b.'], {
         competencyIds: ['testing'],
         explore: { labIds: [], sectorId: 'forge' },
       }),

@@ -10,3 +10,12 @@
 .projects-case-tile__summary {
   color: var(--dq-color-text-muted);
 }
+
+/* Статусы и стек — отдельными рядами: чип стека не встаёт в строку статуса. */
+.projects-case-tile__row {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  align-items: center;
+}

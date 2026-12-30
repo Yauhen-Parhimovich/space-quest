@@ -40,6 +40,20 @@ test.describe('professional lab', () => {
     await expect(main.getByText(workspace.invalid)).toBeVisible();
   });
 
+  test('links a sandbox to its source and tests', async ({ page }) => {
+    await page.goto('/lab/contract-drift');
+    const about = page.getByRole('region', { name: LAB_TEXTS.meta.title });
+
+    await expect(about.getByRole('link', { name: LAB_TEXTS.meta.source })).toHaveAttribute(
+      'href',
+      /\/tree\/master\/src\/modules\/contract-drift$/,
+    );
+    await expect(about.getByRole('link', { name: LAB_TEXTS.meta.tests })).toHaveAttribute(
+      'href',
+      /\/blob\/master\/src\/modules\/contract-drift\/.+\.test\.ts$/,
+    );
+  });
+
   test('deep-links into the code tab of a sandbox', async ({ page }) => {
     await page.goto('/lab/api-independence#code');
 

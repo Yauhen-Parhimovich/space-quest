@@ -85,6 +85,14 @@ export type DemoKind = ValueOf<typeof DemoKind>;
 export const CaseKind = { ENGINEERING: 'engineering', INDEPENDENT: 'independent' } as const;
 export type CaseKind = ValueOf<typeof CaseKind>;
 
+/** Стадия личного проекта: базовая версия работает, проверка идеи или активная разработка. */
+export const ProjectStage = {
+  MVP: 'mvp',
+  PROTOTYPE: 'prototype',
+  IN_PROGRESS: 'in-progress',
+} as const;
+export type ProjectStage = ValueOf<typeof ProjectStage>;
+
 export const LabTrack = { ENGINEERING: 'engineering', CREATIVE: 'creative' } as const;
 export type LabTrack = ValueOf<typeof LabTrack>;
 

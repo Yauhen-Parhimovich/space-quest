@@ -11,6 +11,7 @@ import { LabDemo } from '@modules/lab-demos';
 import { CaseLayer } from './case.enums.ts';
 import {
   getCaseBySlug,
+  getCaseLayers,
   getCasePath,
   getCaseRelations,
   getCaseSandboxes,
@@ -60,11 +61,28 @@ describe('getCaseRelations', () => {
   });
 });
 
+describe('getCaseLayers', () => {
+  it('offers the explore layer only when the case has a sandbox', () => {
+    expect(getCaseLayers([createEntry('L01')])).toEqual([
+      CaseLayer.BRIEF,
+      CaseLayer.ENGINEERING,
+      CaseLayer.EXPLORE,
+    ]);
+    expect(getCaseLayers([])).toEqual([CaseLayer.BRIEF, CaseLayer.ENGINEERING]);
+  });
+});
+
 describe('getNextLayer', () => {
   it('follows the reading order and stops after the last layer', () => {
-    expect(getNextLayer(CaseLayer.BRIEF)).toBe(CaseLayer.ENGINEERING);
-    expect(getNextLayer(CaseLayer.ENGINEERING)).toBe(CaseLayer.EXPLORE);
-    expect(getNextLayer(CaseLayer.EXPLORE)).toBeUndefined();
+    const layers = getCaseLayers([createEntry('L01')]);
+
+    expect(getNextLayer(layers, CaseLayer.BRIEF)).toBe(CaseLayer.ENGINEERING);
+    expect(getNextLayer(layers, CaseLayer.ENGINEERING)).toBe(CaseLayer.EXPLORE);
+    expect(getNextLayer(layers, CaseLayer.EXPLORE)).toBeUndefined();
+  });
+
+  it('ends on the engineering layer when there is nothing to explore', () => {
+    expect(getNextLayer(getCaseLayers([]), CaseLayer.ENGINEERING)).toBeUndefined();
   });
 });
 

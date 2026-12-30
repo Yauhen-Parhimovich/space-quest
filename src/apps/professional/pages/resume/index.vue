@@ -6,11 +6,16 @@
         <h1 class="dq-heading-lg">{{ labels.title }}</h1>
         <p class="dq-lead resume-page__lead">{{ labels.lead }}</p>
       </div>
-      <div class="resume-page__actions">
-        <app-button :href="pdfPath" download>{{ labels.download }}</app-button>
-        <app-button :variant="ButtonVariant.SECONDARY" @click="handlePrint">
-          {{ labels.print }}
-        </app-button>
+      <div class="resume-page__download">
+        <p id="resume-pdf-note" class="dq-body-sm">{{ labels.pdfNote }}</p>
+        <div class="resume-page__actions">
+          <app-button :href="pdfPath" download aria-describedby="resume-pdf-note">
+            {{ labels.download }}
+          </app-button>
+          <app-button :variant="ButtonVariant.SECONDARY" @click="handlePrint">
+            {{ labels.print }}
+          </app-button>
+        </div>
       </div>
     </header>
 
@@ -40,6 +45,7 @@ const labels = computed(() => ({
   eyebrow: t('resume.eyebrow'),
   title: t('resume.title'),
   lead: t('resume.lead'),
+  pdfNote: t('resume.pdfNote'),
   download: t('resume.download'),
   print: t('resume.print'),
 }));

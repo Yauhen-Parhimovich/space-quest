@@ -5,9 +5,8 @@
         <p class="dq-eyebrow">{{ labels.eyebrow }}</p>
         <h1 class="dq-heading-lg">{{ entry.title }}</h1>
         <p class="dq-lead lab-entry-page__lead">{{ entry.summary }}</p>
-        <div class="lab-entry-page__meta">
-          <app-status-badge :tone="statusTone">{{ labels.status }}</app-status-badge>
-          <text-link v-if="hasCase" standalone :to="paths.case">{{ labels.case }}</text-link>
+        <div v-if="hasCase" class="lab-entry-page__meta">
+          <text-link standalone :to="paths.case">{{ labels.case }}</text-link>
         </div>
       </div>
       <button-link :to="paths.lab" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
@@ -22,6 +21,7 @@
       :locale="locale"
       :labels="workspaceLabels"
     />
+    <lab-demo-meta :demo="entry.demo" :locale="locale" />
   </div>
 </template>
 
@@ -38,15 +38,14 @@ import {
   buildLabEntries,
   getCasePath,
   getLabEntryBySlug,
-  LAB_STATUS_TONE,
   LAB_WORKSPACE_TABS,
-  LabEntryStatus,
   Section,
 } from '~/model';
 import { computed } from 'vue';
 
-import { AppStatusBadge, ButtonSize, ButtonVariant } from '@shared/ui';
+import { ButtonSize, ButtonVariant } from '@shared/ui';
 import { WorkspaceTab } from '@modules/lab';
+import { LabDemoMeta } from '@modules/lab-demo-meta';
 import { LabDemoHost } from '@modules/lab-demos';
 
 const { t, locale } = useI18n();
@@ -76,9 +75,7 @@ const labels = computed(() => ({
   eyebrow: t('lab.eyebrow'),
   back: t('lab.entry.back'),
   case: t('lab.entry.case'),
-  status: t(`lab.status.${entry.value?.status ?? LabEntryStatus.DEMO}`),
 }));
-const statusTone = computed(() => LAB_STATUS_TONE[entry.value?.status ?? LabEntryStatus.DEMO]);
 /** Ссылка на кейс есть только у песочницы кейса; у экспериментов Engineering Lab кейса нет. */
 const hasCase = computed(() => entry.value?.caseSlug !== undefined);
 const paths = computed(() => ({

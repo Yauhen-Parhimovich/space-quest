@@ -8,9 +8,9 @@
     "principles": [
       "Data and business rules come before presentation; the transport contract evolves independently of the UI model.",
       "Explicit transformations between models and typed contracts.",
-      "Modular decomposition by entity; reuse only where behaviour truly repeats.",
+      "Modular decomposition by entity; reuse only where behavior truly repeats.",
       "Incremental modernization of a live product instead of a big-bang rewrite.",
-      "Honesty about tech debt — strict typing and manual QA do not replace automated tests and monitoring."
+      "Strict typing and manual QA do not replace automated tests, concurrency control and monitoring."
     ],
     "location": "Belarus · open to remote work and relocation",
     "education": "Polotsk State University — Industrial and Civil Engineering (degree not completed).",
@@ -54,7 +54,7 @@
         "I design data models, multi-step configurators and integration layers with Vue 3 and TypeScript.",
         "Modernized live products — Vue 2 → Vue 3 and TypeScript, moving to Pinia and Vite.",
         "Built reusable modules and components used by applications of several teams.",
-        "Regularly review code of neighbouring teams and help colleagues with architecture and standards."
+        "Regularly review code of neighboring teams and help colleagues with architecture and standards."
       ],
       "authority": [
         "I define the architecture and implementation within the frontend on my own.",
@@ -137,20 +137,48 @@
         "outcome": "When a response format changed, the edits stayed in the DTO and the mapper — the table row model did not change."
       },
       "engineering": {
+        "contribution": {
+          "role": "I design the models and mappers in several back-office products: DTOs, the domain model, the form, view/preview and the outbound request.",
+          "boundaries": [
+            "The API itself is built by the backend; I agree the contract on the frontend side."
+          ]
+        },
         "context": "Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.",
+        "scheme": [
+          {
+            "name": "API",
+            "note": "The backend defines the request and response format."
+          },
+          {
+            "name": "DTO",
+            "note": "Describes the response as it arrives: nesting, enums, dates."
+          },
+          {
+            "name": "Mapper",
+            "note": "Turns the DTO into internal models. When the response format changes, edits start here and in the DTO."
+          },
+          {
+            "name": "Domain model and form",
+            "note": "Data in the shape that is convenient to edit."
+          },
+          {
+            "name": "View / preview",
+            "note": "The model for display: table rows and the preview."
+          },
+          {
+            "name": "UI",
+            "note": "The screens, tables and forms the user works with."
+          }
+        ],
         "tradeoffs": [
           "In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.",
           "The approach reduces coupling but does not protect against changes in the meaning of requirements.",
-          "Alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments."
+          "Possible alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments."
         ],
         "claims": [
           {
             "statement": "A response format change only required edits to the DTO and the mapper.",
             "status": "approved-public"
-          },
-          {
-            "statement": "Building the interface before the API is ready.",
-            "status": "implemented-unverified"
           }
         ]
       },
@@ -200,19 +228,51 @@
         "outcome": "A multi-step form with about a hundred interdependent fields supports create, edit, copy and preview."
       },
       "engineering": {
+        "contribution": {
+          "role": "I build multi-step forms in several products: models, rules, step validation, and the create, edit and copy scenarios.",
+          "boundaries": [
+            "Other developers created the initial scaffolding of these applications; my contribution is the functional screens and forms."
+          ]
+        },
         "context": "Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.",
+        "scheme": [
+          {
+            "name": "User change",
+            "note": "A new value in one of the form fields."
+          },
+          {
+            "name": "State",
+            "note": "The form model keeps the values of every step."
+          },
+          {
+            "name": "Dependent rules",
+            "note": "Update the valid values and reset incompatible branches."
+          },
+          {
+            "name": "Validation",
+            "note": "Checks the step against the current form state."
+          },
+          {
+            "name": "Transitions",
+            "note": "Block the way forward while the step has errors."
+          },
+          {
+            "name": "Preview",
+            "note": "Shows the effective configuration."
+          },
+          {
+            "name": "Outbound DTO",
+            "note": "A separate mapper builds the API request."
+          }
+        ],
         "tradeoffs": [
           "Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.",
           "A global form store needs manual resets; newer forms use local State / Getters / Actions composition.",
-          "Alternatives — a state machine, schema-driven forms, one route per step."
+          "Possible alternatives — a state machine, schema-driven forms, one route per step."
         ],
         "claims": [
           {
             "statement": "Step validation, conditional steps and create / edit / copy / defaults scenarios.",
-            "status": "approved-public"
-          },
-          {
-            "statement": "No claim of zero defects or full automated verification of business rules.",
             "status": "approved-public"
           }
         ]
@@ -262,12 +322,18 @@
         "outcome": "New configurations plug in without UI changes as long as they fit the supported set of types."
       },
       "engineering": {
+        "contribution": {
+          "role": "I built the dynamic field mechanism on the frontend: rendering of supported types, typed accessors and rules driven by the server description.",
+          "boundaries": [
+            "The backend supplies the field descriptions, options and validators — that part is not my work."
+          ]
+        },
         "context": "Raw API enums become domain enums, typed accessors sit on top of defineModel, rules apply on dynamic paths and options depend on selected values.",
         "tradeoffs": [
           "A new field type still requires extending the mechanism itself.",
           "Compile-time exhaustiveness is not the same as runtime checking of unknown values.",
           "There is a risk of request races and mappers depend on global state.",
-          "Alternatives — JSON Schema, FormKit, a registry-driven renderer."
+          "Possible alternatives — JSON Schema, FormKit, a registry-driven renderer."
         ],
         "claims": [
           {
@@ -368,10 +434,15 @@
         "outcome": "The product moved to Vue 3 and TypeScript and Vuex was removed; other applications moved their build to Vite as well."
       },
       "engineering": {
+        "contribution": {
+          "role": "I personally moved a large product from Vue 2 to Vue 3, TypeScript and Pinia, and the build of two applications to Vite.",
+          "boundaries": [
+            "Other developers created the original Vue 2 product: I took it over and modernized it."
+          ]
+        },
         "context": "The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.",
         "tradeoffs": [
-          "The refactorings were large; today I would split them into small merge requests and add automated tests.",
-          "No claims of speed-up, fewer defects or zero downtime — these were not measured."
+          "The refactorings were large; today I would split them into small merge requests and add automated tests."
         ],
         "claims": [
           {
@@ -433,11 +504,20 @@
       ],
       "brief": {
         "problem": "The same problems — dates, shared UI elements, platform integration — were solved differently across applications.",
-        "decision": "Extract repeated behaviour into reusable components, composables and modules, and spread conventions through review and a starter template.",
+        "decision": "Extract repeated behavior into reusable components, composables and modules, and spread conventions through review and a starter template.",
         "outcome": "The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review."
       },
       "engineering": {
-        "context": "The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters. This is shared work — colleagues built the platform and the final API of some packages.",
+        "contribution": {
+          "role": "I create reusable modules and components, develop shared conventions and take part in reviews for other teams.",
+          "boundaries": [
+            "Date module: the initial version is mine; a colleague later reworked the public API.",
+            "UserBar: the Web Component is mine, but not the whole auth package it belongs to.",
+            "Starter template: it includes some of my solutions; the template itself was authored by another engineer.",
+            "Micro-frontend platform: I integrated my applications into it; another engineer designed the platform architecture."
+          ]
+        },
+        "context": "The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters.",
         "tradeoffs": [
           "Some solutions spread by copying rather than a shared package, which leads to version drift.",
           "A strategy for extracting a shared library is a sandbox proposal, not an implemented fact."
@@ -547,6 +627,12 @@
         "outcome": "I implemented the functional code of the new generation and it went through several releases; a colleague provided the infrastructure starter."
       },
       "engineering": {
+        "contribution": {
+          "role": "I implemented the functional code of the new generation: the domain model, the form, the scoring rules, rewards and integrations with the new backend.",
+          "boundaries": [
+            "The new generation's starter infrastructure template is a colleague's work; colleagues also moved the previous generation's infrastructure to Vue 3."
+          ]
+        },
         "context": "Condition qualification in the domain layer, a hierarchical event selector, scoring rules, reward ranges and dependent configuration built on local form composables.",
         "tradeoffs": [
           "Reusing modules between generations is a fact, not a measured time saving.",
@@ -600,6 +686,7 @@
       "id": "H-01",
       "slug": "barry",
       "kind": "independent",
+      "stage": "mvp",
       "label": "BARRY",
       "title": "A personal learning tool",
       "summary": "A product grown out of a personal need — from requirements to iterative UX improvements.",
@@ -608,10 +695,15 @@
       "brief": {
         "problem": "I needed a convenient tool for my own learning and growth.",
         "decision": "Derive requirements from a personal need and grow the product iteratively with AI assistance.",
-        "outcome": "The base stage works and the product keeps evolving. Version and scenarios will be described after an audit."
+        "outcome": "The base stage works and the product keeps evolving."
       },
       "engineering": {
-        "context": "AI-assisted development — writing requirements, choosing user scenarios and accepting iterations.",
+        "contribution": {
+          "role": "Setting requirements from a personal need, choosing user scenarios and accepting iterations.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -632,18 +724,24 @@
       "id": "H-02",
       "slug": "client-booking",
       "kind": "independent",
+      "stage": "prototype",
       "label": "Client Booking",
-      "title": "Website and online booking for a professional",
-      "summary": "A digital service for a real independent professional — services, portfolio and client booking.",
+      "title": "Prototype of a website and an online booking flow",
+      "summary": "A prototype of a website and an online booking flow for an independent professional — services, portfolio and client booking.",
       "hologram": "The client's path: the specialist's work → the calendar → the booked time.",
       "stack": [],
       "brief": {
         "problem": "An independent professional needed a website showcasing services with online booking.",
-        "decision": "Design the user journey from choosing a service to booking and build it with AI assistance.",
-        "outcome": "The service is being finished. Launch status and working features will be described after verification."
+        "decision": "Design the user journey from choosing a service to booking and build a prototype with AI assistance.",
+        "outcome": "A prototype, still being refined."
       },
       "engineering": {
-        "context": "Problem framing, AI-assisted development, design and product iterations.",
+        "contribution": {
+          "role": "Framing the problem, designing the user journey and iterating on product and design.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -664,6 +762,7 @@
       "id": "H-03",
       "slug": "family-screen-time",
       "kind": "independent",
+      "stage": "prototype",
       "label": "Family Screen Time",
       "title": "Children's screen time",
       "summary": "Product discovery and a prototype app for managing children's screen time.",
@@ -672,10 +771,16 @@
       "brief": {
         "problem": "Parents need a clear way to limit their children's screen time.",
         "decision": "Research the audience's need and build a prototype with AI assistance.",
-        "outcome": "A prototype. Implemented features and the platform will be described after verification."
+        "outcome": "A prototype of the app."
       },
       "engineering": {
-        "context": "Framing the need, the product idea and audience research. An interface prototype does not mean OS-level control.",
+        "contribution": {
+          "role": "Researching the need, shaping the idea and working on the prototype.",
+          "boundaries": [
+            "Implementation is AI-assisted.",
+            "OS-level restrictions are not claimed."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -696,6 +801,7 @@
       "id": "H-04",
       "slug": "dev-quest",
       "kind": "independent",
+      "stage": "in-progress",
       "label": "Dev Quest 2.0",
       "title": "A portfolio and a universe on shared data",
       "summary": "Two independent applications — a professional portfolio and an interactive sci-fi universe — on one typed data source.",
@@ -710,16 +816,22 @@
       "brief": {
         "problem": "The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull heavy graphics into the main site.",
         "decision": "Split the applications, connect them through shared typed data contracts and keep scene graphics behind a renderer contract.",
-        "outcome": "Work in progress — the site you are reading is being built to this plan."
+        "outcome": "A working version is deployed: Professional and Space run as separate applications on a shared data source. The project keeps evolving."
       },
       "engineering": {
+        "contribution": {
+          "role": "Concept, requirements, splitting the applications and reviewing the professional content.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
         "context": "Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
         "tradeoffs": [
-          "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed."
+          "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance."
         ],
         "claims": [
           {
-            "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.",
+            "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by me.",
             "status": "approved-public"
           }
         ]
@@ -916,7 +1028,7 @@
     {
       "id": "S13",
       "title": "Reusable UI building blocks",
-      "summary": "Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — an honest trade-off versus a shared package.",
+      "summary": "Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — a trade-off versus a shared package.",
       "competencyIds": [
         "ui-components",
         "vue"
@@ -1407,7 +1519,7 @@
       "area": "graphics",
       "depth": "growth",
       "label": "WebGL / Three.js",
-      "summary": "No proven expertise; in Dev Quest the live backdrops are a library-free WebGL shader prepared with AI assistance; Three.js is not used.",
+      "summary": "No proven expertise; in Dev Quest the live backdrops are a WebGL shader prepared with AI assistance.",
       "publication": {
         "status": "approved-public",
         "demo": "none"
@@ -1595,7 +1707,7 @@
       "id": "L13",
       "slug": "shader-nebula",
       "title": "Shader Nebula",
-      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.",
+      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, color and speed sliders and its source code.",
       "track": "creative",
       "competencyIds": [
         "webgl-three"
@@ -1620,7 +1732,7 @@
     {
       "id": "client-booking",
       "title": "Client Booking",
-      "summary": "A website and online booking for an independent beauty professional, built with AI assistance.",
+      "summary": "A prototype of a website and an online booking flow for an independent beauty professional, built with AI assistance.",
       "links": [],
       "publication": {
         "status": "planned",
@@ -1654,7 +1766,7 @@
       "name": "FORGE",
       "topic": "Engineering Missions",
       "subtitle": "Architecture of complex interfaces",
-      "summary": "Catalogue of engineering missions and architecture problems.",
+      "summary": "Catalog of engineering missions and architecture problems.",
       "professionalSection": "projects"
     },
     {

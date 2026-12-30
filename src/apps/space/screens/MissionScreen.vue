@@ -66,6 +66,14 @@
         <template v-if="panel.isEngineering">
           <p class="mission-screen__title">{{ view.label }}</p>
           <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.contribution }}</h3>
+            <ul class="mission-screen__claims">
+              <li v-for="item in view.contribution" :key="item" class="mission-screen__text">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="view.context" class="mission-screen__block">
             <h3 class="mission-screen__label">{{ labels.context }}</h3>
             <p class="mission-screen__text">{{ view.context }}</p>
           </div>
@@ -89,7 +97,6 @@
             <h3 class="mission-screen__label">{{ labels.claims }}</h3>
             <ul class="mission-screen__claims">
               <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
-                <span class="mission-screen__status">{{ claim.status }}</span>
                 <span class="mission-screen__text">{{ claim.statement }}</span>
                 <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
               </li>
@@ -179,7 +186,7 @@ import {
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import {
   buildLayerMarks,
   buildMissionLayer,
@@ -191,7 +198,7 @@ import {
   placeCaseHologram,
   STUDY_LAYERS,
 } from '../mission';
-import { MissionChallenge } from '../mission-challenge';
+import { MissionChallenge, useMissionChallenge } from '../mission-challenge';
 import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { useRenderSettings } from '../scene';
@@ -201,9 +208,8 @@ import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
- * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8),
- * метки слоёв 1–3 — на узлах голограммы, челлендж — на своём пульте; в шапке
- * строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
+ * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8), метки слоёв 1–3 — на
+ * узлах голограммы, челлендж — на своём пульте; в шапке строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
  */
@@ -265,6 +271,7 @@ const hasLabs = computed(() => (view.value?.labs.length ?? 0) > 0);
 
 const labels = computed(() => ({
   studied: texts.mission.studied,
+  contribution: texts.mission.contribution,
   context: texts.mission.context,
   stack: texts.mission.stack,
   tradeoffs: texts.mission.tradeoffs,

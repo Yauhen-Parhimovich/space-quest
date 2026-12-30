@@ -1,13 +1,18 @@
 import type { CaseStudy } from '@modules/content';
 
 import { CASE_FILTERS, CATALOGUE_QUERY } from './projects.constants.ts';
-import { CaseFilter } from './projects.enums.ts';
+import { CaseFilter, CaseStatus } from './projects.enums.ts';
 import { getFirstString } from './shell.utils.ts';
 import type { CatalogueState } from './projects.types.ts';
 
 /** Кейсы с заданными ID в порядке `ids`; неизвестные ID пропускаются. */
 export function getFeaturedCases(cases: readonly CaseStudy[], ids: readonly string[]): CaseStudy[] {
   return ids.flatMap((id) => cases.filter((item) => item.id === id));
+}
+
+/** Публичный статус кейса: стадия есть только у личных проектов (проверяет схема контента). */
+export function getCaseStatus({ stage }: CaseStudy): CaseStatus {
+  return stage ?? CaseStatus.COMMERCIAL;
 }
 
 function checkCaseFilter(value: unknown): value is CaseFilter {

@@ -1,9 +1,26 @@
 <template>
   <div class="case-engineering">
     <section class="case-engineering__block">
+      <h2 class="dq-eyebrow">{{ labels.contribution }}</h2>
+      <p class="case-engineering__text">{{ engineering.contribution.role }}</p>
+      <ul class="case-engineering__bullets case-engineering__muted">
+        <li v-for="boundary in engineering.contribution.boundaries" :key="boundary">
+          {{ boundary }}
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="engineering.context" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.context }}</h2>
       <p class="case-engineering__text">{{ engineering.context }}</p>
     </section>
+
+    <case-scheme
+      v-if="engineering.scheme"
+      :title="labels.scheme"
+      :note="labels.schemeNote"
+      :steps="engineering.scheme"
+    />
 
     <section v-if="hasSolutions" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.solutions }}</h2>
@@ -24,10 +41,12 @@
 
     <section v-if="hasClaims" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.evidence }}</h2>
-      <p class="case-engineering__muted dq-body-sm">{{ labels.evidenceLead }}</p>
       <ul class="case-engineering__claims" role="list">
-        <li v-for="claim in claims" :key="claim.statement" class="case-engineering__claim">
-          <app-status-badge :tone="claim.tone">{{ claim.statusLabel }}</app-status-badge>
+        <li
+          v-for="claim in engineering.claims"
+          :key="claim.statement"
+          class="case-engineering__claim"
+        >
           <p>{{ claim.statement }}</p>
           <p v-if="claim.note" class="case-engineering__muted dq-body-sm">{{ claim.note }}</p>
         </li>
@@ -42,45 +61,36 @@
         </li>
       </ul>
     </section>
-
-    <p class="case-engineering__disclaimer dq-body-sm">{{ labels.disclaimer }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PUBLICATION_STATUS_TONE } from '~/model';
 import { computed } from 'vue';
 
-import { AppStatusBadge, AppTag } from '@shared/ui';
+import { AppTag } from '@shared/ui';
 
+import { CaseScheme } from '../CaseScheme';
 import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
-/** Инженерный слой (3–5 мин): контекст, решения, компромиссы и заметки о доказательствах. */
+/** Инженерный слой (3–5 мин): роль и границы вклада, контекст, схема, решения, компромиссы и доказательства. */
 const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();
 
 const labels = computed(() => ({
+  contribution: t('case.engineering.contribution'),
   context: t('case.engineering.context'),
+  scheme: t('case.engineering.scheme'),
+  schemeNote: t('case.engineering.schemeNote'),
   solutions: t('case.engineering.solutions'),
   tradeoffs: t('case.engineering.tradeoffs'),
   evidence: t('case.engineering.evidence'),
-  evidenceLead: t('case.engineering.evidenceLead'),
   competencies: t('case.engineering.competencies'),
-  disclaimer: t('case.engineering.disclaimer'),
 }));
 const hasSolutions = computed(() => solutions.length > 0);
 const hasTradeoffs = computed(() => engineering.tradeoffs.length > 0);
 const hasClaims = computed(() => engineering.claims.length > 0);
 const hasCompetencies = computed(() => competencies.length > 0);
-const claims = computed(() =>
-  engineering.claims.map(({ statement, status, note }) => ({
-    statement,
-    note: note ?? '',
-    tone: PUBLICATION_STATUS_TONE[status],
-    statusLabel: t(`projects.status.${status}.label`),
-  })),
-);
 </script>
 
 <style scoped src="./CaseEngineering.css" />

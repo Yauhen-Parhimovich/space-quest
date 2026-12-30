@@ -41,7 +41,7 @@ describe('ExpertiseMap', () => {
     expect(styles[0]).toContain('--angle: -90deg');
     expect(styles[0]).toContain('--radius: 43%');
     expect(styles[1]).toContain('--angle: 30deg');
-    expect(styles[1]).toContain('--radius: 27%');
+    expect(styles[1]).toContain('--radius: 26%');
     wrapper.unmount();
   });
 

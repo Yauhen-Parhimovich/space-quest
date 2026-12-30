@@ -107,6 +107,10 @@ jobs:
         if: github.base_ref == 'develop' && !contains(github.event.pull_request.labels.*.name, 'full-ci')
         run: npm run size:check
 
+      - name: No internal data in the public build
+        if: github.base_ref == 'develop' && !contains(github.event.pull_request.labels.*.name, 'full-ci')
+        run: npm run leaks:check
+
   e2e:
     name: Build and E2E (${{ matrix.shard }}/2)
     # Тяжёлая джоба: PR в master, метка `full-ci` и ручной запуск (другая метка — не повод).
@@ -139,6 +143,10 @@ jobs:
       - name: Bundle size budget
         if: matrix.shard == 1
         run: npm run size:check
+
+      - name: No internal data in the public build
+        if: matrix.shard == 1
+        run: npm run leaks:check
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

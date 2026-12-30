@@ -21,6 +21,15 @@ brief:
     ru: Новые конфигурации подключаются без изменения UI, если укладываются в поддерживаемый набор типов.
     en: New configurations plug in without UI changes as long as they fit the supported set of types.
 engineering:
+  contribution:
+    role:
+      ru: 'Реализовал механизм динамических полей на frontend: отображение поддерживаемых типов, типизированные аксессоры и правила по описанию с сервера.'
+      en: 'I built the dynamic field mechanism on the frontend: rendering of supported types, typed accessors and rules driven by the server description.'
+    boundaries:
+      ru:
+        - 'Описание полей, варианты и валидаторы передаёт backend — это не часть моей работы.'
+      en:
+        - 'The backend supplies the field descriptions, options and validators — that part is not my work.'
   context:
     ru: Сырые перечисления API превращаются в доменные, типизированные аксессоры работают поверх defineModel, правила применяются по динамическим путям, варианты зависят от выбранных значений.
     en: Raw API enums become domain enums, typed accessors sit on top of defineModel, rules apply on dynamic paths and options depend on selected values.
@@ -29,12 +38,12 @@ engineering:
       - Новый тип поля всё равно требует расширить сам механизм.
       - Exhaustive-проверка на этапе компиляции не равна runtime-проверке неизвестных значений.
       - Есть риск гонок запросов и зависимость мапперов от глобального состояния.
-      - Альтернативы — JSON Schema, FormKit, registry-driven renderer.
+      - Возможные альтернативы — JSON Schema, FormKit, registry-driven renderer.
     en:
       - A new field type still requires extending the mechanism itself.
       - Compile-time exhaustiveness is not the same as runtime checking of unknown values.
       - There is a risk of request races and mappers depend on global state.
-      - Alternatives — JSON Schema, FormKit, a registry-driven renderer.
+      - Possible alternatives — JSON Schema, FormKit, a registry-driven renderer.
   claims:
     - statement:
         ru: Конфигурационный механизм без индивидуального hardcode для поддерживаемых типов полей.

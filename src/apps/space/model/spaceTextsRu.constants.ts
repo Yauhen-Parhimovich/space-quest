@@ -140,10 +140,11 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     problem: 'Проблема',
     decision: 'Решение',
     outcome: 'Результат',
+    contribution: 'Роль и границы вклада',
     context: 'Контекст',
     stack: 'Стек',
     tradeoffs: 'Компромиссы',
-    claims: 'Утверждения и их статус',
+    claims: 'Доказательства',
     sector: 'Система',
     labs: 'Песочницы миссии',
     challenge: {
@@ -192,13 +193,6 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
         wrongSource: 'Ваш ответ — строка',
         found: 'Нарушение — строка',
       },
-    },
-    status: {
-      'verified-private': 'Подтверждено',
-      'approved-public': 'Опубликовано',
-      illustrative: 'Иллюстративно',
-      planned: 'Запланировано',
-      'implemented-unverified': 'Реализовано, не проверено',
     },
   },
   planned: {
@@ -265,7 +259,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       tabs: { demo: 'Песочница', code: 'Код', story: 'История' },
       tabList: 'Вид песочницы',
       task: 'Текущая задача',
-      synthetic: 'Демо / синтетические данные',
+      synthetic: 'Демо · синтетические данные',
       fixture: 'Пресет',
       reset: 'Сбросить',
       controls: 'Параметры',
@@ -477,8 +471,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       'Space описывает сцену, реализация её рисует. Режим сцены задаёт качество и движение и не меняет остальную логику.',
     contract: 'Контракт сцены',
     modes: { '3d': 'Полный', lite: 'Lite', '2d': '2D' },
-    notice:
-      'Сцены Space — нарисованные кадры, WebGL-шейдер живых фонов без библиотек и 2D-холст; экспертиза в WebGL и Three.js не заявляется.',
+    notice: 'Сцены Space — нарисованные кадры, WebGL-шейдер живых фонов без библиотек и 2D-холст.',
     hint: 'Клик или Enter по узлу — подробности в панели модуля.',
   },
   echo: {

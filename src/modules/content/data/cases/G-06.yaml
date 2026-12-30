@@ -21,6 +21,15 @@ brief:
     ru: Функциональный код нового поколения реализован мной и прошёл несколько релизов; стартовый инфраструктурный шаблон предоставил коллега.
     en: I implemented the functional code of the new generation and it went through several releases; a colleague provided the infrastructure starter.
 engineering:
+  contribution:
+    role:
+      ru: 'Реализовал функциональный код нового поколения: доменную модель, форму, правила начисления баллов, награды и интеграции с новым backend.'
+      en: 'I implemented the functional code of the new generation: the domain model, the form, the scoring rules, rewards and integrations with the new backend.'
+    boundaries:
+      ru:
+        - 'Стартовый инфраструктурный шаблон нового поколения — работа коллеги; инфраструктуру предыдущего поколения на Vue 3 тоже переводили коллеги.'
+      en:
+        - "The new generation's starter infrastructure template is a colleague's work; colleagues also moved the previous generation's infrastructure to Vue 3."
   context:
     ru: Квалификация условий в доменном слое, иерархический селектор событий, правила начисления баллов, диапазоны наград и зависимые конфигурации на локальных form composables.
     en: Condition qualification in the domain layer, a hierarchical event selector, scoring rules, reward ranges and dependent configuration built on local form composables.
