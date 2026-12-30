@@ -23,7 +23,7 @@ test.describe('professional projects catalogue', () => {
     await expect(
       main
         .getByRole('region', { name: TEXTS.projects.legend.title })
-        .getByText(TEXTS.projects.status['implemented-unverified'].label),
+        .getByText(TEXTS.projects.status.prototype.label),
     ).toBeVisible();
   });
 

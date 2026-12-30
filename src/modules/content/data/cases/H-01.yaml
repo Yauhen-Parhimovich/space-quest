@@ -1,6 +1,7 @@
 id: H-01
 slug: barry
 kind: independent
+stage: mvp
 label: { ru: BARRY, en: BARRY }
 title: { ru: Персональный инструмент обучения, en: A personal learning tool }
 summary:

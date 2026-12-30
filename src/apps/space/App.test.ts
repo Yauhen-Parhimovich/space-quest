@@ -218,7 +218,7 @@ describe('App', () => {
     await chips()[1]?.trigger('click');
     expect(panelTitle()).toBe('Слой 2 / Инженерная глубина');
     expect(wrapper.text()).toContain('Fixture trade-off');
-    expect(wrapper.text()).toContain('Иллюстративно');
+    expect(wrapper.text()).toContain('Fixture claim');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }));
     await flushPromises();

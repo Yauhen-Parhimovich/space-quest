@@ -22,21 +22,21 @@ export type { CareerEntry } from './experience.types.ts';
 export { buildCaseJsonLd, buildProfilePageJsonLd } from './jsonLd.utils.ts';
 export type { JsonLdDocument, JsonLdPage } from './jsonLd.types.ts';
 export { LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
-export { LabEntryStatus } from './lab.enums.ts';
 export { buildLabEntries, getLabEntryBySlug, getLabPath } from './lab.utils.ts';
 export type { LabEntry } from './lab.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
   CASE_FILTERS,
+  CASE_STATUS_TONE,
   FEATURED_CASE_IDS,
   LEGEND_DEMO_KINDS,
   LEGEND_STATUSES,
-  PUBLICATION_STATUS_TONE,
 } from './projects.constants.ts';
-export { CaseFilter } from './projects.enums.ts';
+export { CaseFilter, CaseStatus } from './projects.enums.ts';
 export {
   buildCatalogueQuery,
   filterCases,
+  getCaseStatus,
   getFeaturedCases,
   toCatalogueState,
 } from './projects.utils.ts';

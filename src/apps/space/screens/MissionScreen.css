@@ -261,14 +261,6 @@
   justify-items: start;
 }
 
-.mission-screen__status {
-  padding: 2px var(--dq-space-2);
-  font-size: var(--dq-font-size-2xs);
-  color: var(--dq-color-accent-base);
-  border: 1px solid var(--dq-color-accent-strong);
-  border-radius: var(--dq-radius-pill);
-}
-
 .mission-screen__note {
   font-size: var(--dq-font-size-xs);
   color: var(--dq-color-text-muted);

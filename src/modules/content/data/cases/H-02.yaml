@@ -1,6 +1,7 @@
 id: H-02
 slug: client-booking
 kind: independent
+stage: prototype
 label: { ru: Client Booking, en: Client Booking }
 title:
   {

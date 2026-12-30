@@ -38,10 +38,6 @@ engineering:
         ru: Изменение формата ответа потребовало правок только в DTO и маппере.
         en: A response format change only required edits to the DTO and the mapper.
       status: approved-public
-    - statement:
-        ru: Разработка интерфейса до готовности API.
-        en: Building the interface before the API is ready.
-      status: implemented-unverified
 explore: { labIds: [L01, L03, L12], sectorId: forge }
 competencyIds: [data-modeling, api-contracts, typescript]
 solutionIds: [S01, S02, S03, S04, S19]

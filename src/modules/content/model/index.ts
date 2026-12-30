@@ -9,6 +9,7 @@ export {
   LabTrack,
   Locale,
   ProfessionalSection,
+  ProjectStage,
   PublicationStatus,
   SectorId,
 } from './content.enums.ts';

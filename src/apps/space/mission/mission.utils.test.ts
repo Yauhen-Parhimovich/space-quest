@@ -105,7 +105,9 @@ describe('mission view on the real content', () => {
       expect(view.labs.map((lab) => lab.id)).toEqual(
         study.explore.labIds.filter((id) => publishedIds.has(id)),
       );
-      expect(view.claims.every((claim) => claim.status.length > 0)).toBe(true);
+      expect(view.claims.map((claim) => claim.statement)).toEqual(
+        study.engineering.claims.map((claim) => claim.statement),
+      );
     }
   });
 });

@@ -1,6 +1,7 @@
 id: H-03
 slug: family-screen-time
 kind: independent
+stage: prototype
 label: { ru: Family Screen Time, en: Family Screen Time }
 title: { ru: Экранное время детей, en: Children's screen time }
 summary:

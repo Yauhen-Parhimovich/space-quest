@@ -18,23 +18,24 @@
 </template>
 
 <script setup lang="ts">
-import { LEGEND_DEMO_KINDS, LEGEND_STATUSES, PUBLICATION_STATUS_TONE } from '~/model';
+import { CASE_STATUS_TONE, LEGEND_DEMO_KINDS, LEGEND_STATUSES } from '~/model';
+import type { CaseStatus } from '~/model';
 
 import { AppStatusBadge, Tone } from '@shared/ui';
-import type { DemoKind, PublicationStatus } from '@modules/content';
+import type { DemoKind } from '@modules/content';
 
 /** Что означает каждый бейдж статуса и демо в каталоге. */
 const { t } = useI18n();
 
-function getStatusTone(status: PublicationStatus): Tone {
-  return PUBLICATION_STATUS_TONE[status];
+function getStatusTone(status: CaseStatus): Tone {
+  return CASE_STATUS_TONE[status];
 }
 
-function getStatusLabel(status: PublicationStatus): string {
+function getStatusLabel(status: CaseStatus): string {
   return t(`projects.status.${status}.label`);
 }
 
-function getStatusDescription(status: PublicationStatus): string {
+function getStatusDescription(status: CaseStatus): string {
   return t(`projects.status.${status}.description`);
 }
 

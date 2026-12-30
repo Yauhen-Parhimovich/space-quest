@@ -3,7 +3,7 @@
  * исключает TypeScript `enum`).
  */
 
-import { CaseKind } from '@modules/content';
+import { CaseKind, ProjectStage } from '@modules/content';
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
@@ -14,3 +14,12 @@ export const CaseFilter = {
   INDEPENDENT: CaseKind.INDEPENDENT,
 } as const;
 export type CaseFilter = ValueOf<typeof CaseFilter>;
+
+/** Публичный статус кейса: коммерческий опыт или стадия личного проекта. */
+export const CaseStatus = {
+  COMMERCIAL: 'commercial',
+  MVP: ProjectStage.MVP,
+  PROTOTYPE: ProjectStage.PROTOTYPE,
+  IN_PROGRESS: ProjectStage.IN_PROGRESS,
+} as const;
+export type CaseStatus = ValueOf<typeof CaseStatus>;

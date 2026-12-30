@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { getCasePath, PUBLICATION_STATUS_TONE } from '~/model';
+import { CASE_STATUS_TONE, getCasePath, getCaseStatus } from '~/model';
 import { computed } from 'vue';
 
 import { AppCard, AppStatusBadge, AppTag, Tone } from '@shared/ui';
@@ -27,7 +27,7 @@ import { DemoKind } from '@modules/content';
 
 import type { ProjectsCaseTileProps } from './ProjectsCaseTile.types.ts';
 
-/** Запись каталога с честными бейджами статуса; вся карточка ведёт на страницу кейса. */
+/** Запись каталога с бейджами статуса; вся карточка ведёт на страницу кейса. */
 const { item } = defineProps<ProjectsCaseTileProps>();
 
 const { t } = useI18n();
@@ -35,8 +35,9 @@ const localePath = useLocalePath();
 
 const caseTo = computed(() => localePath(getCasePath(item.slug)));
 const kindLabel = computed(() => t(`projects.kind.${item.kind}`));
-const statusTone = computed(() => PUBLICATION_STATUS_TONE[item.publication.status]);
-const statusLabel = computed(() => t(`projects.status.${item.publication.status}.label`));
+const status = computed(() => getCaseStatus(item));
+const statusTone = computed(() => CASE_STATUS_TONE[status.value]);
+const statusLabel = computed(() => t(`projects.status.${status.value}.label`));
 const hasDemoBadge = computed(() => item.publication.demo !== DemoKind.NONE);
 const demoLabel = computed(() => t(`projects.demo.${item.publication.demo}.label`));
 </script>
