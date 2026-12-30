@@ -29,7 +29,8 @@
 
     <section class="expertise-page__section" :aria-labelledby="sections.index.headingId">
       <app-section-header v-bind="sections.index" />
-      <expertise-index :areas="areas" />
+      <expertise-index :areas="strengthAreas" />
+      <expertise-growth :areas="growthAreas" :target="growthTarget" />
     </section>
   </div>
 </template>
@@ -37,12 +38,13 @@
 <script setup lang="ts">
 import {
   ExpertiseDepthLegend,
+  ExpertiseGrowth,
   ExpertiseIndex,
   ExpertiseMap,
   ExpertiseProofPanel,
 } from '~/components';
 import { useContentBundle, usePageSeo, useRouteHashModel } from '~/composables';
-import { buildExpertiseAreas, getExpertiseArea } from '~/model';
+import { buildExpertiseAreas, getExpertiseArea, getGrowthAreas, getStrengthAreas } from '~/model';
 import { computed } from 'vue';
 
 import { AppSectionHeader } from '@shared/ui';
@@ -51,13 +53,21 @@ const { t } = useI18n();
 const { data: content } = await useContentBundle();
 
 const areas = computed(() => (content.value ? buildExpertiseAreas(content.value) : []));
-const mapAreas = computed(() => areas.value.map(({ area }) => area));
+const strengthAreas = computed(() => getStrengthAreas(areas.value));
+const growthAreas = computed(() => getGrowthAreas(areas.value));
+const mapAreas = computed(() => strengthAreas.value.map(({ area }) => area));
 
 // Глубокая ссылка на направление (`/expertise#architecture`); id областей одинаковы в локалях.
-const areaIds = areas.value.map(({ area }) => area.id);
+const areaIds = mapAreas.value.map(({ id }) => id);
 const active = useRouteHashModel<string>(areaIds, areaIds[0] ?? '');
 
-const selected = computed(() => getExpertiseArea(areas.value, active.value));
+// Направлений только с зонами развития на карте нет: ссылка на них раскрывает свёрнутый блок.
+const growthIds = growthAreas.value
+  .map(({ area }) => area.id)
+  .filter((id) => !areaIds.includes(id));
+const growthTarget = useRouteHashModel<string>(growthIds, '');
+
+const selected = computed(() => getExpertiseArea(strengthAreas.value, active.value));
 
 const labels = computed(() => ({
   eyebrow: t('expertise.eyebrow'),

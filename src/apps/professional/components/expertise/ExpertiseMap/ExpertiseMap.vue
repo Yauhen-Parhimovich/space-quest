@@ -49,9 +49,9 @@ const active = defineModel<string>({ required: true });
 
 const orbit = useTemplateRef<HTMLElement>('orbit');
 
-// Соседи чередуются между двумя кольцами, чтобы шестнадцать подписей не перекрывались.
+// Соседи чередуются между двумя кольцами, чтобы подписи не перекрывались.
 const outerRadius = '43%';
-const innerRadius = '27%';
+const innerRadius = '26%';
 
 function checkActive(id: string): boolean {
   return id === active.value;

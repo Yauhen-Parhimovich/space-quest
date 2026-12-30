@@ -11,7 +11,7 @@
 import { ExpertiseSkillList } from '../ExpertiseSkillList';
 import type { ExpertiseIndexProps } from './ExpertiseIndex.types.ts';
 
-/** Вся карта простым списком — неинтерактивная альтернатива радиальной карте. */
+/** Направления простым списком — неинтерактивная альтернатива радиальной карте. */
 const { areas } = defineProps<ExpertiseIndexProps>();
 </script>
 

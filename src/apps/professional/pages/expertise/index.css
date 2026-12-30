@@ -28,7 +28,7 @@
   align-items: start;
 }
 
-@media (width >= 1180px) {
+@media (width >= 1280px) {
   .expertise-page__layout {
     grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.8fr);
   }

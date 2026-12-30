@@ -233,7 +233,10 @@
     "index": {
       "eyebrow": "Competency index",
       "title": "All directions as a list",
-      "lead": "The same map without interaction: every skill, its depth and projects."
+      "lead": "The main directions without interaction: every skill, its depth and projects. Growth areas are in the expandable block below the list."
+    },
+    "growth": {
+      "title": "Limits and current growth"
     },
     "sandbox": "Built in a synthetic sandbox:",
     "depth": {
