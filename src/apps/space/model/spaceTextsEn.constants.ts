@@ -476,7 +476,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     contract: 'Scene contract',
     modes: { '3d': 'Full', lite: 'Lite', '2d': '2D' },
     notice:
-      'Space scenes are painted frames, a library-free WebGL shader for live backdrops and a 2D canvas; no WebGL or Three.js expertise is claimed.',
+      'Space scenes are painted frames, a library-free WebGL shader for live backdrops and a 2D canvas.',
     hint: 'Click a node or press Enter on it for details in the module panel.',
   },
   echo: {

@@ -29,10 +29,8 @@ engineering:
   tradeoffs:
     ru:
       - Рефакторинги получались крупными; сегодня я дробил бы их на небольшие merge requests и добавлял автотесты.
-      - Ускорение, снижение дефектов или нулевой простой не заявляются — таких измерений нет.
     en:
       - The refactorings were large; today I would split them into small merge requests and add automated tests.
-      - No claims of speed-up, fewer defects or zero downtime — these were not measured.
   claims:
     - statement:
         ru: Лично выполненная миграция Vue 2 → Vue 3 с переходом на TypeScript и Pinia.

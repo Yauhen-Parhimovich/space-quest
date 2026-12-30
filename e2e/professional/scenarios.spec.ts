@@ -48,7 +48,6 @@ test.describe('professional user journeys', () => {
     await expect(
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();
-    await expect(main.getByText(TEXTS.case.engineering.evidenceLead)).toBeVisible();
 
     await main.getByRole('tab', { name: TEXTS.case.layers.explore }).click();
     await expect(page).toHaveURL(/#explore$/);

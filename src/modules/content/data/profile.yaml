@@ -14,13 +14,13 @@ principles:
     - Явные преобразования между моделями и типизированные контракты.
     - Модульная декомпозиция по сущностям; переиспользование там, где действительно повторяется поведение.
     - Инкрементальная модернизация работающего продукта вместо одномоментной замены.
-    - Честное отношение к техническому долгу — строгая типизация и ручной QA не заменяют автотесты и мониторинг.
+    - Строгая типизация и ручной QA не заменяют автотесты, контроль конкурентности и мониторинг.
   en:
     - Data and business rules come before presentation; the transport contract evolves independently of the UI model.
     - Explicit transformations between models and typed contracts.
     - Modular decomposition by entity; reuse only where behaviour truly repeats.
     - Incremental modernization of a live product instead of a big-bang rewrite.
-    - Honesty about tech debt — strict typing and manual QA do not replace automated tests and monitoring.
+    - Strict typing and manual QA do not replace automated tests, concurrency control and monitoring.
 location:
   ru: Беларусь · удалённая работа или релокация
   en: Belarus · open to remote work and relocation

@@ -24,7 +24,6 @@
 
     <section v-if="hasClaims" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.evidence }}</h2>
-      <p class="case-engineering__muted dq-body-sm">{{ labels.evidenceLead }}</p>
       <ul class="case-engineering__claims" role="list">
         <li v-for="claim in claims" :key="claim.statement" class="case-engineering__claim">
           <app-status-badge :tone="claim.tone">{{ claim.statusLabel }}</app-status-badge>
@@ -65,7 +64,6 @@ const labels = computed(() => ({
   solutions: t('case.engineering.solutions'),
   tradeoffs: t('case.engineering.tradeoffs'),
   evidence: t('case.engineering.evidence'),
-  evidenceLead: t('case.engineering.evidenceLead'),
   competencies: t('case.engineering.competencies'),
   disclaimer: t('case.engineering.disclaimer'),
 }));

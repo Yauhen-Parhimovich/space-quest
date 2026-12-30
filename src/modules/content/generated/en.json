@@ -10,7 +10,7 @@
       "Explicit transformations between models and typed contracts.",
       "Modular decomposition by entity; reuse only where behaviour truly repeats.",
       "Incremental modernization of a live product instead of a big-bang rewrite.",
-      "Honesty about tech debt — strict typing and manual QA do not replace automated tests and monitoring."
+      "Strict typing and manual QA do not replace automated tests, concurrency control and monitoring."
     ],
     "location": "Belarus · open to remote work and relocation",
     "education": "Polotsk State University — Industrial and Civil Engineering (degree not completed).",
@@ -210,10 +210,6 @@
           {
             "statement": "Step validation, conditional steps and create / edit / copy / defaults scenarios.",
             "status": "approved-public"
-          },
-          {
-            "statement": "No claim of zero defects or full automated verification of business rules.",
-            "status": "approved-public"
           }
         ]
       },
@@ -370,8 +366,7 @@
       "engineering": {
         "context": "The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.",
         "tradeoffs": [
-          "The refactorings were large; today I would split them into small merge requests and add automated tests.",
-          "No claims of speed-up, fewer defects or zero downtime — these were not measured."
+          "The refactorings were large; today I would split them into small merge requests and add automated tests."
         ],
         "claims": [
           {
@@ -715,7 +710,7 @@
       "engineering": {
         "context": "My contribution: the concept, requirements, splitting the applications and reviewing the professional content. Implementation is AI-assisted. Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
         "tradeoffs": [
-          "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed."
+          "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance."
         ],
         "claims": [
           {
@@ -916,7 +911,7 @@
     {
       "id": "S13",
       "title": "Reusable UI building blocks",
-      "summary": "Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — an honest trade-off versus a shared package.",
+      "summary": "Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — a trade-off versus a shared package.",
       "competencyIds": [
         "ui-components",
         "vue"
@@ -1407,7 +1402,7 @@
       "area": "graphics",
       "depth": "growth",
       "label": "WebGL / Three.js",
-      "summary": "No proven expertise; in Dev Quest the live backdrops are a library-free WebGL shader prepared with AI assistance; Three.js is not used.",
+      "summary": "No proven expertise; in Dev Quest the live backdrops are a WebGL shader prepared with AI assistance.",
       "publication": {
         "status": "approved-public",
         "demo": "none"
