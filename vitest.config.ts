@@ -18,6 +18,7 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: [
+            'scripts/**/*.test.ts',
             'src/{shared,modules}/**/*.test.ts',
             'src/apps/professional/model/**/*.test.ts',
           ],
