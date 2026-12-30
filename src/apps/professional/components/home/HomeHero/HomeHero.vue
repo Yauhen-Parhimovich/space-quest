@@ -6,6 +6,7 @@
       <p class="home-hero__role">{{ profile.role }}</p>
       <p class="home-hero__focus">{{ labels.focus }}</p>
       <p class="home-hero__headline">{{ profile.headline }}</p>
+      <p class="home-hero__ownership">{{ labels.ownership }}</p>
       <div class="home-hero__actions">
         <button-link class="home-hero__action home-hero__action--main" :to="contactTo">
           {{ labels.contact }}
@@ -74,6 +75,7 @@ const labels = computed(() => ({
   resume: t('home.actions.resume'),
   contact: t('home.actions.contact'),
   focus: t('home.roleFocus'),
+  ownership: t('home.ownership'),
   contacts: t('home.contacts.label'),
   newTab: t('contact.newTab'),
 }));

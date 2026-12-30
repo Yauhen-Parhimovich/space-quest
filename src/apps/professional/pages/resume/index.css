@@ -21,6 +21,11 @@
   color: var(--dq-color-text-muted);
 }
 
+.resume-page__download {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+
 .resume-page__actions {
   display: flex;
   flex-wrap: wrap;
