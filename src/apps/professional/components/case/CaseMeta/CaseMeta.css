@@ -18,7 +18,8 @@
   border-bottom: 1px solid var(--dq-color-line-soft);
 }
 
-.case-meta__row dt {
+.case-meta__row dt,
+.case-meta__stack dt {
   font-size: var(--dq-font-size-md);
   color: var(--dq-color-text-muted);
 }
@@ -27,6 +28,19 @@
   margin: 0;
   font-weight: var(--dq-font-weight-semibold);
   text-align: right;
+}
+
+.case-meta__stack {
+  display: grid;
+  gap: var(--dq-space-2);
+  padding: var(--dq-space-3) 0;
+}
+
+.case-meta__stack dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  margin: 0;
 }
 
 .case-meta__links {

@@ -22,9 +22,15 @@ brief:
     ru: Базовый этап работает, продукт продолжает дорабатываться.
     en: The base stage works and the product keeps evolving.
 engineering:
-  context:
-    ru: 'Мой вклад: постановка требований на основе личной потребности, выбор пользовательских сценариев и приёмка итераций. Реализация — с помощью ИИ.'
-    en: 'My contribution: writing requirements based on a personal need, choosing user scenarios and accepting iterations. Implementation is AI-assisted.'
+  contribution:
+    role:
+      ru: 'Постановка требований на основе личной потребности, выбор пользовательских сценариев и приёмка итераций.'
+      en: 'Setting requirements from a personal need, choosing user scenarios and accepting iterations.'
+    boundaries:
+      ru:
+        - 'Реализация — с помощью ИИ.'
+      en:
+        - 'Implementation is AI-assisted.'
   tradeoffs: []
   claims: []
 explore: { labIds: [], sectorId: forge }

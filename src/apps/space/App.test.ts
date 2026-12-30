@@ -30,6 +30,8 @@ const echo: Sector = {
   summary: 'Fixture summary',
 };
 
+const contribution = { role: 'role', boundaries: ['boundary'] };
+
 const content = createContentBundle({
   labs: [
     createLabExperiment({
@@ -53,7 +55,7 @@ const content = createContentBundle({
     createCaseStudy({
       id: 'G-04',
       slug: 'other-case',
-      engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
+      engineering: { contribution, context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
     }),
   ],
   sectors: [createSector({ id: 'forge', name: 'FORGE', professionalSection: 'projects' }), echo],

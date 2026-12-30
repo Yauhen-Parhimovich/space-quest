@@ -137,6 +137,12 @@
         "outcome": "When a response format changed, the edits stayed in the DTO and the mapper — the table row model did not change."
       },
       "engineering": {
+        "contribution": {
+          "role": "I design the models and mappers in several back-office products: DTOs, the domain model, the form, view/preview and the outbound request.",
+          "boundaries": [
+            "The API itself is built by the backend; I agree the contract on the frontend side."
+          ]
+        },
         "context": "Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.",
         "tradeoffs": [
           "In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.",
@@ -196,6 +202,12 @@
         "outcome": "A multi-step form with about a hundred interdependent fields supports create, edit, copy and preview."
       },
       "engineering": {
+        "contribution": {
+          "role": "I build multi-step forms in several products: models, rules, step validation, and the create, edit and copy scenarios.",
+          "boundaries": [
+            "Other developers created the initial scaffolding of these applications; my contribution is the functional screens and forms."
+          ]
+        },
         "context": "Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.",
         "tradeoffs": [
           "Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.",
@@ -254,6 +266,12 @@
         "outcome": "New configurations plug in without UI changes as long as they fit the supported set of types."
       },
       "engineering": {
+        "contribution": {
+          "role": "I built the dynamic field mechanism on the frontend: rendering of supported types, typed accessors and rules driven by the server description.",
+          "boundaries": [
+            "The backend supplies the field descriptions, options and validators — that part is not my work."
+          ]
+        },
         "context": "Raw API enums become domain enums, typed accessors sit on top of defineModel, rules apply on dynamic paths and options depend on selected values.",
         "tradeoffs": [
           "A new field type still requires extending the mechanism itself.",
@@ -360,6 +378,12 @@
         "outcome": "The product moved to Vue 3 and TypeScript and Vuex was removed; other applications moved their build to Vite as well."
       },
       "engineering": {
+        "contribution": {
+          "role": "I personally moved a large product from Vue 2 to Vue 3, TypeScript and Pinia, and the build of two applications to Vite.",
+          "boundaries": [
+            "Other developers created the original Vue 2 product: I took it over and modernized it."
+          ]
+        },
         "context": "The migration ran alongside feature work and was checked with type checks, linting and manual QA. A separate example is a runtime toggle between contract formats to test the new version early.",
         "tradeoffs": [
           "The refactorings were large; today I would split them into small merge requests and add automated tests."
@@ -428,7 +452,16 @@
         "outcome": "The modules are used by applications of several teams, some solutions made it into the shared starter template; regular cross-team review."
       },
       "engineering": {
-        "context": "The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters. This is shared work — colleagues built the platform and the final API of some packages.",
+        "contribution": {
+          "role": "I create reusable modules and components, develop shared conventions and take part in reviews for other teams.",
+          "boundaries": [
+            "Date module: the initial version is mine; a colleague later reworked the public API.",
+            "UserBar: the Web Component is mine, but not the whole auth package it belongs to.",
+            "Starter template: it includes some of my solutions; the template itself was authored by another engineer.",
+            "Micro-frontend platform: I integrated my applications into it; another engineer designed the platform architecture."
+          ]
+        },
+        "context": "The initial version of a date module, a framework-agnostic Web Component built on Custom Elements and Shadow DOM, reusable UI wrappers and typed URL filters.",
         "tradeoffs": [
           "Some solutions spread by copying rather than a shared package, which leads to version drift.",
           "A strategy for extracting a shared library is a sandbox proposal, not an implemented fact."
@@ -538,6 +571,12 @@
         "outcome": "I implemented the functional code of the new generation and it went through several releases; a colleague provided the infrastructure starter."
       },
       "engineering": {
+        "contribution": {
+          "role": "I implemented the functional code of the new generation: the domain model, the form, the scoring rules, rewards and integrations with the new backend.",
+          "boundaries": [
+            "The new generation's starter infrastructure template is a colleague's work; colleagues also moved the previous generation's infrastructure to Vue 3."
+          ]
+        },
         "context": "Condition qualification in the domain layer, a hierarchical event selector, scoring rules, reward ranges and dependent configuration built on local form composables.",
         "tradeoffs": [
           "Reusing modules between generations is a fact, not a measured time saving.",
@@ -603,7 +642,12 @@
         "outcome": "The base stage works and the product keeps evolving."
       },
       "engineering": {
-        "context": "My contribution: writing requirements based on a personal need, choosing user scenarios and accepting iterations. Implementation is AI-assisted.",
+        "contribution": {
+          "role": "Setting requirements from a personal need, choosing user scenarios and accepting iterations.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -636,7 +680,12 @@
         "outcome": "A prototype, still being refined."
       },
       "engineering": {
-        "context": "My contribution: framing the problem, designing the user journey and iterating on product and design. Implementation is AI-assisted.",
+        "contribution": {
+          "role": "Framing the problem, designing the user journey and iterating on product and design.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -669,7 +718,13 @@
         "outcome": "A prototype of the app."
       },
       "engineering": {
-        "context": "My contribution: researching the need, shaping the idea and working on the prototype. Implementation is AI-assisted. No OS-level restrictions are claimed.",
+        "contribution": {
+          "role": "Researching the need, shaping the idea and working on the prototype.",
+          "boundaries": [
+            "Implementation is AI-assisted.",
+            "OS-level restrictions are not claimed."
+          ]
+        },
         "tradeoffs": [],
         "claims": []
       },
@@ -708,7 +763,13 @@
         "outcome": "A working version is deployed: Professional and Space run as separate applications on a shared data source. The project keeps evolving."
       },
       "engineering": {
-        "context": "My contribution: the concept, requirements, splitting the applications and reviewing the professional content. Implementation is AI-assisted. Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
+        "contribution": {
+          "role": "Concept, requirements, splitting the applications and reviewing the professional content.",
+          "boundaries": [
+            "Implementation is AI-assisted."
+          ]
+        },
+        "context": "Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
         "tradeoffs": [
           "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance."
         ],

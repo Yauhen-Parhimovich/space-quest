@@ -14,6 +14,12 @@
           </dd>
           <dd v-else>{{ row.value }}</dd>
         </div>
+        <div v-if="hasStack" class="case-meta__stack">
+          <dt>{{ labels.stack }}</dt>
+          <dd>
+            <app-tag v-for="tech in item.stack" :key="tech">{{ tech }}</app-tag>
+          </dd>
+        </div>
       </dl>
       <template v-if="missionUrl" #footer>
         <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
@@ -30,14 +36,14 @@ import { TextLink } from '~/components/TextLink';
 import { getCaseStatus, getLabPath } from '~/model';
 import { computed, useId } from 'vue';
 
-import { AppButton, AppCard, ButtonSize, ButtonVariant } from '@shared/ui';
+import { AppButton, AppCard, AppTag, ButtonSize, ButtonVariant } from '@shared/ui';
 import { DemoKind } from '@modules/content';
 
 import type { CaseMetaLink, CaseMetaProps, CaseMetaRow } from './CaseMeta.types.ts';
 
 /**
  * Боковая панель кейса: тип, статус, демонстрация (ссылки на работающие песочницы
- * кейса, иначе вид демо), примечание и единственный на странице мост в Dev Quest Space.
+ * кейса, иначе вид демо), стек, примечание и единственный на странице мост в Dev Quest Space.
  */
 const { item, sandboxes, missionUrl } = defineProps<CaseMetaProps>();
 
@@ -47,9 +53,12 @@ const headingId = useId();
 
 const labels = computed(() => ({
   title: t('case.meta.title'),
+  stack: t('case.meta.stack'),
   spaceCta: t(`case.meta.spaceCta.${item.kind}`),
   notice: t(`case.meta.notice.${item.kind}`),
 }));
+/** Пустой стек — не подтверждён (личные проекты), строки нет. */
+const hasStack = computed(() => item.stack.length > 0);
 const demoValue = computed(() =>
   item.publication.demo === DemoKind.NONE
     ? t('case.meta.demoNone')

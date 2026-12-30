@@ -141,6 +141,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     problem: 'Problem',
     decision: 'Decision',
     outcome: 'Outcome',
+    contribution: 'Role and boundaries',
     context: 'Context',
     stack: 'Stack',
     tradeoffs: 'Trade-offs',

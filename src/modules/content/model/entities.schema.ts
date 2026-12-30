@@ -176,7 +176,13 @@ export const CaseStudySchema = v.pipe(
     brief: v.strictObject({ problem: TextSchema, decision: TextSchema, outcome: TextSchema }),
     /** Слой 2: техническая глубина с пометками о подтверждениях. */
     engineering: v.strictObject({
-      context: TextSchema,
+      /** Роль автора и границы его вклада: что сделано не им или с помощью ИИ. */
+      contribution: v.strictObject({
+        role: TextSchema,
+        boundaries: nonEmptyUniqueArray(TextSchema),
+      }),
+      /** Нет, если о проекте пока нечего добавить к вкладу. */
+      context: v.optional(TextSchema),
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),

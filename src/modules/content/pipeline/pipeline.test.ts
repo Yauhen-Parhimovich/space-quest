@@ -110,6 +110,7 @@ describe('checkPublication', () => {
       caseStudies: [
         createCaseStudy({
           engineering: {
+            contribution: { role: 'Role', boundaries: ['Boundary'] },
             context: 'Context',
             tradeoffs: [],
             claims: [{ statement: 'Claim', status: PublicationStatus.VERIFIED_PRIVATE }],

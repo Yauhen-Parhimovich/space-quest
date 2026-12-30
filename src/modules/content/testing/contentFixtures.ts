@@ -141,6 +141,7 @@ export function createCaseStudy(
     stack: ['TypeScript'],
     brief: { problem: 'Fixture problem', decision: 'Fixture decision', outcome: 'Fixture outcome' },
     engineering: {
+      contribution: { role: 'Fixture role', boundaries: ['Fixture boundary'] },
       context: 'Fixture context',
       tradeoffs: ['Fixture trade-off'],
       claims: [{ statement: 'Fixture claim', status: 'illustrative' }],

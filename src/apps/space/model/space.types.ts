@@ -139,6 +139,7 @@ export type SpaceTexts = {
     problem: string;
     decision: string;
     outcome: string;
+    contribution: string;
     context: string;
     stack: string;
     tradeoffs: string;

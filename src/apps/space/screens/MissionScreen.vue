@@ -66,6 +66,14 @@
         <template v-if="panel.isEngineering">
           <p class="mission-screen__title">{{ view.label }}</p>
           <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.contribution }}</h3>
+            <ul class="mission-screen__claims">
+              <li v-for="item in view.contribution" :key="item" class="mission-screen__text">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="view.context" class="mission-screen__block">
             <h3 class="mission-screen__label">{{ labels.context }}</h3>
             <p class="mission-screen__text">{{ view.context }}</p>
           </div>
@@ -200,9 +208,8 @@ import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
- * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8),
- * метки слоёв 1–3 — на узлах голограммы, челлендж — на своём пульте; в шапке
- * строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
+ * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8), метки слоёв 1–3 — на
+ * узлах голограммы, челлендж — на своём пульте; в шапке строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
  */
@@ -264,6 +271,7 @@ const hasLabs = computed(() => (view.value?.labs.length ?? 0) > 0);
 
 const labels = computed(() => ({
   studied: texts.mission.studied,
+  contribution: texts.mission.contribution,
   context: texts.mission.context,
   stack: texts.mission.stack,
   tradeoffs: texts.mission.tradeoffs,

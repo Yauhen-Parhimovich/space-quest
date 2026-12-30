@@ -52,6 +52,9 @@ export type MissionView = {
   /** «Что вы видите» — строка о голограмме кейса; пустая, если её нет в контенте. */
   hologram: string;
   brief: MissionFact[];
+  /** Роль автора, затем границы его вклада. */
+  contribution: readonly string[];
+  /** Пустой, если в контенте его нет. */
   context: string;
   stack: readonly string[];
   tradeoffs: readonly string[];
