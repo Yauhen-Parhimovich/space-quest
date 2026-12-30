@@ -4,10 +4,9 @@ import {
   createCaseStudy,
   createCompetency,
   createContentBundle,
-  createLabExperiment,
-  createSector,
   createSolution,
 } from '@modules/content/testing';
+import { LabDemo } from '@modules/lab-demos';
 
 import { CaseLayer } from './case.enums.ts';
 import {
@@ -46,28 +45,18 @@ describe('getCaseRelations', () => {
   const bundle = createContentBundle({
     solutions: [createSolution({ id: 'S01' }), createSolution({ id: 'S02' })],
     competencies: [createCompetency({ id: 'typescript' }), createCompetency({ id: 'testing' })],
-    labs: [createLabExperiment({ id: 'L01' }), createLabExperiment({ id: 'L02', slug: 'two' })],
-    sectors: [createSector({ id: 'forge' }), createSector({ id: 'helix', name: 'HELIX' })],
   });
 
   it('resolves links in the order the case lists them and skips unknown IDs', () => {
     const item = createCaseStudy({
       solutionIds: ['S02', 'S01', 'S09'],
       competencyIds: ['testing'],
-      explore: { labIds: ['L02', 'L01'], sectorId: 'helix' },
     });
 
     const relations = getCaseRelations(bundle, item);
 
     expect(relations.solutions.map(({ id }) => id)).toEqual(['S02', 'S01']);
     expect(relations.competencies.map(({ id }) => id)).toEqual(['testing']);
-    expect(relations.labs.map(({ id }) => id)).toEqual(['L02', 'L01']);
-    expect(relations.sector?.name).toBe('HELIX');
-  });
-
-  it('leaves the sector undefined when the bundle lacks it', () => {
-    const item = createCaseStudy({ explore: { labIds: [], sectorId: 'echo' } });
-    expect(getCaseRelations(bundle, item).sector).toBeUndefined();
   });
 });
 
@@ -88,19 +77,21 @@ describe('getMissionUrl', () => {
   });
 });
 
-function createEntry(id: string, status: LabEntryStatus): LabEntry {
-  return { id, slug: id.toLowerCase(), title: id, summary: '', status };
+function createEntry(id: string): LabEntry {
+  return {
+    id,
+    slug: id.toLowerCase(),
+    title: id,
+    summary: '',
+    status: LabEntryStatus.DEMO,
+    demo: LabDemo.CONTRACT_DRIFT,
+  };
 }
 
 describe('getCaseSandboxes', () => {
-  const entries = [
-    createEntry('L03', LabEntryStatus.DEMO),
-    createEntry('L01', LabEntryStatus.DEMO),
-    createEntry('G-02', LabEntryStatus.DEMO),
-    createEntry('L10', LabEntryStatus.PLANNED),
-  ];
+  const entries = [createEntry('L03'), createEntry('L01'), createEntry('G-02')];
 
-  it('lists the case sandbox first, then working lab sandboxes in case order', () => {
+  it('lists the case sandbox first, then lab sandboxes in case order, skipping the rest', () => {
     const item = createCaseStudy({
       id: 'G-02',
       explore: { labIds: ['L10', 'L01', 'L03'], sectorId: 'forge' },
@@ -108,7 +99,7 @@ describe('getCaseSandboxes', () => {
     expect(getCaseSandboxes(entries, item).map(({ id }) => id)).toEqual(['G-02', 'L01', 'L03']);
   });
 
-  it('skips planned experiments', () => {
+  it('is empty when no linked lab has a sandbox', () => {
     const item = createCaseStudy({ id: 'G-04', explore: { labIds: ['L10'], sectorId: 'forge' } });
     expect(getCaseSandboxes(entries, item)).toEqual([]);
   });

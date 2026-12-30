@@ -17,6 +17,9 @@ its author (ChatGPT) on 2026-12-13 (`room-g-*`), 2026-12-14 (`room-h-*`) and 202
 Live backdrop masks (`*-layers-836`, 2026-12-13) are derived from the project art above: a depth
 map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks. Lossless RGBA WebP,
 836 px wide.
+Mission holograms (`hologram-*`) are AI art generated for the project by its author (ChatGPT) on
+2026-12-26…2026-12-29 (all 10 cases): a glowing metaphor
+of the case on pure black, laid over its lab with `screen` blending. WebP 816 px (`*-816`) and 480 px wide (`*-480`).
 
 | Files                                                     | Original                                              | Author                              | License     |
 | --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------- | ----------- |
@@ -58,7 +61,17 @@ map (Depth Anything V2 Small) and hand-fitted shapes give the plane masks. Lossl
 | `room-h-02-1672.webp`, `room-h-02-960.webp`               | Mission lab — H-02                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `room-h-03-1672.webp`, `room-h-03-960.webp`               | Mission lab — H-03                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `room-h-04-1672.webp`, `room-h-04-960.webp`               | Mission lab — H-04                                    | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-01-816.webp`, `hologram-g-01-480.webp`        | Mission hologram — G-01                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-02-816.webp`, `hologram-g-02-480.webp`        | Mission hologram — G-02                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-03-816.webp`, `hologram-g-03-480.webp`        | Mission hologram — G-03                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-04-816.webp`, `hologram-g-04-480.webp`        | Mission hologram — G-04                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-05-816.webp`, `hologram-g-05-480.webp`        | Mission hologram — G-05                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-g-06-816.webp`, `hologram-g-06-480.webp`        | Mission hologram — G-06                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-h-01-816.webp`, `hologram-h-01-480.webp`        | Mission hologram — H-01                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-h-02-816.webp`, `hologram-h-02-480.webp`        | Mission hologram — H-02                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-h-03-816.webp`, `hologram-h-03-480.webp`        | Mission hologram — H-03                               | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `hologram-h-04-816.webp`, `hologram-h-04-480.webp`        | Mission hologram — H-04                               | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `vista-planet-1536.webp`, `vista-planet-960.webp`         | Vista backdrop — planet                               | Dev Quest author (ChatGPT / Gemini) | Project art |
-| `ship-dq01-1280.webp`, `ship-dq01-800.webp`               | Flight layer — ship DQ-01                             | Dev Quest author (ChatGPT / Gemini) | Project art |
+| `ship-dq01-rear-940.webp`, `ship-dq01-rear-600.webp`      | Flight layer — ship DQ-01, rear view                  | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-sky-1763.webp`, `ship-sky-960.webp`                 | Flight layer — sky panorama                           | Dev Quest author (ChatGPT / Gemini) | Project art |
 | `ship-asteroids-960.webp`, `ship-asteroids-480.webp`      | Flight layer — asteroids                              | Dev Quest author (ChatGPT / Gemini) | Project art |

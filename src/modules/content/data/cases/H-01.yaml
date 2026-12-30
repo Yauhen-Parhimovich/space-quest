@@ -6,6 +6,9 @@ title: { ru: Персональный инструмент обучения, en:
 summary:
   ru: Продукт, выросший из собственной потребности, — от требований до итеративного улучшения UX.
   en: A product grown out of a personal need — from requirements to iterative UX improvements.
+hologram:
+  ru: 'Каждый виток — итерация: из ростка вырастает цветок.'
+  en: 'Each turn is an iteration: a sprout grows into a flower.'
 stack: []
 brief:
   problem:

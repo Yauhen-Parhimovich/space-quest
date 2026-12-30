@@ -2,14 +2,14 @@
 
 type ValueOf<TEnum> = TEnum[keyof TEnum];
 
-/** Направление тяги: клавиши и экранный крестик. */
-export const FlightDirection = {
-  UP: 'up',
-  DOWN: 'down',
+/** Органы управления от корабля (макет 10.D10): тяга, тормоз и поворот носа влево/вправо. */
+export const FlightControl = {
+  THRUST: 'thrust',
+  BRAKE: 'brake',
   LEFT: 'left',
   RIGHT: 'right',
 } as const;
-export type FlightDirection = ValueOf<typeof FlightDirection>;
+export type FlightControl = ValueOf<typeof FlightControl>;
 
 /** Что нашёл сканер: систему рядом, глубокий космос у края карты (зона ECHO) или ничего. */
 export const ScanTargetKind = {

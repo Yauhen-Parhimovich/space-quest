@@ -134,6 +134,8 @@ function draw(time: number): void {
     time,
     animated: props.animated,
     scanAt: props.scanAt,
+    fieldOfView: props.fieldOfView ?? 1,
+    stretch: props.stretch ?? 0,
   });
 }
 

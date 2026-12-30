@@ -1,6 +1,6 @@
 .space-shell {
   /* Рейл парит над сценой: отступ 16 + ширина 76 + зазор 16 (макет 1:41). */
-  --space-rail-width: 76px;
+  --space-rail-width: 92px;
   --space-hud-inset: var(--dq-space-4);
   --space-scene-start: calc(var(--space-rail-width) + 2 * var(--space-hud-inset));
   --space-scene-bottom: 0px;
@@ -58,7 +58,7 @@
   gap: 6px;
   align-items: center;
   width: var(--space-rail-width);
-  padding: 14px var(--dq-space-2);
+  padding: 14px var(--dq-space-1);
   overflow-y: auto;
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-line-base);
@@ -105,8 +105,11 @@
   justify-content: center;
   min-width: 60px;
   height: 58px;
-  padding-inline: 2px;
+  padding: 0 2px;
+  font: inherit;
   color: var(--dq-color-text-muted);
+  cursor: pointer;
+  background: none;
   border: 1px solid transparent;
   border-radius: var(--dq-radius-lg);
   transition:
@@ -126,14 +129,14 @@
   border-color: var(--dq-color-accent-strong);
 }
 
-.space-shell__glyph {
-  font-family: var(--dq-font-family-mono);
-  font-size: var(--dq-font-size-lg);
-  line-height: 1;
+.space-shell__link--current :deep(.app-icon) {
+  color: var(--dq-color-accent-base);
 }
 
-.space-shell__link--current .space-shell__glyph {
-  color: var(--dq-color-accent-base);
+/* «Ещё» и название раздела — только на телефоне. */
+.space-shell__nav-more,
+.space-shell__title {
+  display: none;
 }
 
 .space-shell__nav-label {
@@ -161,6 +164,15 @@
   justify-content: flex-end;
   padding: 20px var(--space-hud-inset) var(--dq-space-2) 0;
   pointer-events: none;
+}
+
+/* Строка ровно 64 px: от неё экраны считают высоту окна (`100svh - 80px`), лишние пиксели дали бы
+   прокрутку. Кнопки выше 38 px сюда не помещаются. */
+@media (width > 780px) {
+  .space-shell__controls {
+    min-height: 64px;
+    padding-bottom: 6px;
+  }
 }
 
 .space-shell__controls > * {
@@ -191,10 +203,7 @@
 }
 
 .space-shell__sound {
-  padding-inline: 11px;
-  font-family: var(--dq-font-family-mono);
-  font-size: 14px;
-  font-weight: var(--dq-font-weight-regular);
+  padding-inline: 9px;
 }
 
 .space-shell__sound--on {
@@ -206,12 +215,35 @@
   border-color: color-mix(in srgb, var(--dq-color-text-base) 40%, transparent);
 }
 
+/* Тост о новом ранге: под строкой управления, чтобы не закрывать её и уведомление сцены. */
+.space-shell__toast {
+  position: fixed;
+  inset-block-start: 84px;
+  inset-inline: var(--space-hud-inset);
+  z-index: var(--dq-z-toast);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
 .space-shell__content {
   flex: 1;
   width: 100%;
   max-width: 1750px;
   padding: var(--dq-space-4) var(--space-hud-inset) var(--dq-space-16) 0;
   margin: 0 auto;
+}
+
+/*
+ * Отлёт на карту (10.S9d): экран под слоем ролика масштабируется от центра окна; увеличенный
+ * экран срезан краем колонки, чтобы у страницы не появлялась прокрутка.
+ */
+.space-shell--scaled .space-shell__main {
+  overflow: clip;
+}
+
+.space-shell--scaled .space-shell__content {
+  transform-origin: 50% 50vh;
 }
 
 /* Экран со сценой занимает окно ровно по высоте (`100svh - 80px`): нижний отступ области дал бы
@@ -236,16 +268,6 @@
 
 .space-shell__content:has(.scene-backdrop) > :deep(* > :not(.scene-backdrop)) {
   pointer-events: auto;
-}
-
-/* Блоки под окном прокручиваются поверх сцены — на стеклянной подложке для контраста. */
-.space-shell__content :deep(.scene-backdrop ~ *) {
-  padding: var(--dq-space-4);
-  margin-inline: calc(-1 * var(--dq-space-4));
-  background: var(--dq-color-glass-base);
-  border: 1px solid var(--dq-color-line-soft);
-  border-radius: var(--dq-radius-xl);
-  backdrop-filter: var(--dq-glass-blur, blur(12px));
 }
 
 /* Мобильный (макет 10:182): рейл становится таб-баром снизу, управление — строкой сверху. */
@@ -273,12 +295,11 @@
     padding-top: var(--dq-space-2);
   }
 
-  /* Прокручивается не рейл, а список внутри: маска гасит пункты, а не стекло и рамку бара. */
   .space-shell__rail {
     inset: auto var(--dq-space-2) calc(var(--dq-space-2) + env(safe-area-inset-bottom, 0px));
     flex-direction: row;
     width: auto;
-    padding: 6px var(--dq-space-2);
+    padding: 6px var(--dq-space-1);
     overflow: visible;
   }
 
@@ -286,45 +307,47 @@
     display: none;
   }
 
-  /* 10.A6: шесть пунктов не входят в 360–390 px. Край, за которым есть пункты, гаснет
-     (классы ставит `useNavScroll`), полоса прокрутки не нужна — её роль играет маска. */
+  /* Четыре раздела и «Ещё» поровну, без прокрутки (10.D6). */
   .space-shell__nav {
-    --space-nav-fade-start: 0px;
-    --space-nav-fade-end: 0px;
-
-    display: flex;
     flex: 1;
-    justify-content: space-between;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .space-shell__nav-more {
+    display: block;
+  }
+
+  .space-shell__link {
+    width: 100%;
     min-width: 0;
-    overflow: auto hidden;
-    scroll-behavior: smooth;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-
-    /* Маске важна только альфа: подойдёт любой непрозрачный токен цвета. */
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      var(--dq-color-text-base) var(--space-nav-fade-start),
-      var(--dq-color-text-base) calc(100% - var(--space-nav-fade-end)),
-      transparent
-    );
   }
 
-  .space-shell__nav--fade-start {
-    --space-nav-fade-start: 32px;
+  /* Терминал, архитектура, режим сцены и звук на телефоне — в листе «Ещё». */
+  .space-shell__nav-extra,
+  .space-shell__mode,
+  .space-shell__sound {
+    display: none;
   }
 
-  .space-shell__nav--fade-end {
-    --space-nav-fade-end: 32px;
-  }
-
-  /* Одна строка на 360–390 px: перенос Professional сдвигает экраны со сценой под таб-бар. */
+  /* Одна строка: перенос Professional сдвинул бы экраны со сценой под таб-бар. */
   .space-shell__controls {
     flex-wrap: nowrap;
-    gap: 6px;
-    justify-content: flex-start;
     padding-top: var(--dq-space-3);
+  }
+
+  .space-shell__title {
+    display: block;
+    padding: var(--dq-space-2) var(--dq-space-3);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--dq-font-weight-semibold);
+    line-height: 1.2;
+    white-space: nowrap;
+    background: var(--dq-color-glass-base);
+    border-radius: var(--dq-radius-md);
+    backdrop-filter: var(--dq-glass-blur, blur(8px));
   }
 
   .space-shell__control {
@@ -333,16 +356,5 @@
 
   .space-shell__professional {
     margin-inline-start: auto;
-  }
-
-  .space-shell__controls :deep(.hud-mode-switch__option) {
-    padding-inline: 6px;
-    font-size: var(--dq-font-size-xs);
-  }
-}
-
-@media (width <= 780px) and (prefers-reduced-motion: reduce) {
-  .space-shell__nav {
-    scroll-behavior: auto;
   }
 }

@@ -16,16 +16,19 @@ export const RouteName = {
   STATION_LAB: 'station-lab',
   TERMINAL: 'terminal',
   JOURNAL: 'journal',
+  SUMMARY: 'summary',
   SHIP: 'ship',
   ARCHITECTURE: 'architecture',
   NOT_FOUND: 'not-found',
 } as const;
 export type RouteName = ValueOf<typeof RouteName>;
 
-/** Фильтр экспериментов отсека (макет 55:1219): все, с песочницей, запланированные. */
-export const BayFilter = {
-  ALL: 'all',
-  SANDBOX: 'sandbox',
-  PLANNED: 'planned',
+/**
+ * Вид киношного ролика (10.S9): перелёт к станции (с карты или от другой станции) и короткий
+ * отлёт со станции обратно на карту.
+ */
+export const CinematicKind = {
+  FLIGHT: 'flight',
+  RETURN: 'return',
 } as const;
-export type BayFilter = ValueOf<typeof BayFilter>;
+export type CinematicKind = ValueOf<typeof CinematicKind>;

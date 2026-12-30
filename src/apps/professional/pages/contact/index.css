@@ -9,7 +9,7 @@
 }
 
 .contact-page__accent {
-  color: var(--dq-color-accent-strong);
+  color: var(--dq-color-accent-base);
 }
 
 .contact-page__lead {
@@ -21,6 +21,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: var(--dq-space-5);
+}
+
+.contact-page__links,
+.contact-page__links-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2) var(--dq-space-5);
+  align-items: baseline;
 }
 
 .contact-page__footer {

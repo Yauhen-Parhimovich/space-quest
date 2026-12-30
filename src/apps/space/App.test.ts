@@ -14,14 +14,21 @@ import type { Sector } from '@modules/content';
 import App from './App.vue';
 import { ShipChaseView } from './chase';
 import { spaceContextKey } from './composables';
-import { SPACE_TEXTS } from './model';
+import { EchoFragment } from './journal';
+import { SPACE_TEXTS_RU } from './model';
 import { ProgressEventType, useProgressStore } from './progress';
 import { createSpaceRouter, loadScreens } from './router';
 
 beforeAll(loadScreens);
 
 // У игрового сектора нет раздела в Professional.
-const echo: Sector = { id: 'echo', name: 'ECHO', topic: 'Signal', summary: 'Fixture summary' };
+const echo: Sector = {
+  id: 'echo',
+  name: 'ECHO',
+  topic: 'Signal',
+  subtitle: 'Game system',
+  summary: 'Fixture summary',
+};
 
 const content = createContentBundle({
   labs: [
@@ -31,12 +38,20 @@ const content = createContentBundle({
       track: 'engineering',
       title: 'Fixture lab',
     }),
-    createLabExperiment({ id: 'L05', slug: 'planned-lab', track: 'engineering' }),
+    createLabExperiment({ id: 'L05', slug: 'no-sandbox-lab', track: 'engineering' }),
+    // Песочница есть, но эксперимент запланирован — Space его не показывает.
+    createLabExperiment({
+      id: 'L02',
+      slug: 'planned-lab',
+      track: 'engineering',
+      title: 'Planned lab',
+      publication: { status: 'planned', demo: 'synthetic' },
+    }),
   ],
   caseStudies: [
     createCaseStudy({ id: 'G-01', slug: 'complex-forms', title: 'Complex forms' }),
     createCaseStudy({
-      id: 'G-02',
+      id: 'G-04',
       slug: 'other-case',
       engineering: { context: 'ctx', tradeoffs: ['Other trade-off'], claims: [] },
     }),
@@ -67,7 +82,7 @@ async function mountAt(path: string, attached = false, bundle = content) {
         [spaceContextKey]: {
           locale: 'ru',
           content: bundle,
-          texts: SPACE_TEXTS.ru,
+          texts: SPACE_TEXTS_RU,
           professionalUrl: '/',
         },
       },
@@ -105,10 +120,16 @@ describe('App', () => {
     expect(wrapper.get('.hud-selected-panel').text()).not.toContain('Professional');
   });
 
+  it('names the skill under the system code in the station header', async () => {
+    const wrapper = await mountAt('/sector/forge');
+
+    expect(wrapper.get('.screen-header__subtitle').text()).toBe('Fixture subtitle');
+  });
+
   it('opens the selected sector from the panel in 2d', async () => {
     const wrapper = await mountAt('/');
 
-    expect(wrapper.get('.galaxy-screen__hint').text()).toContain('без WebGL');
+    expect(wrapper.get('.galaxy-screen__hint').text()).toBe(SPACE_TEXTS_RU.galaxy.hintFlat);
     await wrapper.get('.hud-selected-panel a').trigger('click');
     await flushPromises();
 
@@ -118,14 +139,14 @@ describe('App', () => {
   it('shows the sector missions in the row and the selected one in the panel', async () => {
     const wrapper = await mountAt('/sector/forge');
 
-    expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-02']);
+    expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-04']);
     expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-01');
     expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
 
     await wrapper.findAll('.hud-row-chip')[1]?.trigger('click');
-    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-02');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-04');
 
-    await wrapper.get('a[href="/mission/G-02"]').trigger('click');
+    await wrapper.get('a[href="/mission/G-04"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('h1').text()).not.toBe('FORGE');
   });
@@ -146,7 +167,7 @@ describe('App', () => {
   it('opens the station for the asterion sector and counts the visit', async () => {
     const wrapper = await mountAt('/sector/asterion');
 
-    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS.ru.planned.station.title);
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.planned.station.title);
     expect(useProgressStore().checkRecorded(ProgressEventType.SECTOR_VISIT, 'asterion')).toBe(true);
   });
 
@@ -207,14 +228,13 @@ describe('App', () => {
     wrapper.unmount();
   });
 
-  it('puts the case holo core into the lab cylinder and lights its shapes for the layer', async () => {
-    const wrapper = await mountAt('/mission/G-02');
-    expect(wrapper.get('.mission-core').attributes('aria-hidden')).toBe('true');
-    expect(wrapper.findAll('ellipse.mission-core__shape')).toHaveLength(5);
-    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(false);
+  it('draws the case hologram over its lab instead of a vector core', async () => {
+    const wrapper = await mountAt('/mission/G-04');
+    const image = wrapper.get('.mission-hologram__image');
 
-    await wrapper.findAll('.mission-screen__row button')[1]?.trigger('click');
-    expect(wrapper.find('.mission-core__shape--lit').exists()).toBe(true);
+    expect(wrapper.find('.mission-core').exists()).toBe(false);
+    expect(image.attributes('src')).toContain('hologram-g-04');
+    wrapper.unmount();
   });
 
   it('counts the mission inspection once per case', async () => {
@@ -225,29 +245,125 @@ describe('App', () => {
     expect(progress.countEvents(ProgressEventType.CASE_INSPECTED)).toBe(1);
   });
 
-  it('counts the challenge once after the right trade-off, wrong picks do not block', async () => {
-    const wrapper = await mountAt('/mission/G-01');
+  it('explains a wrong pick, then debriefs the right one and counts it once', async () => {
+    const wrapper = await mountAt('/mission/G-01', true);
     const progress = useProgressStore();
+    const { challenge } = SPACE_TEXTS_RU.mission;
     await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
-    const buttons = wrapper.findAll('.mission-challenge button');
 
-    const wrong = buttons.find((button) => button.text() === 'Other trade-off');
-    await wrong?.trigger('click');
+    function findOption(text: string) {
+      return wrapper.findAll('.mission-challenge button').find((item) => item.text() === text);
+    }
+
+    await findOption('Other trade-off')?.trigger('click');
+    await flushPromises();
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
-    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('попробуйте');
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(challenge.wrong);
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('G-04');
+    expect(wrapper.text()).toContain(`Fixture decision ${challenge.hintQuestion}`);
+    expect(findOption('Other trade-off')).toBeUndefined();
 
-    const right = buttons.find((button) => button.text() === 'Fixture trade-off');
-    await right?.trigger('click');
+    await findOption('Fixture trade-off')?.trigger('click');
+    await flushPromises();
     expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
-    expect(wrapper.get('.mission-challenge [role="status"]').text()).toContain('Челлендж пройден');
+    expect(wrapper.get('.mission-challenge [role="status"]').text()).toBe(challenge.passed);
+    expect(wrapper.get('#mission-layer-title').text()).toBe('✓ Челлендж пройден · 1 из 2');
+    expect(wrapper.get('.mission-debrief').text()).toContain('Fixture outcome');
+    expect(wrapper.get('.mission-debrief a[href="/station/lab/L01"]').text()).toBe(
+      'Проверить в песочнице L01',
+    );
+
+    await wrapper.get('.mission-debrief a[href="/mission/G-04"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('#mission-layer-title').text()).toBe('Слой 1 / Сводка');
+    expect(wrapper.text()).toContain('Слоёв изучено 1/3');
+    wrapper.unmount();
   });
 
-  it('shows the station hub with both wings', async () => {
+  it('counts the steps in place, then debriefs the right order', async () => {
+    const steps = ['one', 'two', 'three', 'four'];
+    const bundle = createContentBundle({
+      caseStudies: [createCaseStudy({ id: 'G-01', challenge: { steps } })],
+      sectors: content.sectors,
+    });
+    const wrapper = await mountAt('/mission/G-01', true, bundle);
+    const progress = useProgressStore();
+    const { order } = SPACE_TEXTS_RU.mission.challenge;
+    await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
+    expect(wrapper.get('#mission-layer-title').text()).toContain('Расставьте шаги');
+
+    await wrapper.get('.mission-steps > button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(order.wrong);
+    expect(wrapper.get('.mission-challenge__block--wrong').text()).toMatch(/мест\S+: [0-3] из 4/);
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+
+    // Взять нужный шаг и нажать ручку того места, где он должен стоять.
+    async function placeStep(index: number): Promise<void> {
+      const handles = wrapper.findAll('[data-step-id]');
+      await wrapper.get(`[data-step-id="${index}"]`).trigger('click');
+      await handles[index]?.trigger('click');
+    }
+    await placeStep(0);
+    await placeStep(1);
+    await placeStep(2);
+    await wrapper.get('.mission-steps > button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(order.passed);
+    expect(wrapper.findAll('.mission-debrief li').map((item) => item.text())).toEqual(steps);
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    wrapper.unmount();
+  });
+
+  it('explains a wrong line, then debriefs the found violation', async () => {
+    const lines = [
+      { code: 'first()', note: 'First is fine.' },
+      { code: '' },
+      { code: 'second()', note: 'Second breaks the rule.', violation: true },
+    ];
+    const bundle = createContentBundle({
+      caseStudies: [
+        createCaseStudy({ id: 'G-01', challenge: { violation: { question: 'Where?', lines } } }),
+      ],
+      sectors: content.sectors,
+    });
+    const wrapper = await mountAt('/mission/G-01', true, bundle);
+    const progress = useProgressStore();
+    const { violation } = SPACE_TEXTS_RU.mission.challenge;
+    await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
+    expect(wrapper.get('.mission-challenge h2').text()).toBe('Where?');
+    expect(wrapper.text()).toContain(violation.synthetic);
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(2);
+
+    await wrapper.findAll('[role="option"]')[0]?.trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(violation.wrong);
+    expect(wrapper.get('.mission-challenge__block--wrong').text()).toContain('First is fine.');
+    expect(wrapper.get('[aria-selected="true"]').text()).toContain('✕ 1');
+    expect(document.activeElement?.id).toBe('mission-challenge-title');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(0);
+
+    // Пустая строка пропускается: одна стрелка вниз — и активна третья.
+    const listbox = wrapper.get('[role="listbox"]');
+    await listbox.trigger('keydown', { key: 'ArrowDown' });
+    await listbox.trigger('keydown', { key: 'ArrowDown' });
+    expect(listbox.attributes('aria-activedescendant')).toBe('mission-violation-line-2');
+    await listbox.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(wrapper.get('.mission-challenge h2').text()).toBe(violation.passed);
+    expect(wrapper.get('.mission-debrief').text()).toContain('Second breaks the rule.');
+    expect(progress.countEvents(ProgressEventType.CHALLENGE_PASSED)).toBe(1);
+    wrapper.unmount();
+  });
+
+  it('shows the station hub without the wing that has no sandboxes', async () => {
     const wrapper = await mountAt('/station');
 
     expect(wrapper.get('h1').text()).toBe('Исследовательская станция');
     expect(wrapper.text()).toContain('Инженерная лаборатория');
-    expect(wrapper.text()).toContain('Творческая площадка');
+    expect(wrapper.text()).not.toContain('Творческая площадка');
     expect(wrapper.get('[aria-current="page"]').text()).toContain('Станция');
   });
 
@@ -265,51 +381,33 @@ describe('App', () => {
     expect(mission.find('.sector-screen').exists()).toBe(true);
   });
 
-  it('shows the selected wing with its experiments and opens it on a repeated pick', async () => {
+  it('shows only wings with sandboxes and opens the selected one on a repeated pick', async () => {
     const wrapper = await mountAt('/station');
     const panel = wrapper.get('.hud-selected-panel');
 
-    expect(panel.text()).toContain('2 эксперимента');
-    expect(panel.text()).toContain('1 песочница из 2 · остальные запланированы');
+    expect(panel.text()).toContain('1 песочница');
+    expect(panel.text()).toContain('Fixture lab');
+    expect(panel.text()).not.toContain('Planned lab');
+    expect(panel.text()).toContain(SPACE_TEXTS_RU.station.sandboxNote);
     expect(panel.get('a[href="/station/engineering"]').text()).toContain('Открыть отсек');
 
-    const creative = wrapper
-      .findAll('button')
-      .find((button) => button.text().includes('Творческая площадка · план'));
-    await creative?.trigger('click');
-    expect(panel.text()).toContain(SPACE_TEXTS.ru.station.empty);
-
-    await creative?.trigger('click');
+    const chips = wrapper.findAll('.station-screen__row button');
+    expect(chips.map((chip) => chip.text())).toEqual(['Инженерная лаборатория · 1']);
+    await chips[0]?.trigger('click');
     await flushPromises();
-    expect(wrapper.get('h1').text()).toBe('Творческая площадка');
+    expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
   });
 
-  it('lists lab experiments of the wing with links to the station sandbox', async () => {
+  it('lists only sandboxes of the wing with links to the station', async () => {
     const wrapper = await mountAt('/station/engineering');
 
     expect(wrapper.get('h1').text()).toBe('Инженерная лаборатория');
     expect(wrapper.get('a[href="/station/lab/L01"]').text()).toContain('Запустить песочницу');
-    expect(wrapper.text()).toContain('Песочница запланирована');
-    expect(wrapper.text()).toContain('1 песочница из 2');
-    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
-  });
-
-  it('filters wing experiments by sandbox and planned', async () => {
-    const wrapper = await mountAt('/station/engineering');
-    const filters = wrapper.findAll('[role="group"] button');
-
-    expect(filters.map((button) => button.text())).toEqual([
-      'ВсеВсе · 2',
-      'С песочницейПесочницы · 1',
-      'ЗапланированыПлан · 1',
-    ]);
-    await filters[2]?.trigger('click');
-    expect(filters[2]?.attributes('aria-pressed')).toBe('true');
-    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('L05');
-    await filters[1]?.trigger('click');
-    expect(wrapper.find('a[href="/station/lab/L01"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('1 песочница');
     expect(wrapper.text()).not.toContain('L05');
+    expect(wrapper.text()).not.toContain('Planned lab');
+    expect(wrapper.find('[role="group"]').exists()).toBe(false);
+    expect(getProfessionalHrefs(wrapper)).toContain('/lab');
   });
 
   it('runs the sandbox on the station and counts the launch once', async () => {
@@ -328,10 +426,10 @@ describe('App', () => {
     expect(progress.checkRecorded(ProgressEventType.LAB_EXPERIMENT, 'L01')).toBe(true);
   });
 
-  it('shows a planned experiment without a sandbox and does not count it', async () => {
-    const wrapper = await mountAt('/station/lab/L05');
+  it.each(['L05', 'L02'])('shows not found for %s without a public sandbox', async (id) => {
+    const wrapper = await mountAt(`/station/lab/${id}`);
 
-    expect(wrapper.text()).toContain('Песочницы для этого эксперимента пока нет');
+    expect(wrapper.find('.not-found-screen').exists()).toBe(true);
     expect(useProgressStore().countEvents(ProgressEventType.LAB_EXPERIMENT)).toBe(0);
   });
 
@@ -339,7 +437,7 @@ describe('App', () => {
     const wrapper = await mountAt('/station/creative');
 
     expect(wrapper.get('h1').text()).toBe('Творческая площадка');
-    expect(wrapper.text()).toContain('пока запланированы');
+    expect(wrapper.text()).toContain(SPACE_TEXTS_RU.station.empty);
     expect(wrapper.text()).toContain('там 1 песочница');
     expect(wrapper.get('main a[href="/station/engineering"]').text()).toContain(
       'Инженерная лаборатория',
@@ -600,5 +698,167 @@ describe('App', () => {
     const wrapper = await mountAt('/sector/forge');
     const current = wrapper.get('.space-shell__rail [aria-current="page"]');
     expect(current.text()).toContain('Галактика');
+  });
+
+  it('keeps the rest of the sections, graphics and sound in the more sheet', async () => {
+    const wrapper = await mountAt('/journal');
+    expect(wrapper.get('.space-shell__title').text()).toBe('Журнал');
+    const more = wrapper.get('.space-shell__nav-more button');
+    expect(more.attributes('aria-expanded')).toBe('false');
+
+    await more.trigger('click');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    expect(more.attributes('aria-expanded')).toBe('true');
+
+    const sheet = wrapper.get('.space-more-sheet');
+    expect(sheet.findAll('a').map((link) => link.text())).toEqual(['Терминал', 'Архитектура']);
+    await sheet.get<HTMLInputElement>('input[value="2d"]').setValue(true);
+    expect(localStorage.getItem('dev-quest:space:render')).toBe('2d');
+    // Группы радиокнопок разные: выбор в листе виден и в HUD.
+    expect(wrapper.findAll('.hud-mode-switch__option--selected')).toHaveLength(2);
+    expect(wrapper.findAll('.hud-mode-switch input[value="2d"]:checked')).toHaveLength(2);
+
+    await sheet.get('a').trigger('click');
+    await flushPromises();
+    expect(more.attributes('aria-expanded')).toBe('false');
+    expect(more.classes()).toContain('space-shell__link--current');
+    expect(wrapper.get('.space-shell__title').text()).toBe('Терминал');
+  });
+});
+
+/** Полное прохождение набора: 100% и последний ранг. */
+function completeExploration(): void {
+  const progress = useProgressStore();
+  for (const id of ['forge', 'echo']) {
+    progress.recordEvent(ProgressEventType.SECTOR_VISIT, id);
+  }
+  for (const id of ['G-01', 'G-04']) {
+    progress.recordEvent(ProgressEventType.CASE_INSPECTED, id);
+  }
+  progress.recordEvent(ProgressEventType.LAB_EXPERIMENT, 'L01');
+  for (const id of Object.values(EchoFragment)) {
+    progress.recordEvent(ProgressEventType.SECRET_FOUND, id);
+  }
+}
+
+describe('finale', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('sums up the exploration so far and leads back to the map', async () => {
+    const wrapper = await mountAt('/journal/summary');
+
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.partial.title);
+    expect(wrapper.find('.finale-screen__skill--locked').exists()).toBe(true);
+    expect(wrapper.get('.finale-screen__actions a').text()).toBe(SPACE_TEXTS_RU.finale.explore);
+    expect(wrapper.get('.space-shell__rail [aria-current="page"]').text()).toContain('Журнал');
+  });
+
+  it('turns into the final summary with the resume first at 100%', async () => {
+    const wrapper = await mountAt('/journal/summary');
+    completeExploration();
+    await flushPromises();
+
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.complete.title);
+    expect(wrapper.find('.finale-screen__skill--locked').exists()).toBe(false);
+    expect(wrapper.get('a.finale-screen__skill').attributes('href')).toBe(
+      '/expertise#architecture',
+    );
+    expect(wrapper.get('.finale-screen__actions a').attributes('href')).toBe('/resume');
+  });
+
+  it('announces a new rank, but not the saved one nor a reset', async () => {
+    const wrapper = await mountAt('/journal');
+    const toast = wrapper.get('.space-shell__toast');
+    expect(toast.text()).toBe('');
+
+    useProgressStore().recordEvent(ProgressEventType.SECTOR_VISIT, 'forge');
+    useProgressStore().recordEvent(ProgressEventType.CASE_INSPECTED, 'G-01');
+    await vi.waitFor(() => expect(toast.text()).toContain('«Штурман»'));
+    expect(toast.find('a').exists()).toBe(false);
+
+    await wrapper.get('.journal-screen__reset button').trigger('click');
+    expect(toast.text()).toBe('');
+  });
+
+  it('leads from the last toast to the summary and starts over from the journal', async () => {
+    const wrapper = await mountAt('/journal');
+    completeExploration();
+    const toast = wrapper.get('.space-shell__toast');
+    await vi.waitFor(() =>
+      expect(toast.text()).toContain(SPACE_TEXTS_RU.finale.toast.completeTitle),
+    );
+    expect(wrapper.find('.journal-screen__rank--complete').exists()).toBe(true);
+    const reset = wrapper.get('.journal-screen__reset button');
+    expect(reset.text()).toBe(SPACE_TEXTS_RU.finale.restart);
+
+    await toast.get('a').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('h1').text()).toBe(SPACE_TEXTS_RU.finale.complete.title);
+    expect(toast.text()).toBe('');
+  });
+});
+
+describe('onboarding', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the card once, then a hint until the first action', async () => {
+    const wrapper = await mountAt('/', true);
+    expect(wrapper.get('dialog').attributes('open')).toBeDefined();
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+
+    await wrapper.findAll('.intro-card__actions button')[1]?.trigger('click');
+    await flushPromises();
+    expect(wrapper.find('dialog').exists()).toBe(false);
+    expect(document.activeElement?.textContent.trim()).toBe('FORGE');
+    expect(wrapper.get('.first-action-hint__panel').text()).toContain(
+      SPACE_TEXTS_RU.onboarding.hint,
+    );
+
+    await wrapper.findAll('.galaxy-screen__row button')[1]?.trigger('click');
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+    wrapper.unmount();
+
+    const again = await mountAt('/');
+    expect(again.find('dialog').exists()).toBe(false);
+    expect(again.find('.first-action-hint__panel').exists()).toBe(false);
+  });
+
+  it('leads along the quick route by progress events and ends on demand', async () => {
+    const wrapper = await mountAt('/', true, relayContent);
+    await wrapper.get('.intro-card__actions button').trigger('click');
+    await flushPromises();
+
+    // В фикстуре нет ASTERION: в маршруте миссия и RELAY.
+    expect(wrapper.get('.hud-row-chip--next').text()).toBe('FORGE Дальше · 1/2');
+    expect(wrapper.get('.route-tracker__step--current a').attributes('href')).toBe('/mission/G-01');
+
+    const progress = useProgressStore();
+    progress.recordEvent(ProgressEventType.CASE_INSPECTED, 'G-01');
+    await flushPromises();
+    expect(wrapper.get('.hud-row-chip--next').text()).toContain('RELAY');
+
+    progress.recordEvent(ProgressEventType.SECTOR_VISIT, 'relay');
+    await flushPromises();
+    expect(wrapper.get('.route-tracker').text()).toContain(SPACE_TEXTS_RU.onboarding.completed);
+
+    await wrapper.get('.route-tracker__finish').trigger('click');
+    expect(wrapper.find('.route-tracker').exists()).toBe(false);
+    expect(wrapper.find('.first-action-hint__panel').exists()).toBe(false);
+  });
+
+  it('brings the card back from the journal', async () => {
+    const first = await mountAt('/');
+    await first.findAll('.intro-card__actions button')[1]?.trigger('click');
+    first.unmount();
+
+    const wrapper = await mountAt('/journal');
+    await wrapper.get('a[href="/?intro=1"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('dialog').exists()).toBe(true);
   });
 });

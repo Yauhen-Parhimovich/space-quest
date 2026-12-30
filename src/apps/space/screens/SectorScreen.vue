@@ -1,9 +1,15 @@
 <template>
   <div v-if="sector" class="sector-screen">
     <div class="sector-screen__top">
-      <screen-header class="sector-screen__heading" v-bind="header" />
+      <screen-header class="sector-screen__heading" data-scene-hud v-bind="header" />
       <router-link v-slot="{ href, navigate }" custom :to="backTarget">
-        <app-button class="sector-screen__back" :href="href" :variant="quiet" @click="navigate">
+        <app-button
+          class="sector-screen__back"
+          data-scene-hud
+          :href="href"
+          :variant="quiet"
+          @click="navigate"
+        >
           <span aria-hidden="true">←</span> {{ labels.back }}
         </app-button>
       </router-link>
@@ -40,9 +46,14 @@
         {{ panel.professional.label }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section v-if="hasMarks" class="sector-screen__marks" aria-labelledby="sector-marks-title">
+    <section
+      v-if="hasMarks"
+      class="sector-screen__marks"
+      data-scene-hud
+      aria-labelledby="sector-marks-title"
+    >
       <h2 id="sector-marks-title" class="sector-screen__marks-title">{{ labels.marksTitle }}</h2>
-      <ul class="sector-screen__row">
+      <ul ref="row" class="sector-screen__row">
         <li v-for="chip in chips" :key="chip.id">
           <hud-row-chip v-bind="chip.props" @select="handleSelect(chip.id)" />
         </li>
@@ -54,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { SectorId } from '@modules/content';
@@ -106,6 +117,8 @@ useEscapeBack(() => (sector.value ? backTarget.value : undefined));
 const progress = useProgressStore();
 const sound = useSoundStore();
 
+const row = useTemplateRef<HTMLElement>('row');
+
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const quiet = ButtonVariant.QUIET;
@@ -141,6 +154,7 @@ const hasMarks = computed(() => marks.value.length > 0);
 const header = computed(() => ({
   eyebrow: `${texts.sector.eyebrow} / ${sector.value?.topic ?? ''}`,
   title: sector.value?.name ?? '',
+  subtitle: sector.value?.subtitle ?? '',
   lead: sector.value?.summary ?? '',
 }));
 
@@ -288,7 +302,18 @@ function handleSectorOpen(sectorId: string | undefined): void {
   }
 }
 
+/** Чип выбранной метки — в середину ряда: на телефоне ряд длиннее экрана, и чип оставался за краем. */
+function scrollToSelectedChip(): void {
+  const chip = row.value?.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+  if (!row.value || !chip) {
+    return;
+  }
+  const { left, width } = row.value.getBoundingClientRect();
+  row.value.scrollLeft += chip.left + chip.width / 2 - left - width / 2;
+}
+
 watch(() => sector.value?.id, handleSectorOpen, { immediate: true });
+watch([row, selectedId], scrollToSelectedChip, { flush: 'post' });
 </script>
 
 <style scoped src="./SectorScreen.css" />

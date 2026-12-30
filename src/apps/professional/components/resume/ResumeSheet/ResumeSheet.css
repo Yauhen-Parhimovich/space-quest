@@ -32,6 +32,7 @@
 
 .resume-sheet__link {
   color: inherit;
+  overflow-wrap: anywhere;
 }
 
 .resume-sheet__section {

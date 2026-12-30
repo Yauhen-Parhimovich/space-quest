@@ -12,5 +12,6 @@ export const LabDemo = {
   WIDGET: 'framework-agnostic-ui',
   URL_STATE: 'url-state',
   MATRIX: 'matrix-invariants',
+  NEBULA: 'shader-nebula',
 } as const;
 export type LabDemo = ValueOf<typeof LabDemo>;

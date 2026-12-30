@@ -1,6 +1,6 @@
 <template>
   <div class="station-screen">
-    <screen-header class="station-screen__heading" v-bind="header" />
+    <screen-header class="station-screen__heading" data-scene-hud v-bind="header" />
     <scene-backdrop class="station-screen__scene" :painted="painted">
       <template #anchor="{ anchor }">
         <div class="station-screen__marker">
@@ -23,14 +23,16 @@
       </template>
     </scene-backdrop>
     <hud-selected-panel class="station-screen__panel" v-bind="panel.info">
-      <ul v-if="panel.hasExperiments" class="station-screen__experiments">
-        <li v-for="item in panel.experiments" :key="item.id" class="station-screen__experiment">
-          <span class="station-screen__experiment-id">{{ item.id }}</span>
-          <span class="station-screen__experiment-title">{{ item.title }}</span>
-          <span :class="getTagClass(item)">{{ item.tag }}</span>
-        </li>
-      </ul>
-      <p class="station-screen__summary">{{ panel.summary }}</p>
+      <template #details>
+        <ul v-if="panel.hasExperiments" class="station-screen__experiments">
+          <li v-for="item in panel.experiments" :key="item.id" class="station-screen__experiment">
+            <span class="station-screen__experiment-id">{{ item.id }}</span>
+            <span class="station-screen__experiment-title">{{ item.title }}</span>
+            <span class="station-screen__experiment-tag">{{ labels.sandboxTag }}</span>
+          </li>
+        </ul>
+        <p class="station-screen__summary">{{ panel.summary }}</p>
+      </template>
       <router-link v-slot="{ href, navigate }" custom :to="panel.path">
         <app-button :href="href" @click="navigate">
           {{ labels.openBay }} <span aria-hidden="true">→</span>
@@ -40,7 +42,7 @@
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section class="station-screen__marks" aria-labelledby="station-marks-title">
+    <section class="station-screen__marks" data-scene-hud aria-labelledby="station-marks-title">
       <h2 id="station-marks-title" class="station-screen__marks-title">{{ labels.marksTitle }}</h2>
       <ul class="station-screen__row">
         <li v-for="chip in chips" :key="chip.id">
@@ -71,7 +73,7 @@ import {
 } from '../components';
 import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
-import { findLabDemo, getBayPath, getPluralForm, RouteName } from '../model';
+import { getBayPath, getPlayableLabs, getPluralForm, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
   buildSlotMarks,
@@ -84,15 +86,15 @@ import {
 } from '../scene';
 import type { ProjectPoint } from '../components';
 import type { StationLightSpot } from '../scene';
-import type { BayExperimentView, BayView } from './StationScreen.types.ts';
+import type { BayView } from './StationScreen.types.ts';
 
 type BayRouteName = typeof RouteName.STATION_ENGINEERING | typeof RouteName.STATION_CREATIVE;
 
 /**
  * Исследовательская станция ASTERION (макеты 1:57–1:59): нарисованная станция, метки отсеков на
- * куполах, панель выбранного отсека — первые эксперименты с пометкой «песочница» / «план» и
- * сколько песочниц опубликовано, ряд отсеков внизу. Метка или чип выбирают отсек, повторный
- * выбор (Enter на выбранном) открывает его. На свободных точках станции горят огни наград.
+ * куполах, панель выбранного отсека — первые эксперименты-песочницы и их число, ряд отсеков
+ * внизу. Отсек без песочниц не показывается (запланированное публично не видно, `getPlayableLabs`).
+ * Метка или чип выбирают отсек, повторный выбор (Enter на выбранном) открывает его. На свободных точках станции горят огни наград.
  */
 const { content, texts, locale } = useSpaceContext();
 const { professionalHref } = useSpaceNav();
@@ -120,10 +122,12 @@ useProgressStore().recordEvent(ProgressEventType.SECTOR_VISIT, STATION_SECTOR_ID
 
 const backdrop = findBackdrop(SPACE_BACKDROPS, SECTOR_BACKDROPS[STATION_SECTOR_ID]);
 
-const bays = computed(() => [
-  buildBay(LabTrack.ENGINEERING, RouteName.STATION_ENGINEERING),
-  buildBay(LabTrack.CREATIVE, RouteName.STATION_CREATIVE),
-]);
+const bays = computed(() =>
+  [
+    buildBay(LabTrack.ENGINEERING, RouteName.STATION_ENGINEERING),
+    buildBay(LabTrack.CREATIVE, RouteName.STATION_CREATIVE),
+  ].filter((bay) => bay.experiments.length > 0),
+);
 
 const marks = computed(() =>
   buildSlotMarks(
@@ -147,6 +151,7 @@ const labels = computed(() => ({
   openBay: texts.station.openBay,
   toProfessional: texts.station.toProfessional,
   marksTitle: texts.station.marksTitle,
+  sandboxTag: texts.station.sandboxTag,
   hint: isFlat.value ? texts.station.hintFlat : texts.station.hint,
 }));
 
@@ -177,21 +182,20 @@ const panel = computed(() => {
     },
     experiments,
     hasExperiments: experiments.length > 0,
-    summary: bay ? getSummary(bay) : '',
+    summary: texts.station.sandboxNote,
     path: bay?.path ?? getBayPath(LabTrack.ENGINEERING),
   };
 });
 
 const chips = computed(() =>
   bays.value.map((bay) => {
-    const total = bay.experiments.length;
-    const count = total > 0 ? String(total) : texts.station.plannedTag;
     return {
       id: bay.id,
       props: {
-        label: `${bay.title} · ${count}`,
+        label: `${bay.title} · ${bay.experiments.length}`,
         selected: bay.id === selectedId.value,
-        visited: total > 0,
+        // В ряду только отсеки с песочницами — точка у всех горит.
+        visited: true,
       },
     };
   }),
@@ -199,13 +203,10 @@ const chips = computed(() =>
 
 function buildBay(track: LabTrack, name: BayRouteName): BayView {
   const { title, lead } = texts.planned[name];
-  const experiments = content.labs
-    .filter((lab) => lab.track === track)
-    .map((lab) => {
-      const hasDemo = findLabDemo(lab.id) !== undefined;
-      const tag = hasDemo ? texts.station.sandboxTag : texts.station.plannedTag;
-      return { id: lab.id, title: lab.title, tag, hasDemo };
-    });
+  const experiments = getPlayableLabs(content, track).map((lab) => ({
+    id: lab.id,
+    title: lab.title,
+  }));
   return {
     id: track,
     path: getBayPath(track),
@@ -213,27 +214,12 @@ function buildBay(track: LabTrack, name: BayRouteName): BayView {
     title,
     lead,
     experiments,
-    sandboxes: experiments.filter((item) => item.hasDemo).length,
   };
 }
 
-/** «12 экспериментов»; у пустого отсека — «план». */
+/** «6 песочниц». */
 function getCountLabel(total: number): string {
-  if (total === 0) {
-    return texts.station.plannedTag;
-  }
-  return `${total} ${getPluralForm(locale, total, texts.station.experimentCount)}`;
-}
-
-/** «6 песочниц из 12 · остальные запланированы»; у пустого отсека — что всё запланировано. */
-function getSummary(bay: BayView): string {
-  const total = bay.experiments.length;
-  if (total === 0) {
-    return texts.station.empty;
-  }
-  const { sandboxCount, of, restPlanned } = texts.station;
-  const count = `${bay.sandboxes} ${getPluralForm(locale, bay.sandboxes, sandboxCount)} ${of} ${total}`;
-  return bay.sandboxes < total ? `${count} · ${restPlanned}` : count;
+  return `${total} ${getPluralForm(locale, total, texts.station.sandboxCount)}`;
 }
 
 function getSceneLabel(bayId: string): { title: string; subtitle: string; selected: boolean } {
@@ -255,13 +241,6 @@ function getDotClass(bayId: string): Record<string, boolean> {
 function getLabelClass(bayId: string): Record<string, boolean> {
   const u = marks.value.find((mark) => mark.id === bayId)?.point?.u ?? 0;
   return { 'station-screen__label': true, 'station-screen__label--start': u > labelFlipU };
-}
-
-function getTagClass(item: BayExperimentView): Record<string, boolean> {
-  return {
-    'station-screen__experiment-tag': true,
-    'station-screen__experiment-tag--sandbox': item.hasDemo,
-  };
 }
 
 function getLightClass(spot: StationLightSpot): Record<string, boolean> {

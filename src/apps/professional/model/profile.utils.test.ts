@@ -7,6 +7,9 @@ import {
   findContact,
   getCompetencyLabels,
   getContactHref,
+  getContactPrintText,
+  getContactText,
+  getProfileLinks,
   getResumePdfPath,
 } from './profile.utils.ts';
 
@@ -42,6 +45,40 @@ describe('getContactHref', () => {
     expect(getContactHref({ kind: 'link', label: 'Site', value: 'https://example.com' })).toBe(
       'https://example.com',
     );
+  });
+});
+
+describe('getContactText', () => {
+  it('shows the address or handle, and the label of a link', () => {
+    expect(getContactText({ kind: 'email', value: 'me@example.com' })).toBe('me@example.com');
+    expect(getContactText({ kind: 'telegram', value: '@handle_me' })).toBe('@handle_me');
+    expect(getContactText({ kind: 'link', label: 'Site', value: 'https://example.com' })).toBe(
+      'Site',
+    );
+  });
+});
+
+describe('getContactPrintText', () => {
+  it('prints a link as a readable address and keeps other contacts', () => {
+    expect(
+      getContactPrintText({ kind: 'link', label: 'Site', value: 'https://www.example.com/in/me/' }),
+    ).toBe('example.com/in/me');
+    expect(getContactPrintText({ kind: 'telegram', value: '@handle_me' })).toBe('@handle_me');
+  });
+});
+
+describe('getProfileLinks', () => {
+  it('keeps only public links in content order', () => {
+    expect(
+      getProfileLinks([
+        { kind: 'link', label: 'B', value: 'https://b.example.com' },
+        { kind: 'email', value: 'me@example.com' },
+        { kind: 'link', label: 'A', value: 'https://a.example.com' },
+      ]),
+    ).toEqual([
+      { label: 'B', href: 'https://b.example.com' },
+      { label: 'A', href: 'https://a.example.com' },
+    ]);
   });
 });
 

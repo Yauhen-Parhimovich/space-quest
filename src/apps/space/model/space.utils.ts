@@ -1,22 +1,13 @@
-import { LabTrack, Locale, ProfessionalSection } from '@modules/content';
+import { getPublishedLabs, LabTrack, Locale, ProfessionalSection } from '@modules/content';
 import { LAB_DEMO_SOURCES, LAB_DEMOS } from '@modules/lab-demos';
 import type { CaseStudy, ContentBundle, LabExperiment, Sector } from '@modules/content';
 import type { LabDemo } from '@modules/lab-demos';
 
 import { NAV_BY_ROUTE, PROFESSIONAL_SECTION_BY_ROUTE } from './space.constants.ts';
 import { RouteName } from './space.enums.ts';
-import type {
-  NavRouteName,
-  PluralForms,
-  ScrollBox,
-  ScrollEdges,
-  SpaceLocation,
-} from './space.types.ts';
+import type { NavRouteName, PluralForms, SpaceLocation } from './space.types.ts';
 
 const routeNames: readonly unknown[] = Object.values(RouteName);
-
-// Дробный scrollLeft при масштабировании не доходит до края ровно — допуск в пиксель.
-const scrollEdgeTolerance = 1;
 
 export function checkRouteName(value: unknown): value is RouteName {
   return routeNames.includes(value);
@@ -36,13 +27,29 @@ export function findCaseStudy(content: ContentBundle, id: string): CaseStudy | u
   return content.caseStudies.find((item) => item.id === id);
 }
 
-export function findLabExperiment(content: ContentBundle, id: string): LabExperiment | undefined {
-  return content.labs.find((lab) => lab.id === id);
-}
-
-/** Песочница эксперимента: та, чей источник — запись с этим ID; `undefined` — эксперимент запланирован. */
+/** Песочница эксперимента: та, чей источник — запись с этим ID; `undefined` — песочницы нет. */
 export function findLabDemo(labId: string): LabDemo | undefined {
   return LAB_DEMOS.find((demo) => LAB_DEMO_SOURCES[demo] === labId);
+}
+
+/**
+ * Эксперименты, которые Space показывает и засчитывает: опубликованные (`getPublishedLabs`) и с
+ * песочницей; с треком — только эксперименты этого отсека. Запланированных в Space нет нигде.
+ */
+export function getPlayableLabs(content: ContentBundle, track?: LabTrack): LabExperiment[] {
+  return getPublishedLabs(content.labs).filter(
+    (lab) => findLabDemo(lab.id) !== undefined && (track === undefined || lab.track === track),
+  );
+}
+
+/** Эксперимент станции по ID — только из играбельных (`getPlayableLabs`). */
+export function findPlayableLab(content: ContentBundle, id: string): LabExperiment | undefined {
+  return getPlayableLabs(content).find((lab) => lab.id === id);
+}
+
+/** Экран миссии. */
+export function getMissionPath(caseId: string): string {
+  return `/mission/${caseId}`;
 }
 
 /** Экран эксперимента на станции. */
@@ -79,7 +86,7 @@ export function getProfessionalPath(location: SpaceLocation, content: ContentBun
     return item ? `${fallback}/${item.slug}` : fallback;
   }
   if (location.name === RouteName.STATION_LAB) {
-    const lab = findLabExperiment(content, location.id);
+    const lab = findPlayableLab(content, location.id);
     return lab ? `${fallback}/${lab.slug}` : fallback;
   }
   return fallback;
@@ -99,26 +106,4 @@ export function buildProfessionalUrl(baseUrl: string, locale: Locale, path: stri
 /** Форма слова для числа по правилам локали: «1 эксперимент», «3 эксперимента», «12 экспериментов». */
 export function getPluralForm(locale: Locale, count: number, forms: PluralForms): string {
   return forms[new Intl.PluralRules(locale).select(count)] ?? forms.other;
-}
-
-/** Где у прокручиваемой полосы скрыто содержимое; полоса без переполнения — нигде. */
-export function getScrollEdges(box: ScrollBox): ScrollEdges {
-  return {
-    start: box.scrollLeft > scrollEdgeTolerance,
-    end: box.scrollLeft + box.clientWidth < box.scrollWidth - scrollEdgeTolerance,
-  };
-}
-
-/**
- * `scrollLeft`, при котором пункт (`itemStart` — его левый край от начала содержимого) стоит по
- * центру полосы; у краёв — ближайшая допустимая прокрутка.
- */
-export function getCenteredScrollLeft(
-  box: ScrollBox,
-  itemStart: number,
-  itemWidth: number,
-): number {
-  const maxScroll = Math.max(0, box.scrollWidth - box.clientWidth);
-  const centered = itemStart - (box.clientWidth - itemWidth) / 2;
-  return Math.min(maxScroll, Math.max(0, centered));
 }

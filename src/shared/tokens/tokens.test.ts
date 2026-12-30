@@ -84,20 +84,18 @@ describe('breakpoints', () => {
 
 describe('color contrast (WCAG 2.2 AA)', () => {
   const { bg, surface, text, accent } = tokens.color;
-  const backgrounds = [bg.base, bg.deep, surface.base, surface.card, surface.elevated];
+  const backgrounds = [bg.base, bg.deep, ...Object.values(surface)];
 
-  it.each(backgrounds)('body and muted text reach 4.5:1 on %s', (background) => {
-    expect(getContrast(text.base, background)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrast(text.muted, background)).toBeGreaterThanOrEqual(4.5);
-    expect(getContrast(accent.base, background)).toBeGreaterThanOrEqual(4.5);
+  it.each(backgrounds)('text and accent reach 4.5:1 on %s', (background) => {
+    for (const color of [text.base, text.muted, text.faint, accent.base, accent.soft]) {
+      expect(getContrast(color, background)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  it.each(backgrounds)('faint text reaches 3:1 (large text / UI) on %s', (background) => {
-    expect(getContrast(text.faint, background)).toBeGreaterThanOrEqual(3);
-  });
-
-  it('text on accent reaches 4.5:1', () => {
+  // Градиент главной кнопки: axe фон-градиент не считает, поэтому проверяем оба его края.
+  it('text on accent reaches 4.5:1 on both ends of the button gradient', () => {
     expect(getContrast(text.onAccent, accent.base)).toBeGreaterThanOrEqual(4.5);
+    expect(getContrast(text.onAccent, accent.strong)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('high-contrast mode improves secondary text to 7:1 (AAA)', () => {
@@ -109,16 +107,19 @@ describe('color contrast (WCAG 2.2 AA)', () => {
 
 describe('Space theme contrast (WCAG 2.2 AA)', () => {
   const { bg, surface, text, accent, select } = spaceThemeOverrides.color;
-  const backgrounds = [bg.base, bg.deep, surface.base, surface.card, surface.elevated];
+  const backgrounds = [bg.base, bg.deep, ...Object.values(surface)];
 
   it.each(backgrounds)('text, accent and selection reach 4.5:1 on %s', (background) => {
-    for (const color of [text.base, text.muted, accent.base, accent.soft, select.base]) {
+    for (const color of [
+      text.base,
+      text.muted,
+      text.faint,
+      accent.base,
+      accent.soft,
+      select.base,
+    ]) {
       expect(getContrast(color, background)).toBeGreaterThanOrEqual(4.5);
     }
-  });
-
-  it.each(backgrounds)('faint text reaches 3:1 on %s', (background) => {
-    expect(getContrast(text.faint, background)).toBeGreaterThanOrEqual(3);
   });
 
   it('text on accent and on selection reaches 4.5:1', () => {

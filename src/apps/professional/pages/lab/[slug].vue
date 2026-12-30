@@ -7,7 +7,7 @@
         <p class="dq-lead lab-entry-page__lead">{{ entry.summary }}</p>
         <div class="lab-entry-page__meta">
           <app-status-badge :tone="statusTone">{{ labels.status }}</app-status-badge>
-          <text-link v-if="hasCase" :to="paths.case">{{ labels.case }}</text-link>
+          <text-link v-if="hasCase" standalone :to="paths.case">{{ labels.case }}</text-link>
         </div>
       </div>
       <button-link :to="paths.lab" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
@@ -16,20 +16,12 @@
     </header>
 
     <lab-demo-host
-      v-if="demo"
       :key="locale"
       v-model:tab="tab"
-      :demo="demo"
+      :demo="entry.demo"
       :locale="locale"
       :labels="workspaceLabels"
     />
-    <app-empty-state v-else :title="labels.plannedTitle" :description="labels.plannedDescription">
-      <template #action>
-        <button-link :to="paths.lab" :variant="ButtonVariant.SECONDARY">
-          {{ labels.back }}
-        </button-link>
-      </template>
-    </app-empty-state>
   </div>
 </template>
 
@@ -53,7 +45,7 @@ import {
 } from '~/model';
 import { computed } from 'vue';
 
-import { AppEmptyState, AppStatusBadge, ButtonSize, ButtonVariant } from '@shared/ui';
+import { AppStatusBadge, ButtonSize, ButtonVariant } from '@shared/ui';
 import { WorkspaceTab } from '@modules/lab';
 import { LabDemoHost } from '@modules/lab-demos';
 
@@ -81,15 +73,12 @@ if (!entry.value) {
 }
 
 const labels = computed(() => ({
-  eyebrow: t('lab.entry.eyebrow', { id: entry.value?.id ?? '' }),
+  eyebrow: t('lab.eyebrow'),
   back: t('lab.entry.back'),
   case: t('lab.entry.case'),
-  status: t(`lab.status.${entry.value?.status ?? LabEntryStatus.PLANNED}`),
-  plannedTitle: t('lab.entry.plannedTitle'),
-  plannedDescription: t('lab.entry.plannedDescription'),
+  status: t(`lab.status.${entry.value?.status ?? LabEntryStatus.DEMO}`),
 }));
-const statusTone = computed(() => LAB_STATUS_TONE[entry.value?.status ?? LabEntryStatus.PLANNED]);
-const demo = computed(() => entry.value?.demo);
+const statusTone = computed(() => LAB_STATUS_TONE[entry.value?.status ?? LabEntryStatus.DEMO]);
 /** Ссылка на кейс есть только у песочницы кейса; у экспериментов Engineering Lab кейса нет. */
 const hasCase = computed(() => entry.value?.caseSlug !== undefined);
 const paths = computed(() => ({

@@ -2,15 +2,17 @@ import '../stories.css';
 
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 
+import { IconName } from '@shared/ui/model';
+
 import AppNavRail from './AppNavRail.vue';
 
 const items = [
-  { id: 'home', label: 'Главная', href: '#home', glyph: '◆' },
-  { id: 'projects', label: 'Проекты', href: '#projects', glyph: '▣' },
-  { id: 'expertise', label: 'Экспертиза', href: '#expertise', glyph: '✦' },
-  { id: 'experience', label: 'Опыт', href: '#experience', glyph: '◷' },
-  { id: 'lab', label: 'Лаборатория', href: '#lab', glyph: '⚗' },
-  { id: 'contact', label: 'Контакты', href: '#contact', glyph: '✉' },
+  { id: 'home', label: 'Главная', href: '#home', icon: IconName.HOME },
+  { id: 'projects', label: 'Проекты', href: '#projects', icon: IconName.PROJECTS },
+  { id: 'expertise', label: 'Компетенции', href: '#expertise', icon: IconName.EXPERTISE },
+  { id: 'experience', label: 'Опыт', href: '#experience', icon: IconName.EXPERIENCE },
+  { id: 'lab', label: 'Лаборатория', href: '#lab', icon: IconName.LAB },
+  { id: 'contact', label: 'Контакты', href: '#contact', icon: IconName.CONTACT },
 ];
 
 const meta = {

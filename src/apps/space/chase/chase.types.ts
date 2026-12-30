@@ -6,6 +6,9 @@ export type RandomSource = () => number;
 /** Точка спрайта в долях его размера. */
 export type SpritePoint = { u: number; v: number };
 
+/** Сопло на картинке: центр в долях её размера и радиус в долях ширины. */
+export type NozzlePoint = SpritePoint & { radius: number };
+
 /** Точка на экране, px. */
 export type ScreenPoint = { x: number; y: number };
 
@@ -87,4 +90,8 @@ export type ChaseFrame = {
   animated: boolean;
   /** Момент последнего скана, мс (кольцо скана от корабля). */
   scanAt: number | undefined;
+  /** Поле зрения: 1 — как в свободном полёте, больше — шире (разгон киношного перелёта). */
+  fieldOfView: number;
+  /** Растяжение звёзд в линии 0…1 (разгон киношного перелёта); 0 — как в свободном полёте. */
+  stretch: number;
 };

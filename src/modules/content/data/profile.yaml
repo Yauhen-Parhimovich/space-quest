@@ -1,12 +1,13 @@
-# KB A.1 и A.4; локация, образование, языки и контакты — из CV-пакета автора.
+# KB A.1 и A.4; локация, образование, контакты — из CV-пакета автора;
+# языки и публичные ссылки — ответ автора на вопрос 16 KB (29.12.2026).
 name: { ru: Евгений Пархимович, en: Yauhen Parhimovich }
 role: Senior Frontend Engineer
 headline:
   ru: Превращаю сложные бизнес-правила в понятные и развиваемые интерфейсы.
   en: Turning complex business rules into maintainable frontend systems.
 summary:
-  ru: Frontend-инженер с пятью годами коммерческого опыта, специализирующийся на Vue 3, TypeScript и сложных продуктовых системах. Самостоятельно ведёт frontend-часть нескольких бизнес-критичных приложений, проектирует модели данных, многоэтапные конфигураторы и интеграционные слои, модернизирует legacy и развивает переиспользуемые инженерные решения.
-  en: Frontend engineer with five years of commercial experience, focused on Vue, TypeScript, and domain-heavy applications. Owns the frontend lifecycle of multiple business-critical products, designing typed data models, configuration workflows and API boundaries while modernizing legacy systems and sharing reusable engineering practices.
+  ru: Самостоятельно веду frontend нескольких бизнес-критичных приложений на Vue 3 и TypeScript — проектирую модели данных, многошаговые конфигураторы и интеграционные слои, модернизирую legacy и развиваю общие инженерные решения.
+  en: I own the frontend of several business-critical Vue 3 and TypeScript applications — designing data models, multi-step configurators and integration layers, modernizing legacy code and building shared engineering solutions.
 principles:
   ru:
     - Данные и бизнес-правила — прежде представления; транспортный контракт меняется независимо от модели интерфейса.
@@ -27,9 +28,11 @@ education:
   ru: Полоцкий государственный университет — промышленное и гражданское строительство (неоконченное высшее).
   en: Polotsk State University — Industrial and Civil Engineering (degree not completed).
 languages:
-  ru: Русский — родной; английский — базовый.
-  en: Russian — native; English — basic.
+  ru: Русский — родной; английский — чтение документации и письменная переписка; собеседования на русском.
+  en: Russian — native; English — reading docs and async written communication; interviews in Russian.
 contacts:
   - { kind: email, value: yauhen.parhimovich@gmail.com }
   - { kind: telegram, value: '@Yauhen_Parhimovich' }
+  - { kind: link, label: GitHub, value: 'https://github.com/Yauhen-Parhimovich' }
+  - { kind: link, label: LinkedIn, value: 'https://www.linkedin.com/in/yauhen-parhimovich/' }
 publication: { status: approved-public, demo: none }

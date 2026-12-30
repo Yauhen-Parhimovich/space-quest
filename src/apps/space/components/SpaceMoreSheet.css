@@ -1,0 +1,66 @@
+/* Лист стоит над парящим таб-баром: полоса бара не затемняется, «Ещё» остаётся видна. */
+.space-more-sheet {
+  --app-dialog-bottom-offset: var(--space-scene-bottom);
+}
+
+.space-more-sheet__list {
+  display: grid;
+  gap: var(--dq-space-1);
+  padding: 0 0 var(--dq-space-2);
+  margin: 0 0 var(--dq-space-2);
+  list-style: none;
+  border-bottom: 1px solid var(--dq-color-line-soft);
+}
+
+.space-more-sheet__row {
+  display: flex;
+  gap: var(--dq-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--dq-space-3);
+  font-weight: var(--dq-font-weight-medium);
+  border-radius: var(--dq-radius-lg);
+}
+
+.space-more-sheet__row[aria-current='page'] {
+  color: var(--dq-color-accent-base);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 14%, transparent);
+}
+
+.space-more-sheet__label {
+  flex: 1;
+}
+
+.space-more-sheet__chevron {
+  color: var(--dq-color-text-faint);
+}
+
+/* Режимы — под палец: 44 px каждый, без учёта подложки. */
+.space-more-sheet__mode :deep(.hud-mode-switch__option) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--dq-space-2);
+}
+
+.space-more-sheet__sound {
+  font: inherit;
+  font-weight: var(--dq-font-weight-medium);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.space-more-sheet__state {
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-md);
+  color: var(--dq-color-text-muted);
+}
+
+.space-more-sheet__sound[aria-pressed='true'] .space-more-sheet__state {
+  color: var(--dq-color-accent-base);
+}

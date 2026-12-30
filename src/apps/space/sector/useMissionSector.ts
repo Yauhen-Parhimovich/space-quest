@@ -7,7 +7,7 @@ import type { CaseStudy, Sector } from '@modules/content';
 import type { SpaceBackdrop } from '@modules/space-assets';
 
 import { useSpaceContext } from '../composables';
-import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
+import { buildProfessionalUrl, getMissionPath, getProfessionalPath, RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { buildSectorMarks } from '../scene';
 import { buildBaseView, getSectorHref } from './sector.utils.ts';
@@ -88,7 +88,7 @@ export function useMissionSector(
         lead: mission.summary,
         status: checkPassed(mission.id) ? texts.sector.statusPassed : texts.sector.statusNew,
       },
-      path: `/mission/${mission.id}`,
+      path: getMissionPath(mission.id),
       professional: {
         href: buildProfessionalUrl(professionalUrl, locale, path),
         label: texts.mission.toProfessional,

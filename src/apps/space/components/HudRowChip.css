@@ -42,3 +42,13 @@
   background: var(--dq-color-select-soft);
   border-color: var(--dq-color-select-base);
 }
+
+.hud-row-chip--next {
+  color: var(--dq-color-select-base);
+  border-color: var(--dq-color-select-base);
+}
+
+.hud-row-chip__tag {
+  font-size: var(--dq-font-size-2xs);
+  letter-spacing: 0.04em;
+}

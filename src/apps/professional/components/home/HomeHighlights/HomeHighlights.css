@@ -1,22 +1,29 @@
+/* Колонка фактов в первом экране: на планшете — ряд, на телефоне снова колонка. */
 .home-highlights__list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   overflow: hidden;
-  background: var(--dq-color-surface-card);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-xl);
+  background: var(--dq-color-surface-base);
+  border: 1px solid var(--dq-color-line-soft);
+  border-radius: var(--dq-radius-lg);
 }
 
 .home-highlights__item {
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--dq-space-2);
+  gap: var(--dq-space-1);
   justify-content: flex-end;
-  padding: var(--dq-space-5) var(--dq-space-6);
+  padding: 18px var(--dq-space-6);
 }
 
 .home-highlights__item + .home-highlights__item {
-  border-left: 1px solid var(--dq-color-line-base);
+  border-top: 1px solid var(--dq-color-line-soft);
+}
+
+.home-highlights__value {
+  font-size: 30px;
+  font-weight: var(--dq-font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .home-highlights__caption {
@@ -24,13 +31,13 @@
   color: var(--dq-color-text-muted);
 }
 
-@media (width <= 780px) {
+@media (780px < width <= 1180px) {
   .home-highlights__list {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .home-highlights__item + .home-highlights__item {
-    border-top: 1px solid var(--dq-color-line-base);
-    border-left: 0;
+    border-top: 0;
+    border-left: 1px solid var(--dq-color-line-soft);
   }
 }

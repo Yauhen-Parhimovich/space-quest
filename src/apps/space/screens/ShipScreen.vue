@@ -9,20 +9,31 @@
       <div class="ship-screen__pad" role="group" :aria-label="labels.padLabel">
         <app-button
           v-for="button in padButtons"
-          :key="button.direction"
+          :key="button.control"
           :class="button.classes"
           :aria-label="button.label"
           :size="ButtonSize.SM"
           :variant="ButtonVariant.SECONDARY"
           icon-only
-          @pointerdown="handlePadPress(button.direction)"
-          @pointerup="handlePadRelease(button.direction)"
-          @pointerleave="handlePadRelease(button.direction)"
-          @pointercancel="handlePadRelease(button.direction)"
-          @keydown.enter.prevent="handlePadNudge(button.direction)"
-          @keydown.space.prevent="handlePadNudge(button.direction)"
+          @pointerdown="handlePadPress(button.control)"
+          @pointerup="handlePadRelease(button.control)"
+          @pointerleave="handlePadRelease(button.control)"
+          @pointercancel="handlePadRelease(button.control)"
+          @keydown.enter.prevent="handlePadNudge(button.control)"
+          @keydown.space.prevent="handlePadNudge(button.control)"
         >
           <span aria-hidden="true">{{ button.glyph }}</span>
+        </app-button>
+        <app-button
+          class="ship-screen__dock"
+          :aria-label="labels.dock"
+          :title="labels.dock"
+          :disabled="dockDisabled"
+          :size="ButtonSize.SM"
+          icon-only
+          @click="handleDockClick"
+        >
+          <span aria-hidden="true">{{ dockGlyph }}</span>
         </app-button>
       </div>
       <div class="ship-screen__console">
@@ -82,19 +93,14 @@ import {
 } from '../components';
 import { useSpaceContext } from '../composables';
 import { ShipPaint, useShipCosmetics } from '../cosmetics';
-import {
-  FLIGHT_EVENT_ID,
-  FlightDirection,
-  SCAN_RADIUS,
-  useShipFlight,
-  useShipScan,
-} from '../flight';
+import { FLIGHT_EVENT_ID, FlightControl, SCAN_RADIUS, useShipFlight, useShipScan } from '../flight';
 import { RouteName } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { GALAXY_SYSTEM_QUERY, useRenderSettings } from '../scene';
+import { GALAXY_SYSTEM_QUERY, getSectorPath, useRenderSettings } from '../scene';
 import {
   buildShipReadout,
   buildShipSystems,
+  DOCK_GLYPH,
   getRadarSummary,
   getShipStatus,
   getShipTag,
@@ -104,8 +110,9 @@ import type { FlightSystem } from '../flight';
 
 /**
  * Свободный полёт (GDD §7, макеты 1:53–1:55): камера за кораблём DQ-01, полёт слоями — небо,
- * станции, астероиды (9.R10). Механика — над картой галактики: тяга стрелками/WASD и крестиком
- * «Пульта пилота», автопилот — чипами полосы «Курс»; где корабль, видно на «Радаре». Пробел или
+ * станции, астероиды (9.R10). Механика — над картой галактики: управление от корабля (10.D10) —
+ * стрелками/WASD и «Пультом пилота», автопилот — чипами полосы «Курс»; где корабль, видно на
+ * «Радаре». Enter или «Стыковка» у системы открывают её экран и засчитывают вылет. Пробел или
  * «Скан» сканируют окрестность: «Данные сканера» показывают систему и ведут в неё, событие `scan`
  * пишется в прогресс. Escape или «На карту» засчитывают вылет и возвращают на карту к ближайшей
  * системе. В 2D и при reduced motion кадр статичный, управление то же. Режим необязательный.
@@ -121,6 +128,7 @@ const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const isAnimated = computed(() => !isFlat.value && !settings.value.reducedMotion);
 const quiet = ButtonVariant.QUIET;
+const dockGlyph = DOCK_GLYPH;
 const systems = buildShipSystems(context);
 
 const {
@@ -128,16 +136,19 @@ const {
   courseId,
   arrivedId,
   nearestId,
+  dockId,
   state: flightState,
   press,
   release,
   nudge,
   setCourse,
+  dock,
 } = useShipFlight({
   systems: getFlightSystems,
   reducedMotion: settings.value.reducedMotion,
   onExit: handleExit,
   onScan: handleScan,
+  onDock: handleDock,
 });
 
 const { reading, charging, scan } = useShipScan({
@@ -153,8 +164,9 @@ const header = computed(() => texts.planned.ship);
 const labels = computed(() => ({
   pilot: texts.ship.pilotLabel,
   padLabel: texts.ship.padLabel,
+  dock: texts.ship.dock,
   toMap: texts.ship.toMap,
-  hint: isFlat.value || settings.value.reducedMotion ? texts.ship.hintFlat : texts.ship.hint,
+  hint: texts.ship.hint,
   courseTitle: texts.ship.courseTitle,
   open: texts.ship.scan.open,
   toProfessional: texts.ship.scan.toProfessional,
@@ -209,13 +221,15 @@ const radar = computed(() => ({
 const radarSummary = computed(() => getRadarSummary(context, status.value, nearestId.value));
 
 const padButtons = computed(() =>
-  Object.values(FlightDirection).map((direction) => ({
-    direction,
-    glyph: PAD_GLYPHS[direction],
-    label: texts.ship.pad[direction],
-    classes: ['ship-screen__pad-button', `ship-screen__pad-button--${direction}`],
+  Object.values(FlightControl).map((control) => ({
+    control,
+    glyph: PAD_GLYPHS[control],
+    label: texts.ship.pad[control],
+    classes: ['ship-screen__pad-button', `ship-screen__pad-button--${control}`],
   })),
 );
+
+const dockDisabled = computed(() => dockId.value === undefined);
 
 const chips = computed(() =>
   content.sectors.map((sector) => ({
@@ -228,7 +242,9 @@ const chips = computed(() =>
   })),
 );
 
-const status = computed(() => getShipStatus(context, courseId.value, arrivedId.value));
+const status = computed(() =>
+  getShipStatus(context, courseId.value, arrivedId.value, dockId.value),
+);
 
 const readout = computed(() => buildShipReadout(context, reading.value));
 
@@ -264,16 +280,30 @@ function handleScanFound(eventId: string): void {
   progress.recordEvent(ProgressEventType.SCAN, eventId);
 }
 
-function handlePadPress(direction: FlightDirection): void {
-  press(direction);
+function handlePadPress(control: FlightControl): void {
+  press(control);
 }
 
-function handlePadRelease(direction: FlightDirection): void {
-  release(direction);
+function handlePadRelease(control: FlightControl): void {
+  release(control);
 }
 
-function handlePadNudge(direction: FlightDirection): void {
-  nudge(direction);
+function handlePadNudge(control: FlightControl): void {
+  nudge(control);
+}
+
+function handleDockClick(): void {
+  dock();
+}
+
+/**
+ * Стыковка засчитывает вылет и открывает экран системы. Раскрытие станции в кадр — часть слоя
+ * перелёта 10.S9b; до него экран открывается обычным переходом.
+ */
+function handleDock(id: string): void {
+  progress.recordEvent(ProgressEventType.FLIGHT_COMPLETED, FLIGHT_EVENT_ID);
+  sound.play(SoundCue.FLIGHT_END);
+  void router.push(getSectorPath(id));
 }
 
 /** Вылет засчитывается при возврате; карта открывается с ближайшей к кораблю системой. */

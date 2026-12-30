@@ -4,7 +4,7 @@
     "name": "Yauhen Parhimovich",
     "role": "Senior Frontend Engineer",
     "headline": "Turning complex business rules into maintainable frontend systems.",
-    "summary": "Frontend engineer with five years of commercial experience, focused on Vue, TypeScript, and domain-heavy applications. Owns the frontend lifecycle of multiple business-critical products, designing typed data models, configuration workflows and API boundaries while modernizing legacy systems and sharing reusable engineering practices.",
+    "summary": "I own the frontend of several business-critical Vue 3 and TypeScript applications — designing data models, multi-step configurators and integration layers, modernizing legacy code and building shared engineering solutions.",
     "principles": [
       "Data and business rules come before presentation; the transport contract evolves independently of the UI model.",
       "Explicit transformations between models and typed contracts.",
@@ -14,7 +14,7 @@
     ],
     "location": "Belarus · open to remote work and relocation",
     "education": "Polotsk State University — Industrial and Civil Engineering (degree not completed).",
-    "languages": "Russian — native; English — basic.",
+    "languages": "Russian — native; English — reading docs and async written communication; interviews in Russian.",
     "contacts": [
       {
         "kind": "email",
@@ -23,6 +23,16 @@
       {
         "kind": "telegram",
         "value": "@Yauhen_Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "GitHub",
+        "value": "https://github.com/Yauhen-Parhimovich"
+      },
+      {
+        "kind": "link",
+        "label": "LinkedIn",
+        "value": "https://www.linkedin.com/in/yauhen-parhimovich/"
       }
     ],
     "publication": {
@@ -114,6 +124,7 @@
       "label": "API Independence",
       "title": "One interface, different APIs",
       "summary": "How explicit models and mapping keep contract changes local.",
+      "hologram": "Three different APIs enter one gateway and leave it as one even stream.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -176,6 +187,7 @@
       "label": "Complex Configuration",
       "title": "Multi-step forms and domain rules",
       "summary": "Structuring a complex form with dozens of interdependent parameters and safe editing scenarios.",
+      "hologram": "Tiers of form rules: parameters are linked by dependencies, one chain is lit from the top to the base.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -239,6 +251,7 @@
       "label": "Metadata-driven UI",
       "title": "Extensible field configuration",
       "summary": "An interface that interprets server metadata instead of hard-coded forms.",
+      "hologram": "A schema from the server passes through the interpreter and assembles into a form with fields.",
       "stack": [
         "Vue 3",
         "TypeScript"
@@ -262,6 +275,52 @@
             "status": "approved-public"
           }
         ]
+      },
+      "challenge": {
+        "violation": {
+          "question": "Where does the interface bypass the mapper?",
+          "lines": [
+            {
+              "code": "type RowDto = { id: string; amount_cents: number; status: 'A' | 'B' }",
+              "note": "This is the shape of the API response. A separate type for it is right: it should go no further than the mapper."
+            },
+            {
+              "code": "type Row = { id: string; amount: number; active: boolean }",
+              "note": "This is the interface model: it holds neither cents nor status codes from the API."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function toRow(dto: RowDto): Row {",
+              "note": "This is the mapper itself, the only place that knows both shapes."
+            },
+            {
+              "code": "  return { id: dto.id, amount: dto.amount_cents / 100, active: dto.status === 'A' }",
+              "note": "Here the mapper reads the API fields, which is its job."
+            },
+            {
+              "code": "}",
+              "note": "The brace closes the mapper and breaks no rule."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const rows = response.items.map(toRow)",
+              "note": "The API response goes through the mapper, and interface rows come out."
+            },
+            {
+              "code": "const total = response.items.reduce((s, d) => s + d.amount_cents, 0)",
+              "note": "The total is computed from the raw API response: it is in cents while the rows are not. It should be computed from rows.",
+              "violation": true
+            },
+            {
+              "code": "render(rows, total)",
+              "note": "Rendering receives ready values. The mistake was made earlier, where one of them was computed."
+            }
+          ]
+        }
       },
       "explore": {
         "labIds": [
@@ -293,6 +352,7 @@
       "label": "Legacy Evolution",
       "title": "Gradual modernization of a live product",
       "summary": "From Vue 2 and JavaScript to Vue 3 and TypeScript without replacing the whole system at once.",
+      "hologram": "One tower: the old part on the left, the new part on the right, the migration front between them. The tower is never taken apart.",
       "stack": [
         "Vue 2",
         "Vue 3",
@@ -322,6 +382,14 @@
             "statement": "Two build migrations from vue-cli / Webpack to Vite.",
             "status": "approved-public"
           }
+        ]
+      },
+      "challenge": {
+        "steps": [
+          "Move the application from Vue 2 to Vue 3",
+          "Convert the code from JavaScript to TypeScript page by page",
+          "Move the state from Vuex to Pinia: both stores coexist at first, then Vuex is removed",
+          "Move the build from Webpack to Vite"
         ]
       },
       "explore": {
@@ -356,6 +424,7 @@
       "label": "Shared Engineering",
       "title": "Impact through reuse and review",
       "summary": "Engineering solutions used beyond a single application.",
+      "hologram": "One shared module feeds several different applications.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -379,6 +448,55 @@
             "status": "approved-public"
           }
         ]
+      },
+      "challenge": {
+        "violation": {
+          "question": "Where does the application bypass the shared module?",
+          "lines": [
+            {
+              "code": "import { parseQuery, toQuery } from '@shared/url-filters'",
+              "note": "The application imports the shared module instead of copying its code."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "const schema = { status: 'string[]', sort: 'string', page: 'number' }",
+              "note": "The application only describes its own parameters; the shared module parses them."
+            },
+            {
+              "code": "const filters = parseQuery(route.query, schema)",
+              "note": "The shared module parses the page address, as intended."
+            },
+            {
+              "code": "const page = Number(route.query.page ?? 1)",
+              "note": "The page number is parsed a second time, by hand. The rules of the shared module do not apply here, and the two parsers will drift apart. The value is already in filters.page.",
+              "violation": true
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "function sortBy(sort: string) {",
+              "note": "Sorting is an action of the application; the shared module should not know about it."
+            },
+            {
+              "code": "  router.replace({ query: toQuery({ ...filters, sort, page: 1 }) })",
+              "note": "The shared module builds the address, and sorting goes back to the first page."
+            },
+            {
+              "code": "}",
+              "note": "The brace closes the function and breaks no rule."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "loadOrders({ ...filters, page })",
+              "note": "The request receives ready values. The mistake was made earlier, where one of them was obtained."
+            }
+          ]
+        }
       },
       "explore": {
         "labIds": [
@@ -417,6 +535,7 @@
       "label": "Product Generations",
       "title": "Evolving a competition system",
       "summary": "Several generations of a complex product — architecture, domain layer, carrying over proven modules.",
+      "hologram": "A new generation is built around the previous core; proven blocks are carried outwards.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -438,6 +557,15 @@
             "statement": "I implemented the functional code of the new product generation.",
             "status": "approved-public"
           }
+        ]
+      },
+      "challenge": {
+        "steps": [
+          "Find out which modules of the previous generation already solve the right problems",
+          "Keep and adapt the proven modules",
+          "Rework the domain model",
+          "Connect the new backend integrations",
+          "Ship the new generation and evolve it release by release"
         ]
       },
       "explore": {
@@ -475,6 +603,7 @@
       "label": "BARRY",
       "title": "A personal learning tool",
       "summary": "A product grown out of a personal need — from requirements to iterative UX improvements.",
+      "hologram": "Each turn is an iteration: a sprout grows into a flower.",
       "stack": [],
       "brief": {
         "problem": "I needed a convenient tool for my own learning and growth.",
@@ -506,6 +635,7 @@
       "label": "Client Booking",
       "title": "Website and online booking for a professional",
       "summary": "A digital service for a real independent professional — services, portfolio and client booking.",
+      "hologram": "The client's path: the specialist's work → the calendar → the booked time.",
       "stack": [],
       "brief": {
         "problem": "An independent professional needed a website showcasing services with online booking.",
@@ -537,6 +667,7 @@
       "label": "Family Screen Time",
       "title": "Children's screen time",
       "summary": "Product discovery and a prototype app for managing children's screen time.",
+      "hologram": "A screen-time clock: allowed time and rest, with the family's rules below.",
       "stack": [],
       "brief": {
         "problem": "Parents need a clear way to limit their children's screen time.",
@@ -568,6 +699,7 @@
       "label": "Dev Quest 2.0",
       "title": "A portfolio and a universe on shared data",
       "summary": "Two independent applications — a professional portfolio and an interactive sci-fi universe — on one typed data source.",
+      "hologram": "One data source feeds two branches — the portfolio document and the universe.",
       "stack": [
         "Vue 3",
         "TypeScript",
@@ -590,6 +722,15 @@
             "statement": "Architecture, game and UX decisions were partly drafted with AI and reviewed by the author.",
             "status": "approved-public"
           }
+        ]
+      },
+      "challenge": {
+        "steps": [
+          "Write the facts down once, in the shared data source",
+          "Validate the shape of the data against the schemas",
+          "Check that every reference between entities resolves",
+          "Run the publication gate: only cleared material goes further",
+          "Show the same data in the portfolio and in Dev Quest Space"
         ]
       },
       "explore": {
@@ -1449,6 +1590,20 @@
         "status": "planned",
         "demo": "synthetic"
       }
+    },
+    {
+      "id": "L13",
+      "slug": "shader-nebula",
+      "title": "Shader Nebula",
+      "summary": "A nebula drawn by a single library-free WebGL shader, with noise, colour and speed sliders and its source code.",
+      "track": "creative",
+      "competencyIds": [
+        "webgl-three"
+      ],
+      "publication": {
+        "status": "implemented-unverified",
+        "demo": "synthetic"
+      }
     }
   ],
   "projects": [
@@ -1498,13 +1653,15 @@
       "id": "forge",
       "name": "FORGE",
       "topic": "Engineering Missions",
-      "summary": "Catalogue of engineering cases, architecture problems and related missions.",
+      "subtitle": "Architecture of complex interfaces",
+      "summary": "Catalogue of engineering missions and architecture problems.",
       "professionalSection": "projects"
     },
     {
       "id": "helix",
       "name": "HELIX",
       "topic": "Knowledge Network",
+      "subtitle": "Competencies and evidence",
       "summary": "Competencies, evidence and the links between them.",
       "professionalSection": "expertise"
     },
@@ -1512,6 +1669,7 @@
       "id": "chronos",
       "name": "CHRONOS",
       "topic": "Career Archive",
+      "subtitle": "Experience: products and roles",
       "summary": "A path through complex products, modernization and technical ownership.",
       "professionalSection": "experience"
     },
@@ -1519,6 +1677,7 @@
       "id": "asterion",
       "name": "ASTERION",
       "topic": "Research Station",
+      "subtitle": "Sandboxes on synthetic data",
       "summary": "Engineering Lab and Creative Playground in one research complex.",
       "professionalSection": "lab"
     },
@@ -1526,6 +1685,7 @@
       "id": "nexus",
       "name": "NEXUS",
       "topic": "Identity Core",
+      "subtitle": "Profile and principles",
       "summary": "Professional profile, principles and the architecture of the universe.",
       "professionalSection": "about"
     },
@@ -1533,6 +1693,7 @@
       "id": "relay",
       "name": "RELAY",
       "topic": "Communication Array",
+      "subtitle": "Resume and contacts",
       "summary": "Resume and ways to get in touch.",
       "professionalSection": "contact"
     },
@@ -1540,7 +1701,8 @@
       "id": "echo",
       "name": "ECHO",
       "topic": "Signal",
-      "summary": "A faint signal at the edge of the map. A game-only sector with no professional section."
+      "subtitle": "A game-only system with no professional section",
+      "summary": "A faint signal at the edge of the map."
     }
   ]
 }

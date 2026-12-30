@@ -1,5 +1,7 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { findSmallTargets } from '../shared/touch.utils.ts';
 import { TEXTS, TEXTS_EN } from './professional.constants.ts';
 import { getPageTitle } from './professional.utils.ts';
 
@@ -72,6 +74,51 @@ test.describe('professional shell', () => {
     expect(sitemap.ok()).toBe(true);
   });
 
+  test('phone gets a labelled bottom bar and a «More» sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: TEXTS.nav.label });
+    const more = nav.getByRole('button', { name: TEXTS.nav.more });
+    const sheet = page.getByRole('dialog', { name: TEXTS.nav.more });
+
+    await expect(nav.getByRole('link')).toHaveText([
+      TEXTS.nav.home,
+      TEXTS.nav.projects,
+      TEXTS.nav.experience,
+      TEXTS.nav.resume,
+    ]);
+    await expect(nav.getByRole('link', { name: TEXTS.nav.home })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: TEXTS.actions.write }),
+    ).toHaveAttribute('href', '/contact');
+
+    // Клик до гидрации теряется, поэтому повторяем, пока лист не откроется.
+    await expect(async () => {
+      await more.click({ timeout: 1000 });
+      await expect(sheet).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await expect(sheet.getByRole('link', { name: TEXTS.actions.spaceShort })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await sheet.getByRole('link', { name: TEXTS.nav.expertise }).click();
+    await expect(page).toHaveURL(/\/expertise$/);
+    await expect(sheet).toBeHidden();
+
+    await more.click();
+    await sheet.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/en\/expertise$/);
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
   test('mobile layout has no horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -86,4 +133,39 @@ test.describe('professional shell', () => {
         .getByRole('link', { name: TEXTS.nav.projects }),
     ).toBeVisible();
   });
+});
+
+/** Экраны со всеми видами кнопок, ссылок, фильтров и полей; английский — самые короткие подписи. */
+const touchRoutes = [
+  '/en',
+  '/about',
+  '/experience',
+  '/expertise',
+  '/projects',
+  '/projects/api-independence',
+  '/contact',
+  '/lab/url-state',
+  '/lab/matrix-invariants',
+  '/lab/shader-nebula',
+];
+
+for (const route of touchRoutes) {
+  test(`touch targets are at least 44 px on a phone at ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(findSmallTargets, 'body')).toEqual([]);
+  });
+}
+
+test('touch targets of the mobile menu sheet are at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const sheet = page.getByRole('dialog');
+  // Клик до гидрации теряется, поэтому повторяем, пока лист не откроется.
+  await expect(async () => {
+    await page.locator('.shell-bottom-nav__item').last().click({ timeout: 1000 });
+    await expect(sheet).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect.poll(() => page.evaluate(findSmallTargets, 'dialog[open]')).toEqual([]);
 });

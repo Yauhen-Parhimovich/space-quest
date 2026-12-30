@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { CONTENT, TEXTS, TEXTS_EN } from './professional.constants.ts';
-import { getCaseLabel } from './professional.utils.ts';
+import { getCaseLabel, getLabTitle } from './professional.utils.ts';
 
 /** Пользовательские сценарии из IA §4 «Сценарии и состояния», проходятся только через UI. */
 
@@ -40,8 +40,11 @@ test.describe('professional user journeys', () => {
       .click();
     const main = page.getByRole('main');
 
-    await main.getByRole('tab', { name: TEXTS.case.layers.engineering }).click();
-    await expect(page).toHaveURL(/#engineering$/);
+    // Клик до гидрации теряется, поэтому повторяем, пока хеш не сменится.
+    await expect(async () => {
+      await main.getByRole('tab', { name: TEXTS.case.layers.engineering }).click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
     await expect(
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();
@@ -49,7 +52,7 @@ test.describe('professional user journeys', () => {
 
     await main.getByRole('tab', { name: TEXTS.case.layers.explore }).click();
     await expect(page).toHaveURL(/#explore$/);
-    await expect(main.getByText(TEXTS.projects.demo.synthetic.label).first()).toBeVisible();
+    await expect(main.getByRole('heading', { name: getLabTitle('contract-drift') })).toBeVisible();
 
     await getNav(page).getByRole('link', { name: TEXTS.nav.expertise }).click();
     await expect(page).toHaveURL(/\/expertise$/);
@@ -103,5 +106,32 @@ test.describe('professional user journeys', () => {
 
     const card = await request.get('/og/en.png');
     expect(card.headers()['content-type']).toBe('image/png');
+  });
+
+  test('author and project pages carry schema.org data', async ({ page }) => {
+    async function readJsonLd(path: string): Promise<unknown> {
+      await page.goto(path);
+      const script = page.locator('script[type="application/ld+json"]');
+      await expect(script).toHaveCount(1);
+      return JSON.parse((await script.textContent()) ?? '');
+    }
+    const person = {
+      '@type': 'Person',
+      name: CONTENT.profile.name,
+      jobTitle: CONTENT.profile.role,
+    };
+    const sameAs = CONTENT.profile.contacts
+      .filter(({ kind }) => kind === 'link')
+      .map(({ value }) => value);
+
+    const profilePage = { '@type': 'ProfilePage', mainEntity: { ...person, sameAs } };
+
+    expect(await readJsonLd('/')).toMatchObject(profilePage);
+    expect(await readJsonLd('/about')).toMatchObject(profilePage);
+    expect(await readJsonLd('/projects/api-independence')).toMatchObject({
+      '@type': 'CreativeWork',
+      name: getCaseLabel('api-independence'),
+      author: person,
+    });
   });
 });

@@ -13,6 +13,17 @@
       <contact-channel v-for="channel in channels" :key="channel.headingId" v-bind="channel" />
     </div>
 
+    <section v-if="hasLinks" class="contact-page__links" aria-labelledby="contact-links-title">
+      <h2 id="contact-links-title" class="dq-meta">{{ labels.links }}</h2>
+      <ul class="contact-page__links-list" role="list">
+        <li v-for="link in links" :key="link.href">
+          <app-link standalone :href="link.href" :external-label="labels.newTab">{{
+            link.label
+          }}</app-link>
+        </li>
+      </ul>
+    </section>
+
     <footer class="contact-page__footer">
       <p class="dq-body-sm contact-page__location">{{ location }}</p>
       <button-link :to="paths.resume" :variant="ButtonVariant.SECONDARY">
@@ -25,11 +36,11 @@
 <script setup lang="ts">
 import { ButtonLink, ContactChannel } from '~/components';
 import { useContentBundle, usePageSeo } from '~/composables';
-import { findContact, getContactHref, getSectionPath, Section } from '~/model';
+import { findContact, getContactHref, getProfileLinks, getSectionPath, Section } from '~/model';
 import { computed } from 'vue';
 import type { ContactChannelProps } from '~/components';
 
-import { ButtonVariant } from '@shared/ui';
+import { AppLink, ButtonVariant } from '@shared/ui';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -41,9 +52,13 @@ const labels = computed(() => ({
   titleAccent: t('contact.titleAccent'),
   lead: t('contact.lead'),
   resume: t('contact.resume'),
+  links: t('contact.links'),
+  newTab: t('contact.newTab'),
 }));
 const paths = computed(() => ({ resume: localePath(getSectionPath(Section.RESUME)) }));
 const location = computed(() => content.value?.profile.location ?? '');
+const links = computed(() => getProfileLinks(content.value?.profile.contacts ?? []));
+const hasLinks = computed(() => links.value.length > 0);
 
 const channels = computed(() => {
   const contacts = content.value?.profile.contacts ?? [];

@@ -3,17 +3,18 @@ import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue';
 import { MAX_FRAME_SECONDS, SHIP_START } from './flight.constants.ts';
 import {
   checkShipAtRest,
-  getDirectionByKey,
+  getControlByKey,
+  getDockTarget,
   getFlightState,
   getNearestSystem,
-  getThrust,
+  getPilotInput,
   jumpToSystem,
   moveShipByStep,
   nudgeShip,
   stepAutopilot,
   stepShip,
 } from './flight.utils.ts';
-import type { FlightDirection } from './flight.enums.ts';
+import type { FlightControl } from './flight.enums.ts';
 import type { FlightSystem, ShipFlight, ShipFlightOptions, ShipState } from './flight.types.ts';
 
 /** Поле ввода забирает клавиши себе: WASD в нём — текст, а не управление. */
@@ -25,28 +26,30 @@ function checkEditable(target: EventTarget | null): boolean {
   );
 }
 
-/** Пробел на кнопке или ссылке нажимает их — сканер его не перехватывает. */
+/** Пробел и Enter на кнопке или ссылке нажимают их — скан и стыковка их не перехватывают. */
 function checkActivatable(target: EventTarget | null): boolean {
   return target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement;
 }
 
 /**
- * Свободный полёт (GDD §7): тяга стрелками/WASD и крестиком с инерцией, автопилот «Проложить
- * курс». Кадры считаются только пока корабль движется. При reduced motion анимации нет: каждое
- * нажатие — шаг, курс — мгновенный перелёт. Клавиши, которые уже обработала сцена (стрелки по
- * её объектам), кораблём не перехватываются; Escape — выход на карту, пробел — скан.
+ * Свободный полёт (GDD §7, макет 10.D10): управление от корабля — ← → / A D поворот, ↑ / W тяга,
+ * ↓ / S тормоз — клавишами и пультом, автопилот «Проложить курс». Кадры считаются, пока корабль
+ * движется или зажат орган управления. При reduced motion анимации нет: каждое нажатие — шаг
+ * (поворот на 15° или сдвиг), курс — мгновенный перелёт. Клавиши, которые уже обработала сцена,
+ * кораблём не перехватываются; Escape — выход на карту, пробел — скан, Enter — стыковка.
  */
 export function useShipFlight(options: ShipFlightOptions): ShipFlight {
-  const { systems, reducedMotion, onExit, onScan } = options;
+  const { systems, reducedMotion, onExit, onScan, onDock } = options;
 
   const ship = shallowRef<ShipState>(SHIP_START);
   const courseId = shallowRef<string | undefined>();
   const arrivedId = shallowRef<string | undefined>();
-  const held = new Set<FlightDirection>();
+  const held = new Set<FlightControl>();
   let frame: number | undefined;
   let lastTime: number | undefined;
 
   const nearestId = computed(() => getNearestSystem(ship.value.position, systems()));
+  const dockId = computed(() => getDockTarget(ship.value.position, systems()));
   const state = computed(() => getFlightState(ship.value, courseId.value, arrivedId.value));
 
   function findSystem(id: string | undefined): FlightSystem | undefined {
@@ -76,12 +79,11 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
       }
     } else {
       courseId.value = undefined;
-      const thrust = getThrust(held);
       if (held.size === 0 && checkShipAtRest(ship.value)) {
         stopLoop();
         return;
       }
-      ship.value = stepShip(ship.value, thrust, seconds);
+      ship.value = stepShip(ship.value, getPilotInput(held), seconds);
     }
     frame = requestAnimationFrame(handleFrame);
   }
@@ -96,28 +98,35 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     arrivedId.value = undefined;
   }
 
-  function press(direction: FlightDirection): void {
+  function press(control: FlightControl): void {
     takeControl();
     if (reducedMotion) {
-      ship.value = moveShipByStep(ship.value, direction);
+      ship.value = moveShipByStep(ship.value, control);
       return;
     }
-    held.add(direction);
+    held.add(control);
     startLoop();
   }
 
-  function release(direction: FlightDirection): void {
-    held.delete(direction);
+  function release(control: FlightControl): void {
+    held.delete(control);
   }
 
-  function nudge(direction: FlightDirection): void {
+  function nudge(control: FlightControl): void {
     takeControl();
     if (reducedMotion) {
-      ship.value = moveShipByStep(ship.value, direction);
+      ship.value = moveShipByStep(ship.value, control);
       return;
     }
-    ship.value = nudgeShip(ship.value, direction);
+    ship.value = nudgeShip(ship.value, control);
     startLoop();
+  }
+
+  function dock(): void {
+    if (dockId.value !== undefined) {
+      held.clear();
+      onDock(dockId.value);
+    }
   }
 
   function setCourse(id: string): void {
@@ -144,6 +153,13 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
       onExit();
       return;
     }
+    if (event.key === 'Enter' && !checkActivatable(event.target)) {
+      event.preventDefault();
+      if (!event.repeat) {
+        dock();
+      }
+      return;
+    }
     if (event.code === 'Space' && !checkActivatable(event.target)) {
       event.preventDefault();
       if (!event.repeat) {
@@ -151,8 +167,8 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
       }
       return;
     }
-    const direction = getDirectionByKey(event.code);
-    if (direction === undefined) {
+    const control = getControlByKey(event.code);
+    if (control === undefined) {
       return;
     }
     // Стрелки не прокручивают страницу во время полёта.
@@ -160,13 +176,13 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     if (event.repeat && !reducedMotion) {
       return;
     }
-    press(direction);
+    press(control);
   }
 
   function handleKeyup(event: KeyboardEvent): void {
-    const direction = getDirectionByKey(event.code);
-    if (direction !== undefined) {
-      release(direction);
+    const control = getControlByKey(event.code);
+    if (control !== undefined) {
+      release(control);
     }
   }
 
@@ -188,5 +204,17 @@ export function useShipFlight(options: ShipFlightOptions): ShipFlight {
     stopLoop();
   });
 
-  return { ship, courseId, arrivedId, nearestId, state, press, release, nudge, setCourse };
+  return {
+    ship,
+    courseId,
+    arrivedId,
+    nearestId,
+    dockId,
+    state,
+    press,
+    release,
+    nudge,
+    setCourse,
+    dock,
+  };
 }

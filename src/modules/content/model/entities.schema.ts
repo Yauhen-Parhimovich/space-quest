@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-import { CASE_ID_PREFIX } from './content.constants.ts';
+import { CASE_ID_PREFIX, MIN_CHALLENGE_STEPS } from './content.constants.ts';
 import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './content.enums.ts';
 import {
   CaseStudyIdSchema,
@@ -127,6 +127,31 @@ export const ProjectSchema = v.strictObject({
 });
 export type Project = v.InferOutput<typeof ProjectSchema>;
 
+/** Синтетический фрагмент кода: ровно одна строка нарушает правило, о котором спрашивает вопрос. */
+const ChallengeViolationSchema = v.strictObject({
+  question: TextSchema,
+  lines: v.pipe(
+    v.array(
+      v.pipe(
+        v.strictObject({
+          /** Отступ значим, поэтому строка не обрезается; пустая разделяет фрагмент. */
+          code: v.string(),
+          note: v.optional(TextSchema),
+          violation: v.optional(v.boolean()),
+        }),
+        v.check(
+          ({ code, note }) => (code.trim() === '') === (note === undefined),
+          'Every line of code needs a note, a blank line has none',
+        ),
+      ),
+    ),
+    v.check(
+      (lines) => lines.filter((line) => line.violation === true).length === 1,
+      'Exactly one line must be the violation',
+    ),
+  ),
+});
+
 export const CaseStudySchema = v.pipe(
   v.strictObject({
     id: CaseStudyIdSchema,
@@ -135,6 +160,8 @@ export const CaseStudySchema = v.pipe(
     label: TextSchema,
     title: TextSchema,
     summary: TextSchema,
+    /** «Что вы видите»: одна строка о голограмме кейса в лаборатории Space (10.S8). */
+    hologram: v.optional(TextSchema),
     /** Пустой — пока стек не подтверждён (статус `planned`). */
     stack: uniqueArray(TextSchema),
     /** Слой 1: чтение за 30 секунд. */
@@ -145,6 +172,27 @@ export const CaseStudySchema = v.pipe(
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),
+    /**
+     * Задание челленджа в Space — одно из двух: шаги в верном порядке («расставьте шаги») или
+     * фрагмент с нарушением («найдите нарушение»); без поля миссия спрашивает компромисс.
+     */
+    challenge: v.optional(
+      v.pipe(
+        v.strictObject({
+          steps: v.optional(
+            v.pipe(
+              uniqueArray(TextSchema),
+              v.minLength(MIN_CHALLENGE_STEPS, 'Too few challenge steps to order'),
+            ),
+          ),
+          violation: v.optional(ChallengeViolationSchema),
+        }),
+        v.check(
+          ({ steps, violation }) => (steps === undefined) !== (violation === undefined),
+          'A challenge defines either steps or a violation',
+        ),
+      ),
+    ),
     /** Слой 3: практическое изучение в лаборатории и Space. */
     explore: v.strictObject({
       labIds: uniqueArray(LabExperimentIdSchema),
@@ -169,6 +217,8 @@ export const SectorSchema = v.strictObject({
   id: SectorIdSchema,
   name: TextSchema,
   topic: TextSchema,
+  /** О каком навыке система: человеческая подпись под кодом на карте и в шапке станции. */
+  subtitle: TextSchema,
   summary: TextSchema,
   /** Отсутствует у чисто игровых секторов, например ECHO. */
   professionalSection: v.optional(ProfessionalSectionSchema),

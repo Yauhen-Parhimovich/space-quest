@@ -19,4 +19,8 @@ export type ShipChaseViewProps = {
   scanAt?: number | undefined;
   /** Метка корабля в кадре (DQ-01 и курс); без неё метки нет (2D). */
   tag?: { title: string; subtitle: string };
+  /** Поле зрения (киношный перелёт): 1 — как в свободном полёте, больше — шире. */
+  fieldOfView?: number;
+  /** Растяжение звёзд в линии 0…1 (разгон киношного перелёта); без него — 0. */
+  stretch?: number;
 };

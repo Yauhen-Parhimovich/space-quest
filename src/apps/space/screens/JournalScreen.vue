@@ -1,7 +1,7 @@
 <template>
   <div class="journal-screen">
     <screen-header class="journal-screen__heading" v-bind="header" />
-    <section class="journal-screen__rank" aria-labelledby="journal-rank-title">
+    <section :class="rankClasses" aria-labelledby="journal-rank-title">
       <p class="journal-screen__code dq-mono">{{ labels.rankLabel }}</p>
       <h2 id="journal-rank-title" class="journal-screen__rank-title">{{ rankTitle }}</h2>
       <label class="journal-screen__progress">
@@ -30,11 +30,21 @@
         </li>
       </ol>
       <p class="journal-screen__note">{{ labels.note }}</p>
+      <router-link v-slot="{ href, navigate }" custom :to="FINALE_PATH">
+        <app-button class="journal-screen__summary" :href="href" @click="navigate">
+          {{ labels.summary }}
+        </app-button>
+      </router-link>
       <div class="journal-screen__reset">
         <app-button :variant="ButtonVariant.SECONDARY" @click="handleReset">
           {{ labels.reset }}
         </app-button>
         <p class="journal-screen__note" role="status">{{ resetStatus }}</p>
+        <router-link v-slot="{ href, navigate }" custom :to="INTRO_PATH">
+          <app-button :href="href" :variant="ButtonVariant.QUIET" @click="navigate">
+            {{ introLabel }}
+          </app-button>
+        </router-link>
       </div>
     </section>
     <section class="journal-screen__achievements" aria-labelledby="journal-achievements-title">
@@ -111,6 +121,16 @@
           </label>
         </div>
         <p class="journal-screen__status dq-mono" role="status">{{ renderStatus }}</p>
+        <label class="journal-screen__option journal-screen__cinematic dq-touch-target">
+          <input
+            class="dq-visually-hidden"
+            type="checkbox"
+            :checked="cinematicPreference.enabled"
+            @change="handleCinematicChange"
+          />
+          <span>{{ labels.graphics.cinematic.name }}</span>
+          <span class="dq-visually-hidden">{{ labels.graphics.cinematic.hint }}</span>
+        </label>
       </fieldset>
     </div>
     <scene-backdrop class="journal-screen__scene" :painted="painted" />
@@ -128,17 +148,21 @@ import { SoundChannel, useSoundStore } from '../audio';
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useJournalStats, useSpaceContext } from '../composables';
 import { useShipCosmetics } from '../cosmetics';
-import { buildJournalSummary, getRankLadder, RankStepState } from '../journal';
+import { FINALE_PATH } from '../finale';
+import { buildJournalSummary, ExplorerRank, getRankLadder, RankStepState } from '../journal';
+import { INTRO_PATH } from '../onboarding';
 import { useProgressStore } from '../progress';
-import { useRenderPreferenceStore, useRenderSettings } from '../scene';
+import { useCinematicPreferenceStore, useRenderPreferenceStore, useRenderSettings } from '../scene';
 import type { PaintOption, ShipPaint } from '../cosmetics';
 import type { JournalAchievement, MetricCount, RankStep } from '../journal';
 
 /**
  * Журнал исследователя (макеты 1:69–1:71): планета на туманности в расфокусе фоном; слева на
  * стекле ранг, прогресс, счётчики и лестница рангов со сбросом; справа сетка достижений и панель
- * настроек — окраска корабля, звук, графика. Скрытые достижения до открытия показываются без
+ * настроек — окраска корабля, звук, графика и «Киношные перелёты». Скрытые достижения до открытия показываются без
  * названия. Окраска выбирается только из открытых; что откроет закрытую — текст для скринридеров.
+ * «Показать знакомство» открывает карту с карточкой первого визита.
+ * Кнопка итога ведёт на экран «Что вы увидели»; до 100% он называется «Итог на сейчас».
  * Сброс чистит только игровые данные этого браузера.
  */
 const { texts } = useSpaceContext();
@@ -147,16 +171,31 @@ const journalStats = useJournalStats();
 const { paints: paintOptions, selectPaint } = useShipCosmetics();
 const sound = useSoundStore();
 const render = useRenderPreferenceStore();
+const cinematicPreference = useCinematicPreferenceStore();
 
 const wasReset = ref(false);
+
+const summary = computed(() => buildJournalSummary(journalStats.value));
+
+const isComplete = computed(() => summary.value.rank === ExplorerRank.FIFTH);
+
+/** На 100% ранг — золотой (10.S5). */
+const rankClasses = computed(() => [
+  'journal-screen__rank',
+  { 'journal-screen__rank--complete': isComplete.value },
+]);
 
 const header = computed(() => texts.planned.journal);
 
 const labels = computed(() => ({
   ...texts.journal,
+  summary: isComplete.value ? texts.finale.complete.title : texts.finale.partial.title,
+  reset: isComplete.value ? texts.finale.restart : texts.journal.reset,
   sound: texts.sound,
   graphics: texts.graphics,
 }));
+
+const introLabel = computed(() => texts.onboarding.again);
 
 const settings = useRenderSettings();
 
@@ -165,8 +204,6 @@ const painted = computed(() => ({
   quality: settings.value.quality,
   blurred: true,
 }));
-
-const summary = computed(() => buildJournalSummary(journalStats.value));
 
 const rankTitle = computed(() => texts.journal.ranks[summary.value.rank]);
 
@@ -314,7 +351,7 @@ const renderOptions = computed(() =>
       name: option.name,
       hint: option.hint,
       selected: render.preference === preference,
-      classes: ['journal-screen__option'],
+      classes: ['journal-screen__option', 'dq-touch-target'],
     };
   }),
 );
@@ -326,6 +363,13 @@ const renderStatus = computed(
 
 function handleRenderChange(preference: RenderPreference): void {
   render.select(preference);
+}
+
+/** «Киношные перелёты» (10.S9c): выключены — карта открывает станцию сразу. */
+function handleCinematicChange(event: Event): void {
+  if (event.target instanceof HTMLInputElement) {
+    cinematicPreference.select(event.target.checked);
+  }
 }
 
 const resetStatus = computed(() => (wasReset.value ? texts.journal.resetDone : ''));

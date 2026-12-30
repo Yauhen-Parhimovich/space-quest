@@ -8,7 +8,12 @@ import {
   StationBackdrop,
 } from '@modules/space-assets';
 
-import { buildImageStyle, getBackdropLiveMode, placeAnchors } from './backdrop.utils.ts';
+import {
+  buildImageStyle,
+  buildLabelStyle,
+  getBackdropLiveMode,
+  placeAnchors,
+} from './backdrop.utils.ts';
 
 const forge = findBackdrop(SPACE_BACKDROPS, StationBackdrop.FORGE);
 const area = { width: 1672, height: 941 };
@@ -72,5 +77,16 @@ describe('placeAnchors', () => {
     const view = forge && getBackdropView(forge, { width: 0, height: 0 });
     expect(placeAnchors(forge, view, area, anchors)).toEqual([]);
     expect(placeAnchors(undefined, undefined, area, anchors)).toEqual([]);
+  });
+});
+
+describe('buildLabelStyle', () => {
+  it('passes the shift and visibility as variables', () => {
+    expect(buildLabelStyle({ x: 4, y: -6, hidden: true })).toEqual({
+      '--label-shift-x': '4px',
+      '--label-shift-y': '-6px',
+      '--label-visibility': 'hidden',
+    });
+    expect(buildLabelStyle()).toEqual({});
   });
 });

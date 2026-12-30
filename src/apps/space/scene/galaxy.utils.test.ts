@@ -4,7 +4,7 @@ import { BackdropSlot } from '@modules/space-assets';
 import type { Sector } from '@modules/content';
 import type { SpaceBackdrop } from '@modules/space-assets';
 
-import { buildArcPath, buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
+import { buildGalaxyAnchors, getLabelOffset } from './galaxy.utils.ts';
 
 const backdrop: SpaceBackdrop = {
   id: 'galaxy',
@@ -19,7 +19,7 @@ const backdrop: SpaceBackdrop = {
 };
 
 function createSector(id: Sector['id']): Sector {
-  return { id, name: id.toUpperCase(), topic: 'Topic', summary: 'Summary' };
+  return { id, name: id.toUpperCase(), topic: 'Topic', subtitle: 'Subtitle', summary: 'Summary' };
 }
 
 describe('galaxy anchors', () => {
@@ -33,13 +33,7 @@ describe('galaxy anchors', () => {
   });
 
   it('places station labels by the mockup offsets', () => {
-    expect(getLabelOffset('echo')).toEqual({ x: -110, y: -20 });
+    expect(getLabelOffset('echo')).toEqual({ x: -160, y: 4 });
     expect(getLabelOffset('unknown')).toEqual({ x: 48, y: -80 });
-  });
-});
-
-describe('flight arc', () => {
-  it('raises the curve above the middle by a third of its length', () => {
-    expect(buildArcPath({ x: 0, y: 100 }, { x: 300, y: 500 })).toBe('M 0 100 Q 150 -66.7 300 500');
   });
 });

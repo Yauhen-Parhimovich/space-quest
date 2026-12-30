@@ -1,12 +1,14 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 import { gzipSync } from 'node:zlib';
+import * as v from 'valibot';
 
 import {
   ASSET_DIR,
   ASSET_TRAFFIC_BUDGET_KIB,
   AssetTier,
+  GalaxyBackdrop,
   listAssetFiles,
   SPACE_ASSETS,
 } from '@modules/space-assets/registry';
@@ -24,10 +26,11 @@ const budgets = {
   totalCss: 20,
   /**
    * Начальная загрузка Space: скрипты и стили из `space/index.html` (главный чанк без ленивых
-   * экранов, D-126). Замер после 10.E1: JS 81,2 КиБ, CSS 7,4 КиБ (gzip); порог — замер + 10 %,
-   * округлённый вверх, чтобы возврат экранов в главный чанк ронял проверку.
+   * экранов, D-126). Замер после 10.E6 (словари интерфейса — ленивые чанки по локалям): JS 68,3 КиБ,
+   * CSS 7,4 КиБ (gzip); порог — замер + 10 %, округлённый вверх, чтобы возврат экранов или
+   * словарей в главный чанк ронял проверку.
    */
-  spaceInitialJs: 90,
+  spaceInitialJs: 76,
   spaceInitialCss: 9,
 };
 
@@ -197,6 +200,67 @@ for (const tier of Object.values(AssetTier)) {
     process.stderr.write(`bundle: missing space assets: ${missing.join(', ')}\n`);
     process.exitCode = 1;
   }
+}
+
+/** Вес Space для строки под баннером Professional; пишет `npm run size:write`. */
+const spaceWeightFile = new URL(
+  '../src/apps/professional/model/spaceWeight.generated.json',
+  import.meta.url,
+);
+const spaceWeightSchema = v.object({ openMb: v.number(), totalMb: v.number() });
+const bytesInMb = 1_000_000;
+/** Шаг округления на сайте: числа округляются вверх, «до N МБ» не занижает вес. */
+const weightStepMb = 0.1;
+
+/**
+ * Вес Space сверху: `open` — весь код (экраны подгружаются в фоне сразу после старта), два
+ * шрифта русского интерфейса и фон карты; `total` — то же и все фоны полного набора.
+ */
+function getSpaceWeight(): { open: number; total: number } {
+  const built = listFiles(join(spacePublicDir, 'assets'));
+  const code = built.filter((file) => file.endsWith('.js') || file.endsWith('.css'));
+  const fonts = built.filter((file) => /inter-(?:latin|cyrillic)-wght-[^/]+\.woff2$/.test(file));
+  const galaxy = SPACE_ASSETS.filter((asset) => asset.id === GalaxyBackdrop.SYSTEM)
+    .flatMap((asset) => listAssetFiles(asset, AssetTier.FULL))
+    .map((name) => join(spaceAssetDir, name));
+  const media = [...fonts, ...galaxy].reduce((sum, file) => sum + statSync(file).size, 0);
+  const galaxySize = galaxy.reduce((sum, file) => sum + statSync(file).size, 0);
+  const open = sumSizes(code) + media;
+
+  return { open, total: open - galaxySize + getAssetTraffic(AssetTier.FULL).size };
+}
+
+function toWeightMb(bytes: number): number {
+  return Number((Math.ceil(bytes / bytesInMb / weightStepMb) * weightStepMb).toFixed(1));
+}
+
+/** Запас в один лишний шаг: мелкая правка у границы округления не роняет проверку. */
+function checkWeightStale(statedMb: number, bytes: number): boolean {
+  const actualMb = bytes / bytesInMb;
+
+  return actualMb > statedMb || statedMb - actualMb > weightStepMb * 2;
+}
+
+const spaceWeight = getSpaceWeight();
+
+if (process.argv.includes('--write')) {
+  const stated = { openMb: toWeightMb(spaceWeight.open), totalMb: toWeightMb(spaceWeight.total) };
+  writeFileSync(spaceWeightFile, `${JSON.stringify(stated, null, 2)}\n`);
+}
+
+const statedWeight = v.parse(spaceWeightSchema, JSON.parse(readFileSync(spaceWeightFile, 'utf8')));
+const weightStale =
+  checkWeightStale(statedWeight.openMb, spaceWeight.open) ||
+  checkWeightStale(statedWeight.totalMb, spaceWeight.total);
+
+process.stdout.write(
+  `${weightStale ? '✗' : '✓'} spaceWeight: open ${toKib(spaceWeight.open)} KiB (stated ${statedWeight.openMb} MB), ` +
+    `total ${toKib(spaceWeight.total)} KiB (stated ${statedWeight.totalMb} MB)\n`,
+);
+
+if (weightStale) {
+  process.stderr.write('bundle: stated space weight is stale, run `npm run size:write`\n');
+  process.exitCode = 1;
 }
 
 let failed = false;

@@ -1,0 +1,31 @@
+/* Поле в 4 px — под рамку фокуса у элементов внутри: прокрутка срезала бы её по краю. */
+.hud-scroll-text {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  margin: calc(-1 * var(--dq-space-1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--dq-color-accent-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Нижний край тает — видно, что текст продолжается; отступ выводит последнюю строку из тени. */
+.hud-scroll-text--scrollable {
+  padding-block-end: var(--dq-space-4);
+  mask-image: linear-gradient(to top, transparent, var(--dq-color-bg-base) var(--dq-space-6));
+}
+
+.hud-scroll-text:focus-visible {
+  outline: 2px solid var(--dq-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.hud-scroll-text__inner {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+  padding: var(--dq-space-1);
+}

@@ -1,5 +1,6 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { TEXTS } from './space.constants.ts';
 
@@ -51,6 +52,20 @@ test.describe('space user journeys', () => {
     );
   });
 
+  test('the creative wing opens its sandbox from the station', async ({ page }) => {
+    await page.goto('station');
+    await page
+      .getByRole('button', { name: TEXTS.planned['station-creative'].title })
+      .last()
+      .click();
+    await page.getByRole('link', { name: TEXTS.station.openBay }).click();
+    await expect(page).toHaveURL(/\/station\/creative$/);
+
+    await page.getByRole('link', { name: TEXTS.station.openExperiment }).click();
+    await expect(page).toHaveURL(/\/station\/lab\/L13$/);
+    await expect(page.locator('.nebula-preview canvas')).toBeVisible();
+  });
+
   test('a mission switches to the same case in professional', async ({ page }) => {
     await page.goto('mission/G-01');
 
@@ -58,6 +73,16 @@ test.describe('space user journeys', () => {
       'href',
       /\/projects\/[\w-]+$/,
     );
+  });
+
+  test('a mission hologram is described by the «what you see» line', async ({ page }) => {
+    await page.goto('mission/G-01');
+    const seeing = page.locator('.mission-screen__seeing');
+
+    await expect(seeing).toContainText(TEXTS.mission.seeing);
+    await expect(
+      page.getByRole('img', { name: TEXTS.mission.hologramAlt }),
+    ).toHaveAccessibleDescription(/\S{3,}/);
   });
 
   test('without webgl the map falls back to 2d and stays usable', async ({ page }) => {
@@ -108,6 +133,7 @@ test.describe('space user journeys', () => {
       .focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('NEXUS');
+    await expect(page.locator('.cinematic-layer')).toHaveCount(0);
   });
 
   test('a returning visitor gets the local progress back', async ({ page }) => {
@@ -126,6 +152,17 @@ async function preferRenderMode(page: Page, preference: string): Promise<void> {
     localStorage.setItem('dev-quest:space:render', value);
   }, preference);
 }
+
+// Итог исследования (10.S5): из журнала до 100%, дальше — к карте.
+test('the journal opens the summary so far, which leads back to the map', async ({ page }) => {
+  await page.goto('journal');
+  await page.getByRole('link', { name: TEXTS.finale.partial.title }).click();
+  await expect(page).toHaveURL(/\/journal\/summary$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.finale.partial.title);
+
+  await page.getByRole('link', { name: TEXTS.finale.explore }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
+});
 
 // Живой фон (9.R16): в «Полном» карта рисуется WebGL-холстом поверх картинки, в 2D — статика.
 test.describe('live backdrop', () => {
@@ -202,7 +239,8 @@ test.describe('mobile mission', () => {
     const panel = page.locator('.mission-screen__panel');
     await expect(panel).toContainText(TEXTS.mission.layers.engineering);
     expect((await checkOnTop(page, chips)).slice(0, 2)).toEqual([true, true]);
-    expect(await panel.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+    const text = page.locator('.mission-screen__panel-body');
+    expect(await text.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
       true,
     );
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
@@ -211,28 +249,52 @@ test.describe('mobile mission', () => {
   });
 });
 
-// 10.A6: таб-бар не входит в 390 px — край со скрытыми пунктами гаснет, активный пункт виден.
+// 10.S6: в таб-баре четыре раздела и «Ещё», остальное — в листе.
 test.describe('mobile nav', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
 
-  test('the tab bar fades its hidden edge and scrolls to the current section', async ({ page }) => {
-    const nav = page.locator('.space-shell__nav');
-    await page.goto('./');
-    await expect(nav).toHaveClass(/space-shell__nav--fade-end/);
-    await expect(nav).not.toHaveClass(/space-shell__nav--fade-start/);
+  test('the tab bar fits without scrolling, the sheet holds the rest', async ({ page }) => {
+    await page.goto('station');
+    const nav = page.getByRole('navigation', { name: TEXTS.navLabel });
+    const more = nav.getByRole('button', { name: TEXTS.more.title });
+    await expect(nav.getByRole('listitem')).toHaveCount(5);
+    // Узкий телефон: подписи целиком внутри своих пунктов.
+    await page.setViewportSize({ width: 360, height: 844 });
+    const fits = await page.locator('.space-shell__nav-label:visible').evaluateAll((labels) =>
+      labels.map((label) => {
+        const item = label.parentElement?.getBoundingClientRect();
+        const box = label.getBoundingClientRect();
+        return item !== undefined && box.left >= item.left && box.right <= item.right;
+      }),
+    );
+    expect(fits).toEqual([true, true, true, true, true]);
 
-    await page.goto('architecture');
-    await expect(nav).toHaveClass(/space-shell__nav--fade-start/);
-    await expect
-      .poll(() =>
-        nav.evaluate((element) => {
-          const current = element.querySelector('[aria-current="page"]');
-          const strip = element.getBoundingClientRect();
-          const item = current?.getBoundingClientRect();
-          return item !== undefined && item.left >= strip.left - 1 && item.right <= strip.right + 1;
-        }),
-      )
-      .toBe(true);
+    await more.click();
+    const sheet = page.getByRole('dialog', { name: TEXTS.more.title });
+    await expect(sheet).toBeVisible();
+    await sheet.getByText(TEXTS.graphics.options['2d'].name, { exact: true }).click();
+    await expect(
+      sheet.getByRole('radio', { name: TEXTS.graphics.options['2d'].name }),
+    ).toBeChecked();
+    await sheet.getByRole('button', { name: TEXTS.sound.toggle }).click();
+    await expect(sheet.getByRole('button', { name: TEXTS.sound.toggle })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+
+    // Esc закрывает лист, а не уводит со станции на карту; фокус возвращается на «Ещё».
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/space\/station$/);
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await sheet.getByRole('link', { name: TEXTS.nav.architecture }).click();
+    await expect(page).toHaveURL(/\/space\/architecture$/);
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('.space-shell__title')).toHaveText(TEXTS.nav.architecture);
   });
 });
 
@@ -254,4 +316,113 @@ test('the ship panels stay inside the screen in 2d on desktop', async ({ page })
     }
   }
   expect((await checkOnTop(page, '.ship-screen__console .app-button')).every(Boolean)).toBe(true);
+});
+
+/** Перелёт к HELIX в Lite на остановленных часах: слой ролика на экране, отсчёт пошёл. */
+async function startFlight(page: Page): Promise<Locator> {
+  await preferRenderMode(page, 'lite');
+  await page.clock.install();
+  await page.goto('./');
+  await page
+    .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+    .getByRole('button', { name: 'HELIX' })
+    .click();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.getByRole('button', { name: TEXTS.galaxy.fly }).click();
+  const layer = page.locator('.cinematic-layer');
+  await expect(layer).toBeAttached();
+  // Первые кадры ролика: старт отсчёта; дальше время прыжками, без отрисовки каждого кадра.
+  await page.clock.runFor(100);
+  return layer;
+}
+
+/** Экран станции в Lite на остановленных часах: ролик с него идёт, только пока тест крутит время. */
+async function openStation(page: Page, path: string): Promise<void> {
+  await preferRenderMode(page, 'lite');
+  await page.clock.install();
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+}
+
+// Киношный перелёт (10.S9b, 10.S9c): ролик поверх приложения приводит на станцию, фокус — на её
+// заголовке. Время страницы — на часах Playwright: на CI кадр Lite может идти секундами, а
+// остановленные часы держат слой, пока тест не прокрутит время сам.
+test.describe('cinematic flight', () => {
+  test('flies from the map to the station and announces the arrival', async ({ page }) => {
+    const layer = await startFlight(page);
+    await page.clock.fastForward(3000);
+    await expect(layer).toBeAttached();
+    await page.clock.fastForward(3000);
+
+    await expect(layer).toHaveCount(0);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('HELIX');
+    await expect(heading).toBeFocused();
+    await expect(page.getByText(`${TEXTS.galaxy.arrival}: HELIX`)).toBeAttached();
+  });
+
+  // Esc пропускает ролик к прибытию (на 1,2 с без пропуска корабль ещё в полёте) и не уводит назад
+  // на карту.
+  test('skips to the arrival on Esc', async ({ page }) => {
+    const layer = await startFlight(page);
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(100);
+    await page.clock.fastForward(1000);
+
+    await expect(layer).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+  });
+
+  // Отлёт на карту (10.S9d): Esc со станции — короткий ролик, карта с этой станцией в фокусе.
+  test('flies back to the map from the station', async ({ page }) => {
+    await openStation(page, 'sector/helix');
+    await page.keyboard.press('Escape');
+    const layer = page.locator('.cinematic-layer');
+    await expect(layer).toBeAttached();
+    await page.clock.runFor(100);
+    await page.clock.fastForward(1500);
+
+    await expect(layer).toHaveCount(0);
+    await expect(page).toHaveURL(/\?system=helix$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXTS.galaxy.title);
+  });
+
+  // Станция → станция через навигацию — тот же перелёт от текущей станции; «Назад» браузера —
+  // без ролика, иначе история получила бы лишнюю запись.
+  test('flies from one station to another and goes back without a cinematic', async ({ page }) => {
+    await openStation(page, 'sector/helix');
+    await page.getByRole('link', { name: TEXTS.nav.station }).click();
+    const layer = page.locator('.cinematic-layer');
+    await expect(layer).toBeAttached();
+    await page.clock.runFor(100);
+    await page.clock.fastForward(3000);
+    await page.clock.fastForward(3000);
+
+    await expect(layer).toHaveCount(0);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(TEXTS.planned.station.title);
+    await expect(heading).toBeFocused();
+
+    await page.goBack();
+    await expect(heading).toHaveText('HELIX');
+    await expect(layer).toHaveCount(0);
+  });
+
+  test('opens the station at once with cinematic flights turned off', async ({ page }) => {
+    await preferRenderMode(page, 'lite');
+    await page.goto('journal');
+    await page
+      .getByRole('checkbox', { name: TEXTS.graphics.cinematic.name })
+      .uncheck({ force: true });
+    await page.getByRole('link', { name: TEXTS.nav.galaxy }).click();
+    await page
+      .getByRole('list', { name: TEXTS.galaxy.sceneLabel })
+      .getByRole('button', { name: 'HELIX' })
+      .click();
+    await page.getByRole('button', { name: TEXTS.galaxy.fly }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('HELIX');
+    await expect(page.locator('.cinematic-layer')).toHaveCount(0);
+  });
 });

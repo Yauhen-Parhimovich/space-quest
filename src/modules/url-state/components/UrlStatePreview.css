@@ -59,6 +59,11 @@
   color: var(--dq-color-text-muted);
 }
 
+/* Слова в ячейках не рвутся по буквам: не хватает ширины — прокручивается сама таблица. */
+.url-state-preview__report {
+  overflow-x: auto;
+}
+
 .url-state-preview__table {
   width: 100%;
   border-collapse: collapse;
@@ -69,8 +74,12 @@
   padding: var(--dq-space-2);
   font-size: var(--dq-font-size-sm);
   text-align: start;
-  overflow-wrap: anywhere;
   border-block-end: 1px solid var(--dq-color-line-soft);
+}
+
+/* «T-24» браузер иначе переносит по дефису. */
+.url-state-preview__table .url-state-preview__id {
+  white-space: nowrap;
 }
 
 .url-state-preview__entry {
@@ -84,4 +93,10 @@
 .url-state-preview__entry--current {
   color: var(--dq-color-text-base);
   border-inline-start-color: var(--dq-color-accent-base);
+}
+
+@media (width <= 780px) {
+  .url-state-preview__input {
+    min-height: 44px;
+  }
 }

@@ -14,6 +14,15 @@ export function getBrowserStorage(): BrowserStorage | undefined {
   }
 }
 
+/** `sessionStorage` (до закрытия вкладки) или `undefined`, если доступ к нему запрещён. */
+export function getSessionStorage(): BrowserStorage | undefined {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Значение под ключом `key`. `parse` получает сырую строку (или `null`, если записи нет или
  * чтение упало) и сам решает, что делать с чужими и битыми данными; если `parse` бросит, он

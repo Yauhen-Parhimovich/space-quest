@@ -29,6 +29,26 @@
   justify-content: space-between;
 }
 
+.app-dialog__heading {
+  min-width: 0;
+}
+
+.app-dialog__eyebrow {
+  margin: 0 0 var(--dq-space-2);
+  font-family: var(--dq-font-family-mono);
+  font-size: var(--dq-font-size-2xs);
+  font-weight: var(--dq-font-weight-medium);
+  color: var(--dq-color-accent-base);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Название получает фокус только программно: рамка на тексте не нужна. */
+.app-dialog__title:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .app-dialog__description {
   color: var(--dq-color-text-muted);
 }
@@ -38,4 +58,62 @@
   flex-wrap: wrap;
   gap: var(--dq-space-3);
   justify-content: flex-end;
+}
+
+/*
+ * Лист у нижнего края. `--app-dialog-bottom-offset` поднимает его над нижней панелью приложения:
+ * полоса панели остаётся незатемнённой, но нажатие на неё закрывает лист, как и на подложку.
+ */
+.app-dialog--bottom {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--app-dialog-bottom-offset, 0px) - var(--dq-space-8));
+  margin: auto 0 var(--app-dialog-bottom-offset, 0);
+  background: var(--dq-color-surface-base);
+  border-width: 1px 0 0;
+  border-radius: var(--dq-radius-2xl) var(--dq-radius-2xl) 0 0;
+}
+
+.app-dialog--bottom::backdrop {
+  background: linear-gradient(
+    to top,
+    transparent var(--app-dialog-bottom-offset, 0),
+    color-mix(in srgb, var(--dq-color-bg-deep) 70%, transparent) var(--app-dialog-bottom-offset, 0)
+  );
+}
+
+.app-dialog--bottom .app-dialog__surface {
+  gap: var(--dq-space-2);
+  padding: var(--dq-space-2) var(--dq-space-4) var(--dq-space-4);
+}
+
+.app-dialog--bottom .app-dialog__header {
+  position: relative;
+  align-items: center;
+  padding: var(--dq-space-4) 0 0 var(--dq-space-2);
+  touch-action: none;
+}
+
+.app-dialog--bottom .app-dialog__header::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  content: '';
+  background: var(--dq-color-line-base);
+  border-radius: var(--dq-radius-pill);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-dialog--bottom[open] {
+    animation: app-dialog-rise var(--dq-motion-duration-base) var(--dq-motion-easing-standard);
+  }
+}
+
+@keyframes app-dialog-rise {
+  from {
+    transform: translateY(24px);
+  }
 }

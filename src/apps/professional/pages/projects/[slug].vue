@@ -31,13 +31,7 @@
             :solutions="relations.solutions"
             :competencies="relations.competencies"
           />
-          <case-explore
-            v-else
-            :labs="relations.labs"
-            :sector="relations.sector"
-            :labs-to="paths.lab"
-            :mission-url="missionUrl"
-          />
+          <case-explore v-else :sandboxes="sandboxes" :labs-to="paths.lab" />
           <div v-if="hasNextLayer" class="case-page__next">
             <app-button @click="handleNextLayer">
               {{ nextLayerLabel }} <span aria-hidden="true">↗</span>
@@ -46,24 +40,27 @@
         </app-tabs>
       </div>
 
-      <case-meta
-        :item="item"
-        :sector="relations.sector"
-        :sandboxes="sandboxes"
-        :mission-url="missionUrl"
-      />
+      <case-meta :item="item" :sandboxes="sandboxes" :mission-url="missionUrl" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ButtonLink, CaseBrief, CaseEngineering, CaseExplore, CaseMeta } from '~/components';
-import { useContentBundle, usePageSeo, useRouteHashModel, useShellNav } from '~/composables';
 import {
+  useContentBundle,
+  useJsonLd,
+  usePageSeo,
+  useRouteHashModel,
+  useShellNav,
+} from '~/composables';
+import {
+  buildCaseJsonLd,
   buildLabEntries,
   CASE_LAYERS,
   CaseLayer,
   getCaseBySlug,
+  getCasePath,
   getCaseRelations,
   getCaseSandboxes,
   getMissionUrl,
@@ -103,7 +100,7 @@ if (!item.value) {
 const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
 
 const labels = computed(() => ({
-  eyebrow: t('case.eyebrow', { id: item.value?.id ?? '' }),
+  eyebrow: t('case.eyebrow'),
   back: t('case.back'),
   kind: t(`projects.kind.${item.value?.kind ?? 'engineering'}`),
   layers: t('case.layers.label'),
@@ -116,7 +113,7 @@ const tabs = computed(() => CASE_LAYERS.map((id) => ({ id, label: t(`case.layers
 const relations = computed<CaseRelations>(() =>
   content.value && item.value
     ? getCaseRelations(content.value, item.value)
-    : { solutions: [], competencies: [], labs: [], sector: undefined },
+    : { solutions: [], competencies: [] },
 );
 const sandboxes = computed(() =>
   content.value && item.value
@@ -144,6 +141,11 @@ function handleNextLayer(): void {
 usePageSeo(
   () => item.value?.label ?? '',
   () => item.value?.summary ?? '',
+);
+useJsonLd(getCasePath(slug.value), (page) =>
+  content.value && item.value
+    ? buildCaseJsonLd(item.value, content.value.profile, page)
+    : undefined,
 );
 </script>
 

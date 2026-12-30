@@ -8,6 +8,9 @@ title:
 summary:
   ru: Как организовать сложную форму с десятками взаимозависимых параметров и безопасными сценариями редактирования.
   en: Structuring a complex form with dozens of interdependent parameters and safe editing scenarios.
+hologram:
+  ru: 'Ярусы правил формы: параметры связаны зависимостями, одна цепочка подсвечена от верха до основания.'
+  en: 'Tiers of form rules: parameters are linked by dependencies, one chain is lit from the top to the base.'
 stack: [Vue 3, TypeScript, Pinia, Element Plus]
 brief:
   problem:

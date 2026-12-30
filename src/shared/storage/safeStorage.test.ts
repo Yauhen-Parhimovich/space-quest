@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createSafeStorage, getBrowserStorage } from './safeStorage.ts';
+import { createSafeStorage, getBrowserStorage, getSessionStorage } from './safeStorage.ts';
 import type { BrowserStorage } from './storage.types.ts';
 
 const key = 'test-key';
@@ -100,28 +100,31 @@ describe('createSafeStorage', () => {
   });
 });
 
-describe('getBrowserStorage', () => {
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+describe.each([
+  ['localStorage', getBrowserStorage],
+  ['sessionStorage', getSessionStorage],
+])('access to %s', (name, getStorage) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, name);
 
   afterEach(() => {
     vi.unstubAllGlobals();
     if (original === undefined) {
-      Reflect.deleteProperty(globalThis, 'localStorage');
+      Reflect.deleteProperty(globalThis, name);
     } else {
-      Object.defineProperty(globalThis, 'localStorage', original);
+      Object.defineProperty(globalThis, name, original);
     }
   });
 
-  it('returns localStorage when it is available', () => {
+  it('returns the storage when it is available', () => {
     const storage = createMemoryStorage();
-    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal(name, storage);
 
-    expect(getBrowserStorage()).toBe(storage);
+    expect(getStorage()).toBe(storage);
   });
 
   it('returns undefined when access is denied', () => {
-    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: failAccess });
+    Object.defineProperty(globalThis, name, { configurable: true, get: failAccess });
 
-    expect(getBrowserStorage()).toBeUndefined();
+    expect(getStorage()).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 <template>
   <div v-if="view" :class="rootClass">
     <screen-header class="station-lab__heading" v-bind="view.header" />
-    <router-link class="station-lab__back" :to="view.bayPath">
+    <router-link class="station-lab__back dq-touch-target" :to="view.bayPath">
       <span aria-hidden="true">←</span> {{ labels.toBay }}
     </router-link>
     <section class="station-lab__sandbox" aria-labelledby="station-lab-title">
@@ -14,10 +14,8 @@
         :locale="locale"
         :labels="workspaceLabels"
       />
-      <p v-else class="station-lab__planned">{{ labels.plannedLead }}</p>
     </section>
     <nav class="station-lab__nav" :aria-label="labels.navLabel">
-      <p v-if="isFlat" class="station-lab__note">{{ labels.flatNote }}</p>
       <app-button :href="professionalHref" :variant="secondary">
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
@@ -38,13 +36,12 @@ import { computed, ref, watch } from 'vue';
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { LabLayout, provideLabLayout, WorkspaceTab } from '@modules/lab';
 import { LabDemoHost } from '@modules/lab-demos';
-import { RenderMode } from '@modules/renderer';
 import { RoomBackdrop } from '@modules/space-assets';
 import type { LabExperiment } from '@modules/content';
 
 import { SceneBackdrop, ScreenHeader } from '../components';
 import { useSpaceContext, useSpaceNav } from '../composables';
-import { findLabDemo, findLabExperiment, getBayPath } from '../model';
+import { findLabDemo, findPlayableLab, getBayPath } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
 import { STATION_PATH, useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
@@ -55,7 +52,7 @@ import type { StationLabScreenProps } from './StationLabScreen.types.ts';
  * шапка на стекле, «← К отсеку»; песочница — воркспейс в две стеклянные колонки (раскладка
  * `split`), внизу правой колонки — Professional и «← К станции». На узком экране — одна панель.
  * Запуск песочницы (открытие эксперимента с готовой демонстрацией) засчитывается один раз
- * событием `lab_experiment`.
+ * событием `lab_experiment`. Эксперимент без песочницы или запланированный — 404 (`findPlayableLab`).
  */
 const { id } = defineProps<StationLabScreenProps>();
 
@@ -66,7 +63,6 @@ const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
 
 const settings = useRenderSettings();
-const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
 const secondary = ButtonVariant.SECONDARY;
 const stationPath = STATION_PATH;
 
@@ -78,7 +74,7 @@ const painted = computed(() => ({
   blurred: true,
 }));
 
-const lab = computed(() => findLabExperiment(content, id));
+const lab = computed(() => findPlayableLab(content, id));
 const demo = computed(() => findLabDemo(id));
 
 /** ID эксперимента с готовой песочницей; пустая строка — запускать нечего. */
@@ -89,7 +85,6 @@ const labels = computed(() => ({
   toBay: texts.station.toBay,
   toStation: texts.station.toStation,
   toProfessional: texts.station.toProfessional,
-  flatNote: texts.station.flatNote,
 }));
 
 const workspaceLabels = computed(() => texts.station.workspace);

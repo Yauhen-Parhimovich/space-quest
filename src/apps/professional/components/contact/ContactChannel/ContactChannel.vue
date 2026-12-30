@@ -8,7 +8,7 @@
       <div class="contact-channel__actions">
         <app-button :href="href" v-bind="linkAttrs">
           {{ actionLabel }}
-          <span v-if="newTab" class="dq-visually-hidden">{{ newTabLabel }}</span>
+          <span v-if="newTab" class="dq-visually-hidden">({{ newTabLabel }})</span>
         </app-button>
         <app-copy-button
           :value="value"

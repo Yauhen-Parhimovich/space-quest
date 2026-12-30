@@ -6,6 +6,9 @@ title: { ru: Расширяемая конфигурация полей, en: Ext
 summary:
   ru: Интерфейс, который интерпретирует серверные метаданные вместо жёстко заданных форм.
   en: An interface that interprets server metadata instead of hard-coded forms.
+hologram:
+  ru: Схема с сервера проходит через интерпретатор и собирается в форму с полями.
+  en: A schema from the server passes through the interpreter and assembles into a form with fields.
 stack: [Vue 3, TypeScript]
 brief:
   problem:
@@ -37,6 +40,46 @@ engineering:
         ru: Конфигурационный механизм без индивидуального hardcode для поддерживаемых типов полей.
         en: A configuration mechanism with no per-integration hard-coding for supported field types.
       status: approved-public
+challenge:
+  violation:
+    question:
+      { ru: 'Где интерфейс обходит маппер?', en: 'Where does the interface bypass the mapper?' }
+    lines:
+      - code: "type RowDto = { id: string; amount_cents: number; status: 'A' | 'B' }"
+        note:
+          ru: 'Это форма ответа API. Описать её отдельным типом — правильно: дальше маппера она идти не должна.'
+          en: 'This is the shape of the API response. A separate type for it is right: it should go no further than the mapper.'
+      - code: 'type Row = { id: string; amount: number; active: boolean }'
+        note:
+          ru: 'Это модель интерфейса: в ней нет ни центов, ни кодов статуса из API.'
+          en: 'This is the interface model: it holds neither cents nor status codes from the API.'
+      - code: ''
+      - code: 'function toRow(dto: RowDto): Row {'
+        note:
+          ru: 'Это сам маппер: единственное место, которое знает обе формы.'
+          en: 'This is the mapper itself, the only place that knows both shapes.'
+      - code: "  return { id: dto.id, amount: dto.amount_cents / 100, active: dto.status === 'A' }"
+        note:
+          ru: 'Поля API здесь читает маппер — это его работа.'
+          en: 'Here the mapper reads the API fields, which is its job.'
+      - code: '}'
+        note:
+          ru: 'Скобка закрывает маппер, правило она не нарушает.'
+          en: 'The brace closes the mapper and breaks no rule.'
+      - code: ''
+      - code: 'const rows = response.items.map(toRow)'
+        note:
+          ru: 'Ответ API проходит через маппер, дальше идут строки интерфейса.'
+          en: 'The API response goes through the mapper, and interface rows come out.'
+      - code: 'const total = response.items.reduce((s, d) => s + d.amount_cents, 0)'
+        violation: true
+        note:
+          ru: 'Сумма считается по сырому ответу API: она в центах, а строки — уже нет. Считать нужно по rows.'
+          en: 'The total is computed from the raw API response: it is in cents while the rows are not. It should be computed from rows.'
+      - code: 'render(rows, total)'
+        note:
+          ru: 'Отрисовка получает готовые значения. Ошибка появилась раньше — там, где считали одно из них.'
+          en: 'Rendering receives ready values. The mistake was made earlier, where one of them was computed.'
 explore: { labIds: [L01, L02], sectorId: forge }
 competencyIds: [ui-components, typescript, complex-rules]
 solutionIds: [S04, S06, S07]

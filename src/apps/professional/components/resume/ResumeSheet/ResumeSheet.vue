@@ -5,8 +5,8 @@
       <p class="resume-sheet__role">{{ profile.role }}</p>
       <p class="dq-body-sm">{{ profile.location }}</p>
       <ul class="resume-sheet__contacts" role="list" :aria-label="labels.contacts">
-        <li v-for="contact in contacts" :key="contact.value">
-          <a class="resume-sheet__link" :href="contact.href">{{ contact.value }}</a>
+        <li v-for="contact in contacts" :key="contact.href">
+          <a class="resume-sheet__link" :href="contact.href">{{ contact.text }}</a>
         </li>
       </ul>
     </header>
@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatYearMonth, getContactHref } from '~/model';
+import { formatYearMonth, getContactHref, getContactPrintText } from '~/model';
 import { computed } from 'vue';
 
 import type { Experience } from '@modules/content';
@@ -69,7 +69,10 @@ const labels = computed(() => ({
 }));
 
 const contacts = computed(() =>
-  profile.contacts.map((contact) => ({ value: contact.value, href: getContactHref(contact) })),
+  profile.contacts.map((contact) => ({
+    text: getContactPrintText(contact),
+    href: getContactHref(contact),
+  })),
 );
 const skillLine = computed(() => skills.join(', '));
 const additionalLine = computed(() => additional.join(', '));

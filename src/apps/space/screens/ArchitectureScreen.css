@@ -102,6 +102,7 @@
 .architecture-screen__field {
   position: relative;
   aspect-ratio: 840 / 504;
+  margin-block-end: var(--dq-space-2);
 }
 
 .architecture-screen__band {
@@ -153,11 +154,12 @@
   list-style: none;
 }
 
-/* Высота узла — не меньше места на схеме: на узком поле метка не вылезает за рамку. */
+/* Высота узла — не меньше места на схеме (узел растянут сеткой): связи начинаются от его края. */
 .architecture-screen__slot {
   position: absolute;
   top: var(--slot-top);
   left: var(--slot-left);
+  display: grid;
   width: var(--slot-width);
   min-height: var(--slot-height);
 }
@@ -168,7 +170,6 @@
   gap: var(--dq-space-1);
   align-items: flex-start;
   width: 100%;
-  min-height: inherit;
   padding: 10px var(--dq-space-3);
   font: inherit;
   color: var(--dq-color-text-base);
@@ -355,6 +356,82 @@
   margin-top: auto;
 }
 
+/* Схема макета: узел с путём в две строки и меткой состояния помещается в полосу слоя. */
+@media (width >= 1438px) {
+  .architecture-screen__node {
+    gap: 2px;
+    padding-block: var(--dq-space-2);
+  }
+
+  .architecture-screen__node .architecture-screen__sub,
+  .architecture-screen__node .architecture-screen__chip {
+    line-height: 1.2;
+  }
+}
+
+/* Поле уже макета (820 px): узел в две строки с меткой не помещается в полосу. Метки состояния
+   убраны (состояние — в панели модуля), поле не ниже высоты, при которой узлы стоят в полосах. */
+@media (width < 1438px) {
+  .architecture-screen__legend,
+  .architecture-screen__node .architecture-screen__chip {
+    display: none;
+  }
+
+  .architecture-screen__field {
+    min-height: 470px;
+  }
+
+  /* Путь модуля (`@modules/renderer`) помещается в строку. */
+  .architecture-screen__node {
+    padding-inline: var(--dq-space-2);
+  }
+}
+
+/* Поле уже 640 px: имена модулей рвутся по буквам, поэтому вместо схемы — плитки по слоям,
+   2 в ряд, без полос и связей (как в макете 1:75). */
+@media (width < 1260px) {
+  .architecture-screen__band,
+  .architecture-screen__edges {
+    display: none;
+  }
+
+  .architecture-screen__field {
+    display: grid;
+    gap: var(--dq-space-3);
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .architecture-screen__node {
+    padding-inline: var(--dq-space-3);
+  }
+
+  .architecture-screen__layer-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--dq-space-2);
+    overflow: visible;
+    font-size: var(--dq-font-size-2xs);
+    color: var(--dq-color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    clip-path: none;
+  }
+
+  .architecture-screen__nodes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dq-space-2);
+  }
+
+  .architecture-screen__slot {
+    position: static;
+    width: auto;
+    min-height: 0;
+  }
+}
+
 /* Планшет: панель справа уже. */
 @media (width <= 1100px) {
   .architecture-screen {
@@ -362,8 +439,8 @@
   }
 }
 
-/* Узкий экран (макет 1:75): шапка без вводного абзаца; схема — плитки по слоям, 2 в ряд,
-   без полос и связей; под ней панель выбранного модуля. */
+/* Узкий экран (макет 1:75): шапка без вводного абзаца; под плитками схемы —
+   панель выбранного модуля. */
 @media (width <= 780px) {
   .architecture-screen {
     grid-template:
@@ -394,52 +471,19 @@
     padding: var(--dq-space-4);
   }
 
-  .architecture-screen__legend,
-  .architecture-screen__band,
-  .architecture-screen__edges {
-    display: none;
-  }
-
-  .architecture-screen__field {
-    display: grid;
-    gap: var(--dq-space-3);
-    aspect-ratio: auto;
-  }
-
-  .architecture-screen__layer-title {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 0 var(--dq-space-2);
-    overflow: visible;
-    font-size: var(--dq-font-size-2xs);
-    color: var(--dq-color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    clip-path: none;
-  }
-
-  .architecture-screen__nodes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--dq-space-2);
-  }
-
-  .architecture-screen__slot {
-    position: static;
-    width: auto;
-    min-height: 0;
-  }
-
-  .architecture-screen__node .architecture-screen__chip {
-    display: none;
-  }
-
   .architecture-screen__note {
     margin: 0;
   }
 
   .architecture-screen__title {
     font-size: var(--dq-font-size-lg);
+  }
+
+  .architecture-screen__links {
+    gap: var(--dq-space-2);
+  }
+
+  .architecture-screen__link {
+    min-height: 36px;
   }
 }

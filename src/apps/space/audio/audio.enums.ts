@@ -10,6 +10,10 @@ export const SoundCue = {
   FLIGHT_START: 'flight-start',
   /** Корабль прибыл к системе. */
   FLIGHT_END: 'flight-end',
+  /** Гул тяги на разгоне киношного перелёта. */
+  THRUST: 'thrust',
+  /** Торможение перед станцией в киношном перелёте. */
+  BRAKE: 'brake',
   SCAN: 'scan',
   /** Открыто достижение. */
   MILESTONE: 'milestone',

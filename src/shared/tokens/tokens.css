@@ -11,7 +11,7 @@
   --dq-color-line-soft: #292b31;
   --dq-color-text-base: #f3f0e9;
   --dq-color-text-muted: #a4a4a8;
-  --dq-color-text-faint: #73757b;
+  --dq-color-text-faint: #96989e;
   --dq-color-text-on-accent: #08090b;
   --dq-color-accent-base: #d8b476;
   --dq-color-accent-strong: #a67d48;
@@ -26,10 +26,10 @@
   --dq-color-select-soft: #d8b47629;
   --dq-font-family-sans: 'Inter Variable', 'Inter', 'Segoe UI', 'Arial', sans-serif;
   --dq-font-family-mono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
-  --dq-font-size-3xs: 9px;
-  --dq-font-size-2xs: 10px;
-  --dq-font-size-xs: 11px;
-  --dq-font-size-sm: 12px;
+  --dq-font-size-3xs: 11px;
+  --dq-font-size-2xs: 12px;
+  --dq-font-size-xs: 12px;
+  --dq-font-size-sm: 13px;
   --dq-font-size-md: 13px;
   --dq-font-size-base: 15px;
   --dq-font-size-lg: 20px;

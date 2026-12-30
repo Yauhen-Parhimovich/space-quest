@@ -6,6 +6,9 @@ title: { ru: Сайт и онлайн-запись для мастера, en: We
 summary:
   ru: Цифровой сервис для реального частного специалиста — услуги, портфолио и запись клиентов.
   en: A digital service for a real independent professional — services, portfolio and client booking.
+hologram:
+  ru: 'Путь клиента: работы мастера → календарь → забронированное время.'
+  en: "The client's path: the specialist's work → the calendar → the booked time."
 stack: []
 brief:
   problem:

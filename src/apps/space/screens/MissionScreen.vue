@@ -1,8 +1,14 @@
 <template>
   <div v-if="view" class="mission-screen">
     <div class="mission-screen__top">
-      <screen-header class="mission-screen__heading" v-bind="view.header" />
-      <p class="mission-screen__studied">
+      <div class="mission-screen__heading" data-scene-hud>
+        <screen-header v-bind="view.header" />
+        <p v-if="view.hologram" :id="seeingId" class="mission-screen__seeing">
+          <span class="mission-screen__seeing-label">{{ labels.seeing }}</span>
+          {{ view.hologram }}
+        </p>
+      </div>
+      <p class="mission-screen__studied" data-scene-hud>
         <span class="mission-screen__studied-row">
           {{ labels.studied }} <strong>{{ studied.text }}</strong>
         </span>
@@ -11,7 +17,7 @@
         </span>
       </p>
     </div>
-    <router-link class="mission-screen__back" :to="view.sector.path">
+    <router-link class="mission-screen__back dq-touch-target" data-scene-hud :to="view.sector.path">
       <span aria-hidden="true">←</span> {{ view.sector.title }}
     </router-link>
     <scene-backdrop class="mission-screen__scene" :painted="painted">
@@ -26,80 +32,96 @@
         </div>
       </template>
       <template #overlay="{ project }">
-        <mission-core
-          :case-id="view.id"
-          :room="room"
+        <mission-hologram
+          v-if="placed"
+          :key="view.id"
+          v-bind="placed"
           :layer="layer"
           :project="project"
           :animated="animated"
+          :quality="settings.quality"
+          :alt="labels.hologramAlt"
+          :described-by="seeingTarget"
         />
       </template>
     </scene-backdrop>
 
-    <section class="mission-screen__panel" aria-live="polite" aria-labelledby="mission-layer-title">
-      <h2 id="mission-layer-title" class="mission-screen__eyebrow">{{ panel.eyebrow }}</h2>
+    <section
+      class="mission-screen__panel"
+      data-scene-hud
+      aria-live="polite"
+      aria-labelledby="mission-layer-title"
+    >
+      <!-- Ключ: новый слой открывается с начала, даже если прошлый был прокручен. -->
+      <hud-scroll-text :key="layer" class="mission-screen__panel-body">
+        <h2 id="mission-layer-title" :class="panel.eyebrowClass">{{ panel.eyebrow }}</h2>
 
-      <template v-if="panel.isBrief">
-        <div v-for="fact in view.brief" :key="fact.id" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ fact.label }}</h3>
-          <p class="mission-screen__text">{{ fact.text }}</p>
-        </div>
-      </template>
+        <template v-if="panel.isBrief">
+          <div v-for="fact in view.brief" :key="fact.id" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ fact.label }}</h3>
+            <p class="mission-screen__text">{{ fact.text }}</p>
+          </div>
+        </template>
 
-      <template v-if="panel.isEngineering">
-        <p class="mission-screen__title">{{ view.label }}</p>
-        <div class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.context }}</h3>
-          <p class="mission-screen__text">{{ view.context }}</p>
-        </div>
-        <div v-if="hasStack" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.stack }}</h3>
-          <ul class="mission-screen__tags">
-            <li v-for="item in view.stack" :key="item" class="mission-screen__tag">{{ item }}</li>
-          </ul>
-        </div>
-        <div v-if="hasTradeoffs" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.tradeoffs }}</h3>
-          <ul class="mission-screen__tradeoffs">
-            <li v-for="item in view.tradeoffs" :key="item" class="mission-screen__tradeoff">
-              {{ item }}
-            </li>
-          </ul>
-        </div>
-        <div v-if="hasClaims" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.claims }}</h3>
-          <ul class="mission-screen__claims">
-            <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
-              <span class="mission-screen__status">{{ claim.status }}</span>
-              <span class="mission-screen__text">{{ claim.statement }}</span>
-              <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
-            </li>
-          </ul>
-        </div>
-      </template>
+        <template v-if="panel.isEngineering">
+          <p class="mission-screen__title">{{ view.label }}</p>
+          <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.context }}</h3>
+            <p class="mission-screen__text">{{ view.context }}</p>
+          </div>
+          <div v-if="hasStack" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.stack }}</h3>
+            <ul class="mission-screen__tags">
+              <li v-for="item in view.stack" :key="item" class="mission-screen__tag">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="hasTradeoffs" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.tradeoffs }}</h3>
+            <ul class="mission-screen__tradeoffs">
+              <li v-for="item in view.tradeoffs" :key="item" class="mission-screen__tradeoff">
+                {{ item }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="hasClaims" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.claims }}</h3>
+            <ul class="mission-screen__claims">
+              <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
+                <span class="mission-screen__status">{{ claim.status }}</span>
+                <span class="mission-screen__text">{{ claim.statement }}</span>
+                <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
+              </li>
+            </ul>
+          </div>
+        </template>
 
-      <template v-if="panel.isExplore">
-        <div class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.sector }}</h3>
-          <p class="mission-screen__text">
-            <router-link :to="view.sector.path">{{ view.sector.title }}</router-link>
-          </p>
-        </div>
-        <div v-if="hasLabs" class="mission-screen__block">
-          <h3 class="mission-screen__label">{{ labels.labs }}</h3>
-          <ul class="mission-screen__labs">
-            <li v-for="lab in view.labs" :key="lab.id">{{ lab.title }}</li>
-          </ul>
-        </div>
-      </template>
+        <template v-if="panel.isExplore">
+          <div class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.sector }}</h3>
+            <p class="mission-screen__text">
+              <router-link :to="view.sector.path">{{ view.sector.title }}</router-link>
+            </p>
+          </div>
+          <div v-if="hasLabs" class="mission-screen__block">
+            <h3 class="mission-screen__label">{{ labels.labs }}</h3>
+            <ul class="mission-screen__labs">
+              <li v-for="lab in view.labs" :key="lab.id">{{ lab.title }}</li>
+            </ul>
+          </div>
+        </template>
 
-      <mission-challenge
-        v-if="panel.challenge"
-        class="mission-screen__challenge"
-        :challenge="panel.challenge"
-        :passed="challengePassed"
-        @pass="handleChallengePass"
-      />
+        <mission-challenge
+          v-if="panel.challenge"
+          :key="panel.challenge.caseId"
+          class="mission-screen__challenge"
+          :challenge="panel.challenge"
+          :passed="passed"
+          :next-path="nextPath"
+          @pass="passChallenge"
+        />
+      </hud-scroll-text>
 
       <div class="mission-screen__panel-actions">
         <app-button v-if="panel.next" @click="handleNextLayer">
@@ -111,7 +133,7 @@
       </div>
     </section>
 
-    <section class="mission-screen__layers" aria-labelledby="mission-layers-title">
+    <section class="mission-screen__layers" data-scene-hud aria-labelledby="mission-layers-title">
       <h2 id="mission-layers-title" class="mission-screen__layers-title">
         {{ labels.layersTitle }}
       </h2>
@@ -141,38 +163,41 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
 import { QualityPreset, RenderMode } from '@modules/renderer';
-import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 
 import { SoundCue, useSoundStore } from '../audio';
-import { buildChallenge } from '../challenge';
 import {
   HudRowChip,
   HudSceneLabel,
-  MissionChallenge,
+  HudScrollText,
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useEscapeBack, useSpaceContext, useSpaceNav } from '../composables';
+import { useEscapeBack, useMissionChallenge, useSpaceContext, useSpaceNav } from '../composables';
 import {
+  buildLayerMarks,
   buildMissionLayer,
   buildMissionView,
   getKeyLayer,
   getMissionRoom,
-  MissionCore,
+  MissionHologram,
   MissionLayer,
+  placeCaseHologram,
   STUDY_LAYERS,
 } from '../mission';
+import { MissionChallenge } from '../mission-challenge';
 import { findCaseStudy } from '../model';
 import { ProgressEventType, useProgressStore } from '../progress';
-import { buildSlotMarks, useRenderSettings } from '../scene';
+import { useRenderSettings } from '../scene';
 import NotFoundScreen from './NotFoundScreen.vue';
 import type { MissionLayerView } from '../mission';
 import type { MissionScreenProps } from './MissionScreen.types.ts';
 
 /**
  * Миссия по ID кейса — техлаборатория (макеты 1:49–1:51): комната кейса фоном (своя или общая
- * лаборатория, `getMissionRoom`), над её эмиттером голо-ядро кейса, на пультах метки слоёв 1–3
- * и челленджа. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
+ * лаборатория, `getMissionRoom`), над её проектором голограмма кейса (10.S8),
+ * метки слоёв 1–3 — на узлах голограммы, челлендж — на своём пульте; в шапке
+ * строка «что вы видите» описывает голограмму. Выбранный слой — панель справа (на мобильном — снизу), внизу ряд слоёв, «← К системе» и «Открыть кейс в Professional». Слой
  * выбирают метка, чип или клавиши 1–3; счётчик показывает, сколько слоёв открыто за визит.
  * Открытие известного кейса засчитывается один раз событием `case_inspected`.
  */
@@ -182,22 +207,25 @@ const context = useSpaceContext();
 const { content, texts } = context;
 const { professionalHref } = useSpaceNav();
 const progress = useProgressStore();
+const { challenge, passed, passedEyebrow, nextPath, passChallenge } = useMissionChallenge(() => id);
 const sound = useSoundStore();
 /** Esc — назад на карту сектора этой миссии. */
 useEscapeBack(() => view.value?.sector.path);
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
-/** Живое ядро — в 3D выше `low` и без reduced motion; иначе статичный кадр (9.D3). */
+/** Живая голограмма — в 3D выше `low` и без reduced motion; иначе статичный кадр (9.D3). */
 const animated = computed(
   () =>
     !isFlat.value && settings.value.quality !== QualityPreset.LOW && !settings.value.reducedMotion,
 );
 const secondary = ButtonVariant.SECONDARY;
-/** Доля кадра, правее которой подпись метки ставится слева от точки — не под панель. */
-const labelFlipU = 0.6;
+/** id строки «что вы видите»: она описывает голограмму. */
+const seeingId = 'mission-hologram-seeing';
 const room = computed(() => getMissionRoom(id));
 const backdrop = computed(() => findBackdrop(SPACE_BACKDROPS, room.value.backdrop));
+/** Нарисованная голограмма кейса на комнате (10.S8); без неё — нарисованное ядро фона. */
+const placed = computed(() => placeCaseHologram(id, backdrop.value));
 
 const layer = shallowRef<MissionLayer>(MissionLayer.BRIEF);
 const opened = shallowRef<ReadonlySet<MissionLayer>>(new Set([MissionLayer.BRIEF]));
@@ -206,25 +234,23 @@ const study = computed(() => findCaseStudy(content, id));
 
 const view = computed(() => study.value && buildMissionView(context, study.value));
 
-const challenge = computed(() =>
-  study.value ? buildChallenge(content, study.value.id) : undefined,
-);
-const challengePassed = computed(() =>
-  study.value ? progress.checkRecorded(ProgressEventType.CHALLENGE_PASSED, study.value.id) : false,
-);
-
 const layers = computed(() => {
   const ids = challenge.value ? [...STUDY_LAYERS, MissionLayer.CHALLENGE] : STUDY_LAYERS;
-  return ids.map((layerId, index) => buildMissionLayer(texts, layerId, index));
+  return ids.map((layerId, index) =>
+    buildMissionLayer(texts, layerId, index, challenge.value?.kind),
+  );
 });
 
 const marks = computed(() =>
-  buildSlotMarks(
+  buildLayerMarks(
     layers.value.map((item) => item.id),
-    BackdropSlot.LAYER,
     backdrop.value,
+    placed.value?.hologram,
   ),
 );
+
+/** Строка «что вы видите» описывает голограмму для скринридера. */
+const seeingTarget = computed(() => (view.value?.hologram ? seeingId : undefined));
 
 const hasStack = computed(() => (view.value?.stack.length ?? 0) > 0);
 const hasTradeoffs = computed(() => (view.value?.tradeoffs.length ?? 0) > 0);
@@ -240,6 +266,8 @@ const labels = computed(() => ({
   sector: texts.mission.sector,
   labs: texts.mission.labs,
   layersTitle: texts.mission.layersTitle,
+  seeing: texts.mission.seeing,
+  hologramAlt: texts.mission.hologramAlt,
   hint: isFlat.value ? texts.mission.hintFlat : texts.mission.hint,
   professional: texts.professional,
   toProfessional: texts.mission.toProfessional,
@@ -261,14 +289,21 @@ const painted = computed(() => ({
   anchorsLabel: texts.mission.layersTitle,
   portraitFraming: room.value.portraitFraming,
   focus: room.value.focus,
+  lightOverlay: Boolean(placed.value),
 }));
 
 const panel = computed(() => {
   const current = layers.value.find((item) => item.id === layer.value);
   const index = layers.value.findIndex((item) => item.id === layer.value);
   const following = STUDY_LAYERS[index + 1];
+  const isDebrief = layer.value === MissionLayer.CHALLENGE && passed.value;
+  const layerEyebrow = current ? `${current.tag} / ${current.name}` : '';
   return {
-    eyebrow: current ? `${current.tag} / ${current.name}` : '',
+    eyebrow: isDebrief ? passedEyebrow.value : layerEyebrow,
+    eyebrowClass: {
+      'mission-screen__eyebrow': true,
+      'mission-screen__eyebrow--passed': isDebrief,
+    },
     isBrief: layer.value === MissionLayer.BRIEF,
     isEngineering: layer.value === MissionLayer.ENGINEERING,
     isExplore: layer.value === MissionLayer.EXPLORE,
@@ -310,10 +345,11 @@ function getDotClass(layerId: string): Record<string, boolean> {
 }
 
 function getLabelClass(layerId: string): Record<string, boolean> {
-  const u = marks.value.find((mark) => mark.id === layerId)?.point?.u ?? 0;
+  const mark = marks.value.find((item) => item.id === layerId);
   return {
     'mission-screen__label-mark': true,
-    'mission-screen__label-mark--start': u > labelFlipU,
+    'mission-screen__label-mark--start': Boolean(mark?.start),
+    'mission-screen__label-mark--beside': Boolean(mark?.beside),
   };
 }
 
@@ -349,15 +385,12 @@ function handleKeydown(event: KeyboardEvent): void {
   }
 }
 
+/** Экран не пересоздаётся при переходе к следующей миссии: слои начинаются заново. */
 function handleMissionOpen(caseId: string | undefined): void {
+  layer.value = MissionLayer.BRIEF;
+  opened.value = new Set([MissionLayer.BRIEF]);
   if (caseId !== undefined) {
     progress.recordEvent(ProgressEventType.CASE_INSPECTED, caseId);
-  }
-}
-
-function handleChallengePass(): void {
-  if (study.value) {
-    progress.recordEvent(ProgressEventType.CHALLENGE_PASSED, study.value.id);
   }
 }
 

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createContentBundle } from '@modules/content/testing';
 
 import { spaceContextKey } from '../composables';
-import { SPACE_TEXTS } from '../model';
+import { SPACE_TEXTS_RU } from '../model';
 import { SceneNotice, useSceneNoticeStore } from '../scene';
 import HudNotice from './HudNotice.vue';
 
@@ -14,7 +14,7 @@ const global = {
     [spaceContextKey]: {
       locale: 'ru',
       content: createContentBundle(),
-      texts: SPACE_TEXTS.ru,
+      texts: SPACE_TEXTS_RU,
       professionalUrl: '/',
     },
   },

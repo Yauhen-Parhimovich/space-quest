@@ -38,3 +38,9 @@
   font-size: var(--dq-font-size-sm);
   list-style: none;
 }
+
+@media (width <= 780px) {
+  .expertise-skills__cases {
+    row-gap: 0;
+  }
+}

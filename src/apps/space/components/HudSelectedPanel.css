@@ -1,7 +1,11 @@
-/* Стеклянная панель с оранжевой рамкой выбранного (макет 1:41, справа снизу). */
+/* Стеклянная панель с оранжевой рамкой выбранного (макет 1:41, справа снизу). Не выше своего места
+   на экране: в низком окне сжимается текст, действия остаются видны. */
 .hud-selected-panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--dq-space-3);
+  min-height: 0;
+  max-height: 100%;
   padding: var(--dq-space-5);
   background: color-mix(in srgb, var(--dq-color-glass-base) 96%, transparent);
   border: 1px solid var(--dq-color-select-base);
@@ -50,5 +54,11 @@
 
 .hud-selected-panel__actions {
   display: grid;
+  flex-shrink: 0;
   gap: var(--dq-space-2);
+}
+
+/* Кнопки и так во всю ширину панели: поля меньше, чтобы длинная подпись не вышла за рамку. */
+.hud-selected-panel__actions :deep(.app-button) {
+  padding-inline: var(--dq-space-2);
 }

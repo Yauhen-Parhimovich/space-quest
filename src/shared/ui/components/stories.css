@@ -34,3 +34,22 @@
 .story__tooltip-space {
   padding-top: var(--dq-space-12);
 }
+
+.story__icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-4);
+  align-items: center;
+  padding: 0;
+  list-style: none;
+}
+
+.story__icon {
+  display: grid;
+  gap: var(--dq-space-2);
+  justify-items: center;
+  width: 96px;
+  padding: var(--dq-space-4) var(--dq-space-2);
+  background: var(--dq-color-surface-card);
+  border-radius: var(--dq-radius-lg);
+}

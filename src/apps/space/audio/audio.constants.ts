@@ -28,6 +28,13 @@ export const CUE_RECIPES: Readonly<Record<SoundCue, readonly ToneRecipe[]>> = {
   [SoundCue.FLIGHT_END]: [
     { frequency: 440, glideTo: 262, duration: 0.45, delay: 0, wave: 'triangle', gain: 0.3 },
   ],
+  [SoundCue.THRUST]: [
+    { frequency: 55, glideTo: 110, duration: 1.2, delay: 0, wave: 'sawtooth', gain: 0.12 },
+    { frequency: 82, glideTo: 165, duration: 1.2, delay: 0.05, wave: 'triangle', gain: 0.18 },
+  ],
+  [SoundCue.BRAKE]: [
+    { frequency: 165, glideTo: 55, duration: 0.8, delay: 0, wave: 'triangle', gain: 0.2 },
+  ],
   [SoundCue.SCAN]: [
     { frequency: 880, duration: 0.06, delay: 0, wave: 'sine', gain: 0.25 },
     { frequency: 1320, duration: 0.06, delay: 0.09, wave: 'sine', gain: 0.22 },

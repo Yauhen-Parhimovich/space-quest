@@ -1,9 +1,9 @@
 import type { LabTrack } from '@modules/content';
 
-/** Эксперимент в панели отсека: id, название и пометка «песочница» / «план». */
-export type BayExperimentView = { id: string; title: string; tag: string; hasDemo: boolean };
+/** Эксперимент-песочница в панели отсека: id и название. */
+type BayExperimentView = { id: string; title: string };
 
-/** Отсек станции: экран отсека, подписи, эксперименты трека и сколько из них с песочницей. */
+/** Отсек станции: экран отсека, подписи и эксперименты трека с песочницей. */
 export type BayView = {
   id: LabTrack;
   path: string;
@@ -11,5 +11,4 @@ export type BayView = {
   title: string;
   lead: string;
   experiments: BayExperimentView[];
-  sandboxes: number;
 };

@@ -1,8 +1,8 @@
 <template>
   <div class="galaxy-screen">
     <div class="galaxy-screen__top">
-      <screen-header class="galaxy-screen__heading" v-bind="header" />
-      <p class="galaxy-screen__visited">
+      <screen-header class="galaxy-screen__heading" data-scene-hud v-bind="header" />
+      <p class="galaxy-screen__visited" data-scene-hud>
         <span class="galaxy-screen__visited-row">
           {{ labels.visited }} <strong>{{ visited.text }}</strong>
         </span>
@@ -11,10 +11,29 @@
         </span>
       </p>
     </div>
+    <intro-card
+      v-if="isIntroOpen"
+      :steps="steps"
+      @start="handleRouteStart"
+      @close="handleIntroClose"
+    />
+    <first-action-hint
+      class="galaxy-screen__hint-card"
+      :shown="isHintShown"
+      @dismiss="dismissHint"
+    />
+    <route-tracker
+      v-if="tracker"
+      ref="trackerPanel"
+      class="galaxy-screen__route"
+      :tracker="tracker"
+      @finish="finishRoute"
+    />
     <scene-backdrop class="galaxy-screen__scene" :painted="painted">
       <template #anchor="{ anchor }">
         <div class="galaxy-screen__marker">
           <span v-if="checkRingShown(anchor.id)" class="galaxy-screen__ring" aria-hidden="true" />
+          <span v-if="getNextTag(anchor.id)" class="galaxy-screen__target" aria-hidden="true" />
           <hud-scene-label
             class="galaxy-screen__label"
             :style="getLabelStyle(anchor.id)"
@@ -22,11 +41,6 @@
             @select="handleSelect(anchor.id)"
           />
         </div>
-      </template>
-      <template #overlay="{ project }">
-        <svg v-if="isFlying" class="galaxy-screen__arc" aria-hidden="true">
-          <path class="galaxy-screen__arc-path" :d="getArcPath(project)" pathLength="1" />
-        </svg>
       </template>
     </scene-backdrop>
     <hud-selected-panel v-if="panel" class="galaxy-screen__panel" v-bind="panel.info">
@@ -42,7 +56,7 @@
         {{ labels.toProfessional }} <span aria-hidden="true">↗</span>
       </app-button>
     </hud-selected-panel>
-    <section class="galaxy-screen__systems" aria-labelledby="galaxy-systems-title">
+    <section class="galaxy-screen__systems" data-scene-hud aria-labelledby="galaxy-systems-title">
       <h2 id="galaxy-systems-title" class="galaxy-screen__systems-title">
         {{ labels.sectorsTitle }}
       </h2>
@@ -57,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AppButton, ButtonVariant } from '@shared/ui';
@@ -68,35 +82,40 @@ import type { Sector } from '@modules/content';
 
 import { SoundCue, useSoundStore } from '../audio';
 import {
+  FirstActionHint,
   HudRowChip,
   HudSceneLabel,
   HudSelectedPanel,
+  IntroCard,
+  RouteTracker,
   SceneBackdrop,
   ScreenHeader,
 } from '../components';
-import { useSpaceContext } from '../composables';
-import { buildProfessionalUrl, getProfessionalPath, RouteName } from '../model';
+import { useCinematicStore, useSpaceContext } from '../composables';
+import { buildProfessionalUrl, CinematicKind, getProfessionalPath, RouteName } from '../model';
+import { useOnboarding } from '../onboarding';
 import { ProgressEventType, useProgressStore } from '../progress';
 import {
-  buildArcPath,
   buildGalaxyAnchors,
-  GALAXY_CORE,
-  GALAXY_FLIGHT_MS,
+  checkCinematicShown,
   GALAXY_LANDSCAPE_FOCUS,
   GALAXY_PORTRAIT_FRAMING,
   GALAXY_SYSTEM_QUERY,
   getLabelOffset,
   getSectorPath,
+  useCinematicPreferenceStore,
   useRenderSettings,
 } from '../scene';
-import type { ProjectPoint } from '../components';
+import type { HudSceneLabelProps } from '../components';
 
 /**
  * Карта галактики — звёздная система (раскладка HUD по макетам 1:41 / 10:56 / 10:182, фон —
  * картинка автора 07.12): нарисованный фон, станции —
- * метками по точкам кадра, кольцо выбора и дуга перелёта — живой слой поверх. Выбор метки или
- * чипа ряда показывает панель системы; «Лететь к системе» чертит дугу и открывает сектор. В 2D —
- * тот же кадр без кольца и дуги, переход сразу. На узком экране кадр держит выбранную станцию.
+ * метками по точкам кадра, кольцо выбора — живой слой поверх. Выбор метки или чипа ряда
+ * показывает панель системы; «Лететь к системе» запускает киношный перелёт (слой в оболочке, он же
+ * открывает сектор). В 2D и при reduced motion — без кольца и ролика, переход сразу; так же — с
+ * выключенной настройкой «Киношные перелёты». На узком экране кадр держит выбранную станцию.
+ * Поверх карты — знакомство (10.S1): карточка первого визита, быстрый маршрут, подсказка.
  * После свободного полёта в адресе приходит ближайшая система — она выбрана, фокус на её чипе.
  */
 const { content, texts, locale, professionalUrl } = useSpaceContext();
@@ -104,19 +123,32 @@ const route = useRoute();
 const router = useRouter();
 const progress = useProgressStore();
 const sound = useSoundStore();
+const cinematic = useCinematicStore();
+const cinematicPreference = useCinematicPreferenceStore();
 
 const row = useTemplateRef<HTMLElement>('row');
+const trackerPanel = useTemplateRef('trackerPanel');
+
+const {
+  steps,
+  isIntroOpen,
+  isHintShown,
+  tracker,
+  getNextTag,
+  closeIntro,
+  startRoute,
+  finishRoute,
+  dismissHint,
+} = useOnboarding();
 
 const settings = useRenderSettings();
 const isFlat = computed(() => settings.value.mode === RenderMode.FLAT);
-/** Дуга не рисуется в 2D и при reduced motion: переход сразу. */
-const hasFlight = computed(() => !isFlat.value && !settings.value.reducedMotion);
+/** Ролика нет в 2D, при reduced motion и с выключенной настройкой «Киношные перелёты»: переход сразу. */
+const hasFlight = computed(() => checkCinematicShown(cinematicPreference.enabled, settings.value));
 const quiet = ButtonVariant.QUIET;
 const backdrop = findBackdrop(SPACE_BACKDROPS, GalaxyBackdrop.SYSTEM);
 
 const selectedId = shallowRef(getInitialId());
-const flightId = shallowRef<string | undefined>();
-let flightTimer: ReturnType<typeof setTimeout> | undefined;
 
 const anchors = buildGalaxyAnchors(content.sectors, backdrop);
 
@@ -135,7 +167,7 @@ const labels = computed(() => ({
   hint: isFlat.value ? texts.galaxy.hintFlat : texts.galaxy.hint,
 }));
 
-const isFlying = computed(() => flightId.value !== undefined);
+const isFlying = computed(() => cinematic.active);
 
 const painted = computed(() => {
   const focus = findAnchor(selectedId.value)?.point;
@@ -168,15 +200,16 @@ const chips = computed(() =>
     id: sector.id,
     props: {
       label: sector.name,
+      tag: getNextTag(sector.id),
       selected: sector.id === selectedId.value,
       visited: checkVisited(sector.id),
     },
   })),
 );
 
-/** Система из адреса (возврат из свободного полёта), иначе первая по порядку. */
+/** Система из адреса (возврат из полёта), иначе следующая по маршруту, иначе первая по порядку. */
 function getInitialId(): string | undefined {
-  const id = route.query[GALAXY_SYSTEM_QUERY];
+  const id = route.query[GALAXY_SYSTEM_QUERY] ?? tracker.value?.current?.sectorId;
   const fromQuery = content.sectors.find((sector) => sector.id === id);
   return (fromQuery ?? content.sectors[0])?.id;
 }
@@ -210,16 +243,12 @@ function buildPanel(sector: Sector): {
   };
 }
 
-function getSceneLabel(id: string): {
-  title: string;
-  subtitle: string;
-  selected: boolean;
-  signal: boolean;
-} {
+function getSceneLabel(id: string): HudSceneLabelProps {
   const sector = content.sectors.find((item) => item.id === id);
   return {
     title: sector?.name ?? id,
-    subtitle: sector?.topic ?? '',
+    subtitle: sector?.subtitle ?? '',
+    tag: getNextTag(id),
     selected: id === selectedId.value,
     signal: id === SectorId.ECHO,
   };
@@ -236,52 +265,61 @@ function checkRingShown(id: string): boolean {
   return !isFlat.value && id === selectedId.value;
 }
 
-function getArcPath(project: ProjectPoint): string {
-  const from = project(GALAXY_CORE);
-  const to = project(findAnchor(flightId.value)?.point ?? GALAXY_CORE);
-  return from && to ? buildArcPath(from, to) : '';
-}
-
 function handleSelect(id: string): void {
   if (isFlying.value || id === selectedId.value) {
     return;
   }
   selectedId.value = id;
+  dismissHint();
   sound.play(SoundCue.SELECT);
 }
 
-/** Перелёт: дуга от центра стола к станции, по её окончании — обзор сектора. */
-function handleFly(): void {
+/** Перелёт: ролик в оболочке сам откроет обзор сектора; не загрузился ролик — переход сразу. */
+async function handleFly(): Promise<void> {
   const id = selectedId.value;
   if (id === undefined) {
     return;
   }
+  dismissHint();
+  const path = getSectorPath(id);
   if (!hasFlight.value) {
-    void router.push(getSectorPath(id));
+    await router.push(path);
     return;
   }
-  flightId.value = id;
-  sound.play(SoundCue.FLIGHT_START);
-  flightTimer = setTimeout(() => {
-    void router.push(getSectorPath(id));
-  }, GALAXY_FLIGHT_MS);
+  try {
+    await cinematic.start({ kind: CinematicKind.FLIGHT, targetId: id, path });
+  } catch (error) {
+    console.warn('Space cinematic flight failed to load', error);
+    await router.push(path);
+  }
 }
 
-/** Возврат из свободного полёта: чип ближайшей системы получает фокус. */
-function focusReturnedSystem(): void {
-  if (typeof route.query[GALAXY_SYSTEM_QUERY] !== 'string') {
-    return;
-  }
+/** Маршрут начат: выбрана система его следующей точки, фокус — на трекере. */
+async function handleRouteStart(): Promise<void> {
+  startRoute();
+  selectedId.value = tracker.value?.current?.sectorId ?? selectedId.value;
+  await nextTick();
+  trackerPanel.value?.focus();
+}
+
+async function handleIntroClose(): Promise<void> {
+  closeIntro();
+  await nextTick();
+  focusSelectedSystem();
+}
+
+/** Фокус на чипе выбранной системы — после карточки знакомства и свободного полёта. */
+function focusSelectedSystem(): void {
   const item = [...(row.value?.querySelectorAll<HTMLElement>('[data-sector-id]') ?? [])].find(
     (element) => element.dataset['sectorId'] === selectedId.value,
   );
   item?.querySelector('button')?.focus();
 }
 
-onMounted(focusReturnedSystem);
-
-onBeforeUnmount(() => {
-  clearTimeout(flightTimer);
+onMounted(() => {
+  if (typeof route.query[GALAXY_SYSTEM_QUERY] === 'string') {
+    focusSelectedSystem();
+  }
 });
 </script>
 

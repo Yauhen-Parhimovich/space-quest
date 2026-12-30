@@ -4,7 +4,7 @@ import { loadContentBundle, Locale, SectorId } from '@modules/content';
 import type { ContentBundle } from '@modules/content';
 
 import { ScanTargetKind } from '../flight';
-import { SPACE_TEXTS } from '../model';
+import { SPACE_TEXTS_RU } from '../model';
 import {
   buildShipReadout,
   buildShipSystems,
@@ -14,7 +14,7 @@ import {
 } from './ship.utils.ts';
 import type { SpaceContext } from '../model';
 
-const texts = SPACE_TEXTS.ru;
+const texts = SPACE_TEXTS_RU;
 let context: SpaceContext;
 
 beforeAll(async () => {
@@ -37,6 +37,12 @@ describe('ship status', () => {
   it('prefers the course, then the arrival, otherwise stays empty', () => {
     expect(getShipStatus(context, SectorId.ECHO, SectorId.FORGE)).toBe('Курс на ECHO');
     expect(getShipStatus(context, undefined, SectorId.ECHO)).toBe('Корабль у системы ECHO');
+    expect(getShipStatus(context, undefined, SectorId.ECHO, SectorId.FORGE)).toBe(
+      'Корабль у системы ECHO',
+    );
+    expect(getShipStatus(context, undefined, undefined, SectorId.FORGE)).toBe(
+      'Enter — стыковка с FORGE',
+    );
     expect(getShipStatus(context)).toBe('');
     expect(getShipStatus(context, 'unknown')).toBe('');
   });

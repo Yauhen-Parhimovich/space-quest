@@ -26,12 +26,30 @@
 /* Бейдж DEMO / SYNTHETIC — справа в строке вкладок. */
 .lab-split__main {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dq-space-2);
+  align-content: start;
+  container-type: inline-size;
 }
 
 .lab-split__badge {
   position: absolute;
   top: calc(var(--dq-space-5) + 6px);
   right: var(--dq-space-5);
+}
+
+/* В узкой колонке вкладки и бейдж в одну строку не помещаются: бейдж — над вкладками справа. */
+@container (width <= 512px) {
+  .lab-split__badge {
+    position: static;
+    justify-self: end;
+  }
+}
+
+/* Длинный статус переносится, а не распирает карточку на телефоне. */
+.lab-split :deep(.app-status-badge) {
+  white-space: normal;
 }
 
 .lab-split__body,
@@ -207,13 +225,6 @@
     gap: var(--dq-space-3);
   }
 
-  /* Вкладки и бейдж в одну строку не помещаются: бейдж — над вкладками справа. */
-  .lab-split__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--dq-space-2);
-  }
-
   .lab-split__badge {
     position: static;
     justify-self: end;
@@ -229,11 +240,14 @@
 
   .lab-split__chips {
     flex-wrap: nowrap;
+    padding-block: 4px;
+    margin-block: -4px;
     overflow-x: auto;
   }
 
   .lab-split__chip {
     flex: none;
+    min-height: 36px;
   }
 
   .lab-split__section {

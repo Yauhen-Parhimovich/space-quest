@@ -1,4 +1,3 @@
-import { CaseKind } from '@modules/content';
 import type { CaseStudy } from '@modules/content';
 
 import { CASE_FILTERS, CATALOGUE_QUERY } from './projects.constants.ts';
@@ -9,11 +8,6 @@ import type { CatalogueState } from './projects.types.ts';
 /** Кейсы с заданными ID в порядке `ids`; неизвестные ID пропускаются. */
 export function getFeaturedCases(cases: readonly CaseStudy[], ids: readonly string[]): CaseStudy[] {
   return ids.flatMap((id) => cases.filter((item) => item.id === id));
-}
-
-/** Число коммерческих инженерных кейсов (независимые проекты не считаются). */
-export function countEngineeringCases(cases: readonly CaseStudy[]): number {
-  return cases.filter(({ kind }) => kind === CaseKind.ENGINEERING).length;
 }
 
 function checkCaseFilter(value: unknown): value is CaseFilter {

@@ -8,7 +8,7 @@
       <p class="expertise-skills__summary dq-body-sm">{{ skill.competency.summary }}</p>
       <ul v-if="checkCasesShown(skill)" class="expertise-skills__cases" role="list">
         <li v-for="item in skill.cases" :key="item.id">
-          <text-link :to="getCaseTo(item)">{{ item.label }}</text-link>
+          <text-link standalone :to="getCaseTo(item)">{{ item.label }}</text-link>
         </li>
       </ul>
     </li>

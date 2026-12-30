@@ -1,36 +1,27 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { loadContentBundle, Locale } from '@modules/content';
-import { findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
+import { getPublishedLabs, loadContentBundle, Locale } from '@modules/content';
+import { BackdropSlot, findBackdrop, SPACE_BACKDROPS } from '@modules/space-assets';
 import type { ContentBundle } from '@modules/content';
 
-import { findSector, SPACE_TEXTS } from '../model';
+import { ChallengeKind } from '../challenge';
+import { findSector, SPACE_TEXTS_RU } from '../model';
+import { findCaseHologram, getHologramFrame } from './hologram';
 import { MISSION_LAB_ROOM, MISSION_ROOMS, STUDY_LAYERS } from './mission.constants.ts';
 import { MissionLayer } from './mission.enums.ts';
 import {
+  buildLayerMarks,
   buildMissionLayer,
   buildMissionView,
   getKeyLayer,
   getMissionRoom,
 } from './mission.utils.ts';
-import type { CoreFrame, MissionRoom } from './mission.types.ts';
+import type { MissionRoom } from './mission.types.ts';
 
 const rooms: MissionRoom[] = [
   MISSION_LAB_ROOM,
   ...Object.values(MISSION_ROOMS).filter((room) => room !== undefined),
 ];
-
-/** Рамка внутри кадра и не вывернута. */
-function checkFrame(frame: CoreFrame): boolean {
-  return (
-    frame.from.u >= 0 &&
-    frame.from.v >= 0 &&
-    frame.to.u <= 1 &&
-    frame.to.v <= 1 &&
-    frame.from.u < frame.to.u &&
-    frame.from.v < frame.to.v
-  );
-}
 
 describe('getMissionRoom', () => {
   it('falls back to the shared lab for a case without its own room', () => {
@@ -45,19 +36,17 @@ describe('getMissionRoom', () => {
 });
 
 describe('mission rooms', () => {
-  it.each(rooms)('$backdrop has a backdrop with layer points and a frame inside it', (room) => {
+  it.each(rooms)('$backdrop has a backdrop and a focus inside it', (room) => {
     expect(findBackdrop(SPACE_BACKDROPS, room.backdrop)).toBeDefined();
-    expect(checkFrame(room.core)).toBe(true);
-    expect(room.glass === undefined || checkFrame(room.glass)).toBe(true);
-  });
-
-  it.each(rooms)('$backdrop keeps the core left of the layer panel', (room) => {
-    expect(room.core.to.u).toBeLessThanOrEqual(0.66);
+    expect(room.focus.u).toBeGreaterThan(0);
+    expect(room.focus.u).toBeLessThan(1);
+    expect(room.focus.v).toBeGreaterThan(0);
+    expect(room.focus.v).toBeLessThan(1);
   });
 });
 
 describe('mission layers', () => {
-  const texts = SPACE_TEXTS.ru;
+  const texts = SPACE_TEXTS_RU;
 
   it('numbers study layers and marks the challenge with a flag', () => {
     const layers = [...STUDY_LAYERS, MissionLayer.CHALLENGE].map((layerId, index) =>
@@ -72,7 +61,10 @@ describe('mission layers', () => {
       chip: `2 · ${engineering}`,
     });
     expect(layers[3]?.chip).toBe(`⚑ ${texts.mission.layers[MissionLayer.CHALLENGE]}`);
-    expect(layers[3]?.subtitle).toBe(texts.mission.challengeHint);
+    expect(layers[3]?.subtitle).toBe(texts.mission.challengeHint.tradeoff);
+    expect(buildMissionLayer(texts, MissionLayer.CHALLENGE, 3, ChallengeKind.ORDER).subtitle).toBe(
+      texts.mission.challengeHint.order,
+    );
   });
 
   it('selects a layer by keys 1–3, but not in fields or with modifiers', () => {
@@ -96,8 +88,9 @@ describe('mission view on the real content', () => {
     content = await loadContentBundle(Locale.RU);
   });
 
-  it('builds every case with its sector, brief and labs', () => {
-    const context = { locale: Locale.RU, content, texts: SPACE_TEXTS.ru, professionalUrl: '/' };
+  it('builds every case with its sector, brief and published labs', () => {
+    const context = { locale: Locale.RU, content, texts: SPACE_TEXTS_RU, professionalUrl: '/' };
+    const publishedIds = new Set(getPublishedLabs(content.labs).map((lab) => lab.id));
     for (const study of content.caseStudies) {
       const view = buildMissionView(context, study);
       const sector = findSector(content, study.explore.sectorId);
@@ -109,8 +102,40 @@ describe('mission view on the real content', () => {
         study.brief.decision,
         study.brief.outcome,
       ]);
-      expect(view.labs.map((lab) => lab.id)).toEqual(study.explore.labIds);
+      expect(view.labs.map((lab) => lab.id)).toEqual(
+        study.explore.labIds.filter((id) => publishedIds.has(id)),
+      );
       expect(view.claims.every((claim) => claim.status.length > 0)).toBe(true);
     }
+  });
+});
+
+describe('buildLayerMarks', () => {
+  const layers = [...STUDY_LAYERS, MissionLayer.CHALLENGE];
+  const backdrop = findBackdrop(SPACE_BACKDROPS, getMissionRoom('G-01').backdrop);
+
+  it('puts the study layers on the hologram nodes and the challenge on its console', () => {
+    const hologram = findCaseHologram('G-01');
+    const marks = buildLayerMarks(layers, backdrop, hologram);
+    const frame = hologram && backdrop ? getHologramFrame(hologram, backdrop.size) : undefined;
+    const challenge = backdrop?.points.filter((point) => point.slot === BackdropSlot.LAYER)[3];
+
+    expect(marks.map((mark) => mark.id)).toEqual(layers);
+    for (const mark of marks.slice(0, 3)) {
+      expect(mark.point?.u).toBeGreaterThan(frame?.from.u ?? 1);
+      expect(mark.point?.u).toBeLessThan(frame?.to.u ?? 0);
+    }
+    expect(marks[0]?.start).toBe(true);
+    expect(marks[1]?.start).toBe(false);
+    expect(marks[3]?.point).toEqual({ u: challenge?.u, v: challenge?.v });
+  });
+
+  it('keeps every mark on the room consoles without a hologram', () => {
+    const marks = buildLayerMarks(layers, backdrop);
+    const consoles = backdrop?.points.filter((point) => point.slot === BackdropSlot.LAYER) ?? [];
+
+    expect(marks.map((mark) => mark.point)).toEqual(
+      consoles.map((point) => ({ u: point.u, v: point.v })),
+    );
   });
 });

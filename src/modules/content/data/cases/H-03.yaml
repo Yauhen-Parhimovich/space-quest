@@ -6,6 +6,9 @@ title: { ru: Экранное время детей, en: Children's screen time 
 summary:
   ru: Продуктовое исследование и прототип приложения для управления экранным временем детей.
   en: Product discovery and a prototype app for managing children's screen time.
+hologram:
+  ru: 'Часы экранного времени: разрешённое время и отдых, под ними — правила семьи.'
+  en: "A screen-time clock: allowed time and rest, with the family's rules below."
 stack: []
 brief:
   problem:

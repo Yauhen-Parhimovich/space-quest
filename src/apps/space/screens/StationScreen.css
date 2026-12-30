@@ -9,10 +9,10 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
 
-  /* Высота — ровно окно: сцена берёт остаток, длинная панель отсека прокручивается внутри
-     себя, а не тянет страницу (1280×720). */
+  /* Высота — ровно окно: сцена берёт остаток, длинный текст панели отсека прокручивается внутри
+     неё, а не тянет страницу (1280×720). */
   height: calc(100svh - 80px);
-  min-height: calc(100svh - 80px);
+  min-height: 520px;
   padding-block-end: var(--space-hud-inset);
 }
 
@@ -45,9 +45,14 @@
   grid-area: scene;
   place-self: end end;
   width: min(340px, 100%);
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+}
+
+/* Панель плотнее общей: на 1280×800 обе кнопки видны без прокрутки. */
+@media (width > 780px) {
+  .station-screen .station-screen__panel {
+    gap: var(--dq-space-2);
+    padding-block: var(--dq-space-3);
+  }
 }
 
 /* Название отсека — словами, а не позывным: обычный шрифт без разрядки (макет 1:57). */
@@ -167,10 +172,6 @@
 
 .station-screen__experiment-tag {
   font-size: var(--dq-font-size-2xs);
-  color: var(--dq-color-text-muted);
-}
-
-.station-screen__experiment-tag--sandbox {
   color: var(--dq-color-accent-base);
 }
 
@@ -216,11 +217,26 @@
   scrollbar-width: none;
 }
 
+/* Подсказка уступает место чипам: берёт остаток ряда, а если не помещается в него целиком,
+   переносится за распоркой на вторую строку, которую срезает высота в одну строку. */
 .station-screen__hint {
-  margin: 0 0 0 auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 1lh;
+  margin: 0;
+  overflow: hidden;
   font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
   white-space: nowrap;
+}
+
+.station-screen__hint::before {
+  width: 1px;
+  height: 1lh;
+  content: '';
 }
 
 /* Мобильный (макет 1:59): кадр держит выбранный отсек, подпись только у него; панель — своей
@@ -232,19 +248,22 @@
       'scene'
       'panel'
       'marks';
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(150px, 1fr) minmax(0, max-content) auto;
     gap: var(--dq-space-3);
-    height: auto;
-    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 460px;
     padding-block-end: 0;
+  }
+
+  /* Высоту сцены на мобильном задаёт строка сетки. */
+  .station-screen__scene {
+    min-height: 0;
   }
 
   .station-screen__panel {
     grid-area: panel;
     justify-self: stretch;
     width: auto;
-    max-height: none;
-    overflow-y: visible;
   }
 
   .station-screen__experiments {
@@ -281,5 +300,23 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /* Поле под зону нажатия чипов: ряд с прокруткой её обрезал бы; высота ряда прежняя. */
+  .station-screen__row {
+    padding-block: 4px;
+    margin-block: -2px;
+  }
+}
+
+/* Низкий телефон (360×740): панель короче — без пояснения и с названием в строку, иначе она
+   закрывает точку выбранного отсека. */
+@media (width <= 780px) and (height <= 780px) {
+  .station-screen__panel :deep(.hud-selected-panel__title) {
+    font-size: var(--dq-font-size-lg);
+  }
+
+  .station-screen__summary {
+    display: none;
   }
 }

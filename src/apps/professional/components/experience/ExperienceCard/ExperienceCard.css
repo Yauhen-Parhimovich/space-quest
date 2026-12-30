@@ -82,10 +82,13 @@
 }
 
 .experience-card__case {
-  display: flex;
-  gap: var(--dq-space-3);
-  align-items: baseline;
-  justify-content: space-between;
   padding: var(--dq-space-3) 0;
   border-bottom: 1px solid var(--dq-color-line-soft);
+}
+
+@media (width <= 780px) {
+  /* Отступ строки уже входит в зону нажатия ссылки. */
+  .experience-card__case {
+    padding-block: 0;
+  }
 }

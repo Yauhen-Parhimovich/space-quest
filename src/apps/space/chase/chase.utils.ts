@@ -2,14 +2,19 @@ import {
   ASTEROID_COLUMNS,
   ASTEROID_ROWS,
   DUST_COUNT,
+  DUST_STREAK,
   FIELD_FAR,
   FIELD_NEAR,
   FIELD_SIDE_LIMIT,
   FIELD_SPAWN_NEAR,
   ROCK_COUNT,
   SHIP_NOSE,
+  SHIP_ROLL_LIMIT,
+  SHIP_ROLL_PER_TURN,
+  SHIP_SLIDE_PER_TURN,
   SHIP_SPRITE_RATIO,
   SHIP_TAIL,
+  STAR_STRETCH,
   STATION_LIFTS,
   STATION_NEAR_DISTANCE,
   STATION_VIEW_ANGLE,
@@ -116,31 +121,57 @@ export function moveField(
 }
 
 /**
- * Раскладка кадра. Альбомный — корабль левее центра, ~60% ширины (место справа под радар и
- * сканер). Портретный — корабль почти во всю ширину в верхней половине (снизу пульт и сканер).
- * Точка схода — перед носом по направлению «вперёд» картинки.
+ * Раскладка кадра: камера сзади-сбоку (10.D10). Альбомный — корабль по центру высоты и чуть
+ * левее (справа радар и сканер), нос уходит вглубь. Портретный — корабль меньше и левее в верхней
+ * половине: нос и точка схода не упираются в правый край, снизу пульт и сканер. Точка схода —
+ * впереди по оси корабля, над носом.
  */
 export function getChaseLayout(width: number, height: number): ChaseLayout {
   const portrait = height > width;
-  const shipWidth = portrait ? width * 0.96 : Math.min(width * 0.6, height * 1.25);
+  const shipWidth = portrait ? width * 0.66 : Math.min(width * 0.4, height * 0.78);
   const shipHeight = shipWidth / SHIP_SPRITE_RATIO;
-  const centerX = portrait ? width * 0.5 : width * 0.42;
-  const centerY = portrait ? height * 0.45 : height * 0.56;
+  // Выше, чем в прототипе (0.66 / 0.6): сопла не уходят под пульт и сканер HUD.
+  const centerX = portrait ? width * 0.38 : width * 0.43;
+  const centerY = portrait ? height * 0.48 : height * 0.5;
   const shipX = centerX - shipWidth / 2;
   const shipY = centerY - shipHeight / 2;
   const forward = getShipForward();
-  const lead = Math.max(width, height) * 0.1;
+  const lead = Math.max(width, height) * (portrait ? 0.08 : 0.09);
   return {
     shipX,
     shipY,
     shipWidth,
     shipHeight,
-    // Горизонт чуть выше линии носа: дальние станции не прячутся за корпусом и панелями.
     vanish: {
       x: shipX + SHIP_NOSE.u * shipWidth + forward.x * lead,
-      y: shipY + SHIP_NOSE.v * shipHeight + forward.y * lead - height * (portrait ? 0.04 : 0.1),
+      y: shipY + SHIP_NOSE.v * shipHeight + forward.y * lead,
     },
     focal: Math.max(width, height) * 0.55,
+  };
+}
+
+/** Раскладка с полем зрения: шире поле — короче фокус, частицы быстрее уходят к краям. */
+export function widenLayout(layout: ChaseLayout, fieldOfView: number): ChaseLayout {
+  return { ...layout, focal: layout.focal / Math.max(fieldOfView, 0.1) };
+}
+
+/**
+ * Длина хвоста пылинки на единицу глубины (px): полосы по скорости, звёзды тянутся в линии при
+ * растяжении. Статичный кадр — точки.
+ */
+export function getDustStreak(speed: number, stretch: number, animated: boolean): number {
+  return animated ? speed * DUST_STREAK + stretch * STAR_STRETCH : 0;
+}
+
+/**
+ * Корабль на повороте: крен спрайта вокруг центра масс (градусы) и снос вбок (px) по угловой
+ * скорости курса камеры (рад/с).
+ */
+export function getShipLean(turn: number, width: number): { roll: number; slide: number } {
+  const limited = Math.max(-3, Math.min(3, turn));
+  return {
+    roll: Math.max(-SHIP_ROLL_LIMIT, Math.min(SHIP_ROLL_LIMIT, turn * SHIP_ROLL_PER_TURN)),
+    slide: limited * width * SHIP_SLIDE_PER_TURN,
   };
 }
 

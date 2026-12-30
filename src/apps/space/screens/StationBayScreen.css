@@ -98,38 +98,6 @@
   letter-spacing: normal;
 }
 
-.station-bay__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dq-space-2);
-}
-
-.station-bay__filter {
-  min-height: 28px;
-  padding: var(--dq-space-1) var(--dq-space-3);
-  font: inherit;
-  font-size: var(--dq-font-size-xs);
-  color: var(--dq-color-text-base);
-  cursor: pointer;
-  background: var(--dq-color-glass-base);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: 999px;
-}
-
-.station-bay__filter:hover {
-  border-color: var(--dq-color-accent-strong);
-}
-
-.station-bay__filter--pressed {
-  color: var(--dq-color-accent-base);
-  background: color-mix(in srgb, var(--dq-color-accent-base) 16%, transparent);
-  border-color: var(--dq-color-accent-strong);
-}
-
-.station-bay__filter-short {
-  display: none;
-}
-
 /* Сетка 4×3 (на узком — меньше колонок). */
 .station-bay__grid {
   display: grid;
@@ -147,18 +115,13 @@
   gap: var(--dq-space-1);
   min-width: 0;
   padding: var(--dq-space-4);
-  background: color-mix(in srgb, var(--dq-color-bg-base) 55%, transparent);
-  border: 1px solid var(--dq-color-line-soft);
+  background: color-mix(in srgb, var(--dq-color-accent-base) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dq-color-accent-base) 50%, transparent);
   border-radius: var(--dq-radius-md);
 }
 
-.station-bay__card--sandbox {
-  background: color-mix(in srgb, var(--dq-color-accent-base) 7%, transparent);
-  border-color: color-mix(in srgb, var(--dq-color-accent-base) 50%, transparent);
-}
-
-.station-bay__card--sandbox:hover,
-.station-bay__card--sandbox:focus-within {
+.station-bay__card:hover,
+.station-bay__card:focus-within {
   border-color: var(--dq-color-accent-strong);
 }
 
@@ -168,10 +131,6 @@
   margin: 0 0 var(--dq-space-1);
   font-family: var(--dq-font-family-mono);
   font-size: var(--dq-font-size-2xs);
-  color: var(--dq-color-text-muted);
-}
-
-.station-bay__card--sandbox .station-bay__card-head {
   color: var(--dq-color-accent-base);
 }
 
@@ -221,12 +180,6 @@
   outline: 2px solid var(--dq-color-accent-base);
   outline-offset: 2px;
   box-shadow: var(--dq-focus-ring-halo);
-}
-
-.station-bay__card-planned {
-  margin: 0;
-  font-size: var(--dq-font-size-xs);
-  color: var(--dq-color-text-muted);
 }
 
 .station-bay__card-play {
@@ -312,14 +265,6 @@
     padding: var(--dq-space-3);
   }
 
-  .station-bay__filter-full {
-    display: none;
-  }
-
-  .station-bay__filter-short {
-    display: inline;
-  }
-
   .station-bay__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--dq-space-2);
@@ -338,7 +283,7 @@
     font-size: var(--dq-font-size-sm);
   }
 
-  /* Пометка «песочница» на мобильном — значком ▶; «план» остаётся справа. */
+  /* Пометка «песочница» на мобильном — значком ▶. */
   .station-bay__card-head {
     display: contents;
   }
@@ -347,16 +292,7 @@
     order: 0;
   }
 
-  .station-bay__card:not(.station-bay__card--sandbox) .station-bay__card-title {
-    color: var(--dq-color-text-muted);
-  }
-
   .station-bay__card-tag {
-    order: 2;
-    font-size: var(--dq-font-size-2xs);
-  }
-
-  .station-bay__card--sandbox .station-bay__card-tag {
     display: none;
   }
 
@@ -367,8 +303,7 @@
     color: var(--dq-color-accent-base);
   }
 
-  .station-bay__card-summary,
-  .station-bay__card-planned {
+  .station-bay__card-summary {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -9,6 +9,7 @@ import {
   checkEventRecorded,
   createEmptyProgress,
   parseStoredProgress,
+  setQuickRoute,
   setShipPaint,
 } from './progress.utils.ts';
 import type { ProgressEventType } from './progress.enums.ts';
@@ -29,6 +30,9 @@ export const useProgressStore = defineStore('space-progress', () => {
   /** Сохранённый выбор окраски; `undefined` — не выбиралась. */
   const shipPaint = computed(() => state.value.shipPaint);
 
+  /** Идёт ли посетитель по быстрому маршруту. */
+  const quickRoute = computed(() => Boolean(state.value.quickRoute));
+
   function checkRecorded(type: ProgressEventType, id: string): boolean {
     return checkEventRecorded(state.value, type, id);
   }
@@ -37,9 +41,7 @@ export const useProgressStore = defineStore('space-progress', () => {
     return state.value.events.filter((event) => event.type === type).length;
   }
 
-  /** Засчитывает событие; `false` — такое уже было, состояние не меняется. */
-  function recordEvent(type: ProgressEventType, id: string): boolean {
-    const next = addProgressEvent(state.value, { type, id, at: new Date().toISOString() });
+  function saveState(next: ProgressState): boolean {
     if (next === state.value) {
       return false;
     }
@@ -48,13 +50,17 @@ export const useProgressStore = defineStore('space-progress', () => {
     return true;
   }
 
+  /** Засчитывает событие; `false` — такое уже было, состояние не меняется. */
+  function recordEvent(type: ProgressEventType, id: string): boolean {
+    return saveState(addProgressEvent(state.value, { type, id, at: new Date().toISOString() }));
+  }
+
   function selectShipPaint(paint: string): void {
-    const next = setShipPaint(state.value, paint);
-    if (next === state.value) {
-      return;
-    }
-    state.value = next;
-    storage.save(next);
+    saveState(setShipPaint(state.value, paint));
+  }
+
+  function toggleQuickRoute(active: boolean): void {
+    saveState(setQuickRoute(state.value, active));
   }
 
   /** Полный сброс игровых данных: память и хранилище. */
@@ -66,10 +72,12 @@ export const useProgressStore = defineStore('space-progress', () => {
   return {
     events,
     shipPaint,
+    quickRoute,
     checkRecorded,
     countEvents,
     recordEvent,
     selectShipPaint,
+    toggleQuickRoute,
     resetProgress,
   };
 });

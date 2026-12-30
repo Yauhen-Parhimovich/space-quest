@@ -28,8 +28,11 @@ test.describe('professional case study', () => {
     const main = page.getByRole('main');
     await expect(main.getByRole('tab', { name: layers.brief })).toBeVisible();
 
-    await main.getByRole('button', { name: layers.next.engineering }).click();
-    await expect(page).toHaveURL(/#engineering$/);
+    // Клик до гидрации теряется, поэтому повторяем до результата.
+    await expect(async () => {
+      await main.getByRole('button', { name: layers.next.engineering }).click({ timeout: 1000 });
+      await expect(page).toHaveURL(/#engineering$/, { timeout: 500 });
+    }).toPass();
     await expect(
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();
@@ -40,7 +43,6 @@ test.describe('professional case study', () => {
     await main.getByRole('tab', { name: layers.engineering }).press('ArrowRight');
     await expect(page).toHaveURL(/#explore$/);
     await expect(main.getByRole('heading', { name: getLabTitle('contract-drift') })).toBeVisible();
-    await expect(main.getByText(TEXTS.projects.demo.synthetic.label).first()).toBeVisible();
   });
 
   test('deep-links straight into a layer', async ({ page }) => {
@@ -51,14 +53,10 @@ test.describe('professional case study', () => {
       'aria-selected',
       'true',
     );
-    // Кейс открывается миссией в Space (флаг `spaceEnabled`).
-    const missionLinks = await page
-      .getByRole('link', { name: TEXTS.case.explore.missionCta })
-      .all();
-    expect(missionLinks.length).toBeGreaterThan(0);
-    await Promise.all(
-      missionLinks.map((link) => expect(link).toHaveAttribute('href', '/space/mission/G-02')),
-    );
+    // Мост в Space на странице кейса один — в боковой панели (флаг `spaceEnabled`).
+    const spaceLink = page.getByRole('link', { name: TEXTS.case.meta.spaceCta });
+    await expect(spaceLink).toHaveCount(1);
+    await expect(spaceLink).toHaveAttribute('href', '/space/mission/G-02');
   });
 
   test('links the case meta to its working sandboxes', async ({ page }) => {
@@ -67,12 +65,42 @@ test.describe('professional case study', () => {
 
     await expect(meta.getByText(TEXTS.case.meta.demoNone, { exact: true })).toHaveCount(0);
     await expect(
-      meta.getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'G-02' }) }),
+      meta.getByRole('link', {
+        name: formatMessage(TEXTS.case.meta.sandbox, {
+          title: getCaseLabel('complex-configuration'),
+        }),
+      }),
     ).toHaveAttribute('href', '/lab/complex-configuration');
     await meta
-      .getByRole('link', { name: formatMessage(TEXTS.case.meta.sandbox, { id: 'L09' }) })
+      .getByRole('link', {
+        name: formatMessage(TEXTS.case.meta.sandbox, { title: getLabTitle('matrix-invariants') }),
+      })
       .click();
     await expect(page).toHaveURL(/\/lab\/matrix-invariants$/);
+  });
+
+  test('lists the same working sandboxes in the explore layer and in the meta', async ({
+    page,
+  }) => {
+    await page.goto('/projects/api-independence#explore');
+    const panel = page.getByRole('tabpanel', { name: layers.explore });
+    const titles = [
+      apiIndependence,
+      getLabTitle('contract-drift'),
+      getLabTitle('mapper-round-trip'),
+    ];
+
+    await expect(panel.getByRole('listitem').getByRole('heading')).toHaveText(titles);
+    await expect(panel.getByText(TEXTS.lab.status.demo, { exact: true })).toHaveCount(3);
+    await expect(
+      page
+        .getByRole('complementary', { name: TEXTS.case.meta.title })
+        .getByRole('definition')
+        .getByRole('link'),
+    ).toHaveText(titles.map((title) => formatMessage(TEXTS.case.meta.sandbox, { title })));
+
+    await panel.getByRole('link', { name: apiIndependence }).click();
+    await expect(page).toHaveURL(/\/lab\/api-independence$/);
   });
 
   test('says honestly when a case has no approved sandbox', async ({ page }) => {

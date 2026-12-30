@@ -42,6 +42,7 @@ const ariaBusy = computed(() => loading || undefined);
 
 const classes = computed(() => [
   'app-button',
+  'dq-touch-target',
   `app-button--${variant}`,
   `app-button--${size}`,
   { 'app-button--icon-only': iconOnly, 'app-button--inactive': isInactive.value },

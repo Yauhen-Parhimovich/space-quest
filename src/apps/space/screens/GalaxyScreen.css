@@ -8,7 +8,11 @@
     'systems';
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--dq-space-4);
-  min-height: calc(100svh - 80px);
+
+  /* Экран — ровно окно: в низком окне сжимается сцена, потом текст панели, а ряд остаётся на виду.
+     Ниже `min-height` (телефон на боку) прокручивается страница. */
+  height: calc(100svh - 80px);
+  min-height: 520px;
   padding-block-end: var(--space-hud-inset);
 }
 
@@ -88,6 +92,18 @@
   width: min(300px, 100%);
 }
 
+/* Маршрут и подсказка — слева снизу над сценой; в разметке до сцены, поэтому подняты слоем. */
+.galaxy-screen__route,
+.galaxy-screen__hint-card {
+  z-index: 1;
+  grid-area: scene;
+  place-self: end start;
+}
+
+.galaxy-screen__route {
+  width: min(430px, 100%);
+}
+
 /* Метка станции: точка кадра — центр кольца, подпись сдвинута по макету (`getLabelOffset`). */
 .galaxy-screen__marker {
   position: relative;
@@ -99,6 +115,16 @@
   position: absolute;
   inset-block-start: var(--label-y);
   inset-inline-start: var(--label-x);
+
+  /* Подпись о навыке длиннее кода: перенос держит метку вне соседних станций и карточки системы. */
+  width: max-content;
+  max-width: 170px;
+  white-space: normal;
+}
+
+/* Строка «Дальше» делает метку выше — поднята, чтобы не задеть соседнюю на 1280 px. */
+.galaxy-screen__label.hud-scene-label--next {
+  margin-block-start: -7px;
 }
 
 /* Кольцо выбора — эллипс на площадке станции, мягко пульсирует. */
@@ -115,35 +141,22 @@
   animation: galaxy-ring 2.4s ease-in-out infinite;
 }
 
+/* Следующая точка маршрута: концентрические кольца, видны и в 2D. */
+.galaxy-screen__target {
+  position: absolute;
+  inset: -34px;
+  pointer-events: none;
+  border: 1.5px solid var(--dq-color-select-base);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 18px color-mix(in srgb, var(--dq-color-select-base) 12%, transparent),
+    0 0 0 38px color-mix(in srgb, var(--dq-color-select-base) 6%, transparent);
+}
+
 @keyframes galaxy-ring {
   50% {
     opacity: 0.55;
     transform: scale(1.04);
-  }
-}
-
-/* Дуга перелёта: пунктир прорисовывается от центра стола к станции. */
-.galaxy-screen__arc {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.galaxy-screen__arc-path {
-  filter: drop-shadow(0 0 6px var(--dq-color-select-base));
-  fill: none;
-  stroke: var(--dq-color-select-base);
-  stroke-width: 2.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: galaxy-arc 900ms ease-in-out forwards;
-}
-
-@keyframes galaxy-arc {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 
@@ -182,11 +195,26 @@
   scrollbar-width: none;
 }
 
+/* Подсказка уступает место чипам: берёт остаток ряда, а если не помещается в него целиком,
+   переносится за распоркой на вторую строку, которую срезает высота в одну строку. */
 .galaxy-screen__hint {
-  margin: 0 0 0 auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 1lh;
+  margin: 0;
+  overflow: hidden;
   font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
   white-space: nowrap;
+}
+
+.galaxy-screen__hint::before {
+  width: 1px;
+  height: 1lh;
+  content: '';
 }
 
 /* Мобильный: подписи под станциями, заголовок мельче, панель на всю ширину внизу окна сцены,
@@ -198,6 +226,10 @@
     inset-inline-start: -40px;
   }
 
+  .galaxy-screen__label.hud-scene-label--next {
+    margin-block-start: -36px;
+  }
+
   /* Отступ снизу под таб-бар уже даёт оболочка: экран занимает остаток окна над ним.
      Карточка системы — своей строкой под сценой (макет 10:182): иначе она закрывает выбранную
      станцию, на которую смотрит кадр. */
@@ -207,9 +239,10 @@
       'scene'
       'panel'
       'systems';
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(150px, 1fr) minmax(0, max-content) auto;
     gap: var(--dq-space-3);
-    min-height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    height: calc(100svh - 64px - var(--space-tabbar-height) - var(--dq-space-4));
+    min-height: 460px;
     padding-block-end: 0;
   }
 
@@ -217,8 +250,19 @@
     justify-content: flex-end;
   }
 
+  /* Высоту сцены на мобильном задаёт строка сетки. */
+  .galaxy-screen__scene {
+    min-height: 0;
+  }
+
   .galaxy-screen__panel {
     grid-area: panel;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .galaxy-screen__route {
+    grid-area: systems;
     justify-self: stretch;
     width: auto;
   }
@@ -240,6 +284,18 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /* На маршруте место ряда систем занимает трекер (макет 10.D3): вместе они ушли бы под таб-бар.
+     Системы остаются метками на карте. */
+  .galaxy-screen__route ~ .galaxy-screen__systems {
+    display: none;
+  }
+
+  /* Поле под зону нажатия чипов: ряд с прокруткой её обрезал бы; высота ряда прежняя. */
+  .galaxy-screen__row {
+    padding-block: 4px;
+    margin-block: -2px;
   }
 }
 

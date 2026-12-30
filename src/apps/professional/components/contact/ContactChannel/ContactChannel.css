@@ -1,10 +1,12 @@
 .contact-channel {
   display: grid;
   gap: var(--dq-space-3);
+  container-type: inline-size;
 }
 
+/* Кегль — от ширины карточки: адрес почты помещается в строку и не рвётся посреди домена. */
 .contact-channel__value {
-  font-size: clamp(var(--dq-font-size-lg), 3vw, var(--dq-font-size-xl));
+  font-size: clamp(14px, 6cqi, var(--dq-font-size-xl));
   font-weight: var(--dq-font-weight-semibold);
   color: var(--dq-color-accent-base);
   overflow-wrap: anywhere;

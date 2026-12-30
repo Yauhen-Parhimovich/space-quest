@@ -28,7 +28,7 @@ describe('useProgressStore', () => {
 
     expect(progress.countEvents(ProgressEventType.SECTOR_VISIT)).toBe(1);
     expect(getStored()).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       events: [{ type: 'sector_visit', id: 'forge' }],
     });
   });

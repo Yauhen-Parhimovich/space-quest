@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { CaseKind, getCasesByKind, loadContentBundle, Locale } from '@modules/content';
 import { createCaseStudy } from '@modules/content/testing';
 
 import { CaseFilter } from './projects.enums.ts';
 import {
   buildCatalogueQuery,
-  countEngineeringCases,
   filterCases,
   getFeaturedCases,
   toCatalogueState,
@@ -24,17 +24,6 @@ describe('getFeaturedCases', () => {
 
   it('skips unknown IDs', () => {
     expect(getFeaturedCases(cases, ['G-09', 'G-02']).map(({ id }) => id)).toEqual(['G-02']);
-  });
-});
-
-describe('countEngineeringCases', () => {
-  it('ignores independent creations', () => {
-    const cases = [
-      createCaseStudy({ id: 'G-01' }),
-      createCaseStudy({ id: 'H-01', kind: 'independent' }),
-    ];
-
-    expect(countEngineeringCases(cases)).toBe(1);
   });
 });
 
@@ -82,6 +71,13 @@ describe('buildCatalogueQuery', () => {
 });
 
 describe('filterCases', () => {
+  it('shows as many engineering cases as the home page counts', async () => {
+    const { caseStudies } = await loadContentBundle(Locale.RU);
+    const shown = filterCases(caseStudies, { filter: CaseFilter.ENGINEERING, search: '' });
+
+    expect(shown).toHaveLength(getCasesByKind(caseStudies, CaseKind.ENGINEERING).length);
+  });
+
   const cases = [
     createCaseStudy({
       id: 'G-01',

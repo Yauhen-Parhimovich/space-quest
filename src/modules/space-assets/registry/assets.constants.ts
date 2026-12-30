@@ -3,6 +3,7 @@ import {
   AssetTier,
   FlightLayer,
   GalaxyBackdrop,
+  HologramAsset,
   RoomBackdrop,
   StationBackdrop,
   VistaBackdrop,
@@ -86,19 +87,35 @@ function createVistaPainting(id: VistaBackdrop, width: number): SpaceAsset {
   };
 }
 
-/** Слой полёта за кораблём (ChatGPT, 2026-12-09): полный и лёгкий файл, ширина в имени. */
+/**
+ * Голограмма миссии (ChatGPT, `space-prompts.md` §6; `madeOn` — дата картинки): WebP 816 px в
+ * полном наборе и 480 px в лёгком — на экране она не выше половины комнаты.
+ */
+function createHologram(id: HologramAsset, madeOn: string): SpaceAsset {
+  return {
+    id,
+    files: { [AssetTier.FULL]: `${id}-816.webp`, [AssetTier.LIGHT]: `${id}-480.webp` },
+    title: `Mission hologram — ${id.replace('hologram-', '').toUpperCase()}`,
+    author: 'Dev Quest author (ChatGPT / Gemini)',
+    source: `AI art made for the project, ${madeOn}`,
+    license: AssetLicense.PROJECT_ART,
+  };
+}
+
+/** Слой полёта за кораблём (ChatGPT): полный и лёгкий файл, ширина в имени. */
 function createFlightLayer(
   id: FlightLayer,
   full: number,
   light: number,
   title: string,
+  date = '2026-12-09',
 ): SpaceAsset {
   return {
     id,
     files: { [AssetTier.FULL]: `${id}-${full}.webp`, [AssetTier.LIGHT]: `${id}-${light}.webp` },
     title,
     author: 'Dev Quest author (ChatGPT / Gemini)',
-    source: 'AI art made for the project, 2026-12-09',
+    source: `AI art made for the project, ${date}`,
     license: AssetLicense.PROJECT_ART,
   };
 }
@@ -129,8 +146,24 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H02, '2026-12-14')),
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H03, '2026-12-14')),
   withLiveMask(createCaseRoomPainting(RoomBackdrop.CASE_H04, '2026-12-15')),
+  createHologram(HologramAsset.CASE_G01, '2026-12-26'),
+  createHologram(HologramAsset.CASE_G02, '2026-12-26'),
+  createHologram(HologramAsset.CASE_G03, '2026-12-29'),
+  createHologram(HologramAsset.CASE_G04, '2026-12-27'),
+  createHologram(HologramAsset.CASE_G05, '2026-12-27'),
+  createHologram(HologramAsset.CASE_G06, '2026-12-27'),
+  createHologram(HologramAsset.CASE_H01, '2026-12-28'),
+  createHologram(HologramAsset.CASE_H02, '2026-12-29'),
+  createHologram(HologramAsset.CASE_H03, '2026-12-28'),
+  createHologram(HologramAsset.CASE_H04, '2026-12-29'),
   createVistaPainting(VistaBackdrop.PLANET, 1536),
-  createFlightLayer(FlightLayer.SHIP, 1280, 800, 'Flight layer — ship DQ-01'),
+  createFlightLayer(
+    FlightLayer.SHIP,
+    940,
+    600,
+    'Flight layer — ship DQ-01, rear view',
+    '2026-12-23',
+  ),
   createFlightLayer(FlightLayer.SKY, 1763, 960, 'Flight layer — sky panorama'),
   createFlightLayer(FlightLayer.ASTEROIDS, 960, 480, 'Flight layer — asteroids'),
 ];
@@ -150,8 +183,13 @@ export const SPACE_ASSETS: readonly SpaceAsset[] = [
  * за визит по-прежнему грузится одна комната со слоями.
  * 9.R15c: последние комнаты G-04 и H-04 со слоями (~380 и ~460 КиБ, занято ≈6740) — full
  * 6144 → 7168; реестр лабораторий полный, light укладывается в 1792.
+ * 10.S8: голограммы миссий (~55 / ~20 КиБ каждая, 10 штук) — посетитель за визит миссии грузит
+ * одну; G-01 укладывается в запас, light поднять с партией FORGE.
+ * 10.S8b: FORGE (6 голограмм, ~60 / ~25 КиБ, light занято ≈1866) — light 1792 → 2048 с запасом
+ * под HELIX (G-04, G-05, H-04, ещё ~75 КиБ); full укладывается в 7168.
+ * 10.S8c: HELIX (G-04, G-05, H-04, ~60 / ~25 КиБ) — light занято ≈1939, бюджеты без изменений.
  */
 export const ASSET_TRAFFIC_BUDGET_KIB: Readonly<Record<AssetTier, number>> = {
   [AssetTier.FULL]: 7168,
-  [AssetTier.LIGHT]: 1792,
+  [AssetTier.LIGHT]: 2048,
 };

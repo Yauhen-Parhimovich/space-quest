@@ -25,7 +25,7 @@
       <rect x="176" y="70" width="48" height="100" rx="10" />
       <path d="M 200 70 L 200 18 M 186 30 L 214 30" />
     </svg>
-    <div v-if="hasOverlay" class="painted-backdrop__overlay">
+    <div v-if="hasOverlay" :class="overlayClasses">
       <slot name="overlay" :project="project" />
     </div>
     <div
@@ -40,8 +40,9 @@
         v-for="item in placedAnchors"
         :key="item.anchor.id"
         class="painted-backdrop__anchor"
+        :data-anchor-id="item.anchor.id"
         :role="anchorRole"
-        :style="item.style"
+        :style="getAnchorStyle(item)"
       >
         <slot name="anchor" :anchor="item.anchor" />
       </div>
@@ -82,12 +83,16 @@ import type { FramePoint, PixelSize, ScreenPoint } from '@modules/space-assets';
 
 import {
   buildImageStyle,
+  buildLabelStyle,
   getBackdropLiveMode,
   placeAnchors,
   useAnchorRoving,
   useBackdropLoading,
+  useLabelPlacement,
 } from '../backdrop';
+import type { PixelStyle, PlacedAnchor } from '../backdrop';
 import type {
+  BackdropAnchor,
   PaintedBackdropEmits,
   PaintedBackdropProps,
   PaintedBackdropSlots,
@@ -101,8 +106,10 @@ import type {
  * (`role=status`); ошибка — тот же градиент с процедурным силуэтом станции и событие `failed`,
  * `retry()` пробует загрузить ещё раз (`useBackdropLoading`).
  * `anchorsLabel` делает метки именованным списком; слот `overlay` — живой слой поверх кадра
- * (дуга перелёта), точки кадра он переводит в пиксели через `project`.
+ * (голо-ядро, голограмма миссии), точки кадра он переводит в пиксели через `project`; с
+ * `lightOverlay` слой ложится на кадр экраном.
  * Метки — одна остановка Tab (roving tabindex, 9.D3, `useAnchorRoving`).
+ * Подписи меток держатся вне блоков HUD (`useLabelPlacement`): сдвигаются или скрываются.
  * Живой фон (9.R16, `live`): у фона с живой сценой поверх картинки — WebGL-холст отдельным
  * чанком: свечения, огни, мерцание; сцена и метки стоят на месте. Под расфокусом и у фона без
  * маски — Lite, холст размыт вместе с картинкой. Ошибка холста — молча остаётся картинка.
@@ -121,6 +128,8 @@ const { handleKeydown: handleAnchorsKeydown } = useAnchorRoving(
   anchorsElement,
   '.painted-backdrop__anchor',
 );
+
+const labelPlacements = useLabelPlacement(root, '.painted-backdrop__anchor');
 
 const area = shallowRef<PixelSize>({ width: 0, height: 0 });
 /** Живой фон не поднялся (нет WebGL, ошибка шейдера, потеря контекста): дальше — статика. */
@@ -176,6 +185,11 @@ const hasAnchors = computed(() => !props.blurred && placedAnchors.value.length >
 
 const hasOverlay = computed(() => !props.blurred && isShown.value);
 
+const overlayClasses = computed(() => ({
+  'painted-backdrop__overlay': true,
+  'painted-backdrop__overlay--light': Boolean(props.lightOverlay),
+}));
+
 const anchorsRole = computed(() => (props.anchorsLabel ? 'list' : undefined));
 
 const anchorRole = computed(() => (props.anchorsLabel ? 'listitem' : undefined));
@@ -220,6 +234,11 @@ function buildLive() {
       ...(mask ? { mask } : {}),
     },
   };
+}
+
+/** Место метки и поправка её подписи. */
+function getAnchorStyle(item: PlacedAnchor<BackdropAnchor>): PixelStyle {
+  return { ...item.style, ...buildLabelStyle(labelPlacements.value.get(item.anchor.id)) };
 }
 
 /** Точка кадра в пикселях области; до замера или без фона — `undefined`. */

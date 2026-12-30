@@ -2,7 +2,7 @@ import { Locale } from '@modules/content';
 import type { Competency, CompetencyDepth, Contact } from '@modules/content';
 
 import { RESUME_PDF_PATHS } from './profile.constants.ts';
-import type { ContactOf } from './profile.types.ts';
+import type { ContactOf, ProfileLink } from './profile.types.ts';
 
 const locales: readonly string[] = Object.values(Locale);
 
@@ -27,6 +27,25 @@ export function getContactHref(contact: Contact): string {
     return `https://t.me/${contact.value.slice(1)}`;
   }
   return contact.value;
+}
+
+/** Видимый текст контакта: адрес или ник, у ссылки — её подпись. */
+export function getContactText(contact: Contact): string {
+  return contact.kind === 'link' ? contact.label : contact.value;
+}
+
+/** Контакт для печати: у ссылки — читаемый адрес без протокола, `www` и последнего слэша. */
+export function getContactPrintText(contact: Contact): string {
+  return contact.kind === 'link'
+    ? contact.value.replace(/^https:\/\/(?:www\.)?/u, '').replace(/\/$/u, '')
+    : contact.value;
+}
+
+/** Публичные профили (GitHub, LinkedIn) в порядке контента. */
+export function getProfileLinks(contacts: readonly Contact[]): ProfileLink[] {
+  return contacts
+    .filter((contact) => contact.kind === 'link')
+    .map(({ label, value }) => ({ label, href: value }));
 }
 
 /** Подписи компетенций заданных глубин в порядке контента. */

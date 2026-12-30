@@ -1,7 +1,7 @@
 import { SectorId } from '@modules/content';
 
-import { FlightDirection } from './flight.enums.ts';
-import type { FlightVector, ShipState } from './flight.types.ts';
+import { FlightControl } from './flight.enums.ts';
+import type { ShipState } from './flight.types.ts';
 
 /**
  * Параметры свободного полёта (GDD §7). Единицы — доли карты и секунды; карта 0…1 по обеим осям.
@@ -15,21 +15,34 @@ export const SHIP_START: Readonly<ShipState> = {
   heading: 0,
 };
 
-/** Разгон тягой, затухание скорости (доля в секунду, экспоненциально) и предел скорости. */
-export const SHIP_ACCELERATION = 1.1;
-export const SHIP_DAMPING = 2.2;
-export const SHIP_MAX_SPEED = 0.4;
+/**
+ * Полёт от корабля (прототип v3, макет 10.D10): тяга разгоняет вдоль носа, тормоз гасит скорость,
+ * без тяги корабль медленно останавливается сам. Скорости — доли карты в секунду, ускорения — в
+ * секунду за секунду.
+ */
+export const SHIP_ACCELERATION = 0.25;
+export const SHIP_BRAKE = 0.45;
+export const SHIP_DRAG = 0.07;
+export const SHIP_MAX_SPEED = 0.28;
 
-/** Ниже этой скорости корабль считается стоящим: курс не меняется, кадры не нужны. */
+/** Поворот носа (радиан в секунду); на месте корабль поворачивается вдвое медленнее. */
+export const SHIP_TURN_RATE = 1.5;
+
+/** Ниже этой скорости корабль считается стоящим: кадры не нужны. */
 export const SHIP_REST_SPEED = 0.002;
 
-/** Мягкая граница: за её пределами корабль тянет обратно с этой жёсткостью. */
+/** Край карты: дальше корабль не улетает. */
 export const MAP_BOUNDS = { min: 0.03, max: 0.97 } as const;
-export const BOUNDARY_PULL = 8;
 
-/** Шаг без анимации (reduced motion, клавиша или кнопка) и толчок кнопки крестика. */
+/** Шаг без анимации (reduced motion, клавиша или кнопка): вперёд-назад и поворот на 15°. */
 export const SHIP_STEP = 0.04;
+export const SHIP_TURN_STEP = Math.PI / 12;
+
+/** Толчок кнопкой пульта с клавиатуры: прибавка или сброс скорости. */
 export const SHIP_NUDGE_SPEED = 0.12;
+
+/** Стыковка (Enter, «Стыковка»): как радиус сканера — к той системе, которую видно сканеру. */
+export const DOCK_RADIUS = 0.08;
 
 /** Автопилот «Проложить курс»: постоянная скорость. */
 export const AUTOPILOT_SPEED = 0.35;
@@ -51,22 +64,14 @@ export const DEEP_SPACE_SYSTEM_ID: string = SectorId.ECHO;
 /** Событие `scan` глубокого космоса пишется с этим id (GDD §3). */
 export const DEEP_SPACE_SCAN_ID = 'deep-space';
 
-/** Единичные векторы направлений тяги. */
-export const DIRECTION_VECTORS: Readonly<Record<FlightDirection, FlightVector>> = {
-  [FlightDirection.UP]: { x: 0, y: -1 },
-  [FlightDirection.DOWN]: { x: 0, y: 1 },
-  [FlightDirection.LEFT]: { x: -1, y: 0 },
-  [FlightDirection.RIGHT]: { x: 1, y: 0 },
-};
-
 /** Клавиши управления: стрелки и WASD (`KeyboardEvent.code` — не зависит от раскладки). */
-export const DIRECTION_KEYS: Readonly<Record<string, FlightDirection>> = {
-  ArrowUp: FlightDirection.UP,
-  ArrowDown: FlightDirection.DOWN,
-  ArrowLeft: FlightDirection.LEFT,
-  ArrowRight: FlightDirection.RIGHT,
-  KeyW: FlightDirection.UP,
-  KeyS: FlightDirection.DOWN,
-  KeyA: FlightDirection.LEFT,
-  KeyD: FlightDirection.RIGHT,
+export const CONTROL_KEYS: Readonly<Record<string, FlightControl>> = {
+  ArrowUp: FlightControl.THRUST,
+  ArrowDown: FlightControl.BRAKE,
+  ArrowLeft: FlightControl.LEFT,
+  ArrowRight: FlightControl.RIGHT,
+  KeyW: FlightControl.THRUST,
+  KeyS: FlightControl.BRAKE,
+  KeyA: FlightControl.LEFT,
+  KeyD: FlightControl.RIGHT,
 };

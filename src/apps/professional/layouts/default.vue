@@ -19,14 +19,9 @@
             :aria-current="getAriaCurrent(current)"
             :title="item.label"
           >
-            <span class="shell__glyph" aria-hidden="true">{{ item.glyph }}</span>
+            <app-icon v-if="item.icon" :name="item.icon" :size="22" />
             <span class="shell__collapsible">{{ item.label }}</span>
           </nuxt-link>
-        </template>
-        <template v-if="spaceEnabled" #footer>
-          <app-button class="shell__space" :href="spaceUrl" :variant="ButtonVariant.SECONDARY">
-            <span aria-hidden="true">✦</span> {{ labels.space }}
-          </app-button>
         </template>
       </app-nav-rail>
     </div>
@@ -40,31 +35,40 @@
           {{ copyright }}
           <template #end>
             <nav class="shell__footer-links" :aria-label="labels.links">
-              <text-link v-for="link in footerLinks" :key="link.section" :to="link.href">
+              <text-link v-for="link in footerLinks" :key="link.section" standalone :to="link.href">
                 {{ link.label }}
               </text-link>
+              <app-link
+                v-for="link in profileLinks"
+                :key="link.href"
+                standalone
+                :href="link.href"
+                :external-label="labels.newTab"
+              >
+                {{ link.label }}
+              </app-link>
             </nav>
           </template>
         </app-footer>
       </div>
     </div>
+    <shell-bottom-nav />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ShellTopbar, TextLink } from '~/components';
+import { ShellBottomNav, ShellTopbar, TextLink } from '~/components';
 import { useContentBundle, useShellNav } from '~/composables';
-import { Section } from '~/model';
+import { getProfileLinks, Section } from '~/model';
 import { computed } from 'vue';
 import type { DefaultLayoutSlots } from '~/model';
 
-import { AppButton, AppFooter, AppNavRail, ButtonVariant } from '@shared/ui';
+import { AppFooter, AppIcon, AppLink, AppNavRail } from '@shared/ui';
 
 defineSlots<DefaultLayoutSlots>();
 
 const { t } = useI18n();
 const { currentSection, railItems, getLocalizedPath } = useShellNav();
-const { spaceUrl, spaceEnabled } = useRuntimeConfig().public;
 const { data: content } = await useContentBundle();
 
 const year = new Date().getFullYear();
@@ -73,8 +77,8 @@ const labels = computed(() => ({
   skipLink: t('site.skipLink'),
   label: t('nav.label'),
   brandSub: t('site.brandSub'),
-  space: t('actions.space'),
   links: t('footer.links'),
+  newTab: t('contact.newTab'),
 }));
 
 const profileName = computed(() => content.value?.profile.name ?? '');
@@ -89,6 +93,7 @@ const footerLinks = computed(() =>
     href: getLocalizedPath(section),
   })),
 );
+const profileLinks = computed(() => getProfileLinks(content.value?.profile.contacts ?? []));
 
 function getAriaCurrent(current: boolean): 'page' | undefined {
   return current ? 'page' : undefined;

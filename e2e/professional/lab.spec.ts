@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { findBrokenWords } from '../shared/table.utils.ts';
 import { LAB_TEXTS, TEXTS } from './professional.constants.ts';
 import { formatPlural, getCaseLabel, getLabTitle } from './professional.utils.ts';
 
@@ -15,18 +16,13 @@ function getPageSummary(pageNumber: number, pageCount: number, total: number): s
 const secondRowMax = `${LAB_TEXTS.matrix.fields.max}, ${LAB_TEXTS.matrix.row} 2`;
 
 test.describe('professional lab', () => {
-  test('lists sandboxes and planned experiments, filters by status in the URL', async ({
-    page,
-  }) => {
+  test('lists only working sandboxes, without planned experiments', async ({ page }) => {
     await page.goto('/lab');
     const catalogue = page.getByRole('region', { name: TEXTS.lab.catalogue.title });
 
-    await expect(catalogue.getByRole('listitem')).toHaveCount(14);
-    await catalogue.getByRole('button', { name: TEXTS.lab.filters.demo }).click();
-
-    await expect(page).toHaveURL(/\/lab\?status=demo$/);
-    await expect(catalogue.getByRole('listitem')).toHaveCount(8);
-    await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 8))).toBeVisible();
+    await expect(catalogue.getByRole('listitem')).toHaveCount(9);
+    await expect(catalogue.getByText(formatPlural(TEXTS.lab.catalogue.count, 9))).toBeVisible();
+    await expect(catalogue.getByText(getLabTitle('temporal-identity'))).toHaveCount(0);
   });
 
   test('opens a sandbox with a live workspace', async ({ page }) => {
@@ -157,6 +153,16 @@ test.describe('professional lab', () => {
     await expect(main.getByText(getPageSummary(2, 3, 13))).toBeVisible();
   });
 
+  test('keeps the words of the url state table whole on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/lab/url-state');
+    await expect(page.getByRole('main').getByRole('row')).toHaveCount(6);
+    await expect.poll(() => page.evaluate(findBrokenWords)).toEqual([]);
+
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect.poll(() => page.evaluate(findBrokenWords)).toEqual([]);
+  });
+
   test('marks the exact cell that breaks a matrix invariant', async ({ page }) => {
     await page.goto('/lab/matrix-invariants');
     const main = page.getByRole('main');
@@ -180,13 +186,25 @@ test.describe('professional lab', () => {
     await expect(main.getByText(LAB_TEXTS.matrix.valid)).toBeVisible();
   });
 
-  test('marks a planned experiment honestly', async ({ page }) => {
-    await page.goto('/lab/temporal-identity');
+  test('draws the nebula shader and counts the cost of a slider', async ({ page }) => {
+    await page.goto('/lab/shader-nebula');
     const main = page.getByRole('main');
+    const { fields, preview } = LAB_TEXTS.nebula;
 
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText(
-      getLabTitle('temporal-identity'),
-    );
-    await expect(main.getByText(TEXTS.lab.entry.plannedTitle)).toBeVisible();
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(getLabTitle('shader-nebula'));
+    await expect(main.getByRole('img', { name: preview.canvas })).toBeVisible();
+    await expect(async () => {
+      await main.getByRole('slider', { name: fields.octaves.label }).fill('2');
+      await expect(main.getByText(`${preview.samples}: 6`)).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    await page.getByRole('tab', { name: workspace.tabs.code }).click();
+    await expect(main.getByText('gl_FragColor', { exact: false })).toBeVisible();
+  });
+
+  test('has no page for a planned experiment', async ({ page }) => {
+    const response = await page.goto('/lab/temporal-identity');
+
+    expect(response?.status()).toBe(404);
   });
 });

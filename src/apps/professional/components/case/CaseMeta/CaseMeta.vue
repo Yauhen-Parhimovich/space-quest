@@ -8,7 +8,7 @@
         <div v-for="row in rows" :key="row.id" class="case-meta__row">
           <dt>{{ row.term }}</dt>
           <dd v-if="row.hasLinks" class="case-meta__links">
-            <text-link v-for="link in row.links" :key="link.id" :to="link.to">
+            <text-link v-for="link in row.links" :key="link.id" standalone :to="link.to">
               {{ link.label }}
             </text-link>
           </dd>
@@ -17,7 +17,7 @@
       </dl>
       <template v-if="missionUrl" #footer>
         <app-button :href="missionUrl" :variant="ButtonVariant.SECONDARY" :size="ButtonSize.SM">
-          <span aria-hidden="true">◉</span> {{ labels.missionCta }}
+          {{ labels.spaceCta }} <span aria-hidden="true">↗</span>
         </app-button>
       </template>
     </app-card>
@@ -37,9 +37,9 @@ import type { CaseMetaLink, CaseMetaProps, CaseMetaRow } from './CaseMeta.types.
 
 /**
  * Боковая панель кейса: тип, статус публикации, демонстрация (ссылки на работающие песочницы
- * кейса, иначе вид демо), сектор Space и примечание.
+ * кейса, иначе вид демо), примечание и единственный на странице мост в Dev Quest Space.
  */
-const { item, sector, sandboxes, missionUrl } = defineProps<CaseMetaProps>();
+const { item, sandboxes, missionUrl } = defineProps<CaseMetaProps>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -47,7 +47,7 @@ const headingId = useId();
 
 const labels = computed(() => ({
   title: t('case.meta.title'),
-  missionCta: t('case.explore.missionCta'),
+  spaceCta: t('case.meta.spaceCta'),
   notice: t(`case.meta.notice.${item.kind}`),
 }));
 const demoValue = computed(() =>
@@ -56,9 +56,9 @@ const demoValue = computed(() =>
     : t(`projects.demo.${item.publication.demo}.label`),
 );
 const sandboxLinks = computed<CaseMetaLink[]>(() =>
-  sandboxes.map(({ id, slug }) => ({
+  sandboxes.map(({ id, slug, title }) => ({
     id,
-    label: t('case.meta.sandbox', { id }),
+    label: t('case.meta.sandbox', { title }),
     to: localePath(getLabPath(slug)),
   })),
 );
@@ -66,7 +66,6 @@ const rows = computed<CaseMetaRow[]>(() => [
   toRow('kind', t('case.meta.kind'), t(`projects.kind.${item.kind}`)),
   toRow('status', t('case.meta.status'), t(`projects.status.${item.publication.status}.label`)),
   toRow('demo', t('case.meta.demo'), demoValue.value, sandboxLinks.value),
-  toRow('sector', t('case.meta.sector'), sector?.name ?? '—'),
 ]);
 
 function toRow(id: string, term: string, value: string, links: CaseMetaLink[] = []): CaseMetaRow {

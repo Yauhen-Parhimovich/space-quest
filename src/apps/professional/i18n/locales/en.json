@@ -1,7 +1,6 @@
 {
   "site": {
     "brandSub": "Engineering portfolio",
-    "mode": "Professional",
     "skipLink": "Skip to content"
   },
   "nav": {
@@ -13,23 +12,27 @@
     "lab": "Lab",
     "about": "About",
     "resume": "Resume",
-    "contact": "Contact"
+    "contact": "Contact",
+    "more": "More",
+    "close": "Close"
   },
   "actions": {
     "label": "Quick actions",
-    "space": "Enter Space",
-    "spaceShort": "Space",
-    "toHome": "Back to home"
+    "spaceShort": "Dev Quest Space",
+    "toHome": "Back to home",
+    "write": "Get in touch",
+    "spaceLead": "An interactive version of the portfolio"
   },
   "locale": {
-    "label": "Site language"
+    "label": "Site language",
+    "title": "Language"
   },
   "footer": {
     "copyright": "© {year} {name}",
     "links": "Footer links"
   },
   "error": {
-    "notFoundEyebrow": "404 / Signal lost",
+    "notFoundEyebrow": "404",
     "notFoundTitle": "This page does not exist",
     "notFoundDescription": "The link may be outdated. Head back to the portfolio — everything important is there.",
     "genericEyebrow": "Error",
@@ -37,31 +40,36 @@
     "genericDescription": "Try reloading the page or go back to the home page."
   },
   "home": {
-    "stack": "Vue 3 / TypeScript / Domain engineering",
     "actions": {
-      "projects": "Explore projects",
-      "resume": "Resume"
+      "projects": "Projects",
+      "resume": "Resume",
+      "contact": "Get in touch"
+    },
+    "contacts": {
+      "label": "Contacts",
+      "email": "Email",
+      "telegram": "Telegram"
     },
     "highlights": {
       "label": "At a glance",
       "yearsCaption": "years of commercial frontend development",
       "stackValue": "Vue + TS",
       "stackCaption": "core specialization",
-      "casesCaption": "engineering cases with decision breakdowns"
+      "casesCaption": "engineering projects with decision breakdowns"
     },
     "featured": {
-      "eyebrow": "01 / Selected cases",
-      "title": "Work where architecture matters",
+      "eyebrow": "01 / Selected projects",
+      "title": "Projects where architecture matters",
       "more": "All projects"
     },
     "principles": {
       "eyebrow": "02 / Engineering approach",
-      "title": "Complexity is my working environment",
+      "title": "How I make decisions",
       "more": "Expertise map"
     },
     "expertise": {
       "eyebrow": "03 / Core expertise",
-      "title": "Backed by years of practice",
+      "title": "Areas of long-term practice",
       "lead": "No percentages or stars — only areas with years of confirmed practice.",
       "more": "All competencies"
     },
@@ -72,11 +80,13 @@
       "present": "now"
     },
     "portal": {
-      "eyebrow": "A different way to explore",
-      "title": "Discover my experience through an entire universe",
-      "text": "Planets, missions, labs and secrets. An optional mode for those who want to dig deeper.",
-      "cta": "Enter Dev Quest Space"
-    }
+      "eyebrow": "Dev Quest Space",
+      "title": "Dev Quest Space — an interactive version of the portfolio",
+      "text": "The same projects as missions: flights between systems, sandboxes and challenges.",
+      "cta": "Open Dev Quest Space",
+      "facts": "A first look takes about {minutes} minutes. Opening it loads up to {open} MB; station backdrops load along the way, up to {total} MB in total."
+    },
+    "roleFocus": "Complex business applications, Vue & TypeScript"
   },
   "projects": {
     "eyebrow": "Work / Proof / Delivery",
@@ -89,14 +99,14 @@
     },
     "catalogue": {
       "eyebrow": "02 / All projects",
-      "title": "Case library",
+      "title": "Project library",
       "count": "No entries | {count} entry | {count} entries",
       "note": "Commercial names, internal configuration and source code are not reproduced. Personal projects are built with AI assistance and their status is marked separately."
     },
     "filters": {
-      "label": "Project type",
+      "label": "Type",
       "all": "All",
-      "engineering": "Engineering cases",
+      "engineering": "Engineering projects",
       "independent": "Personal projects"
     },
     "search": {
@@ -113,7 +123,7 @@
       "title": "What the statuses mean"
     },
     "kind": {
-      "engineering": "Engineering case",
+      "engineering": "Engineering project",
       "independent": "Personal project"
     },
     "status": {
@@ -140,20 +150,20 @@
     },
     "demo": {
       "demo": {
-        "label": "DEMO",
+        "label": "Demo",
         "description": "An interactive demonstration of the approach."
       },
       "synthetic": {
-        "label": "SYNTHETIC",
+        "label": "Synthetic data",
         "description": "Synthetic data, not the original production system."
       }
     }
   },
   "case": {
     "back": "All projects",
-    "eyebrow": "Case / {id}",
+    "eyebrow": "Project",
     "layers": {
-      "label": "Case layers",
+      "label": "Project layers",
       "brief": "01 · Brief",
       "engineering": "02 · Engineering",
       "explore": "03 · Explore",
@@ -177,22 +187,20 @@
       "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
     },
     "explore": {
-      "labs": "Lab experiments",
+      "labs": "Sandboxes",
       "labsLead": "Standalone sandboxes with synthetic data — not the original production system.",
       "labsCta": "Open the lab",
       "emptyTitle": "No sandbox approved yet",
-      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation.",
-      "sector": "Space sector",
-      "missionCta": "Open as a mission"
+      "emptyDescription": "The source code, working state and allowed materials come first. A plan is never presented as an implementation."
     },
     "meta": {
-      "title": "Case navigation",
+      "title": "Project navigation",
       "kind": "Type",
       "status": "Status",
       "demo": "Demo",
-      "sector": "Sector",
       "demoNone": "None",
-      "sandbox": "Sandbox {id}",
+      "sandbox": "Sandbox “{title}”",
+      "spaceCta": "Play this project in Dev Quest Space",
       "notice": {
         "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
         "independent": "Implementation status and personal technical contribution still need verification."
@@ -208,19 +216,19 @@
       "title": "Directions map",
       "label": "Competency directions",
       "center": "Frontend engineering",
-      "hint": "Pick a direction: the panel shows its skills, depth of experience and supporting cases. Keyboard: arrows, Home and End."
+      "hint": "Pick a direction: the panel shows its skills, depth of experience and supporting projects. Keyboard: arrows, Home and End."
     },
     "proof": {
       "eyebrow": "Selected direction",
       "skills": "Skills and depth",
-      "cases": "Supporting cases",
-      "noCases": "No public cases in this direction yet.",
+      "cases": "Supporting projects",
+      "noCases": "No public projects in this direction yet.",
       "note": "Depth is based on confirmed experience; the map assigns no percentages or ranks."
     },
     "index": {
       "eyebrow": "Competency index",
       "title": "All directions as a list",
-      "lead": "The same map without interaction: every skill, its depth and cases."
+      "lead": "The same map without interaction: every skill, its depth and projects."
     },
     "depth": {
       "title": "Depth levels",
@@ -242,7 +250,7 @@
     "eyebrow": "Career / ownership / growth",
     "title": "The path into",
     "titleAccent": "engineering.",
-    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the cases that grew out of it.",
+    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the projects that grew out of it.",
     "resume": "Full resume",
     "timeline": {
       "eyebrow": "01 / Timeline",
@@ -254,7 +262,7 @@
       "present": "present",
       "contribution": "Contribution",
       "authority": "Scope of authority",
-      "cases": "Linked cases"
+      "cases": "Linked projects"
     },
     "duration": {
       "years": "{count} year | {count} years",
@@ -266,34 +274,19 @@
     "eyebrow": "Lab",
     "title": "Approaches",
     "titleAccent": "you can try.",
-    "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves. Planned experiments are marked honestly.",
+    "lead": "Isolated sandboxes on synthetic data: change parameters, load scenarios and watch how the model behaves.",
     "catalogue": {
-      "eyebrow": "01 / Experiments",
-      "title": "Experiment catalogue",
+      "eyebrow": "01 / Sandboxes",
+      "title": "Sandbox catalogue",
       "count": "No entries | {count} entry | {count} entries",
       "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
     },
-    "filters": {
-      "label": "Experiment status",
-      "all": "All",
-      "demo": "Sandboxes",
-      "planned": "Planned"
-    },
     "status": {
-      "demo": "Sandbox",
-      "planned": "Planned"
-    },
-    "empty": {
-      "title": "Nothing found",
-      "description": "No experiments with this status yet.",
-      "reset": "Show all"
+      "demo": "Sandbox"
     },
     "entry": {
-      "eyebrow": "Lab / {id}",
-      "back": "All experiments",
-      "plannedTitle": "Experiment planned",
-      "plannedDescription": "The sandbox will appear once it is built; until then this is only a description of the approach.",
-      "case": "Read the case"
+      "back": "All sandboxes",
+      "case": "Read the project"
     },
     "workspace": {
       "tabs": {
@@ -301,9 +294,9 @@
         "code": "Code",
         "story": "Story"
       },
-      "tabList": "Experiment views",
+      "tabList": "Sandbox view",
       "task": "Current task",
-      "synthetic": "DEMO / SYNTHETIC",
+      "synthetic": "Demo · synthetic data",
       "fixture": "Preset",
       "reset": "Reset",
       "controls": "Controls",
@@ -412,6 +405,7 @@
     "copied": "Copied",
     "copyFailed": "Could not copy",
     "resume": "Open the resume",
-    "newTab": "(opens in a new tab)"
+    "newTab": "opens in a new tab",
+    "links": "Profiles"
   }
 }

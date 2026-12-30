@@ -20,16 +20,3 @@
   margin: 0;
   list-style: none;
 }
-
-.case-explore__sector {
-  display: grid;
-  gap: var(--dq-space-2);
-  padding: var(--dq-space-5);
-  border: 1px solid var(--dq-color-line-base);
-  border-radius: var(--dq-radius-lg);
-}
-
-.case-explore__topic {
-  font-weight: var(--dq-font-weight-semibold);
-  color: var(--dq-color-accent-soft);
-}

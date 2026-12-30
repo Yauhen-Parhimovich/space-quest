@@ -22,10 +22,6 @@
 }
 
 .expertise-proof__case {
-  display: flex;
-  gap: var(--dq-space-3);
-  align-items: baseline;
-  justify-content: space-between;
   padding: var(--dq-space-3) 0;
   border-bottom: 1px solid var(--dq-color-line-soft);
 }
@@ -39,4 +35,11 @@
   color: var(--dq-color-accent-soft);
   border: 1px solid color-mix(in srgb, var(--dq-color-accent-strong) 50%, transparent);
   border-radius: var(--dq-radius-lg);
+}
+
+@media (width <= 780px) {
+  /* Отступ строки уже входит в зону нажатия ссылки. */
+  .expertise-proof__case {
+    padding-block: 0;
+  }
 }

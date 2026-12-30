@@ -32,7 +32,7 @@ export const Galaxy: Story = {};
 export const Sector: Story = {
   args: {
     scene: createSectorScene(),
-    label: 'Обзор сектора',
+    label: 'Обзор системы',
     camera: createCameraRequest('mission-2'),
   },
 };

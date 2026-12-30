@@ -1,13 +1,13 @@
 <template>
   <div v-if="content" class="home">
-    <div class="home__intro">
-      <home-hero
-        :profile="content.profile"
-        :projects-to="paths.projects"
-        :resume-to="paths.resume"
-      />
-      <home-highlights :years="experienceYears" :case-count="engineeringCaseCount" />
-    </div>
+    <home-hero
+      :profile="content.profile"
+      :years="experienceYears"
+      :case-count="engineeringCaseCount"
+      :projects-to="paths.projects"
+      :resume-to="paths.resume"
+      :contact-to="paths.contact"
+    />
     <home-section v-bind="sections.featured">
       <featured-cases :cases="featuredItems" />
     </home-section>
@@ -30,21 +30,23 @@ import {
   HomeCareerTeaser,
   HomeExpertiseTeaser,
   HomeHero,
-  HomeHighlights,
   HomePortalBanner,
   HomePrinciples,
   HomeSection,
 } from '~/components';
-import { useContentBundle, usePageSeo, useShellNav } from '~/composables';
+import { useContentBundle, useJsonLd, usePageSeo, useShellNav } from '~/composables';
 import {
-  countEngineeringCases,
+  buildProfilePageJsonLd,
   FEATURED_CASE_IDS,
   getCoreCompetencies,
   getExperienceYears,
   getFeaturedCases,
+  getSectionPath,
   Section,
 } from '~/model';
 import { computed } from 'vue';
+
+import { CaseKind, getCasesByKind } from '@modules/content';
 
 const { t } = useI18n();
 const { getLocalizedPath } = useShellNav();
@@ -56,6 +58,7 @@ const paths = computed(() => ({
   resume: getLocalizedPath(Section.RESUME),
   expertise: getLocalizedPath(Section.EXPERTISE),
   experience: getLocalizedPath(Section.EXPERIENCE),
+  contact: getLocalizedPath(Section.CONTACT),
 }));
 
 const sections = computed(() => ({
@@ -92,8 +95,9 @@ const sections = computed(() => ({
 const featuredItems = computed(() =>
   getFeaturedCases(content.value?.caseStudies ?? [], FEATURED_CASE_IDS),
 );
-const engineeringCaseCount = computed(() =>
-  countEngineeringCases(content.value?.caseStudies ?? []),
+// «Инженерные кейсы» — те же, что под фильтром каталога; независимые проекты не считаются.
+const engineeringCaseCount = computed(
+  () => getCasesByKind(content.value?.caseStudies ?? [], CaseKind.ENGINEERING).length,
 );
 const coreCompetencies = computed(() => getCoreCompetencies(content.value?.competencies ?? []));
 // Время рендера едет в payload: предрендеренный счёт и гидрация всегда совпадают.
@@ -106,6 +110,9 @@ const experienceYears = computed(() =>
 usePageSeo(
   () => (content.value ? `${content.value.profile.name} — ${content.value.profile.role}` : ''),
   () => content.value?.profile.headline ?? '',
+);
+useJsonLd(getSectionPath(Section.HOME), (page) =>
+  content.value ? buildProfilePageJsonLd(content.value.profile, page) : undefined,
 );
 </script>
 

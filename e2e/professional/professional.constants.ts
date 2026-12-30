@@ -13,6 +13,10 @@ import {
   MAPPER_TEXTS,
 } from '@modules/lab-demos/components/LabMapperDemo.constants.ts';
 import { MATRIX_EDITOR_LABELS } from '@modules/lab-demos/components/LabMatrixDemo.constants.ts';
+import {
+  NEBULA_PREVIEW_LABELS,
+  NEBULA_TEXTS,
+} from '@modules/lab-demos/components/LabNebulaDemo.constants.ts';
 import { PLAN_FORM_PRESENTATION } from '@modules/lab-demos/components/LabPlanFormDemo.constants.ts';
 import { URL_STATE_PREVIEW_LABELS } from '@modules/lab-demos/components/LabUrlStateDemo.constants.ts';
 import {
@@ -41,6 +45,7 @@ export const LAB_TEXTS = {
   contractDrift: { ...CONTRACT_DRIFT_TEXTS.ru, preview: CONTRACT_DRIFT_PREVIEW_LABELS.ru },
   mapper: { ...MAPPER_TEXTS.ru, preview: MAPPER_PREVIEW_LABELS.ru },
   matrix: MATRIX_EDITOR_LABELS.ru,
+  nebula: { ...NEBULA_TEXTS.ru, preview: NEBULA_PREVIEW_LABELS.ru },
   planForm: PLAN_FORM_PRESENTATION.ru,
   urlState: URL_STATE_PREVIEW_LABELS.ru,
   widget: { ...WIDGET_TEXTS.ru, preview: WIDGET_PREVIEW_LABELS.ru },

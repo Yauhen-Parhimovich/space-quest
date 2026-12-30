@@ -19,17 +19,12 @@ export {
   toCareerDuration,
 } from './experience.utils.ts';
 export type { CareerEntry } from './experience.types.ts';
-export { LAB_FILTERS, LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
-export { LabEntryStatus, LabFilter } from './lab.enums.ts';
-export {
-  buildLabCatalogueQuery,
-  buildLabEntries,
-  filterLabEntries,
-  getLabEntryBySlug,
-  getLabPath,
-  toLabCatalogueState,
-} from './lab.utils.ts';
-export type { LabCatalogueState, LabEntry } from './lab.types.ts';
+export { buildCaseJsonLd, buildProfilePageJsonLd } from './jsonLd.utils.ts';
+export type { JsonLdDocument, JsonLdPage } from './jsonLd.types.ts';
+export { LAB_STATUS_TONE, LAB_WORKSPACE_TABS } from './lab.constants.ts';
+export { LabEntryStatus } from './lab.enums.ts';
+export { buildLabEntries, getLabEntryBySlug, getLabPath } from './lab.utils.ts';
+export type { LabEntry } from './lab.types.ts';
 export { getCoreCompetencies, getExperienceYears, toOrdinal, toYear } from './home.utils.ts';
 export {
   CASE_FILTERS,
@@ -41,7 +36,6 @@ export {
 export { CaseFilter } from './projects.enums.ts';
 export {
   buildCatalogueQuery,
-  countEngineeringCases,
   filterCases,
   getFeaturedCases,
   toCatalogueState,
@@ -51,9 +45,13 @@ export {
   findContact,
   getCompetencyLabels,
   getContactHref,
+  getContactPrintText,
+  getContactText,
+  getProfileLinks,
   getResumePdfPath,
 } from './profile.utils.ts';
-export { RAIL_SECTIONS } from './shell.constants.ts';
+export { SPACE_WEIGHT } from './portal.constants.ts';
+export { BAR_SECTIONS, MORE_SECTIONS, RAIL_SECTIONS } from './shell.constants.ts';
 export { Section } from './shell.enums.ts';
 export { getSectionFromRouteName, getSectionPath } from './shell.utils.ts';
 export type { DefaultLayoutSlots } from './shell.types.ts';

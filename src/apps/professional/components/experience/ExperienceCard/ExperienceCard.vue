@@ -32,8 +32,7 @@
       <h4 class="dq-eyebrow">{{ labels.cases }}</h4>
       <ul class="experience-card__cases" role="list">
         <li v-for="caseItem in entry.cases" :key="caseItem.id" class="experience-card__case">
-          <text-link :to="getCaseTo(caseItem)">{{ caseItem.label }}</text-link>
-          <span class="dq-meta">{{ caseItem.id }}</span>
+          <text-link standalone :to="getCaseTo(caseItem)">{{ caseItem.label }}</text-link>
         </li>
       </ul>
     </div>
