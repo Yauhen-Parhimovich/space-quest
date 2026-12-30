@@ -30,11 +30,11 @@ engineering:
     ru:
       - Шаги остаются смонтированными, а часть правил живёт в actions и computed — это упрощает переходы, но расходует ресурсы.
       - Глобальный стор формы требует ручного сброса; в новых формах используется локальная композиция State / Getters / Actions.
-      - Альтернативы — state machine, schema-формы, отдельный маршрут на шаг.
+      - Возможные альтернативы — state machine, schema-формы, отдельный маршрут на шаг.
     en:
       - Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.
       - A global form store needs manual resets; newer forms use local State / Getters / Actions composition.
-      - Alternatives — a state machine, schema-driven forms, one route per step.
+      - Possible alternatives — a state machine, schema-driven forms, one route per step.
   claims:
     - statement:
         ru: Пошаговая валидация, условные шаги и сценарии create / edit / copy / defaults.

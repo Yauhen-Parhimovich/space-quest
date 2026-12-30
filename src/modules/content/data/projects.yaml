@@ -9,8 +9,8 @@
 - id: client-booking
   title: { ru: Client Booking, en: Client Booking }
   summary:
-    ru: Сайт и онлайн-запись для частного мастера, созданные с помощью ИИ.
-    en: A website and online booking for an independent beauty professional, built with AI assistance.
+    ru: Прототип сайта и сценария онлайн-записи для частного мастера, созданный с помощью ИИ.
+    en: A prototype of a website and an online booking flow for an independent beauty professional, built with AI assistance.
   links: []
   publication: { status: planned, demo: none }
 - id: family-screen-time

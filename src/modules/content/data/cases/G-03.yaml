@@ -29,12 +29,12 @@ engineering:
       - Новый тип поля всё равно требует расширить сам механизм.
       - Exhaustive-проверка на этапе компиляции не равна runtime-проверке неизвестных значений.
       - Есть риск гонок запросов и зависимость мапперов от глобального состояния.
-      - Альтернативы — JSON Schema, FormKit, registry-driven renderer.
+      - Возможные альтернативы — JSON Schema, FormKit, registry-driven renderer.
     en:
       - A new field type still requires extending the mechanism itself.
       - Compile-time exhaustiveness is not the same as runtime checking of unknown values.
       - There is a risk of request races and mappers depend on global state.
-      - Alternatives — JSON Schema, FormKit, a registry-driven renderer.
+      - Possible alternatives — JSON Schema, FormKit, a registry-driven renderer.
   claims:
     - statement:
         ru: Конфигурационный механизм без индивидуального hardcode для поддерживаемых типов полей.

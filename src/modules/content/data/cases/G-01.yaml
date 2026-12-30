@@ -28,11 +28,11 @@ engineering:
     ru:
       - В отдельных местах DTO используются напрямую, а мапперы зависят от справочников — это компромисс, а не полная изоляция.
       - Подход уменьшает связанность, но не защищает от смысловых изменений требований.
-      - Альтернативы — кодогенерация из OpenAPI, трансформации Zod, чистые мапперы с явными аргументами.
+      - Возможные альтернативы — кодогенерация из OpenAPI, трансформации Zod, чистые мапперы с явными аргументами.
     en:
       - In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.
       - The approach reduces coupling but does not protect against changes in the meaning of requirements.
-      - Alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments.
+      - Possible alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments.
   claims:
     - statement:
         ru: Изменение формата ответа потребовало правок только в DTO и маппере.

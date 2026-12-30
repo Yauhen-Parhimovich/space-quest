@@ -18,12 +18,12 @@ brief:
     ru: Сформулировать требования из личной потребности и развивать продукт итерациями с помощью ИИ.
     en: Derive requirements from a personal need and grow the product iteratively with AI assistance.
   outcome:
-    ru: Базовый этап работает, продукт продолжает дорабатываться. Версия и сценарии будут описаны после аудита.
-    en: The base stage works and the product keeps evolving. Version and scenarios will be described after an audit.
+    ru: Базовый этап работает, продукт продолжает дорабатываться.
+    en: The base stage works and the product keeps evolving.
 engineering:
   context:
-    ru: Разработка с помощью ИИ — постановка требований, выбор пользовательских сценариев и приёмка итераций.
-    en: AI-assisted development — writing requirements, choosing user scenarios and accepting iterations.
+    ru: 'Мой вклад: постановка требований на основе личной потребности, выбор пользовательских сценариев и приёмка итераций. Реализация — с помощью ИИ.'
+    en: 'My contribution: writing requirements based on a personal need, choosing user scenarios and accepting iterations. Implementation is AI-assisted.'
   tradeoffs: []
   claims: []
 explore: { labIds: [], sectorId: forge }

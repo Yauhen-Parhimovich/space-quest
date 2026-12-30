@@ -141,7 +141,7 @@
         "tradeoffs": [
           "In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.",
           "The approach reduces coupling but does not protect against changes in the meaning of requirements.",
-          "Alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments."
+          "Possible alternatives — OpenAPI code generation, Zod transforms, pure mappers with explicit arguments."
         ],
         "claims": [
           {
@@ -204,7 +204,7 @@
         "tradeoffs": [
           "Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.",
           "A global form store needs manual resets; newer forms use local State / Getters / Actions composition.",
-          "Alternatives — a state machine, schema-driven forms, one route per step."
+          "Possible alternatives — a state machine, schema-driven forms, one route per step."
         ],
         "claims": [
           {
@@ -267,7 +267,7 @@
           "A new field type still requires extending the mechanism itself.",
           "Compile-time exhaustiveness is not the same as runtime checking of unknown values.",
           "There is a risk of request races and mappers depend on global state.",
-          "Alternatives — JSON Schema, FormKit, a registry-driven renderer."
+          "Possible alternatives — JSON Schema, FormKit, a registry-driven renderer."
         ],
         "claims": [
           {
@@ -608,10 +608,10 @@
       "brief": {
         "problem": "I needed a convenient tool for my own learning and growth.",
         "decision": "Derive requirements from a personal need and grow the product iteratively with AI assistance.",
-        "outcome": "The base stage works and the product keeps evolving. Version and scenarios will be described after an audit."
+        "outcome": "The base stage works and the product keeps evolving."
       },
       "engineering": {
-        "context": "AI-assisted development — writing requirements, choosing user scenarios and accepting iterations.",
+        "context": "My contribution: writing requirements based on a personal need, choosing user scenarios and accepting iterations. Implementation is AI-assisted.",
         "tradeoffs": [],
         "claims": []
       },
@@ -633,17 +633,17 @@
       "slug": "client-booking",
       "kind": "independent",
       "label": "Client Booking",
-      "title": "Website and online booking for a professional",
-      "summary": "A digital service for a real independent professional — services, portfolio and client booking.",
+      "title": "Prototype of a website and an online booking flow",
+      "summary": "A prototype of a website and an online booking flow for an independent professional — services, portfolio and client booking.",
       "hologram": "The client's path: the specialist's work → the calendar → the booked time.",
       "stack": [],
       "brief": {
         "problem": "An independent professional needed a website showcasing services with online booking.",
-        "decision": "Design the user journey from choosing a service to booking and build it with AI assistance.",
-        "outcome": "The service is being finished. Launch status and working features will be described after verification."
+        "decision": "Design the user journey from choosing a service to booking and build a prototype with AI assistance.",
+        "outcome": "A prototype, still being refined."
       },
       "engineering": {
-        "context": "Problem framing, AI-assisted development, design and product iterations.",
+        "context": "My contribution: framing the problem, designing the user journey and iterating on product and design. Implementation is AI-assisted.",
         "tradeoffs": [],
         "claims": []
       },
@@ -672,10 +672,10 @@
       "brief": {
         "problem": "Parents need a clear way to limit their children's screen time.",
         "decision": "Research the audience's need and build a prototype with AI assistance.",
-        "outcome": "A prototype. Implemented features and the platform will be described after verification."
+        "outcome": "A prototype of the app."
       },
       "engineering": {
-        "context": "Framing the need, the product idea and audience research. An interface prototype does not mean OS-level control.",
+        "context": "My contribution: researching the need, shaping the idea and working on the prototype. Implementation is AI-assisted. No OS-level restrictions are claimed.",
         "tradeoffs": [],
         "claims": []
       },
@@ -710,10 +710,10 @@
       "brief": {
         "problem": "The portfolio has to be fast and clear for recruiters, while the interactive universe must not get in its way or pull heavy graphics into the main site.",
         "decision": "Split the applications, connect them through shared typed data contracts and keep scene graphics behind a renderer contract.",
-        "outcome": "Work in progress — the site you are reading is being built to this plan."
+        "outcome": "A working version is deployed: Professional and Space run as separate applications on a shared data source. The project keeps evolving."
       },
       "engineering": {
-        "context": "Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
+        "context": "My contribution: the concept, requirements, splitting the applications and reviewing the professional content. Implementation is AI-assisted. Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.",
         "tradeoffs": [
           "Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed."
         ],
@@ -1620,7 +1620,7 @@
     {
       "id": "client-booking",
       "title": "Client Booking",
-      "summary": "A website and online booking for an independent beauty professional, built with AI assistance.",
+      "summary": "A prototype of a website and an online booking flow for an independent beauty professional, built with AI assistance.",
       "links": [],
       "publication": {
         "status": "planned",

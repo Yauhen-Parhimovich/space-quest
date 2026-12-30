@@ -92,8 +92,8 @@ describe('buildChallenge', () => {
   });
 
   it.each([
-    ['Альтернативы — кодогенерация, мапперы.', 'Кодогенерация, мапперы.'],
-    ['Alternatives — a state machine.', 'A state machine.'],
+    ['Возможные альтернативы — кодогенерация, мапперы.', 'Кодогенерация, мапперы.'],
+    ['Possible alternatives — a state machine.', 'A state machine.'],
     ['Просто компромисс.', ''],
   ])('builds the debrief from the mission data: %s', (line, alternatives) => {
     const bundle = createContentBundle({
@@ -139,7 +139,7 @@ describe('buildChallenge options', () => {
         competencyIds: ['vue'],
         explore: { labIds: [], sectorId: 'chronos' },
       }),
-      createCase('G-05', ['same-1', 'same-2', 'Alternatives — a, b.'], {
+      createCase('G-05', ['same-1', 'same-2', 'Possible alternatives — a, b.'], {
         competencyIds: ['testing'],
         explore: { labIds: [], sectorId: 'forge' },
       }),
