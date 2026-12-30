@@ -144,6 +144,32 @@
           ]
         },
         "context": "Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.",
+        "scheme": [
+          {
+            "name": "API",
+            "note": "The backend defines the request and response format."
+          },
+          {
+            "name": "DTO",
+            "note": "Describes the response as it arrives: nesting, enums, dates."
+          },
+          {
+            "name": "Mapper",
+            "note": "Turns the DTO into internal models. When the response format changes, edits start here and in the DTO."
+          },
+          {
+            "name": "Domain model and form",
+            "note": "Data in the shape that is convenient to edit."
+          },
+          {
+            "name": "View / preview",
+            "note": "The model for display: table rows and the preview."
+          },
+          {
+            "name": "UI",
+            "note": "The screens, tables and forms the user works with."
+          }
+        ],
         "tradeoffs": [
           "In places DTOs are used directly and mappers depend on dictionaries — a trade-off rather than full isolation.",
           "The approach reduces coupling but does not protect against changes in the meaning of requirements.",
@@ -209,6 +235,36 @@
           ]
         },
         "context": "Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.",
+        "scheme": [
+          {
+            "name": "User change",
+            "note": "A new value in one of the form fields."
+          },
+          {
+            "name": "State",
+            "note": "The form model keeps the values of every step."
+          },
+          {
+            "name": "Dependent rules",
+            "note": "Update the valid values and reset incompatible branches."
+          },
+          {
+            "name": "Validation",
+            "note": "Checks the step against the current form state."
+          },
+          {
+            "name": "Transitions",
+            "note": "Block the way forward while the step has errors."
+          },
+          {
+            "name": "Preview",
+            "note": "Shows the effective configuration."
+          },
+          {
+            "name": "Outbound DTO",
+            "note": "A separate mapper builds the API request."
+          }
+        ],
         "tradeoffs": [
           "Steps stay mounted and some rules live in actions and computed values — simpler transitions at a resource cost.",
           "A global form store needs manual resets; newer forms use local State / Getters / Actions composition.",

@@ -64,6 +64,16 @@ export function getCaseContribution(slug: string, content: Content = CONTENT): s
   return [engineering.contribution.role, ...engineering.contribution.boundaries];
 }
 
+/** Названия шагов схемы кейса по порядку; у кейса без схемы — пусто. */
+export function getCaseSchemeSteps(slug: string, content: Content = CONTENT): string[] {
+  const { engineering } = findOrThrow(
+    content.caseStudies,
+    (item) => item.slug === slug,
+    `case ${slug}`,
+  );
+  return 'scheme' in engineering ? engineering.scheme.map(({ name }) => name) : [];
+}
+
 export function getLabTitle(slug: string, content: Content = CONTENT): string {
   return findOrThrow(content.labs, (item) => item.slug === slug, `lab ${slug}`).title;
 }
