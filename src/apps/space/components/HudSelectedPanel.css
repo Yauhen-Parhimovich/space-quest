@@ -13,32 +13,6 @@
   backdrop-filter: var(--dq-glass-blur, blur(8px));
 }
 
-.hud-selected-panel__body {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* Нижний край тает — видно, что текст продолжается; отступ выводит последнюю строку из тени. */
-.hud-selected-panel__body--scrollable {
-  padding-block-end: var(--dq-space-4);
-  mask-image: linear-gradient(to top, transparent, var(--dq-color-bg-base) var(--dq-space-6));
-}
-
-.hud-selected-panel__body:focus-visible {
-  outline: 2px solid var(--dq-color-focus-ring);
-  outline-offset: -2px;
-}
-
-.hud-selected-panel__text {
-  display: grid;
-  flex-shrink: 0;
-  gap: inherit;
-}
-
 .hud-selected-panel__eyebrow {
   margin: 0;
   font-family: var(--dq-font-family-mono);

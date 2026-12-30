@@ -223,8 +223,9 @@ const lowViewports = [
   { width: 390, height: 844 },
   { width: 1024, height: 768 },
   { width: 1280, height: 600 },
+  { width: 1440, height: 900 },
 ];
-const lowRoutes = ['./', 'sector/forge', 'station', 'ship', 'terminal'];
+const lowRoutes = ['./', 'sector/forge', 'station', 'mission/G-01', 'ship', 'terminal'];
 
 for (const viewport of lowViewports) {
   test(`actions and rows stay in view at ${viewport.width}x${viewport.height}`, async ({
@@ -235,6 +236,10 @@ for (const viewport of lowViewports) {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       await expect.poll(() => page.evaluate(findHiddenBlocks), { message: route }).toEqual([]);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      );
+      expect(extra, route).toBeLessThanOrEqual(0);
     });
 
     // После скана у прибывшего корабля две кнопки в панели — самая высокая раскладка экрана.
@@ -262,17 +267,48 @@ test('only the text of a low station panel scrolls, from the keyboard too', asyn
   await expect(text).not.toHaveAttribute('tabindex');
 });
 
+for (const viewport of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 600 },
+]) {
+  test(`a long mission layer fades and scrolls from the keyboard at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('mission/G-01');
+    const text = page.locator('.mission-screen__panel-body');
+    await expect(text).toHaveAttribute('tabindex', '0');
+    await expect(text).not.toHaveCSS('mask-image', 'none');
+    // Видно хотя бы несколько строк, а не одну полоску под заголовком.
+    expect(await text.evaluate((element) => element.clientHeight)).toBeGreaterThan(140);
+
+    await text.focus();
+    await page.keyboard.press('End');
+    await expect(page.locator('.mission-screen__block').last()).toBeInViewport({ ratio: 0.3 });
+    await expect.poll(() => text.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+    // Новый слой открывается с начала; короткий — без остановки Tab.
+    await page.locator('.mission-screen__row .hud-row-chip').nth(1).click();
+    await expect.poll(() => text.evaluate((element) => element.scrollTop)).toBe(0);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.locator('.mission-screen__row .hud-row-chip').nth(2).click();
+    await expect(text).not.toHaveAttribute('tabindex');
+  });
+}
+
 /** Блоки экрана и кнопки панели, которые заходят под таб-бар, за край окна или за свою панель. */
 function findHiddenBlocks(): string[] {
   const rail = document.querySelector('.space-shell__rail')?.getBoundingClientRect();
   const isTabbar = rail !== undefined && rail.width > rail.height;
   const limit = isTabbar ? rail.top : window.innerHeight;
   const blocks = document.querySelectorAll(
-    '.space-shell__content > * > *, .hud-selected-panel__actions > *',
+    '.space-shell__content > * > *, .hud-selected-panel__actions > *, .mission-screen__panel-actions > *, .mission-screen__nav > *',
   );
   return [...blocks].flatMap((block) => {
     const { width, height, bottom } = block.getBoundingClientRect();
-    const panel = block.closest('.hud-selected-panel')?.getBoundingClientRect();
+    const panel = block
+      .closest('.hud-selected-panel, .mission-screen__panel')
+      ?.getBoundingClientRect();
     const isShown = width > 2 && height > 2;
     const isHidden = bottom > limit + 0.5 || (panel !== undefined && bottom > panel.bottom);
     return isShown && isHidden ? [block.className] : [];
