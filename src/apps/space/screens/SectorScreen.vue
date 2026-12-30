@@ -1,6 +1,6 @@
 <template>
   <div v-if="sector" class="sector-screen">
-    <div class="sector-screen__top">
+    <div class="sector-screen__top" data-hud-row>
       <screen-header class="sector-screen__heading" data-scene-hud v-bind="header" />
       <router-link v-slot="{ href, navigate }" custom :to="backTarget">
         <app-button
@@ -192,6 +192,7 @@ const panelKey = computed(() => `${selectedId.value ?? ''}:${playCount.value}`);
 const panelClass = computed(() => ({
   'sector-screen__panel': true,
   'sector-screen__panel--playing': playCount.value > 0,
+  'sector-screen__panel--mission': Boolean(panel.value.path),
 }));
 
 const chips = computed(() =>

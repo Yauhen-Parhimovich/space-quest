@@ -34,7 +34,7 @@
           <case-explore v-else :sandboxes="sandboxes" :labs-to="paths.lab" />
           <div v-if="hasNextLayer" class="case-page__next">
             <app-button @click="handleNextLayer">
-              {{ nextLayerLabel }} <span aria-hidden="true">↗</span>
+              {{ nextLayerLabel }} <span aria-hidden="true">→</span>
             </app-button>
           </div>
         </app-tabs>

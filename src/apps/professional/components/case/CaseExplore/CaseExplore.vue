@@ -9,7 +9,7 @@
         </ul>
         <div>
           <button-link :to="labsTo" :variant="ButtonVariant.SECONDARY">
-            {{ labels.labsCta }} <span aria-hidden="true">↗</span>
+            {{ labels.labsCta }} <span aria-hidden="true">→</span>
           </button-link>
         </div>
       </template>

@@ -140,11 +140,12 @@ describe('App', () => {
     const wrapper = await mountAt('/sector/forge');
 
     expect(wrapper.findAll('.hud-row-chip').map((chip) => chip.text())).toEqual(['G-01', 'G-04']);
-    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-01');
+    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('Complex forms');
+    expect(wrapper.get('.hud-selected-panel__eyebrow').text()).toContain('G-01');
     expect(getProfessionalHrefs(wrapper)).toContain('/projects/complex-forms');
 
     await wrapper.findAll('.hud-row-chip')[1]?.trigger('click');
-    expect(wrapper.get('.hud-selected-panel h2').text()).toBe('G-04');
+    expect(wrapper.get('.hud-selected-panel__eyebrow').text()).toContain('G-04');
 
     await wrapper.get('a[href="/mission/G-04"]').trigger('click');
     await flushPromises();
@@ -291,7 +292,10 @@ describe('App', () => {
     const progress = useProgressStore();
     const { order } = SPACE_TEXTS_RU.mission.challenge;
     await wrapper.findAll('.mission-screen__row button')[3]?.trigger('click');
-    expect(wrapper.get('#mission-layer-title').text()).toContain('Расставьте шаги');
+    expect(wrapper.get('#mission-layer-title').text()).toBe(
+      SPACE_TEXTS_RU.mission.layers.challenge,
+    );
+    expect(wrapper.get('#mission-challenge-title').text()).toBe(order.title);
 
     await wrapper.get('.mission-steps > button').trigger('click');
     await flushPromises();

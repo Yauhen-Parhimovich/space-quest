@@ -3,7 +3,7 @@
     <app-section-header :heading-id="headingId" :eyebrow="eyebrow" :title="title" :lead="lead">
       <template #action>
         <text-link standalone :to="moreTo"
-          >{{ moreLabel }} <span aria-hidden="true">↗</span></text-link
+          >{{ moreLabel }} <span aria-hidden="true">→</span></text-link
         >
       </template>
     </app-section-header>

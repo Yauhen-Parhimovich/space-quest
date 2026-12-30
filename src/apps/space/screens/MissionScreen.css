@@ -231,6 +231,17 @@
   line-height: 1.5;
 }
 
+/* Переходы слоя «Исследование» — строчные ссылки в тексте, как связи на схеме архитектуры. */
+.mission-screen__link {
+  color: var(--dq-color-accent-base);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mission-screen__link:hover {
+  color: var(--dq-color-text-base);
+}
+
 .mission-screen__tag {
   padding: 2px var(--dq-space-2);
   font-family: var(--dq-font-family-mono);
@@ -418,10 +429,17 @@
     display: none;
   }
 
+  /* Шапка и сцена забирали больше половины экрана, тексту слоя оставалось ~150 px. Надзаголовок —
+     одна строка (система есть на кнопке «←»), строку «что вы видите» скринридер читает через
+     `aria-describedby` голограммы и скрытой. */
+  .mission-screen__heading :deep(.dq-eyebrow) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .mission-screen__seeing {
-    padding-block-start: var(--dq-space-2);
-    margin-block-start: var(--dq-space-2);
-    font-size: var(--dq-font-size-xs);
+    display: none;
   }
 
   .mission-screen__studied {
@@ -490,15 +508,10 @@
   }
 }
 
-/* Низкий телефон (360×740): тексту слоя над закреплёнными кнопками оставалось 2–3 строки. Место
-   отдаёт строка «что вы видите»: голограмму для скринридера она описывает и скрытой. */
+/* Низкий телефон (360×740): тексту слоя над закреплёнными кнопками оставалось 2–3 строки. */
 @media (width <= 780px) and (height <= 780px) {
   .mission-screen {
     grid-template-rows: auto minmax(150px, 1fr) minmax(0, auto) auto;
-  }
-
-  .mission-screen__seeing {
-    display: none;
   }
 
   .mission-screen__panel {

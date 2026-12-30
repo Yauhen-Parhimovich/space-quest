@@ -11,10 +11,10 @@
           {{ labels.contact }}
         </button-link>
         <button-link class="home-hero__action" :to="projectsTo" :variant="ButtonVariant.SECONDARY">
-          {{ labels.projects }} <span aria-hidden="true">↗</span>
+          {{ labels.projects }} <span aria-hidden="true">→</span>
         </button-link>
         <button-link class="home-hero__action" :to="resumeTo" :variant="ButtonVariant.SECONDARY">
-          {{ labels.resume }} <span aria-hidden="true">↗</span>
+          {{ labels.resume }} <span aria-hidden="true">→</span>
         </button-link>
       </div>
       <ul class="home-hero__contacts" role="list" :aria-label="labels.contacts">
