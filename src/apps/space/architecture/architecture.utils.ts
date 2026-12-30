@@ -79,6 +79,11 @@ function buildEdgePath(from: SchemaBox, to: SchemaBox): string {
   return `M ${startX} ${startY} C ${startX} ${midY} ${endX} ${midY} ${endX} ${endY}`;
 }
 
+/** Части пути вместе с «/»: между ними строка может перенестись, внутри части — нет. */
+export function splitPath(path: string): string[] {
+  return path.match(/[^/]+\/?/g) ?? [];
+}
+
 /** Все связи графа для схемы; связи выбранного узла подсвечены. */
 export function buildArchEdges(selected: ArchNodeId): ArchEdge[] {
   return ARCH_NODES.flatMap((node) =>

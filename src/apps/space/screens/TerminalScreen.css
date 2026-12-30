@@ -336,10 +336,6 @@
     display: none;
   }
 
-  .terminal-screen__log {
-    min-height: 96px;
-  }
-
   .terminal-screen__submit {
     min-width: 0;
   }

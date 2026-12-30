@@ -363,6 +363,77 @@ test('architecture nodes keep clear of each other and of the layer titles', asyn
   });
 });
 
+test('architecture nodes stay inside the band of their layer', async ({ page }) => {
+  await page.goto('architecture');
+  await expect(page.locator('.architecture-screen__node')).toHaveCount(8);
+
+  await runInOrder([1260, 1437, 1438, 1440, 1920], async (width) => {
+    await page.setViewportSize({ width, height: 900 });
+    await expect
+      .poll(() => page.evaluate(findNodesOutsideBands), { message: `${width} px` })
+      .toEqual([]);
+  });
+});
+
+/** Узлы схемы, которые не помещаются по высоте ни в одну полосу слоя. */
+function findNodesOutsideBands(): string[] {
+  const bands = [...document.querySelectorAll('.architecture-screen__band')].map((band) =>
+    band.getBoundingClientRect(),
+  );
+  return [...document.querySelectorAll('.architecture-screen__node')].flatMap((node) => {
+    const { top, bottom } = node.getBoundingClientRect();
+    const isInside = bands.some((band) => band.top <= top && band.bottom >= bottom);
+    return isInside ? [] : [node.textContent.trim()];
+  });
+}
+
+/** Ряды с подсказкой справа: чипы видны целиком, подсказка — целиком или никак (10.Q11). */
+const rowRoutes = ['./', 'sector/forge', 'sector/helix', 'station'];
+
+test('the row hint gives way to the chips', async ({ page }) => {
+  await runInOrder([1024, 1100, 1280], async (width) => {
+    await page.setViewportSize({ width, height: 768 });
+    await runInOrder(rowRoutes, async (route) => {
+      await page.goto(route);
+      await expect(page.locator('.hud-row-chip').first()).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(findCutRowParts), { message: `${route} ${width} px` })
+        .toEqual([]);
+    });
+  });
+});
+
+/** Чипы за краем ряда и подсказка, которая видна не целиком. */
+function findCutRowParts(): string[] {
+  const row = document.querySelector('.hud-row-chip')?.closest('ul');
+  const hint = row?.nextElementSibling;
+  if (!row || !hint) {
+    return ['no row'];
+  }
+  const text = document.createRange();
+  text.selectNodeContents(hint);
+  const textBox = text.getBoundingClientRect();
+  const hintBox = hint.getBoundingClientRect();
+  const isHintCut = textBox.top < hintBox.bottom && textBox.left < hintBox.left - 1;
+  return [...(row.scrollWidth > row.clientWidth ? ['chips'] : []), ...(isHintCut ? ['hint'] : [])];
+}
+
+test('the terminal log ends above the input on a phone', async ({ page }) => {
+  await runInOrder(
+    [
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+    ],
+    async (viewport) => {
+      await page.setViewportSize(viewport);
+      await page.goto('terminal');
+      const log = await page.getByRole('log').boundingBox();
+      const form = await page.locator('.terminal-screen__form').boundingBox();
+      expect((log?.y ?? 0) + (log?.height ?? 0)).toBeLessThanOrEqual(form?.y ?? 0);
+    },
+  );
+});
+
 /** Пары блоков схемы, которые налезают друг на друга: узлы, видимые заголовки слоёв, примечание. */
 function findArchitectureOverlaps(): string[] {
   const selector =

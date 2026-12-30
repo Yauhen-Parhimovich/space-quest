@@ -8,6 +8,7 @@ import { ProgressEventType } from '@apps/space/progress/progress.enums.ts';
 
 import { TEXTS } from './space.constants.ts';
 import { buildProgressState } from './space.state.ts';
+import { runInOrder } from './space.utils.ts';
 
 const caseIds = contentRu.caseStudies.map((study) => study.id);
 
@@ -84,6 +85,17 @@ test.describe('full playthrough', () => {
       `${caseIds.length} / ${caseIds.length}`,
     );
     await expect(page.getByText(TEXTS.finale.skillLocked)).toHaveCount(0);
+  });
+
+  test('the selected ECHO fragment is scrolled into view on a phone', async ({ page }) => {
+    await runInOrder([360, 390], async (width) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('sector/echo');
+      const row = page.locator('.sector-screen__row');
+      await expect(row.getByRole('button', { pressed: true })).toBeInViewport({ ratio: 1 });
+      await row.getByRole('button').first().click();
+      await expect(row.getByRole('button').first()).toBeInViewport({ ratio: 1 });
+    });
   });
 
   test('the completed progress survives a reload: 100%, every award, 5/5 ECHO', async ({

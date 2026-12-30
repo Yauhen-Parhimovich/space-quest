@@ -56,7 +56,9 @@
                 @click="handleSelect(node.id)"
               >
                 <span class="architecture-screen__name">{{ node.name }}</span>
-                <span class="architecture-screen__sub dq-mono">{{ node.sub }}</span>
+                <span class="architecture-screen__sub dq-mono"
+                  ><template v-for="part in node.sub" :key="part">{{ part }}<wbr /></template
+                ></span>
                 <span :class="node.chipClass">{{ node.status }}</span>
               </button>
             </li>
@@ -71,13 +73,17 @@
         <h2 id="arch-detail-title" class="architecture-screen__title">{{ detail.name }}</h2>
         <span :class="detail.chipClass">{{ detail.status }}</span>
       </div>
-      <p class="architecture-screen__sub dq-mono">{{ detail.sub }}</p>
+      <p class="architecture-screen__sub dq-mono">
+        <template v-for="part in detail.sub" :key="part">{{ part }}<wbr /></template>
+      </p>
       <p class="architecture-screen__text">{{ detail.text }}</p>
       <dl class="architecture-screen__facts">
         <div class="architecture-screen__fact">
           <dt>{{ labels.path }}</dt>
           <dd class="architecture-screen__paths">
-            <code v-for="path in detail.paths" :key="path">{{ path }}</code>
+            <code v-for="path in detail.paths" :key="path.id"
+              ><template v-for="part in path.parts" :key="part">{{ part }}<wbr /></template
+            ></code>
           </dd>
         </div>
         <div
@@ -140,6 +146,7 @@ import {
   getNodeBox,
   RENDER_MODE_STATUSES,
   SCENE_CONTRACT_SNIPPET,
+  splitPath,
   toSchemaPercent,
 } from '../architecture';
 import { SceneBackdrop, ScreenHeader } from '../components';
@@ -201,7 +208,7 @@ const layers = computed(() =>
     nodes: group.nodes.map((node) => ({
       id: node.id,
       name: texts.architecture.nodes[node.id].name,
-      sub: texts.architecture.nodes[node.id].sub,
+      sub: splitPath(texts.architecture.nodes[node.id].sub),
       status: texts.architecture.status[node.status],
       chipClass: getChipClass(node.status),
       pressed: node.id === selected.value,
@@ -217,11 +224,11 @@ const detail = computed(() => {
   const status = getArchNode(id)?.status ?? ArchStatus.PLANNED;
   return {
     name: node.name,
-    sub: node.sub,
+    sub: splitPath(node.sub),
     text: node.text,
     status: texts.architecture.status[status],
     chipClass: getChipClass(status),
-    paths: getArchNode(id)?.paths ?? [],
+    paths: (getArchNode(id)?.paths ?? []).map((path) => ({ id: path, parts: splitPath(path) })),
     relations: [
       buildRelation('depends-on', texts.architecture.dependsOn, getDependencies(id)),
       buildRelation('used-by', texts.architecture.usedBy, getDependents(id)),

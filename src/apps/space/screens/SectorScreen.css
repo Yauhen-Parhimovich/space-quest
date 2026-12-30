@@ -196,11 +196,26 @@
   scrollbar-width: none;
 }
 
+/* Подсказка уступает место чипам: берёт остаток ряда, а если не помещается в него целиком,
+   переносится за распоркой на вторую строку, которую срезает высота в одну строку. */
 .sector-screen__hint {
-  margin: 0 0 0 auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 1lh;
+  margin: 0;
+  overflow: hidden;
   font-size: var(--dq-font-size-2xs);
   color: var(--dq-color-text-muted);
   white-space: nowrap;
+}
+
+.sector-screen__hint::before {
+  width: 1px;
+  height: 1lh;
+  content: '';
 }
 
 /* Мобильный (макеты 390): кадр держит выбранную метку, видна только её подпись; панель —

@@ -10,6 +10,7 @@ import {
   getDependencies,
   getDependents,
   getNodeBox,
+  splitPath,
   toSchemaPercent,
 } from './architecture.utils.ts';
 import type { ArchNode } from './architecture.types.ts';
@@ -105,5 +106,15 @@ describe('architecture schema', () => {
       width: '10%',
       height: '10%',
     });
+  });
+});
+
+describe('splitPath', () => {
+  it('keeps the slash with the part before it', () => {
+    expect(splitPath('src/modules/renderer')).toEqual(['src/', 'modules/', 'renderer']);
+  });
+
+  it('keeps a text without slashes whole', () => {
+    expect(splitPath('Vue-приложение')).toEqual(['Vue-приложение']);
   });
 });
