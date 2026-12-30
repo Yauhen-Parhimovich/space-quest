@@ -33,6 +33,31 @@ engineering:
   context:
     ru: Сложные back-office-продукты с вложенными DTO, перечислениями и справочниками. Мапперы преобразуют входящие данные в доменную модель, форму и view/preview, отдельный исходящий маппер собирает запрос.
     en: Complex back-office products with nested DTOs, enums and dictionaries. Mappers turn incoming data into the domain model, form and view/preview, and a separate outbound mapper builds the request.
+  scheme:
+    - name: { ru: 'API', en: 'API' }
+      note:
+        ru: 'Формат запросов и ответов задаёт backend.'
+        en: 'The backend defines the request and response format.'
+    - name: { ru: 'DTO', en: 'DTO' }
+      note:
+        ru: 'Описывает ответ так, как он пришёл: вложенность, перечисления, даты.'
+        en: 'Describes the response as it arrives: nesting, enums, dates.'
+    - name: { ru: 'Маппер', en: 'Mapper' }
+      note:
+        ru: 'Переводит DTO во внутренние модели. При новом формате ответа правки начинаются здесь и в DTO.'
+        en: 'Turns the DTO into internal models. When the response format changes, edits start here and in the DTO.'
+    - name: { ru: 'Доменная модель и форма', en: 'Domain model and form' }
+      note:
+        ru: 'Данные в том виде, в котором их удобно редактировать.'
+        en: 'Data in the shape that is convenient to edit.'
+    - name: { ru: 'View / preview', en: 'View / preview' }
+      note:
+        ru: 'Модель для показа: строки таблицы и предпросмотр.'
+        en: 'The model for display: table rows and the preview.'
+    - name: { ru: 'UI', en: 'UI' }
+      note:
+        ru: 'Экраны, таблицы и формы, с которыми работает пользователь.'
+        en: 'The screens, tables and forms the user works with.'
   tradeoffs:
     ru:
       - В отдельных местах DTO используются напрямую, а мапперы зависят от справочников — это компромисс, а не полная изоляция.

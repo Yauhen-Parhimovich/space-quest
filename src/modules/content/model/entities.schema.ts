@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-import { CASE_ID_PREFIX, MIN_CHALLENGE_STEPS } from './content.constants.ts';
+import { CASE_ID_PREFIX, MIN_CHALLENGE_STEPS, MIN_SCHEME_STEPS } from './content.constants.ts';
 import {
   CaseKind,
   CompetencyDepth,
@@ -158,6 +158,10 @@ const ChallengeViolationSchema = v.strictObject({
   ),
 });
 
+/** Шаг обобщённой схемы кейса: что движется и что с ним происходит. */
+export const CaseSchemeStepSchema = v.strictObject({ name: TextSchema, note: TextSchema });
+export type CaseSchemeStep = v.InferOutput<typeof CaseSchemeStepSchema>;
+
 export const CaseStudySchema = v.pipe(
   v.strictObject({
     id: CaseStudyIdSchema,
@@ -183,6 +187,13 @@ export const CaseStudySchema = v.pipe(
       }),
       /** Нет, если о проекте пока нечего добавить к вкладу. */
       context: v.optional(TextSchema),
+      /** Авторская схема потока данных по шагам; только обобщённая, без реальных API и правил. */
+      scheme: v.optional(
+        v.pipe(
+          v.array(CaseSchemeStepSchema),
+          v.minLength(MIN_SCHEME_STEPS, 'Too few scheme steps'),
+        ),
+      ),
       tradeoffs: uniqueArray(TextSchema),
       claims: uniqueArray(PublicationClaimSchema),
     }),

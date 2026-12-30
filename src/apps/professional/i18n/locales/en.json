@@ -180,6 +180,8 @@
     "engineering": {
       "contribution": "My role and its boundaries",
       "context": "Context",
+      "scheme": "Generalised scheme",
+      "schemeNote": "My own diagram: no real APIs, DTOs or business rules.",
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
       "evidence": "Evidence",

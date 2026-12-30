@@ -35,6 +35,35 @@ engineering:
   context:
     ru: Условные шаги, правила по динамическим путям, межстрочные инварианты, права и статусы, сброс несовместимых веток, подтверждение ухода, переопределения для сегментов и предпросмотр итоговой конфигурации.
     en: Conditional steps, rules on dynamic paths, cross-row invariants, permissions and statuses, resetting incompatible branches, leave confirmation, per-segment overrides and an effective-configuration preview.
+  scheme:
+    - name: { ru: 'Изменение пользователя', en: 'User change' }
+      note:
+        ru: 'Новое значение в одном из полей формы.'
+        en: 'A new value in one of the form fields.'
+    - name: { ru: 'Состояние', en: 'State' }
+      note:
+        ru: 'Модель формы хранит значения всех шагов.'
+        en: 'The form model keeps the values of every step.'
+    - name: { ru: 'Зависимые правила', en: 'Dependent rules' }
+      note:
+        ru: 'Обновляют допустимые значения и сбрасывают несовместимые ветки.'
+        en: 'Update the valid values and reset incompatible branches.'
+    - name: { ru: 'Валидация', en: 'Validation' }
+      note:
+        ru: 'Проверяет шаг по текущему состоянию формы.'
+        en: 'Checks the step against the current form state.'
+    - name: { ru: 'Переходы', en: 'Transitions' }
+      note:
+        ru: 'Не пускают дальше, пока в шаге есть ошибки.'
+        en: 'Block the way forward while the step has errors.'
+    - name: { ru: 'Предпросмотр', en: 'Preview' }
+      note:
+        ru: 'Показывает итоговую конфигурацию.'
+        en: 'Shows the effective configuration.'
+    - name: { ru: 'Исходящий DTO', en: 'Outbound DTO' }
+      note:
+        ru: 'Отдельный маппер собирает запрос к API.'
+        en: 'A separate mapper builds the API request.'
   tradeoffs:
     ru:
       - Шаги остаются смонтированными, а часть правил живёт в actions и computed — это упрощает переходы, но расходует ресурсы.

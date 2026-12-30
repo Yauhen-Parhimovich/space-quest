@@ -15,6 +15,13 @@
       <p class="case-engineering__text">{{ engineering.context }}</p>
     </section>
 
+    <case-scheme
+      v-if="engineering.scheme"
+      :title="labels.scheme"
+      :note="labels.schemeNote"
+      :steps="engineering.scheme"
+    />
+
     <section v-if="hasSolutions" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.solutions }}</h2>
       <ul class="case-engineering__solutions" role="list">
@@ -62,9 +69,10 @@ import { computed } from 'vue';
 
 import { AppTag } from '@shared/ui';
 
+import { CaseScheme } from '../CaseScheme';
 import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
-/** Инженерный слой (3–5 мин): роль и границы вклада, контекст, решения, компромиссы и доказательства. */
+/** Инженерный слой (3–5 мин): роль и границы вклада, контекст, схема, решения, компромиссы и доказательства. */
 const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();
@@ -72,6 +80,8 @@ const { t } = useI18n();
 const labels = computed(() => ({
   contribution: t('case.engineering.contribution'),
   context: t('case.engineering.context'),
+  scheme: t('case.engineering.scheme'),
+  schemeNote: t('case.engineering.schemeNote'),
   solutions: t('case.engineering.solutions'),
   tradeoffs: t('case.engineering.tradeoffs'),
   evidence: t('case.engineering.evidence'),

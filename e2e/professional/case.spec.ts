@@ -5,6 +5,7 @@ import {
   formatMessage,
   getCaseContribution,
   getCaseLabel,
+  getCaseSchemeSteps,
   getCaseTitle,
   getLabTitle,
 } from './professional.utils.ts';
@@ -129,6 +130,33 @@ test.describe('professional case study', () => {
       );
     });
   }
+
+  for (const slug of ['api-independence', 'complex-configuration']) {
+    test(`draws the generalised data flow on desktop and phone: ${slug}`, async ({ page }) => {
+      await page.goto(`/projects/${slug}#engineering`);
+      const scheme = page.getByRole('region', { name: TEXTS.case.engineering.scheme });
+
+      await expect(scheme.getByRole('listitem').getByRole('heading')).toHaveText(
+        getCaseSchemeSteps(slug),
+      );
+
+      await page.setViewportSize({ width: 320, height: 640 });
+      await expect(scheme.getByText(TEXTS.case.engineering.schemeNote)).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+  }
+
+  test('has no scheme in the cases without one', async ({ page }) => {
+    await page.goto('/projects/shared-engineering#engineering');
+
+    await expect(
+      page.getByRole('heading', { name: TEXTS.case.engineering.contribution }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: TEXTS.case.engineering.scheme })).toHaveCount(0);
+  });
 
   test('keeps the longest case title inside a phone screen', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
