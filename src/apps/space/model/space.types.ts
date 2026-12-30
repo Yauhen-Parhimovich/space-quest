@@ -165,6 +165,8 @@ export type SpaceTexts = {
       wrongSource: { before: string; open: string; close: string };
       hint: string;
       hintQuestion: string;
+      /** «Ответить ещё раз» — к оставшимся вариантам после неверного ответа. */
+      retry: string;
       rest: string;
       note: string;
       price: string;

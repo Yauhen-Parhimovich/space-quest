@@ -126,3 +126,40 @@ test('steps are ordered from the keyboard, Escape cancels the move only', async 
   await page.getByRole('button', { name: challenge.order.check }).click();
   await expect(page.locator('#mission-challenge-title')).toHaveText(challenge.order.passed);
 });
+
+// Разбор ошибки на низком экране занимает всю видимую часть панели: кнопка повтора в строке
+// заголовка видна сразу и ведёт к оставшимся вариантам (находка 10.QA3).
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+  { width: 1280, height: 600 },
+]) {
+  test(`answer again leads back to the options at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await setChallengeSeed(page, 1);
+    const retry = page.getByRole('button', { name: challenge.retry });
+    const panel = page.locator('.mission-challenge');
+
+    await openChallenge(page, 'G-01');
+    await expect(retry).toHaveCount(0);
+    await chooseOption(page, 'G-02');
+    await expect(retry).toBeInViewport({ ratio: 1 });
+    await retry.click();
+    await expect(panel.getByRole('heading', { name: challenge.rest })).toBeFocused();
+    await expect(panel.locator('.mission-challenge__option').first()).toBeInViewport();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await openChallenge(page, 'G-04');
+    await page.getByRole('button', { name: challenge.order.check }).click();
+    await retry.click();
+    await expect(panel.getByRole('heading', { name: challenge.order.rest })).toBeFocused();
+    await expect(page.locator('.mission-steps__item').first()).toBeInViewport();
+
+    await openChallenge(page, 'G-03');
+    await getCodeLine(page, 'G-03', false).click();
+    await retry.click();
+    await expect(page.getByRole('listbox', { name: challenge.violation.lines })).toBeInViewport();
+  });
+}

@@ -157,6 +157,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       wrongSource: { before: 'Your answer comes from mission', open: '“', close: '”' },
       hint: 'Hint — the decision of this mission',
       hintQuestion: 'What does such a decision cost?',
+      retry: 'Answer again',
       rest: 'Other options',
       note: 'Try as many times as you like — mistakes cost nothing.',
       price: 'The price — your answer',

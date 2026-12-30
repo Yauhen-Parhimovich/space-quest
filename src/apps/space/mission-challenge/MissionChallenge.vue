@@ -1,13 +1,18 @@
 <template>
   <section class="mission-challenge" aria-live="off" aria-labelledby="mission-challenge-title">
-    <h2
-      id="mission-challenge-title"
-      ref="heading"
-      class="mission-challenge__title dq-heading-md"
-      tabindex="-1"
-    >
-      {{ title }}
-    </h2>
+    <div class="mission-challenge__head">
+      <h2
+        id="mission-challenge-title"
+        ref="heading"
+        class="mission-challenge__title dq-heading-md"
+        tabindex="-1"
+      >
+        {{ title }}
+      </h2>
+      <app-button v-if="canRetry" :variant="retryVariant" :size="retrySize" @click="handleRetry">
+        {{ labels.retry }}
+      </app-button>
+    </div>
     <p class="dq-visually-hidden" role="status">{{ statusText }}</p>
 
     <mission-debrief v-if="isSolved" :debrief="challenge.debrief" :next-path="nextPath" />
@@ -24,7 +29,13 @@
           <h3 class="mission-challenge__label">{{ labels.hint }}</h3>
           <p class="mission-challenge__text">{{ hintText }}</p>
         </div>
-        <h3 class="mission-challenge__label">{{ labels.rest }}</h3>
+        <h3
+          ref="restHeading"
+          class="mission-challenge__label mission-challenge__rest"
+          tabindex="-1"
+        >
+          {{ labels.rest }}
+        </h3>
       </template>
       <p v-else class="dq-body">{{ labels.lead }}</p>
       <mission-steps v-if="hasSteps" :steps="steps" @check="handleCheck" />
@@ -49,6 +60,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 
+import { AppButton, ButtonSize, ButtonVariant } from '@shared/ui';
+
 import { ChallengeKind, countPlacedSteps } from '../challenge';
 import { useSpaceContext } from '../composables';
 import MissionDebrief from './MissionDebrief.vue';
@@ -65,6 +78,8 @@ import type { MissionChallengeEmits, MissionChallengeProps } from './MissionChal
  * которой взят вариант, даёт подсказку и убирает вариант из списка — попытки не ограничены.
  * После ответа фокус на заголовке, итог объявляет `role="status"`; сама секция молчит
  * (`aria-live="off"`), иначе живая панель слоя зачитала бы весь разбор.
+ * На низком экране разбор занимает всю видимую часть панели, поэтому рядом с заголовком ошибки
+ * есть «Ответить ещё раз»: прокручивает к оставшимся вариантам и переносит туда фокус.
  */
 const { challenge, passed, nextPath } = defineProps<MissionChallengeProps>();
 const emit = defineEmits<MissionChallengeEmits>();
@@ -72,6 +87,10 @@ const emit = defineEmits<MissionChallengeEmits>();
 const { texts } = useSpaceContext();
 
 const heading = useTemplateRef<HTMLElement>('heading');
+const restHeading = useTemplateRef<HTMLElement>('restHeading');
+
+const retryVariant = ButtonVariant.QUIET;
+const retrySize = ButtonSize.SM;
 
 /** Неверные ответы по порядку; разобран последний. */
 const wrongOptions = ref<ChallengeOption[]>([]);
@@ -148,6 +167,8 @@ const hintText = computed(() => {
   return hasSteps.value ? decision : `${decision} ${labels.value.hintQuestion}`;
 });
 
+const canRetry = computed(() => !isSolved.value && mistake.value !== undefined);
+
 const title = computed(() => {
   if (isSolved.value) {
     return labels.value.passed;
@@ -172,6 +193,12 @@ function solve(): void {
 async function focusHeading(): Promise<void> {
   await nextTick();
   heading.value?.focus();
+}
+
+/** Фокус без прокрутки браузера: начало блока ставит `scrollIntoView`, отступ задаёт CSS. */
+function handleRetry(): void {
+  restHeading.value?.focus({ preventScroll: true });
+  restHeading.value?.scrollIntoView({ block: 'start' });
 }
 
 async function handleChoose(option: ChallengeOption): Promise<void> {
