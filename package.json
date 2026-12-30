@@ -23,7 +23,7 @@
     "build": "npm run build:professional && npm run build:space",
     "build:professional": "nuxt generate src/apps/professional",
     "build:space": "vite build --config src/apps/space/vite.config.ts",
-    "build:deploy": "npm run build && rm -rf src/apps/professional/.output/public/space && cp -R dist/space src/apps/professional/.output/public/space",
+    "build:deploy": "npm run build && rm -rf src/apps/professional/.output/public/space src/apps/professional/.output/public/200.html && cp -R dist/space src/apps/professional/.output/public/space",
     "preview:professional": "serve src/apps/professional/.output/public --listen 3000 --no-clipboard",
     "preview:space": "vite preview --config src/apps/space/vite.config.ts --port 4173 --strictPort",
     "lint": "npm run lint:ox && npm run lint:es && npm run lint:style",

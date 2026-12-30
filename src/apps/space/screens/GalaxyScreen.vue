@@ -1,6 +1,6 @@
 <template>
   <div class="galaxy-screen">
-    <div class="galaxy-screen__top">
+    <div class="galaxy-screen__top" data-hud-row>
       <screen-header class="galaxy-screen__heading" data-scene-hud v-bind="header" />
       <p class="galaxy-screen__visited" data-scene-hud>
         <span class="galaxy-screen__visited-row">

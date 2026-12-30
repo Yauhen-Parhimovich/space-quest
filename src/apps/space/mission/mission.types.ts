@@ -58,5 +58,5 @@ export type MissionView = {
   tradeoffs: readonly string[];
   claims: MissionClaimView[];
   sector: { title: string; back: string; path: string };
-  labs: Array<{ id: string; title: string }>;
+  labs: Array<{ id: string; title: string; path: string }>;
 };

@@ -75,6 +75,33 @@ test.describe('space user journeys', () => {
     );
   });
 
+  test('the explore layer of a mission leads to its sandbox', async ({ page }) => {
+    await page.goto('mission/G-01');
+    await page
+      .locator('.mission-screen__row')
+      .getByRole('button', { name: TEXTS.mission.layers.explore })
+      .click();
+
+    await page.locator('.mission-screen__labs').getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/station\/lab\/L\d+$/);
+  });
+
+  // Метки в полосе между карточками верхнего ряда раньше перехватывал пустой ряд (живая проверка).
+  test('scene labels next to the top cards take clicks', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('mission/G-01');
+    await page
+      .locator('.mission-screen__scene')
+      .getByRole('button', { name: TEXTS.mission.layers.challenge })
+      .click();
+    await expect(page.locator('#mission-challenge-title')).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto('./');
+    await page.locator('.galaxy-screen__scene').getByRole('button', { name: 'HELIX' }).click();
+    await expect(page.locator('.galaxy-screen__panel')).toContainText('HELIX');
+  });
+
   test('a mission hologram is described by the «what you see» line', async ({ page }) => {
     await page.goto('mission/G-01');
     const seeing = page.locator('.mission-screen__seeing');

@@ -231,6 +231,17 @@
   line-height: 1.5;
 }
 
+/* Переходы слоя «Исследование» — строчные ссылки в тексте, как связи на схеме архитектуры. */
+.mission-screen__link {
+  color: var(--dq-color-accent-base);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mission-screen__link:hover {
+  color: var(--dq-color-text-base);
+}
+
 .mission-screen__tag {
   padding: 2px var(--dq-space-2);
   font-family: var(--dq-font-family-mono);
