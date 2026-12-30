@@ -14,6 +14,7 @@ export {
   getDependencies,
   getDependents,
   getNodeBox,
+  splitPath,
   toSchemaPercent,
 } from './architecture.utils.ts';
 export type { ArchNode, SchemaBox } from './architecture.types.ts';

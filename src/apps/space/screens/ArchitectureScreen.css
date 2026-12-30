@@ -356,6 +356,19 @@
   margin-top: auto;
 }
 
+/* Схема макета: узел с путём в две строки и меткой состояния помещается в полосу слоя. */
+@media (width >= 1438px) {
+  .architecture-screen__node {
+    gap: 2px;
+    padding-block: var(--dq-space-2);
+  }
+
+  .architecture-screen__node .architecture-screen__sub,
+  .architecture-screen__node .architecture-screen__chip {
+    line-height: 1.2;
+  }
+}
+
 /* Поле уже макета (820 px): узел в две строки с меткой не помещается в полосу. Метки состояния
    убраны (состояние — в панели модуля), поле не ниже высоты, при которой узлы стоят в полосах. */
 @media (width < 1438px) {
