@@ -130,6 +130,7 @@ git-ignored and only for quick checks.
 | `npm run test:e2e`     | Playwright end-to-end tests (run `npm run build` first)          |
 | `npm run build`        | Build both apps (`build:professional`, `build:space`)            |
 | `npm run size:check`   | Gzip budget of the Professional build (after `build`)            |
+| `npm run leaks:check`  | No internal data in the build (after `npm run build:deploy`)     |
 | `npm run lighthouse`   | Lighthouse CI, mobile; thresholds in `lighthouserc.json`         |
 | `npm run og:generate`  | Re-render the share cards `public/og/<locale>.png` from content  |
 | `npm run storybook`    | Storybook dev server (http://localhost:6006)                     |
