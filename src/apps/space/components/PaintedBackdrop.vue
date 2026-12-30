@@ -140,9 +140,20 @@ const entry = computed(() => findBackdrop(SPACE_BACKDROPS, props.backdrop));
 
 const asset = computed(() => findAsset(SPACE_ASSETS, props.backdrop));
 
-/** Лёгкий набор — только на `low`, как у текстур сцены. */
+/**
+ * Портретный экран: кадр 16:9 обрезается по высоте и растягивается в 4–5 раз, лёгкий набор 960 px
+ * на телефоне и планшете выглядел мыльным, с пятнами сжатия. Читается один раз при создании,
+ * до первой загрузки, — иначе картинка скачалась бы дважды.
+ */
+const isPortraitScreen =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(orientation: portrait)').matches;
+
+/** Лёгкий набор — только на `low` в альбомном окне, как у текстур сцены. */
 const src = computed(() => {
-  const tier = props.quality === QualityPreset.LOW ? AssetTier.LIGHT : AssetTier.FULL;
+  const isLight = props.quality === QualityPreset.LOW && !isPortraitScreen;
+  const tier = isLight ? AssetTier.LIGHT : AssetTier.FULL;
   return asset.value ? getAssetUrl(asset.value, tier, import.meta.env.BASE_URL) : '';
 });
 

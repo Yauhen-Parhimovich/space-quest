@@ -148,7 +148,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     sector: 'System',
     labs: 'Mission sandboxes',
     challenge: {
-      title: 'Challenge · Pick the trade-off',
+      title: 'Pick the trade-off',
       lead: 'Optional: which option is the trade-off of this very mission? The others come from other missions.',
       passedTag: 'Challenge passed',
       of: 'of',
@@ -166,7 +166,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       checkLab: 'Try it in sandbox',
       nextMission: 'Next mission',
       order: {
-        title: 'Challenge · Put the steps in order',
+        title: 'Put the steps in order',
         lead: 'Optional: in what order do the steps of this mission go?',
         help: 'Drag a step by its handle. On a keyboard: Space picks it up or puts it down, arrows move it, Esc cancels.',
         passed: 'Correct: the steps go in this order',
@@ -272,7 +272,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       controls: 'Controls',
       visual: 'Visualization',
       inspector: 'State inspector',
-      valid: 'Valid',
+      valid: 'Invariants hold',
       invalid: 'Invariant violated',
       dirty: 'Edited',
       state: 'State',
@@ -296,7 +296,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     stats: {
       sectors: 'Systems',
       cases: 'Missions',
-      experiments: 'Sandboxes',
+      experiments: 'Station sandboxes',
       achievements: 'Achievements',
     },
     achievementsTitle: 'Achievements',
@@ -359,7 +359,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     stats: {
       sectors: 'Systems',
       cases: 'Missions',
-      experiments: 'Sandboxes',
+      experiments: 'Station sandboxes',
       echo: 'ECHO signal',
       time: 'Time in Space',
     },

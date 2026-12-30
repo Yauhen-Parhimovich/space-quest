@@ -302,7 +302,7 @@
       "controls": "Controls",
       "visual": "Visualization",
       "inspector": "State inspector",
-      "valid": "Valid",
+      "valid": "Invariants hold",
       "invalid": "Invariant violated",
       "dirty": "Edited",
       "state": "State",

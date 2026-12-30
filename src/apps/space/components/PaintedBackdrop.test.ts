@@ -56,12 +56,25 @@ describe('PaintedBackdrop', () => {
     expect(wrapper.classes()).toContain('painted-backdrop--loaded');
   });
 
-  it('takes the light picture on low quality', () => {
-    mockArea(390, 844);
+  it('takes the light picture on low quality in a landscape window', () => {
+    mockArea(1280, 720);
     const wrapper = mount(PaintedBackdrop, {
       props: { backdrop: StationBackdrop.ECHO, quality: QualityPreset.LOW },
     });
     expect(wrapper.get('img').attributes('src')).toMatch(/station-echo-960\.webp$/);
+  });
+
+  // На портретном экране лёгкий набор растягивался в 4–5 раз (живая проверка 30.12).
+  it('keeps the full picture on low quality on a portrait screen', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(orientation: portrait)',
+    }));
+    mockArea(390, 844);
+    const wrapper = mount(PaintedBackdrop, {
+      props: { backdrop: StationBackdrop.ECHO, quality: QualityPreset.LOW },
+    });
+    expect(wrapper.get('img').attributes('src')).toMatch(/station-echo-1672\.webp$/);
+    vi.unstubAllGlobals();
   });
 
   it('keeps the full live frame still and the picture when webgl is missing', async () => {

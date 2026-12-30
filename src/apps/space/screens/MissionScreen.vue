@@ -302,8 +302,10 @@ const panel = computed(() => {
   const current = layers.value.find((item) => item.id === layer.value);
   const index = layers.value.findIndex((item) => item.id === layer.value);
   const following = STUDY_LAYERS[index + 1];
-  const isDebrief = layer.value === MissionLayer.CHALLENGE && passed.value;
-  const layerEyebrow = current ? `${current.tag} / ${current.name}` : '';
+  const isChallenge = layer.value === MissionLayer.CHALLENGE;
+  const isDebrief = isChallenge && passed.value;
+  // У челленджа задание — заголовок самого блока, в надзаголовке оно повторилось бы.
+  const layerEyebrow = isChallenge ? (current?.tag ?? '') : getLayerEyebrow(current);
   return {
     eyebrow: isDebrief ? passedEyebrow.value : layerEyebrow,
     eyebrowClass: {
@@ -329,6 +331,10 @@ const chips = computed(() =>
     },
   })),
 );
+
+function getLayerEyebrow(current: MissionLayerView | undefined): string {
+  return current ? `${current.tag} / ${current.name}` : '';
+}
 
 function findLayer(layerId: string): MissionLayerView | undefined {
   return layers.value.find((item) => item.id === layerId);

@@ -218,6 +218,16 @@
   content: '';
 }
 
+/* Заголовок миссии — русское название, а не код: моноширинный 2xl с разрядкой разъезжался
+   на телефоне в три строки. */
+.sector-screen__panel--mission :deep(.hud-selected-panel__title) {
+  font-family: var(--dq-font-family-sans);
+  font-size: var(--dq-font-size-xl);
+  font-weight: var(--dq-font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+
 /* Мобильный (макеты 390): кадр держит выбранную метку, видна только её подпись; панель —
    своей строкой под сценой, ряд без заголовка и подсказки. */
 @media (width <= 780px) {
