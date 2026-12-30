@@ -144,7 +144,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
     context: 'Context',
     stack: 'Stack',
     tradeoffs: 'Trade-offs',
-    claims: 'Claims and their status',
+    claims: 'Evidence',
     sector: 'System',
     labs: 'Mission sandboxes',
     challenge: {
@@ -193,13 +193,6 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
         wrongSource: 'Your answer — line',
         found: 'The violation — line',
       },
-    },
-    status: {
-      'verified-private': 'Verified',
-      'approved-public': 'Published',
-      illustrative: 'Illustrative',
-      planned: 'Planned',
-      'implemented-unverified': 'Implemented, unverified',
     },
   },
   planned: {
@@ -266,7 +259,7 @@ export const SPACE_TEXTS_EN: SpaceTexts = {
       tabs: { demo: 'Sandbox', code: 'Code', story: 'Story' },
       tabList: 'Sandbox views',
       task: 'Current task',
-      synthetic: 'DEMO / SYNTHETIC',
+      synthetic: 'Demo · synthetic data',
       fixture: 'Preset',
       reset: 'Reset',
       controls: 'Controls',

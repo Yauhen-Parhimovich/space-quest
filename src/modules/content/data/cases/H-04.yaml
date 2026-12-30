@@ -1,6 +1,7 @@
 id: H-04
 slug: dev-quest
 kind: independent
+stage: in-progress
 label: { ru: Dev Quest 2.0, en: Dev Quest 2.0 }
 title: { ru: Портфолио и вселенная на общих данных, en: A portfolio and a universe on shared data }
 summary:

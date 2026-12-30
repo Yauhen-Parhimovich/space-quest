@@ -25,8 +25,11 @@
     <section v-if="hasClaims" class="case-engineering__block">
       <h2 class="dq-eyebrow">{{ labels.evidence }}</h2>
       <ul class="case-engineering__claims" role="list">
-        <li v-for="claim in claims" :key="claim.statement" class="case-engineering__claim">
-          <app-status-badge :tone="claim.tone">{{ claim.statusLabel }}</app-status-badge>
+        <li
+          v-for="claim in engineering.claims"
+          :key="claim.statement"
+          class="case-engineering__claim"
+        >
           <p>{{ claim.statement }}</p>
           <p v-if="claim.note" class="case-engineering__muted dq-body-sm">{{ claim.note }}</p>
         </li>
@@ -41,20 +44,17 @@
         </li>
       </ul>
     </section>
-
-    <p class="case-engineering__disclaimer dq-body-sm">{{ labels.disclaimer }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PUBLICATION_STATUS_TONE } from '~/model';
 import { computed } from 'vue';
 
-import { AppStatusBadge, AppTag } from '@shared/ui';
+import { AppTag } from '@shared/ui';
 
 import type { CaseEngineeringProps } from './CaseEngineering.types.ts';
 
-/** Инженерный слой (3–5 мин): контекст, решения, компромиссы и заметки о доказательствах. */
+/** Инженерный слой (3–5 мин): контекст, решения, компромиссы и доказательства. */
 const { engineering, solutions, competencies } = defineProps<CaseEngineeringProps>();
 
 const { t } = useI18n();
@@ -65,20 +65,11 @@ const labels = computed(() => ({
   tradeoffs: t('case.engineering.tradeoffs'),
   evidence: t('case.engineering.evidence'),
   competencies: t('case.engineering.competencies'),
-  disclaimer: t('case.engineering.disclaimer'),
 }));
 const hasSolutions = computed(() => solutions.length > 0);
 const hasTradeoffs = computed(() => engineering.tradeoffs.length > 0);
 const hasClaims = computed(() => engineering.claims.length > 0);
 const hasCompetencies = computed(() => competencies.length > 0);
-const claims = computed(() =>
-  engineering.claims.map(({ statement, status, note }) => ({
-    statement,
-    note: note ?? '',
-    tone: PUBLICATION_STATUS_TONE[status],
-    statusLabel: t(`projects.status.${status}.label`),
-  })),
-);
 </script>
 
 <style scoped src="./CaseEngineering.css" />

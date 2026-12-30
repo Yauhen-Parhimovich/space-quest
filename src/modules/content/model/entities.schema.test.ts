@@ -68,6 +68,13 @@ describe('CaseStudySchema', () => {
     expect(v.is(CaseStudySchema, { ...createCaseStudy(), id: 'H-01' })).toBe(false);
   });
 
+  it('requires a stage for independent cases only', () => {
+    const { stage, ...independent } = createCaseStudy({ id: 'H-01', kind: 'independent' });
+    expect(stage).toBe('prototype');
+    expect(v.is(CaseStudySchema, independent)).toBe(false);
+    expect(v.is(CaseStudySchema, { ...createCaseStudy(), stage: 'mvp' })).toBe(false);
+  });
+
   it('rejects duplicate relations', () => {
     const input = { ...createCaseStudy(), solutionIds: ['S01', 'S01'] };
     expect(getIssuePaths(CaseStudySchema, input)).toEqual(['solutionIds']);

@@ -55,11 +55,11 @@
       "yearsCaption": "years of commercial frontend development",
       "stackValue": "Vue + TS",
       "stackCaption": "core specialization",
-      "casesCaption": "engineering projects with decision breakdowns"
+      "casesCaption": "engineering cases with decision breakdowns"
     },
     "featured": {
-      "eyebrow": "01 / Selected projects",
-      "title": "Projects where architecture matters",
+      "eyebrow": "01 / Selected cases",
+      "title": "Cases where architecture matters",
       "more": "All projects"
     },
     "principles": {
@@ -101,12 +101,12 @@
       "eyebrow": "02 / All projects",
       "title": "Project library",
       "count": "No entries | {count} entry | {count} entries",
-      "note": "Commercial names, internal configuration and source code are not reproduced. Personal projects are built with AI assistance and their status is marked separately."
+      "note": "Details are generalized; the company's source code and internal materials are not published. Personal projects are built with AI assistance."
     },
     "filters": {
       "label": "Type",
       "all": "All",
-      "engineering": "Engineering projects",
+      "engineering": "Engineering cases",
       "independent": "Personal projects"
     },
     "search": {
@@ -123,29 +123,25 @@
       "title": "What the statuses mean"
     },
     "kind": {
-      "engineering": "Engineering project",
+      "engineering": "Engineering case",
       "independent": "Personal project"
     },
     "status": {
-      "approved-public": {
-        "label": "Confirmed",
-        "description": "Proven in commercial work and cleared for publication in a generalized form."
+      "commercial": {
+        "label": "Commercial experience · details generalized",
+        "description": "Solutions from commercial work; the company's source code and internal materials are not published."
       },
-      "implemented-unverified": {
-        "label": "Status pending",
-        "description": "Implementation is claimed, real-world use is not verified yet."
+      "mvp": {
+        "label": "Personal project · MVP",
+        "description": "The base version works and is being refined."
       },
-      "planned": {
-        "label": "In progress",
-        "description": "Planned or under way — not a finished product."
+      "prototype": {
+        "label": "Personal project · prototype",
+        "description": "A test of the idea and the user flow, not a finished product."
       },
-      "illustrative": {
-        "label": "Illustration",
-        "description": "A neutral synthetic demonstration of an approach, not a real system."
-      },
-      "verified-private": {
-        "label": "Private",
-        "description": "Confirmed, but not cleared for publication."
+      "in-progress": {
+        "label": "Personal project · in progress",
+        "description": "A working version is deployed and keeps evolving."
       }
     },
     "demo": {
@@ -154,14 +150,17 @@
         "description": "An interactive demonstration of the approach."
       },
       "synthetic": {
-        "label": "Synthetic data",
-        "description": "Synthetic data, not the original production system."
+        "label": "Demo · synthetic data",
+        "description": "An interactive sandbox on made-up data, not the original production system."
       }
     }
   },
   "case": {
     "back": "All projects",
-    "eyebrow": "Project",
+    "eyebrow": {
+      "engineering": "Case",
+      "independent": "Personal project"
+    },
     "layers": {
       "label": "Project layers",
       "brief": "01 · Brief",
@@ -182,8 +181,7 @@
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
       "evidence": "Evidence",
-      "competencies": "Competencies",
-      "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
+      "competencies": "Competencies"
     },
     "explore": {
       "labs": "Sandboxes",
@@ -199,9 +197,12 @@
       "demo": "Demo",
       "demoNone": "None",
       "sandbox": "Sandbox “{title}”",
-      "spaceCta": "Play this project in Dev Quest Space",
+      "spaceCta": {
+        "engineering": "Play this case in Dev Quest Space",
+        "independent": "Play this project in Dev Quest Space"
+      },
       "notice": {
-        "engineering": "Commercial data is generalized. Numeric metrics and internal materials require publication clearance.",
+        "engineering": "Details are generalized; the company's source code and internal materials are not published.",
         "independent": "A personal project; implementation is AI-assisted. My contribution is described in the engineering breakdown."
       }
     }
@@ -261,7 +262,7 @@
       "present": "present",
       "contribution": "Contribution",
       "authority": "Scope of authority",
-      "cases": "Linked projects"
+      "cases": "Linked cases"
     },
     "duration": {
       "years": "{count} year | {count} years",
@@ -281,11 +282,11 @@
       "note": "All data is synthetic: the sandboxes show an approach, they do not reproduce production systems."
     },
     "status": {
-      "demo": "Sandbox"
+      "demo": "Demo · synthetic data"
     },
     "entry": {
       "back": "All sandboxes",
-      "case": "Read the project"
+      "case": "Read the case"
     },
     "workspace": {
       "tabs": {

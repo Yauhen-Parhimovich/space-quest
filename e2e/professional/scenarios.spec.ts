@@ -58,9 +58,7 @@ test.describe('professional user journeys', () => {
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  test('client sees the honest status of a personal project before contacting', async ({
-    page,
-  }) => {
+  test('client sees the status of a personal project before contacting', async ({ page }) => {
     await page.goto('/');
     await getNav(page).getByRole('link', { name: TEXTS.nav.projects }).click();
     const catalogue = page.getByRole('region', { name: TEXTS.projects.catalogue.title });
@@ -71,7 +69,7 @@ test.describe('professional user journeys', () => {
 
     await expect(page).toHaveURL(/\/projects\/client-booking$/);
     await expect(
-      page.getByRole('main').getByText(TEXTS.projects.status.planned.label).first(),
+      page.getByRole('main').getByText(TEXTS.projects.status.prototype.label).first(),
     ).toBeVisible();
 
     await page.getByRole('banner').getByRole('link', { name: TEXTS.nav.contact }).click();

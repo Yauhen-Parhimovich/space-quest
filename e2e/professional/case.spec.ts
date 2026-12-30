@@ -37,7 +37,7 @@ test.describe('professional case study', () => {
       main.getByRole('heading', { name: TEXTS.case.engineering.evidence }),
     ).toBeVisible();
     await expect(
-      main.getByText(TEXTS.projects.status['approved-public'].label).first(),
+      main.getByText(TEXTS.projects.status.commercial.label, { exact: true }),
     ).toBeVisible();
 
     await main.getByRole('tab', { name: layers.engineering }).press('ArrowRight');
@@ -54,7 +54,7 @@ test.describe('professional case study', () => {
       'true',
     );
     // Мост в Space на странице кейса один — в боковой панели (флаг `spaceEnabled`).
-    const spaceLink = page.getByRole('link', { name: TEXTS.case.meta.spaceCta });
+    const spaceLink = page.getByRole('link', { name: TEXTS.case.meta.spaceCta.engineering });
     await expect(spaceLink).toHaveCount(1);
     await expect(spaceLink).toHaveAttribute('href', '/space/mission/G-02');
   });

@@ -143,7 +143,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
     context: 'Контекст',
     stack: 'Стек',
     tradeoffs: 'Компромиссы',
-    claims: 'Утверждения и их статус',
+    claims: 'Доказательства',
     sector: 'Система',
     labs: 'Песочницы миссии',
     challenge: {
@@ -192,13 +192,6 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
         wrongSource: 'Ваш ответ — строка',
         found: 'Нарушение — строка',
       },
-    },
-    status: {
-      'verified-private': 'Подтверждено',
-      'approved-public': 'Опубликовано',
-      illustrative: 'Иллюстративно',
-      planned: 'Запланировано',
-      'implemented-unverified': 'Реализовано, не проверено',
     },
   },
   planned: {
@@ -265,7 +258,7 @@ export const SPACE_TEXTS_RU: SpaceTexts = {
       tabs: { demo: 'Песочница', code: 'Код', story: 'История' },
       tabList: 'Вид песочницы',
       task: 'Текущая задача',
-      synthetic: 'Демо / синтетические данные',
+      synthetic: 'Демо · синтетические данные',
       fixture: 'Пресет',
       reset: 'Сбросить',
       controls: 'Параметры',

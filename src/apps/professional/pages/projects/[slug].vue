@@ -100,7 +100,7 @@ if (!item.value) {
 const layer = useRouteHashModel(CASE_LAYERS, CaseLayer.BRIEF);
 
 const labels = computed(() => ({
-  eyebrow: t('case.eyebrow'),
+  eyebrow: t(`case.eyebrow.${item.value?.kind ?? 'engineering'}`),
   back: t('case.back'),
   kind: t(`projects.kind.${item.value?.kind ?? 'engineering'}`),
   layers: t('case.layers.label'),

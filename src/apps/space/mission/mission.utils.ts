@@ -97,7 +97,6 @@ export function buildMissionView(context: SpaceContext, source: CaseStudy): Miss
       id: `${index}`,
       statement: claim.statement,
       note: claim.note,
-      status: texts.mission.status[claim.status],
     })),
     sector: {
       title: sectorTitle,

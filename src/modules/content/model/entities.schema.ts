@@ -1,7 +1,13 @@
 import * as v from 'valibot';
 
 import { CASE_ID_PREFIX, MIN_CHALLENGE_STEPS } from './content.constants.ts';
-import { CaseKind, CompetencyDepth, LabTrack, ProfessionalSection } from './content.enums.ts';
+import {
+  CaseKind,
+  CompetencyDepth,
+  LabTrack,
+  ProfessionalSection,
+  ProjectStage,
+} from './content.enums.ts';
 import {
   CaseStudyIdSchema,
   CompetencyAreaIdSchema,
@@ -157,6 +163,8 @@ export const CaseStudySchema = v.pipe(
     id: CaseStudyIdSchema,
     slug: SlugSchema,
     kind: v.enum(CaseKind),
+    /** Стадия личного проекта; у коммерческих кейсов её нет. */
+    stage: v.optional(v.enum(ProjectStage)),
     label: TextSchema,
     title: TextSchema,
     summary: TextSchema,
@@ -207,6 +215,10 @@ export const CaseStudySchema = v.pipe(
   v.check(
     ({ id, kind }) => id.startsWith(CASE_ID_PREFIX[kind]),
     'Engineering cases use G-xx IDs, independent cases use H-xx IDs',
+  ),
+  v.check(
+    ({ kind, stage }) => (kind === CaseKind.INDEPENDENT) === (stage !== undefined),
+    'Independent cases need a stage, engineering cases have none',
   ),
 );
 export type CaseStudy = v.InferOutput<typeof CaseStudySchema>;

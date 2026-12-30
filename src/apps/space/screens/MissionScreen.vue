@@ -89,7 +89,6 @@
             <h3 class="mission-screen__label">{{ labels.claims }}</h3>
             <ul class="mission-screen__claims">
               <li v-for="claim in view.claims" :key="claim.id" class="mission-screen__claim">
-                <span class="mission-screen__status">{{ claim.status }}</span>
                 <span class="mission-screen__text">{{ claim.statement }}</span>
                 <span v-if="claim.note" class="mission-screen__note">{{ claim.note }}</span>
               </li>

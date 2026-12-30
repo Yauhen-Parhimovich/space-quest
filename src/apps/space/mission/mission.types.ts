@@ -37,12 +37,11 @@ export type LayerMark = { id: MissionLayer; point?: FramePoint; start: boolean; 
 /** Факт брифа: проблема, решение или результат. */
 type MissionFact = { id: string; label: string; text: string };
 
-/** Утверждение кейса с подписью статуса публикации. */
+/** Доказательство кейса: утверждение и пояснение к нему. */
 type MissionClaimView = {
   id: string;
   statement: string;
   note: string | undefined;
-  status: string;
 };
 
 /** Экран миссии по кейсу: шапка, содержимое трёх слоёв и путь назад к системе. */

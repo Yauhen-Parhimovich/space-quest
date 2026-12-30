@@ -1,7 +1,7 @@
 import { Tone } from '@shared/ui/model';
-import { DemoKind, PublicationStatus } from '@modules/content';
+import { DemoKind } from '@modules/content';
 
-import { CaseFilter } from './projects.enums.ts';
+import { CaseFilter, CaseStatus } from './projects.enums.ts';
 
 /**
  * Избранные кейсы в порядке показа — редакционная последовательность из IA: сложная бизнес-логика,
@@ -19,22 +19,21 @@ export const CASE_FILTERS: readonly CaseFilter[] = [
 /** Ключи query, хранящие состояние каталога в URL. */
 export const CATALOGUE_QUERY = { KIND: 'kind', SEARCH: 'q' } as const;
 
-/** Тон бейджа для каждого статуса публикации; смысл всегда несёт текст бейджа. */
-export const PUBLICATION_STATUS_TONE: Readonly<Record<PublicationStatus, Tone>> = {
-  [PublicationStatus.APPROVED_PUBLIC]: Tone.SUCCESS,
-  [PublicationStatus.IMPLEMENTED_UNVERIFIED]: Tone.NEUTRAL,
-  [PublicationStatus.PLANNED]: Tone.PLANNED,
-  [PublicationStatus.ILLUSTRATIVE]: Tone.ACCENT,
-  [PublicationStatus.VERIFIED_PRIVATE]: Tone.DANGER,
+/** Тон бейджа для каждого публичного статуса; смысл всегда несёт текст бейджа. */
+export const CASE_STATUS_TONE: Readonly<Record<CaseStatus, Tone>> = {
+  [CaseStatus.COMMERCIAL]: Tone.SUCCESS,
+  [CaseStatus.MVP]: Tone.PLANNED,
+  [CaseStatus.PROTOTYPE]: Tone.PLANNED,
+  [CaseStatus.IN_PROGRESS]: Tone.PLANNED,
 };
 
-/** Статусы в легенде: всё, что может попасть на публичный сайт. */
-export const LEGEND_STATUSES: readonly PublicationStatus[] = [
-  PublicationStatus.APPROVED_PUBLIC,
-  PublicationStatus.IMPLEMENTED_UNVERIFIED,
-  PublicationStatus.PLANNED,
-  PublicationStatus.ILLUSTRATIVE,
+/** Статусы в легенде в порядке показа. */
+export const LEGEND_STATUSES: readonly CaseStatus[] = [
+  CaseStatus.COMMERCIAL,
+  CaseStatus.MVP,
+  CaseStatus.PROTOTYPE,
+  CaseStatus.IN_PROGRESS,
 ];
 
-/** Виды демо в легенде (у `none` бейджа нет). */
-export const LEGEND_DEMO_KINDS = [DemoKind.DEMO, DemoKind.SYNTHETIC] as const;
+/** Виды демо в легенде: на сайте все демонстрации — на синтетических данных. */
+export const LEGEND_DEMO_KINDS = [DemoKind.SYNTHETIC] as const;

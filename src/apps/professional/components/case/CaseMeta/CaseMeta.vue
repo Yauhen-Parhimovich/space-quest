@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { TextLink } from '~/components/TextLink';
-import { getLabPath } from '~/model';
+import { getCaseStatus, getLabPath } from '~/model';
 import { computed, useId } from 'vue';
 
 import { AppButton, AppCard, ButtonSize, ButtonVariant } from '@shared/ui';
@@ -36,7 +36,7 @@ import { DemoKind } from '@modules/content';
 import type { CaseMetaLink, CaseMetaProps, CaseMetaRow } from './CaseMeta.types.ts';
 
 /**
- * Боковая панель кейса: тип, статус публикации, демонстрация (ссылки на работающие песочницы
+ * Боковая панель кейса: тип, статус, демонстрация (ссылки на работающие песочницы
  * кейса, иначе вид демо), примечание и единственный на странице мост в Dev Quest Space.
  */
 const { item, sandboxes, missionUrl } = defineProps<CaseMetaProps>();
@@ -47,7 +47,7 @@ const headingId = useId();
 
 const labels = computed(() => ({
   title: t('case.meta.title'),
-  spaceCta: t('case.meta.spaceCta'),
+  spaceCta: t(`case.meta.spaceCta.${item.kind}`),
   notice: t(`case.meta.notice.${item.kind}`),
 }));
 const demoValue = computed(() =>
@@ -64,7 +64,7 @@ const sandboxLinks = computed<CaseMetaLink[]>(() =>
 );
 const rows = computed<CaseMetaRow[]>(() => [
   toRow('kind', t('case.meta.kind'), t(`projects.kind.${item.kind}`)),
-  toRow('status', t('case.meta.status'), t(`projects.status.${item.publication.status}.label`)),
+  toRow('status', t('case.meta.status'), t(`projects.status.${getCaseStatus(item)}.label`)),
   toRow('demo', t('case.meta.demo'), demoValue.value, sandboxLinks.value),
 ]);
 

@@ -8,7 +8,6 @@
   color: var(--dq-color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--dq-font-tracking-wide);
-  white-space: nowrap;
 }
 
 .app-status-badge__dot {
