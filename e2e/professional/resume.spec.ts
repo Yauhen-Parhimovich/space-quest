@@ -30,6 +30,25 @@ test.describe('professional resume', () => {
     expect(response.headers()['content-type']).toContain('application/pdf');
   });
 
+  for (const locale of ['ru', 'en']) {
+    test(`keeps links and no photo in the ${locale} PDF`, async ({ request }) => {
+      const response = await request.get(`/cv/yauhen-parhimovich-cv-${locale}.pdf`);
+      // Адреса ссылок и словари объектов в PDF не сжаты, поэтому их видно в байтах файла.
+      const source = (await response.body()).toString('latin1');
+
+      const links = CONTENT.profile.contacts.filter((contact) => contact.kind === 'link');
+      expect(links.length).toBeGreaterThan(0);
+      for (const { value } of links) {
+        expect(source).toContain(value);
+      }
+      expect(source).toContain(`mailto:${getContact('email')}`);
+      expect(source).toContain('https://t.me/');
+      expect(source).toContain('https://yauhen-parhimovich.vercel.app');
+      // Фото автора не публикуется ни в одном канале.
+      expect(source).not.toMatch(/\/Subtype\s*\/Image/u);
+    });
+  }
+
   test('prints only the CV', async ({ page }) => {
     await page.goto('/resume');
     await page.emulateMedia({ media: 'print' });
