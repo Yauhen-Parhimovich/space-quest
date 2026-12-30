@@ -87,8 +87,8 @@
 - id: S13
   title: { ru: Переиспользуемые UI-блоки, en: Reusable UI building blocks }
   summary:
-    ru: Обёртки над UI-библиотекой, поиск с debounce, пагинация, денежные поля, модальные и навигационные composables. Часть перенесена между продуктами копированием — честный компромисс вместо общего пакета.
-    en: Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — an honest trade-off versus a shared package.
+    ru: Обёртки над UI-библиотекой, поиск с debounce, пагинация, денежные поля, модальные и навигационные composables. Часть перенесена между продуктами копированием — компромисс вместо общего пакета.
+    en: Wrappers over a UI library, debounced search, pagination, money inputs, modal and navigation composables. Some moved between products by copying — a trade-off versus a shared package.
   competencyIds: [ui-components, vue]
   publication: { status: approved-public, demo: none }
 - id: S14

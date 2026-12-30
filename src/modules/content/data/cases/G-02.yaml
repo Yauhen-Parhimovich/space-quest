@@ -40,10 +40,6 @@ engineering:
         ru: Пошаговая валидация, условные шаги и сценарии create / edit / copy / defaults.
         en: Step validation, conditional steps and create / edit / copy / defaults scenarios.
       status: approved-public
-    - statement:
-        ru: Отсутствие ошибок и полная автоматическая проверка бизнес-правил не заявляются.
-        en: No claim of zero defects or full automated verification of business rules.
-      status: approved-public
 explore: { labIds: [L09, L10], sectorId: forge }
 competencyIds: [complex-rules, vue, pinia-vuex, typescript]
 solutionIds: [S05, S06, S07, S08, S09, S12]

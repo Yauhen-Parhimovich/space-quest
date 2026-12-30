@@ -70,7 +70,7 @@
     "expertise": {
       "eyebrow": "03 / Core expertise",
       "title": "Areas of long-term practice",
-      "lead": "No percentages or stars — only areas with years of confirmed practice.",
+      "lead": "Skills are linked to the projects that back them up.",
       "more": "All competencies"
     },
     "career": {
@@ -90,9 +90,9 @@
   },
   "projects": {
     "eyebrow": "Work / Proof / Delivery",
-    "title": "Solutions.",
-    "titleAccent": "Not slogans.",
-    "lead": "Engineering approaches proven in commercial work, and personal projects with an honest status.",
+    "title": "Engineering",
+    "titleAccent": "cases.",
+    "lead": "Engineering approaches proven in commercial work, and personal projects with their current status.",
     "featured": {
       "eyebrow": "01 / Featured",
       "title": "Three stories to start with"
@@ -182,7 +182,6 @@
       "solutions": "Engineering solutions",
       "tradeoffs": "Trade-offs and limits",
       "evidence": "Evidence",
-      "evidenceLead": "Every statement is marked with its verification status.",
       "competencies": "Competencies",
       "disclaimer": "The solution is described in general terms: it is not a copy of the company's internal architecture, code or configuration. Alternatives are kept apart from historically implemented decisions."
     },
@@ -211,7 +210,7 @@
     "eyebrow": "Knowledge / evidence / practice",
     "title": "Engineering",
     "titleAccent": "map.",
-    "lead": "No technology percentages. Links between directions, skills and the projects that prove them.",
+    "lead": "Links between directions, skills and the projects that prove them.",
     "map": {
       "title": "Directions map",
       "label": "Competency directions",
@@ -250,7 +249,7 @@
     "eyebrow": "Career / ownership / growth",
     "title": "The path into",
     "titleAccent": "engineering.",
-    "lead": "A timeline without inflated titles: the real scope of responsibility, the contribution and the projects that grew out of it.",
+    "lead": "Actual scope of responsibility and contribution.",
     "resume": "Full resume",
     "timeline": {
       "eyebrow": "01 / Timeline",
@@ -357,12 +356,12 @@
     "beyond": {
       "eyebrow": "03 / Beyond the core",
       "title": "Additional experience",
-      "lead": "Limited practice outside the main stack — without overstating depth."
+      "lead": "Limited practice outside the main stack."
     },
     "growth": {
       "eyebrow": "04 / Growth",
       "title": "What I am working on",
-      "lead": "Honest about gaps: little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of them.",
+      "lead": "Little confirmed commercial experience here. This project ships with unit, e2e and visual tests — partly to close some of these gaps.",
       "map": "Full competency map"
     }
   },

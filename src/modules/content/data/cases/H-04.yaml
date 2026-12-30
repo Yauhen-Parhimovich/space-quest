@@ -26,9 +26,9 @@ engineering:
     en: 'My contribution: the concept, requirements, splitting the applications and reviewing the professional content. Implementation is AI-assisted. Content goes through schema validation, referential integrity checks and a publication gate at build time; only material cleared for publication reaches the bundle.'
   tradeoffs:
     ru:
-      - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ; экспертиза в WebGL и Three.js не заявляется.
+      - Графика Space — нарисованные кадры, 2D-холст и WebGL-шейдер живых фонов без библиотек, подготовленные с помощью ИИ.
     en:
-      - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance; no WebGL or Three.js expertise is claimed.
+      - Space graphics are painted frames, a 2D canvas and a library-free WebGL shader for live backdrops, prepared with AI assistance.
   claims:
     - statement:
         ru: Архитектурные, игровые и UX-решения частично подготовлены с помощью ИИ и проверены автором.
